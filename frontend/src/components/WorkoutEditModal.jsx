@@ -1,0 +1,880 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import {
+  X,
+  Trash2,
+  Check,
+  Activity,
+  AlertTriangle,
+  Cpu,
+  Calendar,
+  Save
+} from './GoogleIcon';
+import ModalitySelector from './workout/ModalitySelector';
+import GoogleIcon from './GoogleIcon';
+import { SchemaTelemetryFields, StrengthBlocksEditor } from './workout/SchemaTelemetryFields';
+import MultisportBuilder from './workout/MultisportBuilder';
+import {
+  getModalitySchema,
+  getBorderIndicatorColor,
+  createDefaultStrengthBlock,
+  createDefaultTriathlonSegments,
+  parseJsonSafe,
+  computeMultisportSummary
+} from '../schemas/modalitySchema';
+
+const FEEDBACK_FACES = [
+  { value: 1, label: 'Ruim', icon: 'sentiment_very_dissatisfied', activeCls: 'bg-rose-50 border-rose-400 text-rose-600' },
+  { value: 2, label: 'Mais ou menos', icon: 'sentiment_dissatisfied', activeCls: 'bg-orange-50 border-orange-400 text-orange-600' },
+  { value: 3, label: 'Ok', icon: 'sentiment_neutral', activeCls: 'bg-amber-50 border-amber-400 text-amber-600' },
+  { value: 4, label: 'Bom', icon: 'sentiment_satisfied', activeCls: 'bg-emerald-50 border-emerald-400 text-emerald-600' },
+  { value: 5, label: 'Muito bom', icon: 'sentiment_very_satisfied', activeCls: 'bg-emerald-100 border-emerald-500 text-emerald-700' }
+];
+
+export default function WorkoutEditModal({ workout, onClose, onSave }) {
+  const [loading, setLoading] = useState(false);
+  const [fetching, setFetching] = useState(false);
+  const [saveSuccess, setSaveSuccess] = useState(false);
+  const [deleteSuccess, setDeleteSuccess] = useState(false);
+  const [error, setError] = useState('');
+
+  // Identificação e Programação
+  const [id, setId] = useState(workout?.id || null);
+  const [title, setTitle] = useState(workout?.title || '');
+  const [date, setDate] = useState(workout?.date || '');
+  const [dayOfWeek, setDayOfWeek] = useState(workout?.dayOfWeek || '');
+  const [activeSport, setActiveSport] = useState(workout?.modality || 'Run');
+  const [activeSessionType, setActiveSessionType] = useState(workout?.sessionType || 'INTERVALADO_Z5');
+  const [status, setStatus] = useState(workout?.status || 'PLANNED');
+
+  const [plannedValues, setPlannedValues] = useState({
+    distanceKm: workout?.plannedDistanceKm != null ? String(workout.plannedDistanceKm) : '',
+    durationMinutes: workout?.plannedDurationMinutes != null ? String(workout.plannedDurationMinutes) : '',
+    pace: workout?.plannedPace || '',
+    heartRateZone: workout?.plannedHeartRateZone || 'ZONA 4',
+    heartRateBpm: workout?.plannedHeartRateBpm != null ? String(workout.plannedHeartRateBpm) : '',
+    cadence: workout?.plannedCadence != null ? String(workout.plannedCadence) : '',
+    tss: workout?.plannedTss != null ? String(workout.plannedTss) : '',
+    borgScale: workout?.plannedBorgScale != null ? String(workout.plannedBorgScale) : '7',
+    elevationGainM: workout?.plannedElevationGainM != null ? String(workout.plannedElevationGainM) : '',
+    avgSpeedKmh: workout?.plannedAvgSpeedKmh != null ? String(workout.plannedAvgSpeedKmh) : '',
+    powerWatts: workout?.plannedPowerWatts != null ? String(workout.plannedPowerWatts) : '',
+    ftpPercent: workout?.plannedFtpPercent != null ? String(workout.plannedFtpPercent) : '',
+    poolLengthMeters: workout?.poolLengthMeters != null ? String(workout.poolLengthMeters) : '25',
+    swimStroke: workout?.swimStroke || 'Crawl / Livre'
+  });
+
+  const [actualValues, setActualValues] = useState({
+    distanceKm: workout?.actualDistanceKm != null ? String(workout.actualDistanceKm) : '',
+    durationMinutes: workout?.actualDurationMinutes != null ? String(workout.actualDurationMinutes) : '',
+    pace: workout?.actualPace || '',
+    heartRateZone: workout?.plannedHeartRateZone || 'ZONA 4',
+    heartRateBpm: workout?.actualHeartRateAvg != null ? String(workout.actualHeartRateAvg) : '',
+    cadence: workout?.actualCadence != null ? String(workout.actualCadence) : '',
+    tss: workout?.actualTss != null ? String(workout.actualTss) : '',
+    rpe: workout?.actualRpe != null ? String(workout.actualRpe) : '',
+    elevationGainM: workout?.actualElevationGainM != null ? String(workout.actualElevationGainM) : '',
+    avgSpeedKmh: workout?.actualAvgSpeedKmh != null ? String(workout.actualAvgSpeedKmh) : '',
+    powerWatts: workout?.actualPowerWatts != null ? String(workout.actualPowerWatts) : ''
+  });
+
+  const [strengthBlocks, setStrengthBlocks] = useState(() =>
+    parseJsonSafe(workout?.strengthBlocksJson, [createDefaultStrengthBlock(1)])
+  );
+  const [multisportSegments, setMultisportSegments] = useState(() =>
+    parseJsonSafe(workout?.multisportSegmentsJson, createDefaultTriathlonSegments())
+  );
+
+  // Estrutura de etapas genérica
+  const [stage1Title, setStage1Title] = useState(workout?.stage1Title || 'Aquecimento Gradual');
+  const [stage1Desc, setStage1Desc] = useState(workout?.stage1Desc || 'Aquecimento leve Z1 com ativação neuromuscular.');
+  const [stage2Title, setStage2Title] = useState(workout?.stage2Title || 'Bloco Principal');
+  const [stage2Desc, setStage2Desc] = useState(workout?.stage2Desc || 'Série principal no ritmo e intensidade prescritos.');
+  const [stage3Title, setStage3Title] = useState(workout?.stage3Title || 'Desaquecimento Regenerativo');
+  const [stage3Desc, setStage3Desc] = useState(workout?.stage3Desc || 'Trote solto Z1 para descompressão muscular.');
+
+  // Subjetivo & Dispositivo
+  const [notes, setNotes] = useState(workout?.athleteFeedbackNotes || '');
+  const [feedbackRating, setFeedbackRating] = useState(workout?.feedbackRating ?? null);
+  const [deviceName, setDeviceName] = useState(workout?.deviceName || 'Garmin Forerunner 955');
+  const [syncSource, setSyncSource] = useState(workout?.syncSource || 'Garmin Connect');
+
+  const schema = useMemo(() => getModalitySchema(activeSport), [activeSport]);
+
+  // Carrega dados completos do banco via GET /api/workouts/{id}
+  useEffect(() => {
+    if (!workout?.id) return;
+
+    let isMounted = true;
+    const fetchFullWorkout = async () => {
+      setFetching(true);
+      try {
+        const response = await fetch(`/api/workouts/${workout.id}`, {
+          method: 'GET',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include'
+        });
+
+        if (response.ok && isMounted) {
+          const data = await response.json();
+          setId(data.id);
+          setTitle(data.title || '');
+          setDate(data.date || '');
+          setDayOfWeek(data.dayOfWeek || '');
+          setActiveSport(data.modality || 'Run');
+          setActiveSessionType(data.sessionType || 'INTERVALADO_Z5');
+          setStatus(data.status || 'PLANNED');
+
+          setPlannedValues({
+            distanceKm: data.plannedDistanceKm != null ? String(data.plannedDistanceKm) : '',
+            durationMinutes: data.plannedDurationMinutes != null ? String(data.plannedDurationMinutes) : '',
+            pace: data.plannedPace || '',
+            heartRateZone: data.plannedHeartRateZone || 'ZONA 4',
+            heartRateBpm: data.plannedHeartRateBpm != null ? String(data.plannedHeartRateBpm) : '',
+            cadence: data.plannedCadence != null ? String(data.plannedCadence) : '',
+            tss: data.plannedTss != null ? String(data.plannedTss) : '',
+            borgScale: data.plannedBorgScale != null ? String(data.plannedBorgScale) : '7',
+            elevationGainM: data.plannedElevationGainM != null ? String(data.plannedElevationGainM) : '',
+            avgSpeedKmh: data.plannedAvgSpeedKmh != null ? String(data.plannedAvgSpeedKmh) : '',
+            powerWatts: data.plannedPowerWatts != null ? String(data.plannedPowerWatts) : '',
+            ftpPercent: data.plannedFtpPercent != null ? String(data.plannedFtpPercent) : '',
+            poolLengthMeters: data.poolLengthMeters != null ? String(data.poolLengthMeters) : '25',
+            swimStroke: data.swimStroke || 'Crawl / Livre'
+          });
+
+          setActualValues({
+            distanceKm: data.actualDistanceKm != null ? String(data.actualDistanceKm) : '',
+            durationMinutes: data.actualDurationMinutes != null ? String(data.actualDurationMinutes) : '',
+            pace: data.actualPace || '',
+            heartRateZone: data.plannedHeartRateZone || 'ZONA 4',
+            heartRateBpm: data.actualHeartRateAvg != null ? String(data.actualHeartRateAvg) : '',
+            cadence: data.actualCadence != null ? String(data.actualCadence) : '',
+            tss: data.actualTss != null ? String(data.actualTss) : '',
+            rpe: data.actualRpe != null ? String(data.actualRpe) : '',
+            elevationGainM: data.actualElevationGainM != null ? String(data.actualElevationGainM) : '',
+            avgSpeedKmh: data.actualAvgSpeedKmh != null ? String(data.actualAvgSpeedKmh) : '',
+            powerWatts: data.actualPowerWatts != null ? String(data.actualPowerWatts) : ''
+          });
+
+          setStrengthBlocks(parseJsonSafe(data.strengthBlocksJson, [createDefaultStrengthBlock(1)]));
+          setMultisportSegments(parseJsonSafe(data.multisportSegmentsJson, createDefaultTriathlonSegments()));
+
+          if (data.stage1Title) setStage1Title(data.stage1Title);
+          if (data.stage1Desc) setStage1Desc(data.stage1Desc);
+          if (data.stage2Title) setStage2Title(data.stage2Title);
+          if (data.stage2Desc) setStage2Desc(data.stage2Desc);
+          if (data.stage3Title) setStage3Title(data.stage3Title);
+          if (data.stage3Desc) setStage3Desc(data.stage3Desc);
+
+          if (data.athleteFeedbackNotes) setNotes(data.athleteFeedbackNotes);
+          if (data.feedbackRating != null) setFeedbackRating(data.feedbackRating);
+          if (data.deviceName) setDeviceName(data.deviceName);
+          if (data.syncSource) setSyncSource(data.syncSource);
+        }
+      } catch (err) {
+        console.warn('Não foi possível obter detalhes adicionais da API, usando props:', err);
+      } finally {
+        if (isMounted) setFetching(false);
+      }
+    };
+
+    fetchFullWorkout();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [workout?.id]);
+
+  const handlePlannedChange = (field, val) => {
+    setPlannedValues(prev => ({ ...prev, [field]: val }));
+  };
+
+  const handleActualChange = (field, val) => {
+    setActualValues(prev => ({ ...prev, [field]: val }));
+  };
+
+  // Salvar alterações no banco (PUT /api/workouts/{id})
+  const handleUpdate = async () => {
+    if (!id) {
+      onSave?.();
+      onClose();
+      return;
+    }
+
+    setLoading(true);
+    setError('');
+
+    let finalPlannedDist = plannedValues.distanceKm ? parseFloat(plannedValues.distanceKm) : null;
+    let finalPlannedDur = plannedValues.durationMinutes ? parseInt(plannedValues.durationMinutes, 10) : null;
+    let finalActualDist = actualValues.distanceKm ? parseFloat(actualValues.distanceKm) : null;
+    let finalActualDur = actualValues.durationMinutes ? parseInt(actualValues.durationMinutes, 10) : null;
+
+    if (schema.id === 'MULTISPORT' && multisportSegments.length > 0) {
+      const summary = computeMultisportSummary(multisportSegments);
+      if (summary.totalPlannedKm > 0) finalPlannedDist = summary.totalPlannedKm;
+      if (summary.totalPlannedMins > 0) finalPlannedDur = summary.totalPlannedMins;
+      if (summary.totalActualKm > 0) finalActualDist = summary.totalActualKm;
+      if (summary.totalActualMins > 0) finalActualDur = summary.totalActualMins;
+    }
+
+    if (schema.id === 'GYM_STRENGTH') {
+      finalPlannedDist = null;
+      finalActualDist = null;
+    }
+
+    const payload = {
+      id: id,
+      title: title.trim(),
+      date: date || null,
+      dayOfWeek: dayOfWeek || null,
+      modality: activeSport,
+      sessionType: activeSessionType,
+      status: status,
+      borderIndicatorColor: getBorderIndicatorColor(activeSport),
+      plannedDistanceKm: finalPlannedDist,
+      plannedDurationMinutes: finalPlannedDur,
+      plannedPace: schema.showPace ? (plannedValues.pace || null) : null,
+      plannedHeartRateZone: plannedValues.heartRateZone || null,
+      plannedHeartRateBpm: plannedValues.heartRateBpm ? parseInt(plannedValues.heartRateBpm, 10) : null,
+      plannedCadence: plannedValues.cadence ? parseInt(plannedValues.cadence, 10) : null,
+      plannedTss: plannedValues.tss ? parseInt(plannedValues.tss, 10) : null,
+      plannedBorgScale: plannedValues.borgScale ? parseInt(plannedValues.borgScale, 10) : null,
+      plannedElevationGainM: plannedValues.elevationGainM ? parseFloat(plannedValues.elevationGainM) : null,
+      plannedAvgSpeedKmh: plannedValues.avgSpeedKmh ? parseFloat(plannedValues.avgSpeedKmh) : null,
+      plannedPowerWatts: plannedValues.powerWatts ? parseInt(plannedValues.powerWatts, 10) : null,
+      plannedFtpPercent: plannedValues.ftpPercent ? parseInt(plannedValues.ftpPercent, 10) : null,
+      poolLengthMeters: schema.showPoolLength && plannedValues.poolLengthMeters ? parseInt(plannedValues.poolLengthMeters, 10) : null,
+      swimStroke: schema.id === 'SWIMMING' ? (plannedValues.swimStroke || null) : null,
+      strengthBlocksJson: schema.id === 'GYM_STRENGTH' ? JSON.stringify(strengthBlocks) : null,
+      multisportSegmentsJson: schema.id === 'MULTISPORT' ? JSON.stringify(multisportSegments) : null,
+      stage1Title: stage1Title || null,
+      stage1Desc: stage1Desc || null,
+      stage2Title: stage2Title || null,
+      stage2Desc: stage2Desc || null,
+      stage3Title: stage3Title || null,
+      stage3Desc: stage3Desc || null,
+      athleteFeedbackNotes: notes || null,
+      feedbackRating: feedbackRating ?? null,
+      actualDistanceKm: finalActualDist,
+      actualDurationMinutes: finalActualDur,
+      actualPace: schema.showPace ? (actualValues.pace || null) : null,
+      actualHeartRateAvg: actualValues.heartRateBpm ? parseInt(actualValues.heartRateBpm, 10) : null,
+      actualCadence: actualValues.cadence ? parseInt(actualValues.cadence, 10) : null,
+      actualTss: actualValues.tss ? parseInt(actualValues.tss, 10) : null,
+      actualRpe: actualValues.rpe ? parseInt(actualValues.rpe, 10) : null,
+      actualElevationGainM: actualValues.elevationGainM ? parseFloat(actualValues.elevationGainM) : null,
+      actualAvgSpeedKmh: actualValues.avgSpeedKmh ? parseFloat(actualValues.avgSpeedKmh) : null,
+      actualPowerWatts: actualValues.powerWatts ? parseInt(actualValues.powerWatts, 10) : null,
+      deviceName: deviceName || null,
+      syncSource: syncSource || null
+    };
+
+    try {
+      const response = await fetch(`/api/workouts/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(payload)
+      });
+
+      if (!response.ok) {
+        throw new Error(`Erro do servidor (${response.status}) ao salvar treino.`);
+      }
+
+      setSaveSuccess(true);
+      setTimeout(() => {
+        onSave?.();
+        onClose();
+      }, 500);
+    } catch (err) {
+      console.error('Erro ao atualizar treino:', err);
+      setError(err.message || 'Falha ao atualizar o treino no banco.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!id) {
+      onClose();
+      return;
+    }
+
+    if (!window.confirm(`Deseja realmente excluir o treino "${title}" do banco de dados?`)) {
+      return;
+    }
+
+    setLoading(true);
+    setError('');
+
+    try {
+      const response = await fetch(`/api/workouts/${id}`, {
+        method: 'DELETE',
+        credentials: 'include'
+      });
+
+      if (!response.ok && response.status !== 204) {
+        throw new Error(`Erro (${response.status}) ao excluir treino.`);
+      }
+
+      setDeleteSuccess(true);
+      setTimeout(() => {
+        onSave?.();
+        onClose();
+      }, 450);
+    } catch (err) {
+      console.error('Erro ao excluir treino:', err);
+      setError(err.message || 'Falha ao excluir treino.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const sessionTypesList = [
+    { id: 'INTERVALADO_Z5', label: 'INTERVALADO / TIROS Z5' },
+    { id: 'FARTLEK', label: 'FARTLEK AERÓBIO' },
+    { id: 'LONGO', label: 'LONGO / ENDURANCE' },
+    { id: 'TEMPO_RUN', label: 'TEMPO RUN / LIMIAR Z4' },
+    { id: 'REGENERATIVO', label: 'REGENERATIVO ATIVO Z1' },
+    { id: 'CORE', label: 'FORÇA & CORE' }
+  ];
+
+  return (
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 animate-fade-in">
+      <div className="bg-[#F4F6F9] border border-slate-300 w-full max-w-[1400px] rounded-2xl shadow-2xl overflow-hidden flex flex-col my-auto max-h-[95vh]">
+        {/* Modal Top Bar */}
+        <div className="bg-[#111827] text-white px-4 sm:px-6 py-3.5 sm:py-4 flex flex-wrap items-center justify-between gap-3 sm:gap-4 border-b border-[#1F2937]">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-lg bg-[#F97316]/20 border border-[#F97316] flex items-center justify-center font-bold font-['Outfit'] text-[#F97316]">
+              <GoogleIcon name={schema.modality.icon} className="w-6 h-6" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <input
+                  type="text"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="Título do Treino"
+                  className="w-full sm:w-auto sm:min-w-[240px] text-base sm:text-xl font-bold font-['Outfit'] text-white bg-slate-800/80 hover:bg-slate-800 focus:bg-[#1F2937] border border-slate-700 rounded-lg px-2.5 py-1 focus:outline-none focus:ring-2 focus:ring-[#F97316] transition"
+                />
+                <span className="text-slate-400 text-xs font-['IBM_Plex_Mono']">
+                  • {dayOfWeek || 'Sessão'} {date ? `(${date})` : ''}
+                </span>
+                <select
+                  value={status}
+                  onChange={(e) => {
+                    const nextStatus = e.target.value;
+                    setStatus(nextStatus);
+                    if (
+                      nextStatus === 'COMPLETED' &&
+                      !actualValues.distanceKm &&
+                      !actualValues.durationMinutes &&
+                      !actualValues.pace &&
+                      !actualValues.heartRateBpm
+                    ) {
+                      setActualValues({
+                        distanceKm: plannedValues.distanceKm || '',
+                        durationMinutes: plannedValues.durationMinutes || '',
+                        pace: plannedValues.pace || '',
+                        heartRateZone: plannedValues.heartRateZone || 'ZONA 4',
+                        heartRateBpm: plannedValues.heartRateBpm || '',
+                        cadence: plannedValues.cadence || '',
+                        tss: plannedValues.tss || '',
+                        rpe: plannedValues.borgScale || '',
+                        elevationGainM: plannedValues.elevationGainM || '',
+                        avgSpeedKmh: plannedValues.avgSpeedKmh || '',
+                        powerWatts: plannedValues.powerWatts || ''
+                      });
+                    }
+                  }}
+                  className={`text-xs font-['IBM_Plex_Mono'] font-bold px-2.5 py-1 rounded-md border focus:outline-none ${
+                    status === 'COMPLETED'
+                      ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                      : status === 'PARTIAL'
+                      ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                      : 'bg-slate-700 text-slate-200 border-slate-600'
+                  }`}
+                >
+                  <option value="PLANNED">PLANEJADO</option>
+                  <option value="COMPLETED">REALIZADO</option>
+                  <option value="PARTIAL">PARCIAL / INTERROMPIDO</option>
+                  <option value="MISSED">NÃO REALIZADO</option>
+                </select>
+                <span className="bg-[#F97316] text-white text-[10px] font-['IBM_Plex_Mono'] font-extrabold px-2 py-0.5 rounded uppercase">
+                  {schema.label}
+                </span>
+                {fetching && (
+                  <span className="text-[10px] text-slate-400 font-['IBM_Plex_Mono'] animate-pulse">
+                    ⟳ Sincronizando dados...
+                  </span>
+                )}
+              </div>
+              <p className="text-xs text-slate-400 font-['IBM_Plex_Mono'] mt-1">
+                Atleta Atribuído: <strong className="text-white">Efraim Farias (PRO Triatleta)</strong> | Modalidade: {schema.modality.label} (#{id || 'N/A'})
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 sm:gap-2.5 w-full sm:w-auto justify-end flex-wrap">
+            <button
+              onClick={handleDelete}
+              disabled={loading}
+              className="px-3.5 py-2 text-xs font-semibold text-rose-300 hover:text-white bg-rose-950/60 hover:bg-rose-900 border border-rose-800/60 rounded-lg transition flex items-center gap-1.5 cursor-pointer"
+              title="Excluir do PostgreSQL"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              Excluir
+            </button>
+            <button
+              onClick={handleUpdate}
+              disabled={loading || saveSuccess}
+              className="bg-[#F97316] hover:bg-[#EA580C] text-white font-extrabold font-['Outfit'] text-xs py-2 px-4 rounded-lg transition flex items-center gap-1.5 shadow-md hover:shadow-lg disabled:opacity-50 cursor-pointer"
+            >
+              {loading ? (
+                <>
+                  <span className="animate-spin">⟳</span>
+                  <span>Salvando...</span>
+                </>
+              ) : saveSuccess ? (
+                <>
+                  <Check className="w-4 h-4 stroke-[3]" />
+                  <span>✓ Salvo!</span>
+                </>
+              ) : (
+                <>
+                  <Save className="w-4 h-4" />
+                  <span>Salvar Alterações</span>
+                </>
+              )}
+            </button>
+            <button
+              onClick={onClose}
+              className="p-2 text-slate-400 hover:text-white rounded-lg transition ml-1 cursor-pointer"
+              title="Fechar"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+        </div>
+
+        {/* Scrollable Body */}
+        <div className="p-4 sm:p-6 overflow-y-auto space-y-5 sm:space-y-6">
+          {error && (
+            <div className="p-3.5 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs font-semibold flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          {saveSuccess && (
+            <div className="p-3.5 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-xs font-semibold flex items-center gap-2">
+              <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+              <span>Treino atualizado com sucesso no PostgreSQL!</span>
+            </div>
+          )}
+
+          {deleteSuccess && (
+            <div className="p-3.5 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl text-xs font-semibold flex items-center gap-2">
+              <Trash2 className="w-4 h-4 text-amber-600 shrink-0" />
+              <span>Treino excluído com sucesso do banco de dados.</span>
+            </div>
+          )}
+
+          {/* 1. Seleção de Modalidade & Data */}
+          <div className="kinetic-card p-4 bg-white border border-slate-200 space-y-3 rounded-xl shadow-xs">
+            <div className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500 uppercase tracking-wider flex items-center justify-between flex-wrap gap-2">
+              <span>1. SELEÇÃO DE MODALIDADE ({schema.categoryMeta.label.toUpperCase()}) & DATA</span>
+              <div className="flex items-center gap-2 text-slate-600">
+                <Calendar className="w-3.5 h-3.5 text-[#F97316]" />
+                <span className="text-xs font-bold font-['IBM_Plex_Mono'] text-slate-700">Data:</span>
+                <input
+                  type="date"
+                  value={date}
+                  onChange={(e) => setDate(e.target.value)}
+                  className="px-2.5 py-1 bg-slate-50 border border-slate-300 rounded-md text-xs font-bold text-slate-900 focus:outline-none focus:ring-1 focus:ring-[#F97316]"
+                />
+              </div>
+            </div>
+
+            <ModalitySelector value={activeSport} onChange={setActiveSport} />
+
+            {/* Session Type Pills */}
+            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 text-xs">
+              <span className="text-slate-400 font-['IBM_Plex_Mono'] text-[11px] font-bold">TIPO DE SESSÃO:</span>
+              {sessionTypesList.map((type) => (
+                <button
+                  type="button"
+                  key={type.id}
+                  onClick={() => setActiveSessionType(type.id)}
+                  className={`px-3 py-1.5 rounded-full font-['IBM_Plex_Mono'] text-[11px] font-bold transition cursor-pointer ${
+                    activeSessionType === type.id
+                      ? 'bg-[#111827] text-[#F97316] shadow-xs'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  }`}
+                >
+                  {type.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Multisport Container OR Schema-Driven Side-by-Side Panels */}
+          {schema.id === 'MULTISPORT' && (
+            <MultisportBuilder
+              segments={multisportSegments}
+              onChange={setMultisportSegments}
+              showActual={true}
+            />
+          )}
+
+          {/* 2. Side-by-Side Comparative Panels (Planejado x Executado) */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Panel A (Left): Prescrição / Alvo */}
+            <div className="kinetic-card p-5 bg-white border border-slate-200 rounded-xl space-y-4 shadow-xs">
+              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div className="flex items-center gap-2 text-xs font-['IBM_Plex_Mono'] font-bold text-slate-700">
+                  <Cpu className="w-4 h-4 text-[#F97316]" />
+                  PRESCRIÇÃO ({schema.label.toUpperCase()})
+                </div>
+                <span className="bg-slate-100 text-slate-600 text-[10px] font-['IBM_Plex_Mono'] font-bold px-2 py-0.5 rounded">
+                  TARGET LOAD
+                </span>
+              </div>
+
+              <SchemaTelemetryFields
+                mode="planned"
+                schema={schema}
+                values={plannedValues}
+                onChange={handlePlannedChange}
+              />
+
+              {/* Borg Scale Gauge */}
+              {schema.id !== 'GYM_STRENGTH' && (
+                <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
+                  <div className="flex justify-between items-center text-xs font-['IBM_Plex_Mono'] mb-1.5">
+                    <span className="font-semibold text-slate-600">PSE ALVO (ESCALA DE BORG 1-10):</span>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="number"
+                        min="1"
+                        max="10"
+                        value={plannedValues.borgScale}
+                        onChange={(e) => handlePlannedChange('borgScale', e.target.value)}
+                        className="w-12 text-center font-bold text-[#111827] bg-white border border-slate-300 rounded py-0.5 text-xs"
+                      />
+                      <span className="font-bold text-[#111827]">/ 10</span>
+                    </div>
+                  </div>
+                  <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden flex">
+                    <div
+                      className="h-full bg-[#F97316] transition-all duration-300"
+                      style={{ width: `${Math.min(100, (parseInt(plannedValues.borgScale, 10) || 7) * 10)}%` }}
+                    ></div>
+                  </div>
+                </div>
+              )}
+
+              {/* Session Stages (when not GYM_STRENGTH) */}
+              {schema.id !== 'GYM_STRENGTH' && (
+                <div className="space-y-2.5 pt-2 border-t border-slate-100">
+                  <div className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500 uppercase">
+                    ESTRUTURA DETALHADA DA SESSÃO
+                  </div>
+
+                  <div className="bg-slate-50 p-3 rounded-lg border border-slate-200 text-xs space-y-1">
+                    <input
+                      type="text"
+                      value={stage1Title}
+                      onChange={(e) => setStage1Title(e.target.value)}
+                      className="w-full font-bold text-slate-800 font-['Outfit'] bg-white px-2 py-1 rounded border border-slate-300"
+                    />
+                    <textarea
+                      rows="2"
+                      value={stage1Desc}
+                      onChange={(e) => setStage1Desc(e.target.value)}
+                      className="w-full text-slate-600 leading-relaxed font-['Inter'] bg-white p-2 rounded border border-slate-300"
+                    />
+                  </div>
+
+                  <div className="bg-orange-50/50 p-3 rounded-lg border border-[#F97316]/40 text-xs space-y-1">
+                    <input
+                      type="text"
+                      value={stage2Title}
+                      onChange={(e) => setStage2Title(e.target.value)}
+                      className="w-full font-bold text-orange-900 font-['Outfit'] bg-white px-2 py-1 rounded border border-orange-300"
+                    />
+                    <textarea
+                      rows="2"
+                      value={stage2Desc}
+                      onChange={(e) => setStage2Desc(e.target.value)}
+                      className="w-full text-slate-700 leading-relaxed font-['Inter'] bg-white p-2 rounded border border-orange-300"
+                    />
+                  </div>
+
+                  <div className="bg-slate-50 p-3 rounded-lg border border-slate-200 text-xs space-y-1">
+                    <input
+                      type="text"
+                      value={stage3Title}
+                      onChange={(e) => setStage3Title(e.target.value)}
+                      className="w-full font-bold text-slate-800 font-['Outfit'] bg-white px-2 py-1 rounded border border-slate-300"
+                    />
+                    <textarea
+                      rows="2"
+                      value={stage3Desc}
+                      onChange={(e) => setStage3Desc(e.target.value)}
+                      className="w-full text-slate-600 leading-relaxed font-['Inter'] bg-white p-2 rounded border border-slate-300"
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Panel B (Right): Telemetria Real Executada */}
+            <div className="kinetic-card p-5 bg-white border border-slate-200 rounded-xl space-y-4 shadow-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                <div className="flex items-center gap-2 text-xs font-['IBM_Plex_Mono'] font-bold text-slate-700">
+                  <Activity className="w-4 h-4 text-[#06B6D4]" />
+                  TELEMETRIA REAL: Executado / Sensores
+                </div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStatus('COMPLETED');
+                      setActualValues({
+                        distanceKm: plannedValues.distanceKm || '',
+                        durationMinutes: plannedValues.durationMinutes || '',
+                        pace: plannedValues.pace || '',
+                        heartRateZone: plannedValues.heartRateZone || 'ZONA 4',
+                        heartRateBpm: plannedValues.heartRateBpm || '',
+                        cadence: plannedValues.cadence || '',
+                        tss: plannedValues.tss || '',
+                        rpe: plannedValues.borgScale || '',
+                        elevationGainM: plannedValues.elevationGainM || '',
+                        avgSpeedKmh: plannedValues.avgSpeedKmh || '',
+                        powerWatts: plannedValues.powerWatts || ''
+                      });
+                    }}
+                    className="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-['IBM_Plex_Mono'] font-bold px-2.5 py-1 rounded-lg transition flex items-center gap-1 shadow-2xs cursor-pointer"
+                    title="Marcar como Realizado copiando todas as metas do Planejado"
+                  >
+                    <Check className="w-3.5 h-3.5 stroke-[3]" />
+                    Realizei (= Planejado)
+                  </button>
+                  <span className="bg-cyan-50 text-cyan-800 border border-cyan-200 text-[10px] font-['IBM_Plex_Mono'] font-bold px-2 py-0.5 rounded">
+                    {syncSource}
+                  </span>
+                </div>
+              </div>
+
+              <SchemaTelemetryFields
+                mode="actual"
+                schema={schema}
+                values={actualValues}
+                onChange={handleActualChange}
+              />
+
+              {/* RPE Gauge */}
+              <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
+                <div className="flex justify-between items-center text-xs font-['IBM_Plex_Mono'] mb-1.5">
+                  <span className="font-semibold text-slate-600">RPE INFORMADO PELO ATLETA:</span>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="number"
+                      min="1"
+                      max="10"
+                      value={actualValues.rpe}
+                      onChange={(e) => handleActualChange('rpe', e.target.value)}
+                      placeholder="8"
+                      className="w-12 text-center font-bold text-rose-600 bg-white border border-slate-300 rounded py-0.5 text-xs"
+                    />
+                    <span className="font-bold text-rose-600">/ 10</span>
+                  </div>
+                </div>
+                <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden flex">
+                  <div
+                    className="h-full bg-rose-500 transition-all duration-300"
+                    style={{ width: `${Math.min(100, (parseInt(actualValues.rpe, 10) || 8) * 10)}%` }}
+                  ></div>
+                </div>
+              </div>
+
+              {/* Subjective Report + 5-Level Feedback Faces */}
+              <div className="space-y-2.5 pt-2 border-t border-slate-100">
+                <div className="flex items-center justify-between text-[10px] font-['IBM_Plex_Mono'] text-slate-500">
+                  <span className="font-bold uppercase">COMO FOI O TREINO? (FEEDBACK 5 NÍVEIS)</span>
+                  {feedbackRating && (
+                    <span className="font-bold text-[#EA580C]">
+                      {FEEDBACK_FACES.find((f) => f.value === feedbackRating)?.label}
+                    </span>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-5 gap-1.5 font-['IBM_Plex_Mono']">
+                  {FEEDBACK_FACES.map((face) => {
+                    const isSelected = feedbackRating === face.value;
+                    return (
+                      <button
+                        key={face.value}
+                        type="button"
+                        onClick={() => setFeedbackRating(face.value)}
+                        title={face.label}
+                        className={`p-2 rounded-xl border flex flex-col items-center justify-center gap-1 transition cursor-pointer ${
+                          isSelected
+                            ? `${face.activeCls} shadow-2xs ring-1 ring-current/30`
+                            : 'bg-slate-50 border-slate-200 text-slate-400 hover:bg-white hover:text-slate-600'
+                        }`}
+                      >
+                        <GoogleIcon name={face.icon} filled={isSelected} className="w-6 h-6" />
+                        <span className="text-[9px] font-bold leading-none text-center truncate max-w-full">
+                          {face.label}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="flex items-center justify-between text-[10px] font-['IBM_Plex_Mono'] text-slate-500 pt-1">
+                  <span className="font-bold uppercase">RELATO SUBJETIVO & FEEDBACK DO ATLETA</span>
+                </div>
+
+                <textarea
+                  rows="3"
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder="Relato de sensações, dor, esforço percebido, suplementação ou intercorrências durante a sessão..."
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 leading-relaxed font-['Inter'] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]"
+                />
+              </div>
+
+              <div className="text-[10px] font-['IBM_Plex_Mono'] text-slate-500 pt-2 flex items-center justify-between border-t border-slate-100">
+                <span>Dispositivo: <strong>{deviceName}</strong></span>
+                <span className="text-[#06B6D4] font-semibold">Sincronizado via Telemetria EFRA</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Strength Blocks Editor (GYM_STRENGTH) */}
+          {schema.id === 'GYM_STRENGTH' && (
+            <StrengthBlocksEditor blocks={strengthBlocks} onChange={setStrengthBlocks} />
+          )}
+
+          {/* 3. Biofeedback: Distribuição por Zonas Cardíacas (Oculto para Academia se não aplicável) */}
+          {schema.id !== 'GYM_STRENGTH' && (
+            <div className="kinetic-card p-5 bg-white border border-slate-200 rounded-xl space-y-4 shadow-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                <div>
+                  <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500 uppercase">BIOFEEDBACK & FISIOLOGIA</span>
+                  <h3 className="text-base font-bold font-['Outfit'] text-[#111827]">
+                    Distribuição por Zonas Cardíacas (Z1 a Z5)
+                  </h3>
+                </div>
+                <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-xs font-['IBM_Plex_Mono']">
+                  <span className="flex items-center gap-1.5 text-slate-600">
+                    <span className="w-3 h-2 rounded bg-indigo-300"></span> Tempo Planejado
+                  </span>
+                  <span className="flex items-center gap-1.5 text-slate-600">
+                    <span className="w-3 h-2 rounded bg-emerald-500"></span> Tempo Executado Real
+                  </span>
+                </div>
+              </div>
+
+              <div className="space-y-3 font-['IBM_Plex_Mono'] text-xs">
+                <div>
+                  <div className="flex justify-between mb-1">
+                    <span className="font-bold text-rose-600">Z5 - VO2 Máximo / Limiar Anaeróbio (&gt; 172 bpm)</span>
+                    <span className="text-slate-600">Plan: 14m 00s • <strong>Real: 17m 30s</strong></span>
+                  </div>
+                  <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden flex">
+                    <div className="bg-rose-500 h-full rounded-full" style={{ width: '45%' }}></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div className="flex justify-between mb-1">
+                    <span className="font-bold text-amber-600">Z4 - Limiar de Lactato (160 - 171 bpm)</span>
+                    <span className="text-slate-600">Plan: 12m 00s • <strong>Real: 13m 45s</strong></span>
+                  </div>
+                  <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden flex">
+                    <div className="bg-amber-500 h-full rounded-full" style={{ width: '38%' }}></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div className="flex justify-between mb-1">
+                    <span className="font-bold text-blue-600">Z3 - Ritmo Tempo / Aeróbio Médio (145 - 159 bpm)</span>
+                    <span className="text-slate-600">Plan: 04m 00s • <strong>Real: 05m 12s</strong></span>
+                  </div>
+                  <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden flex">
+                    <div className="bg-blue-500 h-full rounded-full" style={{ width: '15%' }}></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div className="flex justify-between mb-1">
+                    <span className="font-bold text-emerald-600">Z2 - Base Aeróbia / Fat Burn (130 - 144 bpm)</span>
+                    <span className="text-slate-600">Plan: 18m 00s • <strong>Real: 08m 10s</strong></span>
+                  </div>
+                  <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden flex">
+                    <div className="bg-emerald-500 h-full rounded-full" style={{ width: '22%' }}></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div className="flex justify-between mb-1">
+                    <span className="font-bold text-slate-500">Z1 - Recuperação Ativa (&lt; 130 bpm)</span>
+                    <span className="text-slate-600">Plan: 10m 00s • <strong>Real: 04m 00s</strong></span>
+                  </div>
+                  <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden flex">
+                    <div className="bg-slate-400 h-full rounded-full" style={{ width: '10%' }}></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* 4. Bottom Actions Bar */}
+          <div className="pt-3 border-t border-slate-200 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+            <button
+              type="button"
+              onClick={handleDelete}
+              disabled={loading}
+              className="text-xs font-semibold text-rose-600 hover:text-rose-800 transition flex items-center justify-center sm:justify-start gap-1.5 cursor-pointer py-1.5"
+            >
+              <Trash2 className="w-4 h-4" />
+              Excluir este treino permanentemente
+            </button>
+
+            <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-bold text-xs transition cursor-pointer text-center"
+              >
+                Descartar
+              </button>
+
+              <button
+                type="button"
+                onClick={handleUpdate}
+                disabled={loading || saveSuccess}
+                className="bg-[#F97316] hover:bg-[#EA580C] text-white font-extrabold font-['Outfit'] py-2.5 px-5 sm:px-6 rounded-xl transition flex items-center justify-center gap-2 shadow-md hover:shadow-lg disabled:opacity-50 cursor-pointer"
+              >
+                {loading ? (
+                  <>
+                    <span className="animate-spin mr-1">⟳</span>
+                    <span>Salvando...</span>
+                  </>
+                ) : (
+                  <>
+                    <Check className="w-4 h-4 stroke-[3]" />
+                    <span>Salvar Alterações no Banco</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

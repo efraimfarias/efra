@@ -1,0 +1,450 @@
+import React from 'react';
+import GoogleIcon from '../GoogleIcon';
+import {
+  Plus,
+  Trash2,
+  ArrowUp,
+  ArrowDown,
+  ArrowRight,
+  Layers,
+  Repeat,
+  Clock
+} from '../GoogleIcon';
+import {
+  MODALITY_CATALOG,
+  getModalitySchema,
+  createDefaultTriathlonSegments,
+  computeMultisportSummary
+} from '../../schemas/modalitySchema';
+
+const SEGMENT_SPORT_OPTIONS = MODALITY_CATALOG.filter(m => m.schemaGroup !== 'MULTISPORT');
+
+export default function MultisportBuilder({
+  segments = [],
+  onChange,
+  showActual = false
+}) {
+  const summary = computeMultisportSummary(segments);
+
+  const handleAddSportSegment = () => {
+    const nextIdx = segments.filter(s => s.segmentType !== 'TRANSITION').length + 1;
+    const newSeg = {
+      id: `seg-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      segmentType: 'SPORT',
+      label: `Etapa ${nextIdx}`,
+      modality: 'Run',
+      plannedDistance: '5',
+      actualDistance: '',
+      plannedDurationMinutes: '25',
+      actualDurationMinutes: '',
+      plannedPace: '04:30 /km',
+      actualPace: '',
+      plannedHeartRateZone: 'ZONA 3',
+      plannedCadence: '',
+      plannedPowerWatts: '',
+      plannedAvgSpeedKmh: '',
+      plannedElevationGainM: '',
+      poolLengthMeters: '25',
+      swimStroke: 'Crawl / Livre',
+      notes: ''
+    };
+    onChange([...segments, newSeg]);
+  };
+
+  const handleAddTransition = () => {
+    const tCount = segments.filter(s => s.segmentType === 'TRANSITION').length + 1;
+    const newT = {
+      id: `trans-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      segmentType: 'TRANSITION',
+      label: `Transição T${tCount}`,
+      modality: 'Transition',
+      plannedDurationMinutes: '3',
+      actualDurationMinutes: '',
+      notes: ''
+    };
+    onChange([...segments, newT]);
+  };
+
+  const handleLoadTriathlonPreset = () => {
+    onChange(createDefaultTriathlonSegments());
+  };
+
+  const handleUpdate = (idx, field, value) => {
+    const next = segments.map((seg, i) => (i === idx ? { ...seg, [field]: value } : seg));
+    onChange(next);
+  };
+
+  const handleRemove = (idx) => {
+    onChange(segments.filter((_, i) => i !== idx));
+  };
+
+  const handleMove = (idx, direction) => {
+    const target = idx + direction;
+    if (target < 0 || target >= segments.length) return;
+    const next = [...segments];
+    const temp = next[idx];
+    next[idx] = next[target];
+    next[target] = temp;
+    onChange(next);
+  };
+
+  return (
+    <div className="bg-white p-4 rounded-xl border border-orange-300 space-y-4 shadow-xs">
+      {/* Header & Controls */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+        <div>
+          <div className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-[#C2410C] uppercase tracking-wider flex items-center gap-1.5">
+            <Layers className="w-4 h-4 text-[#F97316]" />
+            CONTAINER MULTIESPORTE • SUB-ETAPAS ENCADEADAS
+          </div>
+          <p className="text-xs text-slate-500 mt-0.5">
+            Cada etapa renderiza automaticamente os campos específicos da sua modalidade.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleLoadTriathlonPreset}
+            className="px-2.5 py-1.5 bg-[#F97316] hover:bg-[#EA580C] text-white rounded-lg text-[11px] font-['IBM_Plex_Mono'] font-bold flex items-center gap-1 transition cursor-pointer"
+          >
+            <Repeat className="w-3.5 h-3.5" />
+            Preset Triathlon (Swim → T1 → Bike → T2 → Run)
+          </button>
+          <button
+            type="button"
+            onClick={handleAddSportSegment}
+            className="px-2.5 py-1.5 bg-[#F97316] hover:bg-[#EA580C] text-white rounded-lg text-[11px] font-['IBM_Plex_Mono'] font-bold flex items-center gap-1 transition cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            + Etapa
+          </button>
+          <button
+            type="button"
+            onClick={handleAddTransition}
+            className="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 rounded-lg text-[11px] font-['IBM_Plex_Mono'] font-bold flex items-center gap-1 transition cursor-pointer"
+          >
+            <Clock className="w-3.5 h-3.5" />
+            + Transição (T1/T2)
+          </button>
+        </div>
+      </div>
+
+      {/* Live Chain Pipeline Preview */}
+      {segments.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5 bg-slate-50 p-2.5 rounded-lg border border-slate-200 text-[11px] font-['IBM_Plex_Mono']">
+          {segments.map((seg, idx) => {
+            const isTrans = seg.segmentType === 'TRANSITION';
+            const schema = !isTrans ? getModalitySchema(seg.modality) : null;
+            return (
+              <React.Fragment key={seg.id || idx}>
+                <span className={`px-2 py-0.5 rounded font-bold border inline-flex items-center gap-1 ${
+                  isTrans
+                    ? 'bg-slate-200/80 text-slate-700 border-slate-300'
+                    : `${schema.categoryMeta.accentBg} ${schema.categoryMeta.accentText} ${schema.categoryMeta.accentBorder}`
+                }`}>
+                  {isTrans ? seg.label : <><GoogleIcon name={schema.modality.icon} className="w-3.5 h-3.5" /> {seg.label || schema.modality.label}</>}
+                </span>
+                {idx < segments.length - 1 && <ArrowRight className="w-3.5 h-3.5 text-slate-400" />}
+              </React.Fragment>
+            );
+          })}
+
+          <div className="ml-auto flex items-center gap-3 text-slate-700 font-bold">
+            <span>Total Plan: {summary.totalPlannedKm} km • {summary.totalPlannedMins} min</span>
+          </div>
+        </div>
+      )}
+
+      {/* Sequential Segment Blocks */}
+      <div className="space-y-3">
+        {segments.map((seg, idx) => {
+          const isTransition = seg.segmentType === 'TRANSITION';
+          const segSchema = !isTransition ? getModalitySchema(seg.modality) : null;
+          const group = segSchema?.id;
+
+          return (
+            <div
+              key={seg.id || idx}
+              className={`p-3.5 rounded-xl border transition ${
+                isTransition
+                  ? 'bg-slate-50 border-slate-300 border-dashed'
+                  : `bg-white border-slate-200 ${segSchema.categoryMeta.borderTop} shadow-2xs`
+              }`}
+            >
+              {/* Segment Header */}
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div className="flex items-center gap-2 flex-1 min-w-0 w-full sm:w-auto sm:min-w-[220px]">
+                  <span className="text-[10px] font-['IBM_Plex_Mono'] font-extrabold px-2 py-0.5 rounded bg-slate-900 text-[#F97316]">
+                    #{idx + 1}
+                  </span>
+                  <input
+                    type="text"
+                    value={seg.label || ''}
+                    onChange={(e) => handleUpdate(idx, 'label', e.target.value)}
+                    placeholder={isTransition ? 'Transição T1' : 'Nome da Etapa'}
+                    className="flex-1 text-xs font-bold font-['Outfit'] text-[#111827] bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-300 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#F97316]"
+                  />
+                </div>
+
+                {!isTransition && (
+                  <select
+                    value={seg.modality}
+                    onChange={(e) => handleUpdate(idx, 'modality', e.target.value)}
+                    className="text-xs font-bold font-['IBM_Plex_Mono'] bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-[#111827]"
+                  >
+                    {SEGMENT_SPORT_OPTIONS.map((opt) => (
+                      <option key={opt.code} value={opt.code}>
+                        {opt.label} ({opt.code})
+                      </option>
+                    ))}
+                  </select>
+                )}
+
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => handleMove(idx, -1)}
+                    disabled={idx === 0}
+                    className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-30 cursor-pointer"
+                    title="Mover para cima"
+                  >
+                    <ArrowUp className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleMove(idx, 1)}
+                    disabled={idx === segments.length - 1}
+                    className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-30 cursor-pointer"
+                    title="Mover para baixo"
+                  >
+                    <ArrowDown className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleRemove(idx)}
+                    className="p-1 text-rose-500 hover:bg-rose-50 rounded cursor-pointer"
+                    title="Remover etapa"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Dynamic Fields Inside Segment Based on Segment Modality Schema */}
+              {isTransition ? (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 font-['IBM_Plex_Mono']">
+                  <div>
+                    <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">Duração Plan (min)</label>
+                    <input
+                      type="number"
+                      value={seg.plannedDurationMinutes || ''}
+                      onChange={(e) => handleUpdate(idx, 'plannedDurationMinutes', e.target.value)}
+                      placeholder="3"
+                      className="w-full px-2 py-1 bg-white border border-slate-300 rounded text-xs font-bold"
+                    />
+                  </div>
+                  {showActual && (
+                    <div>
+                      <label className="block text-[9px] font-bold text-emerald-700 uppercase mb-0.5">Duração Real (min)</label>
+                      <input
+                        type="number"
+                        value={seg.actualDurationMinutes || ''}
+                        onChange={(e) => handleUpdate(idx, 'actualDurationMinutes', e.target.value)}
+                        placeholder="2"
+                        className="w-full px-2 py-1 bg-white border border-emerald-300 rounded text-xs font-bold text-emerald-700"
+                      />
+                    </div>
+                  )}
+                  <div className={showActual ? '' : 'sm:col-span-2'}>
+                    <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">Checklist / Notas de Transição</label>
+                    <input
+                      type="text"
+                      value={seg.notes || ''}
+                      onChange={(e) => handleUpdate(idx, 'notes', e.target.value)}
+                      placeholder="Ex: Troca rápida capacete/tênis"
+                      className="w-full px-2 py-1 bg-white border border-slate-300 rounded text-xs"
+                    />
+                  </div>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2.5 font-['IBM_Plex_Mono']">
+                  {group !== 'GYM_STRENGTH' && (
+                    <div>
+                      <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">
+                        Dist. Plan ({segSchema.distanceUnit})
+                      </label>
+                      <input
+                        type="number"
+                        step={segSchema.distanceUnit === 'm' ? '50' : '0.1'}
+                        value={seg.plannedDistance || ''}
+                        onChange={(e) => handleUpdate(idx, 'plannedDistance', e.target.value)}
+                        className="w-full px-2 py-1 bg-slate-50 border border-slate-300 rounded text-xs font-bold"
+                      />
+                    </div>
+                  )}
+
+                  <div>
+                    <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">Duração Plan (min)</label>
+                    <input
+                      type="number"
+                      value={seg.plannedDurationMinutes || ''}
+                      onChange={(e) => handleUpdate(idx, 'plannedDurationMinutes', e.target.value)}
+                      className="w-full px-2 py-1 bg-slate-50 border border-slate-300 rounded text-xs font-bold"
+                    />
+                  </div>
+
+                  {group === 'RUN_WALK' && (
+                    <>
+                      <div>
+                        <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">Pace Alvo</label>
+                        <input
+                          type="text"
+                          value={seg.plannedPace || ''}
+                          onChange={(e) => handleUpdate(idx, 'plannedPace', e.target.value)}
+                          placeholder="04:20 /km"
+                          className="w-full px-2 py-1 bg-slate-50 border border-slate-300 rounded text-xs font-bold text-[#06B6D4]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">Cadência (spm)</label>
+                        <input
+                          type="number"
+                          value={seg.plannedCadence || ''}
+                          onChange={(e) => handleUpdate(idx, 'plannedCadence', e.target.value)}
+                          placeholder="182"
+                          className="w-full px-2 py-1 bg-slate-50 border border-slate-300 rounded text-xs font-bold"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">Elevação (m)</label>
+                        <input
+                          type="number"
+                          value={seg.plannedElevationGainM || ''}
+                          onChange={(e) => handleUpdate(idx, 'plannedElevationGainM', e.target.value)}
+                          placeholder="100"
+                          className="w-full px-2 py-1 bg-slate-50 border border-slate-300 rounded text-xs font-bold"
+                        />
+                      </div>
+                    </>
+                  )}
+
+                  {group === 'CYCLING' && (
+                    <>
+                      <div>
+                        <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">Vel. Média (km/h)</label>
+                        <input
+                          type="number"
+                          step="0.1"
+                          value={seg.plannedAvgSpeedKmh || ''}
+                          onChange={(e) => handleUpdate(idx, 'plannedAvgSpeedKmh', e.target.value)}
+                          placeholder="34.5"
+                          className="w-full px-2 py-1 bg-slate-50 border border-slate-300 rounded text-xs font-bold text-[#06B6D4]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">Potência (W)</label>
+                        <input
+                          type="number"
+                          value={seg.plannedPowerWatts || ''}
+                          onChange={(e) => handleUpdate(idx, 'plannedPowerWatts', e.target.value)}
+                          placeholder="225"
+                          className="w-full px-2 py-1 bg-slate-50 border border-slate-300 rounded text-xs font-bold text-[#C2410C]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">Cadência (rpm)</label>
+                        <input
+                          type="number"
+                          value={seg.plannedCadence || ''}
+                          onChange={(e) => handleUpdate(idx, 'plannedCadence', e.target.value)}
+                          placeholder="90"
+                          className="w-full px-2 py-1 bg-slate-50 border border-slate-300 rounded text-xs font-bold"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">Altimetria (m)</label>
+                        <input
+                          type="number"
+                          value={seg.plannedElevationGainM || ''}
+                          onChange={(e) => handleUpdate(idx, 'plannedElevationGainM', e.target.value)}
+                          placeholder="620"
+                          className="w-full px-2 py-1 bg-slate-50 border border-slate-300 rounded text-xs font-bold"
+                        />
+                      </div>
+                    </>
+                  )}
+
+                  {group === 'SWIMMING' && (
+                    <>
+                      <div>
+                        <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">Pace / 100m</label>
+                        <input
+                          type="text"
+                          value={seg.plannedPace || ''}
+                          onChange={(e) => handleUpdate(idx, 'plannedPace', e.target.value)}
+                          placeholder="01:42 /100m"
+                          className="w-full px-2 py-1 bg-slate-50 border border-slate-300 rounded text-xs font-bold text-[#06B6D4]"
+                        />
+                      </div>
+                      {segSchema.showPoolLength && (
+                        <div>
+                          <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">Piscina</label>
+                          <select
+                            value={seg.poolLengthMeters || '25'}
+                            onChange={(e) => handleUpdate(idx, 'poolLengthMeters', e.target.value)}
+                            className="w-full px-2 py-1 bg-slate-50 border border-slate-300 rounded text-xs font-bold"
+                          >
+                            <option value="25">25m</option>
+                            <option value="50">50m</option>
+                          </select>
+                        </div>
+                      )}
+                      <div>
+                        <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">Estilo</label>
+                        <input
+                          type="text"
+                          value={seg.swimStroke || ''}
+                          onChange={(e) => handleUpdate(idx, 'swimStroke', e.target.value)}
+                          placeholder="Crawl / Livre"
+                          className="w-full px-2 py-1 bg-slate-50 border border-slate-300 rounded text-xs font-bold"
+                        />
+                      </div>
+                    </>
+                  )}
+
+                  {showActual && group !== 'GYM_STRENGTH' && (
+                    <div>
+                      <label className="block text-[9px] font-bold text-emerald-700 uppercase mb-0.5">
+                        Dist. Real ({segSchema.distanceUnit})
+                      </label>
+                      <input
+                        type="number"
+                        step={segSchema.distanceUnit === 'm' ? '50' : '0.1'}
+                        value={seg.actualDistance || ''}
+                        onChange={(e) => handleUpdate(idx, 'actualDistance', e.target.value)}
+                        className="w-full px-2 py-1 bg-emerald-50/40 border border-emerald-300 rounded text-xs font-bold text-emerald-800"
+                      />
+                    </div>
+                  )}
+
+                  {showActual && (
+                    <div>
+                      <label className="block text-[9px] font-bold text-emerald-700 uppercase mb-0.5">Tempo Real (min)</label>
+                      <input
+                        type="number"
+                        value={seg.actualDurationMinutes || ''}
+                        onChange={(e) => handleUpdate(idx, 'actualDurationMinutes', e.target.value)}
+                        className="w-full px-2 py-1 bg-emerald-50/40 border border-emerald-300 rounded text-xs font-bold text-emerald-800"
+                      />
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
