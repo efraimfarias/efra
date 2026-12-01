@@ -16,7 +16,6 @@ import java.util.*;
 @RestController
 @RequestMapping("/api/workouts")
 @RequiredArgsConstructor
-@CrossOrigin(origins = {"http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:3000"})
 public class WorkoutController {
 
     private final WorkoutService workoutService;

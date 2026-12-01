@@ -11,6 +11,7 @@ backend/target/
 # Ambiente / Logs / IDE / OS
 .env
 .env.*
+!.env.example
 *.log
 .DS_Store
 .idea/

@@ -1,24 +1,52 @@
-version: '3.8'
-
 services:
   postgres:
     image: postgres:16-alpine
     container_name: efra-postgres
-    restart: always
+    restart: unless-stopped
     environment:
-      POSTGRES_DB: efra_training
-      POSTGRES_USER: efra_user
-      POSTGRES_PASSWORD: efra_secret
+      POSTGRES_DB: ${POSTGRES_DB:-efra_training}
+      POSTGRES_USER: ${POSTGRES_USER:-efra_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-efra_secret}
       PGDATA: /var/lib/postgresql/data/pgdata
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U efra_user -d efra_training"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-efra_user} -d ${POSTGRES_DB:-efra_training}"]
       interval: 5s
       timeout: 5s
-      retries: 5
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: efra-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-efra_training}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-efra_user}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-efra_secret}
+      APP_CORS_ORIGINS: ${APP_CORS_ORIGINS:-http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173,http://localhost}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      JAVA_OPTS: ${JAVA_OPTS:--Xmx384m -Xms128m}
+    expose:
+      - "8080"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: efra-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${APP_PORT:-80}:80"
 
 volumes:
   postgres_data:
