@@ -13,7 +13,9 @@ import {
   Cpu,
   Trash2,
   ArrowLeft,
-  KeyRound
+  KeyRound,
+  RefreshCw,
+  CheckCircle2
 } from './GoogleIcon';
 import ModalitySelector from './workout/ModalitySelector';
 import GoogleIcon from './GoogleIcon';
@@ -62,8 +64,8 @@ const DISTANCE_PRESETS_BY_GROUP = {
   ]
 };
 
-export default function EventPlannerModal({ isOpen, onClose, onPlanSaved, athleteId = 1 }) {
-  const [step, setStep] = useState('form'); // 'form' | 'preview'
+export default function EventPlannerModal({ isOpen, onClose, onPlanSaved, athleteId = 1, initialReplanEvent = null }) {
+  const [step, setStep] = useState('form'); // 'form' | 'replan' | 'preview'
   const [eventName, setEventName] = useState('');
   const [targetDate, setTargetDate] = useState(() => {
     const d = new Date();
@@ -90,6 +92,15 @@ export default function EventPlannerModal({ isOpen, onClose, onPlanSaved, athlet
   const [error, setError] = useState('');
   const [previewPlan, setPreviewPlan] = useState(null);
   const [existingEvents, setExistingEvents] = useState([]);
+
+  // Replan state
+  const [replanEvent, setReplanEvent] = useState(null);
+  const [replanFromDate, setReplanFromDate] = useState(() => new Date().toISOString().split('T')[0]);
+  const [replanFrequency, setReplanFrequency] = useState(3);
+  const [replanNotes, setReplanNotes] = useState('');
+  const [markOverdueAsMissed, setMarkOverdueAsMissed] = useState(true);
+  const [replanSummary, setReplanSummary] = useState(null);
+  const [loadingReplanSummary, setLoadingReplanSummary] = useState(false);
 
   const schema = useMemo(() => getModalitySchema(modality), [modality]);
 
@@ -147,14 +158,49 @@ export default function EventPlannerModal({ isOpen, onClose, onPlanSaved, athlet
     }
   };
 
+  const loadReplanSummary = async (evId, fromDateValue) => {
+    if (!evId) return;
+    setLoadingReplanSummary(true);
+    try {
+      const qs = fromDateValue ? `?fromDate=${encodeURIComponent(fromDateValue)}` : '';
+      const res = await fetch(`/api/events/${evId}/replan-summary${qs}`, { credentials: 'include' });
+      if (res.ok) {
+        const data = await res.json();
+        setReplanSummary(data);
+      }
+    } catch {
+      // ignore
+    } finally {
+      setLoadingReplanSummary(false);
+    }
+  };
+
+  const openReplanForEvent = (ev) => {
+    const todayIso = new Date().toISOString().split('T')[0];
+    setReplanEvent(ev);
+    setReplanFromDate(todayIso);
+    setReplanFrequency(ev?.weeklyFrequencyDays || 3);
+    setReplanNotes('');
+    setMarkOverdueAsMissed(true);
+    setReplanSummary(null);
+    setError('');
+    setStep('replan');
+    loadReplanSummary(ev.id, todayIso);
+  };
+
   useEffect(() => {
     if (isOpen) {
-      setStep('form');
       setPreviewPlan(null);
       setError('');
       loadExistingEvents();
+      if (initialReplanEvent?.id) {
+        openReplanForEvent(initialReplanEvent);
+      } else {
+        setStep('form');
+        setReplanEvent(null);
+      }
     }
-  }, [isOpen, athleteId]);
+  }, [isOpen, athleteId, initialReplanEvent]);
 
   // Group preview workouts by ISO week / month label for clean display
   const groupedWorkouts = useMemo(() => {
@@ -248,13 +294,49 @@ export default function EventPlannerModal({ isOpen, onClose, onPlanSaved, athlet
     }
   };
 
+  const handleGenerateReplanPreview = async (e) => {
+    e.preventDefault();
+    if (!replanEvent?.id) return;
+    setGenerating(true);
+    setError('');
+
+    try {
+      const res = await fetch(`/api/events/${replanEvent.id}/replan-preview`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          fromDate: replanFromDate,
+          weeklyFrequency: replanFrequency,
+          coachPromptNotes: replanNotes.trim(),
+          markOverdueAsMissed,
+          geminiApiKey: geminiApiKey.trim() || undefined
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.message || `Erro ao recalcular planejamento (${res.status})`);
+      }
+      setPreviewPlan(data);
+      setStep('preview');
+    } catch (err) {
+      setError(err.message || 'Falha ao recalcular os próximos treinos.');
+    } finally {
+      setGenerating(false);
+    }
+  };
+
   const handleConfirmSave = async () => {
     if (!previewPlan) return;
     setSaving(true);
     setError('');
 
     try {
-      const res = await fetch('/api/events/confirm-plan', {
+      const endpoint = previewPlan.isReplan && previewPlan.eventId
+        ? `/api/events/${previewPlan.eventId}/replan-confirm`
+        : '/api/events/confirm-plan';
+
+      const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -277,8 +359,9 @@ export default function EventPlannerModal({ isOpen, onClose, onPlanSaved, athlet
   };
 
   const handleCancelPreview = () => {
+    const wasReplan = previewPlan?.isReplan;
     setPreviewPlan(null);
-    setStep('form');
+    setStep(wasReplan ? 'replan' : 'form');
   };
 
   const handleDeleteEvent = async (ev) => {
@@ -309,16 +392,28 @@ export default function EventPlannerModal({ isOpen, onClose, onPlanSaved, athlet
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <h2 className="text-lg sm:text-xl font-bold font-['Outfit'] text-white">
-                  {step === 'form' ? 'Cadastrar Evento Esportivo & Treinador IA' : 'Resumo do Planejamento IA (Revisão)'}
+                  {step === 'form'
+                    ? 'Cadastrar Evento Esportivo & Treinador IA'
+                    : step === 'replan'
+                      ? 'Redefinir Próximos Treinos do Evento'
+                      : previewPlan?.isReplan
+                        ? 'Replanejamento Inteligente (Revisão)'
+                        : 'Resumo do Planejamento IA (Revisão)'}
                 </h2>
                 <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold bg-[#F97316] text-white px-2 py-0.5 rounded uppercase">
-                  {step === 'form' ? 'GEMINI / EFRA IA' : 'AGUARDANDO CONFIRMAÇÃO'}
+                  {step === 'form'
+                    ? 'GEMINI / EFRA IA'
+                    : step === 'replan'
+                      ? 'ANÁLISE DE HISTÓRICO'
+                      : 'AGUARDANDO CONFIRMAÇÃO'}
                 </span>
               </div>
               <p className="text-xs text-slate-400 font-['IBM_Plex_Mono']">
                 {step === 'form'
                   ? 'Informe o evento, data, dias/semana e modalidade para o Treinador IA montar a planilha'
-                  : 'Revise todo o planejamento gerado antes de salvar na planilha ou cancelar'}
+                  : step === 'replan'
+                    ? 'Preserva treinos feitos/parciais e recalcula apenas os próximos treinos com base no realizado'
+                    : 'Revise todo o planejamento gerado antes de atualizar a planilha ou voltar'}
               </p>
             </div>
           </div>
@@ -349,10 +444,10 @@ export default function EventPlannerModal({ isOpen, onClose, onPlanSaved, athlet
                 <div className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500 uppercase tracking-wider flex items-center justify-between flex-wrap gap-2">
                   <span className="flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5 text-[#F97316]" />
-                    1. MODALIDADE DO EVENTO ({schema.modality.label})
+                    1. MODALIDADE DO EVENTO
                   </span>
-                  <span className="text-slate-400 font-normal">
-                    Escolha a modalidade primeiro para adaptar distâncias e metas
+                  <span className="text-[11px] font-['Outfit'] font-bold text-slate-700 bg-orange-50 border border-orange-200/80 px-2.5 py-0.5 rounded-full normal-case tracking-normal">
+                    Selecionada: <span className="text-[#EA580C]">{schema.modality.label}</span>
                   </span>
                 </div>
 
@@ -700,26 +795,42 @@ export default function EventPlannerModal({ isOpen, onClose, onPlanSaved, athlet
               {/* Existing Events List */}
               {existingEvents.length > 0 && (
                 <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-2.5 shadow-xs">
-                  <div className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500 uppercase tracking-wider">
-                    EVENTOS CADASTRADOS ({existingEvents.length})
+                  <div className="flex items-center justify-between flex-wrap gap-2">
+                    <div className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500 uppercase tracking-wider">
+                      EVENTOS CADASTRADOS ({existingEvents.length})
+                    </div>
+                    <span className="text-[10px] font-['IBM_Plex_Mono'] text-slate-400">
+                      Clique em &quot;Redefinir Próximos&quot; para ajustar treinos futuros com base no histórico real
+                    </span>
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                     {existingEvents.map((ev) => (
-                      <div key={ev.id} className="bg-slate-50 p-3 rounded-lg border border-slate-200 flex items-center justify-between gap-2 text-xs">
-                        <div>
-                          <div className="font-bold font-['Outfit'] text-[#111827]">{ev.title}</div>
+                      <div key={ev.id} className="bg-slate-50 p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2 text-xs">
+                        <div className="min-w-0">
+                          <div className="font-bold font-['Outfit'] text-[#111827] truncate">{ev.title}</div>
                           <div className="text-[10px] font-['IBM_Plex_Mono'] text-slate-500">
                             {formatDateBr(ev.targetDate)} • {ev.daysRemaining} dias • {ev.subtitle}
                           </div>
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteEvent(ev)}
-                          className="p-1.5 text-rose-500 hover:bg-rose-50 rounded cursor-pointer"
-                          title="Excluir evento"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => openReplanForEvent(ev)}
+                            className="px-2.5 py-1.5 rounded-lg bg-orange-50 hover:bg-orange-100 text-[#C2410C] border border-orange-200 font-bold text-[11px] font-['Outfit'] flex items-center gap-1 transition cursor-pointer"
+                            title="Recalcular apenas os próximos treinos não realizados considerando seu histórico real"
+                          >
+                            <RefreshCw className="w-3 h-3" />
+                            <span>Redefinir Próximos</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteEvent(ev)}
+                            className="p-1.5 text-rose-500 hover:bg-rose-50 rounded cursor-pointer"
+                            title="Excluir evento"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -755,6 +866,220 @@ export default function EventPlannerModal({ isOpen, onClose, onPlanSaved, athlet
                 </button>
               </div>
             </form>
+          ) : step === 'replan' && replanEvent ? (
+            <form onSubmit={handleGenerateReplanPreview} className="space-y-4">
+              {/* Target Event Banner */}
+              <div className="bg-[#111827] text-white p-4 sm:p-5 rounded-2xl border border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-[#F97316] uppercase tracking-wider">
+                    EVENTO SELECIONADO PARA REPLANEJAMENTO
+                  </div>
+                  <h3 className="text-lg sm:text-xl font-extrabold font-['Outfit'] mt-0.5">{replanEvent.title}</h3>
+                  <p className="text-xs text-slate-300 font-['IBM_Plex_Mono']">
+                    Prova: {formatDateBr(replanEvent.targetDate)} • {replanEvent.daysRemaining} dias restantes • {replanEvent.subtitle}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setStep('form')}
+                  className="px-3 py-1.5 rounded-lg border border-slate-600 text-xs font-bold text-slate-200 hover:bg-slate-800 transition flex items-center gap-1.5 cursor-pointer"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  Voltar aos Eventos
+                </button>
+              </div>
+
+              {/* Historical Execution X-Ray */}
+              <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 space-y-3 shadow-xs">
+                <div className="flex items-center justify-between flex-wrap gap-2">
+                  <div className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                    RAIO-X DO HISTÓRICO REALIZADO (O QUE A IA VAI CONSIDERAR)
+                  </div>
+                  {replanSummary?.adaptationLabel && (
+                    <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold px-2.5 py-0.5 rounded-full bg-orange-50 text-[#C2410C] border border-orange-200">
+                      Estratégia Sugerida: {replanSummary.adaptationLabel}
+                    </span>
+                  )}
+                </div>
+
+                {loadingReplanSummary ? (
+                  <div className="p-4 text-center text-xs font-['IBM_Plex_Mono'] text-slate-500">
+                    Analisando treinos realizados, parciais e atrasados deste evento...
+                  </div>
+                ) : replanSummary ? (
+                  <div className="space-y-3">
+                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 font-['IBM_Plex_Mono']">
+                      <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-center">
+                        <div className="text-[10px] font-bold text-emerald-700 uppercase">Realizados</div>
+                        <div className="text-lg font-black text-emerald-800">{replanSummary.completedCount}</div>
+                      </div>
+                      <div className="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-center">
+                        <div className="text-[10px] font-bold text-amber-700 uppercase">Parciais</div>
+                        <div className="text-lg font-black text-amber-800">{replanSummary.partialCount}</div>
+                      </div>
+                      <div className="bg-rose-50 border border-rose-200 rounded-xl p-2.5 text-center">
+                        <div className="text-[10px] font-bold text-rose-700 uppercase">Perdidos / Vencidos</div>
+                        <div className="text-lg font-black text-rose-800">
+                          {(replanSummary.explicitMissedCount || 0) + (replanSummary.overduePlannedCount || 0)}
+                        </div>
+                      </div>
+                      <div className="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-center">
+                        <div className="text-[10px] font-bold text-slate-500 uppercase">Aderência</div>
+                        <div className="text-lg font-black text-[#111827]">{replanSummary.adherencePct}%</div>
+                      </div>
+                      <div className="bg-cyan-50 border border-cyan-200 rounded-xl p-2.5 text-center col-span-2 sm:col-span-1">
+                        <div className="text-[10px] font-bold text-cyan-800 uppercase">Futuros a Redefinir</div>
+                        <div className="text-lg font-black text-cyan-900">{replanSummary.futurePlannedCount}</div>
+                      </div>
+                    </div>
+
+                    {replanSummary.detectedSignals?.length > 0 && (
+                      <div className="bg-amber-50/70 border border-amber-200 rounded-xl p-3 text-xs text-amber-950 space-y-1">
+                        <div className="font-bold font-['IBM_Plex_Mono'] text-[10px] uppercase text-amber-800">
+                          Sinais detectados nos treinos anteriores:
+                        </div>
+                        <ul className="list-disc pl-5 space-y-0.5">
+                          {replanSummary.detectedSignals.map((sig, idx) => (
+                            <li key={idx}>{sig}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    <p className="text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-xl p-3 leading-relaxed">
+                      {replanSummary.adaptationDiagnosis}
+                    </p>
+                  </div>
+                ) : null}
+              </div>
+
+              {/* Replan Parameters */}
+              <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 space-y-4 shadow-xs">
+                <div className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+                  <RefreshCw className="w-3.5 h-3.5 text-[#F97316]" />
+                  CONFIGURAÇÃO DA REDEFINIÇÃO
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1">
+                      Redefinir treinos a partir de *
+                    </label>
+                    <input
+                      type="date"
+                      min={new Date().toISOString().split('T')[0]}
+                      max={replanEvent.targetDate}
+                      value={replanFromDate}
+                      onChange={(e) => {
+                        setReplanFromDate(e.target.value);
+                        loadReplanSummary(replanEvent.id, e.target.value);
+                      }}
+                      className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold text-[#111827] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]"
+                      required
+                    />
+                    <p className="text-[10px] text-slate-500 font-['IBM_Plex_Mono'] mt-1">
+                      Treinos já realizados, parciais ou anteriores a esta data serão 100% preservados.
+                    </p>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1">
+                      Frequência semanal daqui pra frente
+                    </label>
+                    <div className="grid grid-cols-7 gap-1.5">
+                      {[1, 2, 3, 4, 5, 6, 7].map((d) => (
+                        <button
+                          type="button"
+                          key={d}
+                          onClick={() => setReplanFrequency(d)}
+                          className={`py-2 rounded-lg text-xs font-['IBM_Plex_Mono'] font-bold border transition cursor-pointer ${
+                            replanFrequency === d
+                              ? 'bg-[#111827] text-[#F97316] border-slate-800 ring-2 ring-[#F97316]'
+                              : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                          }`}
+                        >
+                          {d}x
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+                    Motivo / Como você está se sentindo? (para a IA adaptar carga e ritmo)
+                  </label>
+                  <div className="flex flex-wrap gap-1.5 mb-2">
+                    {[
+                      'Fiquei doente / gripado nos últimos dias',
+                      'Viajei e perdi treinos da semana',
+                      'Senti fadiga muscular / não rendi bem',
+                      'Leve desconforto / dor articular',
+                      'Estou ótimo e descansado — manter progressão'
+                    ].map((quick) => (
+                      <button
+                        type="button"
+                        key={quick}
+                        onClick={() => setReplanNotes(quick)}
+                        className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer ${
+                          replanNotes === quick
+                            ? 'bg-[#F97316] text-white border-[#EA580C]'
+                            : 'bg-slate-50 hover:bg-orange-50 text-slate-700 border-slate-200'
+                        }`}
+                      >
+                        {quick}
+                      </button>
+                    ))}
+                  </div>
+                  <textarea
+                    rows={2}
+                    value={replanNotes}
+                    onChange={(e) => setReplanNotes(e.target.value)}
+                    placeholder="Ex: Fiquei 1 semana sem correr por gripe e quero retomar com segurança..."
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]"
+                  />
+                </div>
+
+                <label className="flex items-center gap-2 text-xs text-slate-700 font-medium cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={markOverdueAsMissed}
+                    onChange={(e) => setMarkOverdueAsMissed(e.target.checked)}
+                    className="rounded border-slate-300 text-[#F97316] focus:ring-[#F97316]"
+                  />
+                  <span>Marcar treinos anteriores não realizados (em aberto antes da data de corte) como &quot;Não Realizados&quot;</span>
+                </label>
+              </div>
+
+              <div className="pt-1 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={() => setStep('form')}
+                  className="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-bold text-xs transition cursor-pointer"
+                >
+                  Voltar
+                </button>
+
+                <button
+                  type="submit"
+                  disabled={generating}
+                  className="w-full sm:w-auto justify-center bg-[#F97316] hover:bg-[#EA580C] text-white font-extrabold font-['Outfit'] py-3 px-6 rounded-xl transition flex items-center gap-2 shadow-md hover:shadow-lg disabled:opacity-50 cursor-pointer"
+                >
+                  {generating ? (
+                    <>
+                      <span className="animate-spin">⟳</span>
+                      <span>Recalculando com base no histórico...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="w-4 h-4" />
+                      <span>Analisar Histórico &amp; Recalcular Próximos Treinos</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
           ) : (
             /* STEP 2: RESUMO DO QUE FOI PLANEJADO -> SALVAR OU CANCELAR */
             <div className="space-y-5">
@@ -763,7 +1088,7 @@ export default function EventPlannerModal({ isOpen, onClose, onPlanSaved, athlet
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
                   <div>
                     <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-[#EA580C] uppercase tracking-wider">
-                      RESUMO DO TREINADOR INTELIGENTE • {previewPlan?.aiProviderUsed}
+                      {previewPlan?.isReplan ? 'REPLANEJAMENTO ADAPTATIVO' : 'RESUMO DO TREINADOR INTELIGENTE'} • {previewPlan?.aiProviderUsed}
                     </span>
                     <h3 className="text-xl font-extrabold font-['Outfit'] text-[#111827] mt-0.5">
                       {previewPlan?.eventName} • {formatDateBr(previewPlan?.targetDate)}
@@ -773,6 +1098,29 @@ export default function EventPlannerModal({ isOpen, onClose, onPlanSaved, athlet
                     {previewPlan?.currentPhase}
                   </span>
                 </div>
+
+                {previewPlan?.isReplan && (
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200 font-['IBM_Plex_Mono'] text-xs">
+                    <div>
+                      <div className="text-[10px] text-slate-500 uppercase">Estratégia Aplicada</div>
+                      <div className="font-bold text-[#EA580C]">{previewPlan.adaptationLabel}</div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] text-slate-500 uppercase">Histórico Preservado</div>
+                      <div className="font-bold text-emerald-700">
+                        {(previewPlan.completedCount || 0) + (previewPlan.partialCount || 0)} feitos/parciais
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] text-slate-500 uppercase">Aderência Lida</div>
+                      <div className="font-bold text-[#111827]">{previewPlan.adherencePct}%</div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] text-slate-500 uppercase">Carga Inicial</div>
+                      <div className="font-bold text-cyan-800">{previewPlan.initialVolumePct}% da curva</div>
+                    </div>
+                  </div>
+                )}
 
                 <p className="text-sm text-slate-700 font-['Inter'] leading-relaxed bg-orange-50/60 border border-orange-200/80 p-3.5 rounded-xl">
                   {previewPlan?.planSummary}
@@ -922,7 +1270,7 @@ export default function EventPlannerModal({ isOpen, onClose, onPlanSaved, athlet
                   className="w-full sm:w-auto justify-center px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer"
                 >
                   <ArrowLeft className="w-4 h-4" />
-                  Voltar / Editar Evento
+                  {previewPlan?.isReplan ? 'Voltar / Ajustar Replanejamento' : 'Voltar / Editar Evento'}
                 </button>
 
                 <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 w-full sm:w-auto">
@@ -944,12 +1292,16 @@ export default function EventPlannerModal({ isOpen, onClose, onPlanSaved, athlet
                     {saving ? (
                       <>
                         <span className="animate-spin">⟳</span>
-                        <span>Salvando na planilha...</span>
+                        <span>{previewPlan?.isReplan ? 'Atualizando próximos treinos...' : 'Salvando na planilha...'}</span>
                       </>
                     ) : (
                       <>
                         <Check className="w-4 h-4 stroke-[3]" />
-                        <span>SALVAR NA PLANILHA ({previewPlan?.totalWorkouts} treinos)</span>
+                        <span>
+                          {previewPlan?.isReplan
+                            ? `ATUALIZAR PRÓXIMOS TREINOS (${previewPlan?.totalWorkouts} sessões)`
+                            : `SALVAR NA PLANILHA (${previewPlan?.totalWorkouts} treinos)`}
+                        </span>
                       </>
                     )}
                   </button>

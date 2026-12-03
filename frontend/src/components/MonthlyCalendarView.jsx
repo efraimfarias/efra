@@ -7,7 +7,8 @@ import {
   TrendingUp,
   Target,
   Sparkles,
-  Activity
+  Activity,
+  RefreshCw
 } from './GoogleIcon';
 import { api } from '../services/api';
 import { getModalitySchema, matchesModalityFilter } from '../schemas/modalitySchema';
@@ -53,7 +54,7 @@ const getWorkoutColor = (wk) => {
 
 const matchesFilter = (wk, filter) => matchesModalityFilter(wk.modality, filter);
 
-export default function MonthlyCalendarView({ athleteId = 1, refreshTrigger = 0, onViewWeekly, onSelectWorkout, onOpenEventPlanner }) {
+export default function MonthlyCalendarView({ athleteId = 1, refreshTrigger = 0, onViewWeekly, onSelectWorkout, onOpenEventPlanner, onOpenEventReplan }) {
   const today = useMemo(() => new Date(), []);
   const todayStr = useMemo(() => formatIsoDate(today), [today]);
 
@@ -572,11 +573,22 @@ export default function MonthlyCalendarView({ athleteId = 1, refreshTrigger = 0,
               <span>FASE ATUAL: <strong className="text-white">{primaryGoal.currentPhase}</strong></span>
             </div>
 
+            {primaryGoal?.id && onOpenEventReplan && (
+              <button
+                type="button"
+                onClick={() => onOpenEventReplan(primaryGoal)}
+                className="w-full mt-3 bg-[#1F2937] hover:bg-slate-800 border border-[#F97316]/60 text-[#FB923C] font-bold font-['Outfit'] text-xs py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                Redefinir Próximos Treinos
+              </button>
+            )}
+
             {onOpenEventPlanner && (
               <button
                 type="button"
                 onClick={onOpenEventPlanner}
-                className="w-full mt-3 bg-[#F97316] hover:bg-[#EA580C] text-white font-bold font-['Outfit'] text-xs py-2.5 px-4 rounded-xl transition cursor-pointer"
+                className="w-full mt-2 bg-[#F97316] hover:bg-[#EA580C] text-white font-bold font-['Outfit'] text-xs py-2.5 px-4 rounded-xl transition cursor-pointer"
               >
                 + Cadastrar Evento com IA
               </button>

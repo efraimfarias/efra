@@ -3,8 +3,9 @@
 export const MODALITY_CATEGORIES = [
   {
     id: 'RUN_WALK',
-    label: 'Corrida / Caminhada',
+    label: 'Corrida & Caminhada',
     shortLabel: 'CORRIDA',
+    icon: 'directions_run',
     color: 'CORAL',
     accentBg: 'bg-rose-50',
     accentBorder: 'border-rose-200',
@@ -17,6 +18,7 @@ export const MODALITY_CATEGORIES = [
     id: 'CYCLING',
     label: 'Ciclismo',
     shortLabel: 'CICLISMO',
+    icon: 'directions_bike',
     color: 'LIME',
     accentBg: 'bg-emerald-50',
     accentBorder: 'border-emerald-300',
@@ -27,8 +29,9 @@ export const MODALITY_CATEGORIES = [
   },
   {
     id: 'GYM_STRENGTH',
-    label: 'Academia / Condicionamento',
+    label: 'Academia & Força',
     shortLabel: 'FORÇA',
+    icon: 'fitness_center',
     color: 'AMBER',
     accentBg: 'bg-amber-50',
     accentBorder: 'border-amber-200',
@@ -39,8 +42,9 @@ export const MODALITY_CATEGORIES = [
   },
   {
     id: 'AQUATICS_MULTISPORT',
-    label: 'Aquáticos / Multiesporte',
+    label: 'Natação & Triathlon',
     shortLabel: 'AQUÁTICOS & MULTI',
+    icon: 'pool',
     color: 'CYAN',
     accentBg: 'bg-cyan-50',
     accentBorder: 'border-cyan-200',
@@ -53,32 +57,32 @@ export const MODALITY_CATEGORIES = [
 
 export const MODALITY_CATALOG = [
   // 1. Corrida/Caminhada
-  { code: 'Run', label: 'Corrida de Rua', category: 'RUN_WALK', schemaGroup: 'RUN_WALK', icon: 'directions_run', showElevationByDefault: false },
-  { code: 'TreadmillRun', label: 'Esteira', category: 'RUN_WALK', schemaGroup: 'RUN_WALK', icon: 'sprint', showElevationByDefault: false, hideMap: true },
-  { code: 'TrailRun', label: 'Trail Run', category: 'RUN_WALK', schemaGroup: 'RUN_WALK', icon: 'landscape', showElevationByDefault: true },
-  { code: 'Walk', label: 'Caminhada', category: 'RUN_WALK', schemaGroup: 'RUN_WALK', icon: 'directions_walk', showElevationByDefault: false },
-  { code: 'Hike', label: 'Trilha / Hike', category: 'RUN_WALK', schemaGroup: 'RUN_WALK', icon: 'hiking', showElevationByDefault: true },
+  { code: 'Run', label: 'Corrida de Rua', subtitle: 'Asfalto ou pista', category: 'RUN_WALK', schemaGroup: 'RUN_WALK', icon: 'directions_run', showElevationByDefault: false },
+  { code: 'TreadmillRun', label: 'Corrida na Esteira', subtitle: 'Indoor / Academia', category: 'RUN_WALK', schemaGroup: 'RUN_WALK', icon: 'sprint', showElevationByDefault: false, hideMap: true },
+  { code: 'TrailRun', label: 'Trail Run', subtitle: 'Trilha & montanha', category: 'RUN_WALK', schemaGroup: 'RUN_WALK', icon: 'landscape', showElevationByDefault: true },
+  { code: 'Walk', label: 'Caminhada', subtitle: 'Baixo impacto', category: 'RUN_WALK', schemaGroup: 'RUN_WALK', icon: 'directions_walk', showElevationByDefault: false },
+  { code: 'Hike', label: 'Trilha / Hike', subtitle: 'Subida & trekking', category: 'RUN_WALK', schemaGroup: 'RUN_WALK', icon: 'hiking', showElevationByDefault: true },
 
   // 2. Ciclismo
-  { code: 'Ride', label: 'Ciclismo Estrada', category: 'CYCLING', schemaGroup: 'CYCLING', icon: 'directions_bike', showElevationByDefault: true },
-  { code: 'VirtualRide', label: 'Ciclismo Virtual / Rolo', category: 'CYCLING', schemaGroup: 'CYCLING', icon: 'computer', showElevationByDefault: false, hideMap: true },
-  { code: 'MountainBikeRide', label: 'Mountain Bike', category: 'CYCLING', schemaGroup: 'CYCLING', icon: 'pedal_bike', showElevationByDefault: true },
-  { code: 'GravelRide', label: 'Gravel', category: 'CYCLING', schemaGroup: 'CYCLING', icon: 'two_wheeler', showElevationByDefault: true },
-  { code: 'EBikeRide', label: 'E-Bike', category: 'CYCLING', schemaGroup: 'CYCLING', icon: 'electric_bike', showElevationByDefault: true },
+  { code: 'Ride', label: 'Ciclismo Estrada', subtitle: 'Asfalto & rodagem', category: 'CYCLING', schemaGroup: 'CYCLING', icon: 'directions_bike', showElevationByDefault: true },
+  { code: 'VirtualRide', label: 'Rolo / Virtual', subtitle: 'Indoor / Potência', category: 'CYCLING', schemaGroup: 'CYCLING', icon: 'computer', showElevationByDefault: false, hideMap: true },
+  { code: 'MountainBikeRide', label: 'Mountain Bike', subtitle: 'Terra & trilhas', category: 'CYCLING', schemaGroup: 'CYCLING', icon: 'pedal_bike', showElevationByDefault: true },
+  { code: 'GravelRide', label: 'Gravel', subtitle: 'Estradão misto', category: 'CYCLING', schemaGroup: 'CYCLING', icon: 'two_wheeler', showElevationByDefault: true },
+  { code: 'EBikeRide', label: 'E-Bike', subtitle: 'Pedal assistido', category: 'CYCLING', schemaGroup: 'CYCLING', icon: 'electric_bike', showElevationByDefault: true },
 
   // 3. Academia/Condicionamento
-  { code: 'WeightTraining', label: 'Musculação / Força', category: 'GYM_STRENGTH', schemaGroup: 'GYM_STRENGTH', icon: 'fitness_center' },
-  { code: 'Cardio', label: 'Cardio', category: 'GYM_STRENGTH', schemaGroup: 'GYM_STRENGTH', icon: 'cardio_load' },
-  { code: 'HIIT', label: 'HIIT', category: 'GYM_STRENGTH', schemaGroup: 'GYM_STRENGTH', icon: 'bolt' },
-  { code: 'Yoga', label: 'Yoga', category: 'GYM_STRENGTH', schemaGroup: 'GYM_STRENGTH', icon: 'self_improvement' },
-  { code: 'Pilates', label: 'Pilates', category: 'GYM_STRENGTH', schemaGroup: 'GYM_STRENGTH', icon: 'accessibility_new' },
-  { code: 'Crossfit', label: 'Crossfit', category: 'GYM_STRENGTH', schemaGroup: 'GYM_STRENGTH', icon: 'local_fire_department' },
+  { code: 'WeightTraining', label: 'Musculação', subtitle: 'Força & prevenção', category: 'GYM_STRENGTH', schemaGroup: 'GYM_STRENGTH', icon: 'fitness_center' },
+  { code: 'Cardio', label: 'Cardio', subtitle: 'Aeróbio contínuo', category: 'GYM_STRENGTH', schemaGroup: 'GYM_STRENGTH', icon: 'cardio_load' },
+  { code: 'HIIT', label: 'HIIT', subtitle: 'Alta intensidade', category: 'GYM_STRENGTH', schemaGroup: 'GYM_STRENGTH', icon: 'bolt' },
+  { code: 'Yoga', label: 'Yoga', subtitle: 'Mobilidade & foco', category: 'GYM_STRENGTH', schemaGroup: 'GYM_STRENGTH', icon: 'self_improvement' },
+  { code: 'Pilates', label: 'Pilates', subtitle: 'Core & postura', category: 'GYM_STRENGTH', schemaGroup: 'GYM_STRENGTH', icon: 'accessibility_new' },
+  { code: 'Crossfit', label: 'Crossfit', subtitle: 'Funcional / WOD', category: 'GYM_STRENGTH', schemaGroup: 'GYM_STRENGTH', icon: 'local_fire_department' },
 
   // 4. Aquáticos/Multiesporte
-  { code: 'PoolSwim', label: 'Natação Piscina', category: 'AQUATICS_MULTISPORT', schemaGroup: 'SWIMMING', icon: 'pool', showPoolLength: true },
-  { code: 'OpenWaterSwim', label: 'Águas Abertas', category: 'AQUATICS_MULTISPORT', schemaGroup: 'SWIMMING', icon: 'waves', showPoolLength: false },
-  { code: 'Triathlon', label: 'Triathlon', category: 'AQUATICS_MULTISPORT', schemaGroup: 'MULTISPORT', icon: 'emoji_events' },
-  { code: 'Multisport', label: 'Multiesporte', category: 'AQUATICS_MULTISPORT', schemaGroup: 'MULTISPORT', icon: 'sync_alt' }
+  { code: 'PoolSwim', label: 'Natação Piscina', subtitle: 'Séries em raia', category: 'AQUATICS_MULTISPORT', schemaGroup: 'SWIMMING', icon: 'pool', showPoolLength: true },
+  { code: 'OpenWaterSwim', label: 'Águas Abertas', subtitle: 'Mar, lago ou represa', category: 'AQUATICS_MULTISPORT', schemaGroup: 'SWIMMING', icon: 'waves', showPoolLength: false },
+  { code: 'Triathlon', label: 'Triathlon', subtitle: 'Nado + Bike + Run', category: 'AQUATICS_MULTISPORT', schemaGroup: 'MULTISPORT', icon: 'emoji_events' },
+  { code: 'Multisport', label: 'Multiesporte', subtitle: 'Duathlon / Brick', category: 'AQUATICS_MULTISPORT', schemaGroup: 'MULTISPORT', icon: 'sync_alt' }
 ];
 
 // Backward-compatible aliases for seeded / existing database rows

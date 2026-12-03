@@ -43,4 +43,37 @@ public class EventPlannerController {
         plannerService.deleteEvent(id, deletePlannedWorkouts);
         return ResponseEntity.noContent().build();
     }
+
+    @GetMapping("/{id}/replan-summary")
+    public ResponseEntity<?> getReplanSummary(
+            @PathVariable Long id,
+            @RequestParam(required = false) String fromDate) {
+        try {
+            return ResponseEntity.ok(plannerService.getReplanSummary(id, fromDate));
+        } catch (IllegalArgumentException ex) {
+            return ResponseEntity.badRequest().body(Map.of("message", ex.getMessage()));
+        }
+    }
+
+    @PostMapping("/{id}/replan-preview")
+    public ResponseEntity<?> generateReplanPreview(
+            @PathVariable Long id,
+            @RequestBody Map<String, Object> request) {
+        try {
+            return ResponseEntity.ok(plannerService.generateEventReplanPreview(id, request));
+        } catch (IllegalArgumentException ex) {
+            return ResponseEntity.badRequest().body(Map.of("message", ex.getMessage()));
+        }
+    }
+
+    @PostMapping("/{id}/replan-confirm")
+    public ResponseEntity<?> confirmReplan(
+            @PathVariable Long id,
+            @RequestBody Map<String, Object> request) {
+        try {
+            return ResponseEntity.ok(plannerService.confirmEventReplan(id, request));
+        } catch (IllegalArgumentException ex) {
+            return ResponseEntity.badRequest().body(Map.of("message", ex.getMessage()));
+        }
+    }
 }

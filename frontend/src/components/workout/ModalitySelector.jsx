@@ -59,10 +59,16 @@ export default function ModalitySelector({ value, onChange }) {
     [modalitiesList, activeCategory]
   );
 
+  const gridColsClass = useMemo(() => {
+    if (categoryModalities.length <= 4) return 'grid-cols-2 sm:grid-cols-4';
+    if (categoryModalities.length >= 6) return 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-6';
+    return 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5';
+  }, [categoryModalities.length]);
+
   return (
     <div className="space-y-3">
-      {/* Category Selector Tabs */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
+      {/* Category Filter Tabs (Segmented Bar — never truncates labels) */}
+      <div className="flex flex-wrap gap-1.5 bg-slate-100/90 p-1.5 rounded-xl border border-slate-200/80">
         {MODALITY_CATEGORIES.map((cat) => {
           const isCatActive = activeCategory === cat.id;
           const hasSelectedChild = selectedEntry.category === cat.id;
@@ -71,15 +77,22 @@ export default function ModalitySelector({ value, onChange }) {
               type="button"
               key={cat.id}
               onClick={() => setActiveCategory(cat.id)}
-              className={`px-3 py-2 rounded-xl border text-left transition flex items-center justify-between cursor-pointer ${
+              className={`flex-1 min-w-fit px-3 py-2 rounded-lg text-left transition flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap ${
                 isCatActive
-                  ? 'bg-[#111827] text-white border-slate-800 shadow-xs'
-                  : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
+                  ? 'bg-[#111827] text-white shadow-xs'
+                  : 'bg-transparent hover:bg-white/80 text-slate-600 hover:text-slate-900'
               }`}
             >
-              <span className="font-['Outfit'] font-bold text-xs truncate">{cat.label}</span>
-              {hasSelectedChild && (
-                <span className="w-2 h-2 rounded-full bg-[#F97316] shrink-0 ml-1.5" title="Modalidade selecionada neste grupo" />
+              <GoogleIcon
+                name={cat.icon}
+                className={`w-4 h-4 shrink-0 ${isCatActive ? 'text-[#F97316]' : 'text-slate-500'}`}
+              />
+              <span className="font-['Outfit'] font-bold text-xs">{cat.label}</span>
+              {hasSelectedChild && !isCatActive && (
+                <span
+                  className="w-2 h-2 rounded-full bg-[#F97316] shrink-0"
+                  title="Modalidade atual pertence a esta categoria"
+                />
               )}
             </button>
           );
@@ -87,7 +100,7 @@ export default function ModalitySelector({ value, onChange }) {
       </div>
 
       {/* Modalities in Active Category */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-2">
+      <div className={`grid ${gridColsClass} gap-2`}>
         {categoryModalities.map((m) => {
           const isSelected = value?.toLowerCase() === m.code.toLowerCase();
           return (
@@ -95,17 +108,27 @@ export default function ModalitySelector({ value, onChange }) {
               type="button"
               key={m.code}
               onClick={() => onChange(m.code)}
-              className={`p-2.5 rounded-xl border text-center transition flex flex-col items-center justify-center gap-1 cursor-pointer ${
+              className={`relative p-3 rounded-xl border text-center transition flex flex-col items-center justify-center gap-1 cursor-pointer ${
                 isSelected
-                  ? 'bg-[#111827] text-white border-slate-800 ring-2 ring-[#F97316] shadow-sm'
-                  : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
+                  ? 'bg-[#111827] text-white border-[#F97316] ring-2 ring-[#F97316]/30 shadow-sm'
+                  : 'bg-slate-50/80 hover:bg-white text-slate-800 border-slate-200 hover:border-slate-300 hover:shadow-xs'
               }`}
             >
-              <GoogleIcon name={m.icon} className="w-5 h-5" />
-              <span className="font-['Outfit'] font-bold text-[11px] leading-tight">{m.label}</span>
-              <span className={`text-[9px] font-['IBM_Plex_Mono'] ${isSelected ? 'text-[#F97316] font-bold' : 'text-slate-400'}`}>
-                {m.code}
-              </span>
+              {isSelected && (
+                <span className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-[#F97316] text-white flex items-center justify-center">
+                  <GoogleIcon name="check" className="w-2.5 h-2.5" />
+                </span>
+              )}
+              <GoogleIcon
+                name={m.icon}
+                className={`w-5 h-5 ${isSelected ? 'text-[#F97316]' : 'text-slate-600'}`}
+              />
+              <span className="font-['Outfit'] font-bold text-xs leading-tight mt-0.5">{m.label}</span>
+              {m.subtitle && (
+                <span className={`text-[10px] leading-tight ${isSelected ? 'text-slate-300' : 'text-slate-400'}`}>
+                  {m.subtitle}
+                </span>
+              )}
             </button>
           );
         })}

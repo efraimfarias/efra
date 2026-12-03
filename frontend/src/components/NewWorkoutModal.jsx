@@ -680,9 +680,14 @@ export default function NewWorkoutModal({ isOpen, onClose, onWorkoutCreated, ath
               <div className="lg:col-span-8 space-y-4">
                 {/* 1. Modalidade & Modelos Rápidos */}
                 <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-3.5 shadow-xs">
-                  <div className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
-                    <Activity className="w-3.5 h-3.5 text-[#F97316]" />
-                    1. MODALIDADE & MODELOS PRONTOS ({schema.categoryMeta.label})
+                  <div className="flex items-center justify-between flex-wrap gap-2">
+                    <div className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+                      <Activity className="w-3.5 h-3.5 text-[#F97316]" />
+                      1. ESCOLHA A MODALIDADE
+                    </div>
+                    <span className="text-[11px] font-['Outfit'] font-bold text-slate-700 bg-orange-50 border border-orange-200/80 px-2.5 py-0.5 rounded-full">
+                      Selecionada: <span className="text-[#EA580C]">{schema.modality.label}</span>
+                    </span>
                   </div>
 
                   <ModalitySelector value={modality} onChange={handleModalityChange} />

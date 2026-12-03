@@ -30,6 +30,7 @@ export default function App() {
   const [athleteData, setAthleteData] = useState(null);
   const [calendarRefreshKey, setCalendarRefreshKey] = useState(0);
   const [isEventModalOpen, setIsEventModalOpen] = useState(false);
+  const [replanTargetEvent, setReplanTargetEvent] = useState(null);
 
   const loadInitialData = async () => {
     try {
@@ -123,7 +124,14 @@ export default function App() {
             athleteId={athleteData?.athlete?.id || 1}
             onViewWeekly={() => setActiveTab('weekly')}
             onSelectWorkout={(w) => setSelectedWorkout(w)}
-            onOpenEventPlanner={() => setIsEventModalOpen(true)}
+            onOpenEventPlanner={() => {
+              setReplanTargetEvent(null);
+              setIsEventModalOpen(true);
+            }}
+            onOpenEventReplan={(goal) => {
+              setReplanTargetEvent(goal);
+              setIsEventModalOpen(true);
+            }}
           />
         )}
 
@@ -160,7 +168,11 @@ export default function App() {
       {/* Sports Event + AI Coach Planner Modal */}
       <EventPlannerModal
         isOpen={isEventModalOpen}
-        onClose={() => setIsEventModalOpen(false)}
+        initialReplanEvent={replanTargetEvent}
+        onClose={() => {
+          setIsEventModalOpen(false);
+          setReplanTargetEvent(null);
+        }}
         athleteId={athleteData?.athlete?.id || 1}
         onPlanSaved={() => {
           setCalendarRefreshKey(prev => prev + 1);
