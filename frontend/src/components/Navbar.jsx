@@ -30,10 +30,10 @@ export default function Navbar({ activeTab, setActiveTab, onLogout, user, onOpen
               E
             </div>
             <div>
-              <div className="font-['Outfit'] font-black tracking-wider text-white text-base sm:text-lg leading-none flex items-center gap-1.5">
-                EFRA
-                <span className="text-[9px] sm:text-[10px] bg-[#F97316] text-white font-bold px-1.5 py-0.5 rounded tracking-normal">
-                  PRO
+              <div className="font-['Outfit'] font-extrabold tracking-tight text-white text-lg sm:text-xl leading-none flex items-baseline">
+                efr
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#F97316] to-[#FDBA74] font-black">
+                  AI
                 </span>
               </div>
               <div className="text-[9px] sm:text-[10px] font-['IBM_Plex_Mono'] tracking-[0.18em] sm:tracking-[0.2em] text-slate-400 font-semibold">

@@ -281,3 +281,12 @@ h1, h2, h3, h4, h5, h6 {
 .event-loading-shimmer {
   animation: eventLoadingShimmer 2.2s infinite ease-in-out;
 }
+
+@keyframes gentlePulseSoft {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50% { opacity: 0.85; transform: scale(1.04); }
+}
+
+.animate-soft-aura {
+  animation: gentlePulseSoft 8s ease-in-out infinite;
+}
