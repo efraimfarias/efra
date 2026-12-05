@@ -1,6 +1,7 @@
 package com.efra.training.controller;
 
 import com.efra.training.service.CalendarService;
+import com.efra.training.service.CurrentAthleteService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -12,20 +13,23 @@ import java.util.Map;
 public class CalendarController {
 
     private final CalendarService calendarService;
+    private final CurrentAthleteService currentAthleteService;
 
     @GetMapping("/weekly")
     public ResponseEntity<Map<String, Object>> getWeeklyCalendar(
-            @RequestParam(defaultValue = "1") Long athleteId,
+            @RequestParam(required = false) Long athleteId,
             @RequestParam(defaultValue = "36") Integer week,
             @RequestParam(defaultValue = "2018") Integer year) {
-        return ResponseEntity.ok(calendarService.getWeeklyCalendar(athleteId, week, year));
+        Long verifiedId = currentAthleteService.resolveAndVerifyAthleteId(athleteId);
+        return ResponseEntity.ok(calendarService.getWeeklyCalendar(verifiedId, week, year));
     }
 
     @GetMapping("/monthly")
     public ResponseEntity<Map<String, Object>> getMonthlyCalendar(
-            @RequestParam(defaultValue = "1") Long athleteId,
+            @RequestParam(required = false) Long athleteId,
             @RequestParam(defaultValue = "9") Integer month,
             @RequestParam(defaultValue = "2018") Integer year) {
-        return ResponseEntity.ok(calendarService.getMonthlyCalendar(athleteId, month, year));
+        Long verifiedId = currentAthleteService.resolveAndVerifyAthleteId(athleteId);
+        return ResponseEntity.ok(calendarService.getMonthlyCalendar(verifiedId, month, year));
     }
 }

@@ -1,6 +1,7 @@
 package com.efra.training.controller;
 
 import com.efra.training.model.WorkoutSession;
+import com.efra.training.service.CurrentAthleteService;
 import com.efra.training.service.WorkoutService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -19,18 +20,25 @@ import java.util.*;
 public class WorkoutController {
 
     private final WorkoutService workoutService;
+    private final CurrentAthleteService currentAthleteService;
+
+    private void verifyWorkoutOwnership(Long workoutId) {
+        WorkoutSession existing = workoutService.getWorkoutById(workoutId);
+        currentAthleteService.verifyOwnership(existing.getAthlete() != null ? existing.getAthlete().getId() : null);
+    }
 
    //  Resolvido conflito de caminhos: Isolado com sub-rota específica
     @GetMapping("/calendar/weekly")
     public ResponseEntity<List<Map<String, Object>>> getWeeklyCalendar(
-            @RequestParam(defaultValue = "1") Long athleteId,
+            @RequestParam(required = false) Long athleteId,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate) {
 
+        Long verifiedAthleteId = currentAthleteService.resolveAndVerifyAthleteId(athleteId);
         LocalDate monday = (startDate != null) ? startDate : LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
         LocalDate sunday = monday.plusDays(6);
 
         // 💡 Ajustado para chamar o método exato do seu service pronto
-        List<WorkoutSession> dbSessions = workoutService.getWorkoutsByDateRange(athleteId, monday, sunday);
+        List<WorkoutSession> dbSessions = workoutService.getWorkoutsByDateRange(verifiedAthleteId, monday, sunday);
 
         Map<LocalDate, List<WorkoutSession>> groupedByDate = new HashMap<>();
         for (WorkoutSession session : dbSessions) {
@@ -92,8 +100,10 @@ public class WorkoutController {
                 wMap.put("plannedDistanceKm", session.getPlannedDistanceKm());
                 wMap.put("plannedDurationMinutes", session.getPlannedDurationMinutes());
                 wMap.put("plannedPace", session.getPlannedPace());
+                wMap.put("plannedHeartRateZone", session.getPlannedHeartRateZone());
                 wMap.put("plannedHeartRateBpm", session.getPlannedHeartRateBpm());
                 wMap.put("plannedTss", session.getPlannedTss());
+                wMap.put("plannedBorgScale", session.getPlannedBorgScale());
 
                 wMap.put("actualDistanceKm", session.getActualDistanceKm());
                 wMap.put("actualDurationMinutes", session.getActualDurationMinutes());
@@ -122,6 +132,7 @@ public class WorkoutController {
                 wMap.put("strengthBlocksJson", session.getStrengthBlocksJson());
                 wMap.put("multisportSegmentsJson", session.getMultisportSegmentsJson());
                 wMap.put("brokenRecordsJson", session.getBrokenRecordsJson());
+                wMap.put("targetGoalId", session.getTargetGoalId());
 
                 frontendWorkouts.add(wMap);
             }
@@ -135,26 +146,30 @@ public class WorkoutController {
 
     // 📋 Mantém as rotas originais da sua aplicação intactas
     @GetMapping
-    public ResponseEntity<List<WorkoutSession>> getWorkouts(@RequestParam(defaultValue = "1") Long athleteId) {
-        return ResponseEntity.ok(workoutService.getWorkouts(athleteId));
+    public ResponseEntity<List<WorkoutSession>> getWorkouts(@RequestParam(required = false) Long athleteId) {
+        Long verifiedAthleteId = currentAthleteService.resolveAndVerifyAthleteId(athleteId);
+        return ResponseEntity.ok(workoutService.getWorkouts(verifiedAthleteId));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<WorkoutSession> getWorkoutById(@PathVariable Long id) {
+        verifyWorkoutOwnership(id);
         return ResponseEntity.ok(workoutService.getWorkoutById(id));
     }
 
     @PostMapping
     public ResponseEntity<WorkoutSession> createWorkout(
-            @RequestParam(defaultValue = "1") Long athleteId,
+            @RequestParam(required = false) Long athleteId,
             @RequestBody WorkoutSession session) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(workoutService.createWorkout(athleteId, session));
+        Long verifiedAthleteId = currentAthleteService.resolveAndVerifyAthleteId(athleteId);
+        return ResponseEntity.status(HttpStatus.CREATED).body(workoutService.createWorkout(verifiedAthleteId, session));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<WorkoutSession> updateWorkout(
             @PathVariable Long id,
             @RequestBody WorkoutSession session) {
+        verifyWorkoutOwnership(id);
         return ResponseEntity.ok(workoutService.updateWorkout(id, session));
     }
 
@@ -162,6 +177,7 @@ public class WorkoutController {
     public ResponseEntity<WorkoutSession> moveWorkout(
             @PathVariable Long id,
             @RequestBody Map<String, String> body) {
+        verifyWorkoutOwnership(id);
         String dateStr = body != null ? body.get("date") : null;
         if (dateStr == null || dateStr.isBlank()) {
             return ResponseEntity.badRequest().build();
@@ -172,11 +188,13 @@ public class WorkoutController {
 
     @PostMapping("/{id}/complete-as-planned")
     public ResponseEntity<WorkoutSession> completeAsPlanned(@PathVariable Long id) {
+        verifyWorkoutOwnership(id);
         return ResponseEntity.ok(workoutService.completeAsPlanned(id));
     }
 
     @PostMapping("/{id}/mark-missed")
     public ResponseEntity<WorkoutSession> markAsMissed(@PathVariable Long id) {
+        verifyWorkoutOwnership(id);
         return ResponseEntity.ok(workoutService.markAsMissed(id));
     }
 
@@ -184,6 +202,7 @@ public class WorkoutController {
     public ResponseEntity<?> updateFeedback(
             @PathVariable Long id,
             @RequestBody Map<String, Integer> body) {
+        verifyWorkoutOwnership(id);
         Integer rating = body != null ? body.get("feedbackRating") : null;
         if (rating == null || rating < 1 || rating > 5) {
             return ResponseEntity.badRequest().body(Map.of("message", "feedbackRating deve estar entre 1 e 5"));
@@ -193,12 +212,14 @@ public class WorkoutController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteWorkout(@PathVariable Long id) {
+        verifyWorkoutOwnership(id);
         workoutService.deleteWorkout(id);
         return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/{id}/auto-adjust")
     public ResponseEntity<WorkoutSession> applyAutoAdjust(@PathVariable Long id) {
+        verifyWorkoutOwnership(id);
         return ResponseEntity.ok(workoutService.applySmartAdjustment(id));
     }
 }

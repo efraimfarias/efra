@@ -19,24 +19,24 @@ export default function Navbar({ activeTab, setActiveTab, onLogout, user, onOpen
     <>
     <header className="sticky top-0 z-50 bg-[#111827] border-b border-[#1F2937] text-white select-none">
       {/* Top Header */}
-      <div className="max-w-[1720px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div className="max-w-[1720px] mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
         {/* Brand / Logo */}
         <div className="flex items-center gap-6">
           <div 
             onClick={() => setActiveTab('weekly')}
-            className="flex items-center gap-3 cursor-pointer group"
+            className="flex items-center gap-2.5 sm:gap-3 cursor-pointer group"
           >
-            <div className="w-10 h-10 rounded-lg bg-[#1F2937] border border-[#334155] flex items-center justify-center font-bold font-['Outfit'] text-[#F97316] text-xl shadow-inner group-hover:border-[#F97316] transition-colors">
+            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-[#1F2937] border border-[#334155] flex items-center justify-center font-bold font-['Outfit'] text-[#F97316] text-base sm:text-xl shadow-inner group-hover:border-[#F97316] transition-colors">
               E
             </div>
             <div>
-              <div className="font-['Outfit'] font-black tracking-wider text-white text-lg leading-none flex items-center gap-1.5">
+              <div className="font-['Outfit'] font-black tracking-wider text-white text-base sm:text-lg leading-none flex items-center gap-1.5">
                 EFRA
-                <span className="text-[10px] bg-[#F97316] text-white font-bold px-1.5 py-0.5 rounded tracking-normal">
+                <span className="text-[9px] sm:text-[10px] bg-[#F97316] text-white font-bold px-1.5 py-0.5 rounded tracking-normal">
                   PRO
                 </span>
               </div>
-              <div className="text-[10px] font-['IBM_Plex_Mono'] tracking-[0.2em] text-slate-400 font-semibold">
+              <div className="text-[9px] sm:text-[10px] font-['IBM_Plex_Mono'] tracking-[0.18em] sm:tracking-[0.2em] text-slate-400 font-semibold">
                 SPORTS
               </div>
             </div>
@@ -103,8 +103,8 @@ export default function Navbar({ activeTab, setActiveTab, onLogout, user, onOpen
               className="bg-[#F97316] hover:bg-[#EA580C] text-white text-xs font-bold font-['Outfit'] px-2.5 sm:px-3.5 py-2 rounded-lg transition flex items-center gap-1.5 shadow-sm cursor-pointer"
               title="Cadastrar Evento Esportivo com Treinador IA"
             >
-              <Trophy className="w-3.5 h-3.5" />
-              <span className="hidden xs:inline sm:inline">Evento + IA</span>
+              <Trophy className="w-3.5 h-3.5 shrink-0" />
+              <span className="text-[11px] sm:text-xs whitespace-nowrap">Evento<span className="hidden sm:inline"> + IA</span></span>
             </button>
           )}
           <button 
@@ -139,17 +139,17 @@ export default function Navbar({ activeTab, setActiveTab, onLogout, user, onOpen
             <div className="relative">
               <img 
                 src={user?.avatarUrl || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&q=80"} 
-                alt={user?.name || "Efraim Farias"} 
+                alt={user?.name || "Atleta"} 
                 className="w-7 h-7 rounded-full object-cover border border-[#F97316]"
               />
               <span className="absolute bottom-0 right-0 w-2 h-2 bg-[#F97316] rounded-full ring-2 ring-[#111827]"></span>
             </div>
             <div className="text-left hidden lg:block">
               <div className="text-xs font-bold leading-tight text-white flex items-center gap-1">
-                {user?.name || 'Efraim Farias'}
+                {user?.name || 'Atleta'}
               </div>
               <div className="text-[10px] font-['IBM_Plex_Mono'] text-[#F97316] leading-none font-medium">
-                {user?.role || 'ATLETA PRO • ONLINE'}
+                {user?.role || 'ATLETA • ONLINE'}
               </div>
             </div>
           </div>
@@ -169,13 +169,13 @@ export default function Navbar({ activeTab, setActiveTab, onLogout, user, onOpen
     {/* Mobile Bottom Navigation Bar */}
     <nav
       aria-label="Navegação Mobile"
-      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#111827]/95 backdrop-blur border-t border-[#1F2937] grid grid-cols-4 px-0.5 py-1.5 text-white select-none shadow-2xl"
+      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#111827]/95 backdrop-blur-md border-t border-[#1F2937] grid grid-cols-4 px-1 pt-1.5 pb-[calc(0.4rem+env(safe-area-inset-bottom))] text-white select-none shadow-2xl"
     >
       {[
         { id: 'dashboard', label: 'Dash', Icon: BarChart2 },
         { id: 'weekly', label: 'Agenda', Icon: Calendar, match: (t) => t === 'weekly' || t === 'monthly' },
         { id: 'badges', label: 'Badges', Icon: Trophy, match: (t) => t === 'badges' || t === 'achievements' || t === 'records' },
-        { id: 'settings', label: 'Config', Icon: Sliders, match: (t) => t === 'settings' || t === 'anamnesis' }
+        { id: 'settings', label: 'Perfil', Icon: Sliders, match: (t) => t === 'settings' || t === 'anamnesis' }
       ].map(({ id, label, Icon, match }) => {
         const isActive = match ? match(activeTab) : activeTab === id;
         return (
@@ -187,8 +187,8 @@ export default function Navbar({ activeTab, setActiveTab, onLogout, user, onOpen
               isActive ? 'text-[#F97316] bg-[#1F2937]/80' : 'text-slate-400 hover:text-white'
             }`}
           >
-            <Icon className="w-4 h-4" />
-            <span className="text-[9px] font-['IBM_Plex_Mono'] font-bold mt-0.5 truncate max-w-full px-0.5">{label}</span>
+            <Icon className="w-5 h-5" />
+            <span className="text-[10px] font-['Outfit'] font-bold mt-0.5 truncate max-w-full px-0.5">{label}</span>
           </button>
         );
       })}

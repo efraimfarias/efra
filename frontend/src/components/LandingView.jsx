@@ -146,19 +146,19 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
           className="h-[3px] bg-gradient-to-r from-[#F97316] via-amber-400 to-[#EA580C] transition-[width] duration-100"
           style={{ width: `${scrollProgress}%` }}
         />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#111827] flex items-center justify-center font-bold font-['Outfit'] text-[#F97316] text-lg shadow-xs">
+        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#111827] flex items-center justify-center font-bold font-['Outfit'] text-[#F97316] text-base sm:text-lg shadow-xs">
               E
             </div>
             <div>
-              <div className="font-['Outfit'] font-black tracking-wide text-[#111827] text-base leading-none flex items-center gap-1.5">
+              <div className="font-['Outfit'] font-black tracking-wide text-[#111827] text-sm sm:text-base leading-none flex items-center gap-1.5">
                 EFRA
-                <span className="text-[9px] bg-[#F97316] text-white font-extrabold px-1.5 py-0.5 rounded uppercase">
+                <span className="text-[8px] sm:text-[9px] bg-[#F97316] text-white font-extrabold px-1.5 py-0.5 rounded uppercase">
                   PRO
                 </span>
               </div>
-              <div className="text-[9px] font-['IBM_Plex_Mono'] tracking-[0.2em] text-slate-400 font-semibold">
+              <div className="text-[8px] sm:text-[9px] font-['IBM_Plex_Mono'] tracking-[0.16em] sm:tracking-[0.2em] text-slate-400 font-semibold">
                 HEALTH &amp; SPORTS
               </div>
             </div>
@@ -171,39 +171,40 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
             <a href="#conquistas" className="hover:text-[#111827] transition">Recordes &amp; Badges</a>
           </nav>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3">
             <button
               type="button"
               onClick={onNavigateToRegister}
-              className="hidden sm:inline-flex px-4 py-2 rounded-full text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+              className="px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-100 transition cursor-pointer whitespace-nowrap"
             >
               Criar conta
             </button>
             <button
               type="button"
               onClick={onNavigateToLogin}
-              className="bg-[#F97316] hover:bg-[#EA580C] text-white text-xs sm:text-sm font-bold font-['Outfit'] px-5 py-2.5 rounded-full transition flex items-center gap-1.5 shadow-sm hover:shadow cursor-pointer"
+              className="bg-[#F97316] hover:bg-[#EA580C] text-white text-xs sm:text-sm font-bold font-['Outfit'] px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full transition flex items-center gap-1.5 shadow-sm hover:shadow cursor-pointer whitespace-nowrap"
             >
               <span>Entrar</span>
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </button>
           </div>
         </div>
       </header>
 
       {/* 2. Hero Section with Photography + Parallax Floating Cards */}
-      <section className="relative pt-10 pb-16 sm:pt-16 sm:pb-24 px-4 sm:px-6 overflow-hidden">
-        <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[780px] h-[360px] rounded-full bg-gradient-to-r from-orange-200/40 via-amber-100/40 to-cyan-200/40 blur-3xl" />
+      <section className="relative pt-7 pb-10 sm:pt-16 sm:pb-24 px-4 sm:px-6 overflow-hidden">
+        <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[520px] sm:w-[780px] h-[280px] sm:h-[360px] rounded-full bg-gradient-to-r from-orange-200/40 via-amber-100/40 to-cyan-200/40 blur-3xl" />
 
-        <div className="max-w-7xl mx-auto relative grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <div className="max-w-7xl mx-auto relative grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-10 lg:gap-12 items-center">
           {/* Left Hero Copy */}
-          <div className="lg:col-span-6 space-y-6 text-center lg:text-left animate-fade-in">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 shadow-2xs text-[11px] font-['IBM_Plex_Mono'] font-bold text-slate-700">
-              <Sparkles className="w-3.5 h-3.5 text-[#F97316]" />
-              <span>PERSONAL HEALTH &amp; PERFORMANCE COACH • COM IA GEMINI</span>
+          <div className="lg:col-span-6 space-y-4 sm:space-y-6 text-center lg:text-left animate-fade-in">
+            <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 rounded-full bg-white border border-slate-200 shadow-2xs text-[10px] sm:text-[11px] font-['IBM_Plex_Mono'] font-bold text-slate-700 whitespace-nowrap">
+              <Sparkles className="w-3.5 h-3.5 text-[#F97316] shrink-0" />
+              <span className="sm:hidden">TREINADOR IA • SAÚDE &amp; ENDURANCE</span>
+              <span className="hidden sm:inline">PERSONAL HEALTH &amp; PERFORMANCE COACH • COM IA GEMINI</span>
             </div>
 
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black font-['Outfit'] tracking-tight text-[#111827] leading-[1.06]">
+            <h1 className="text-[28px] sm:text-5xl lg:text-6xl font-black font-['Outfit'] tracking-tight text-[#111827] leading-[1.12] sm:leading-[1.06]">
               Conheça seu novo{' '}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#F97316] to-[#EA580C]">
                 treinador pessoal
@@ -211,17 +212,17 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
               de saúde e endurance.
             </h1>
 
-            <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl mx-auto lg:mx-0">
+            <p className="text-[15px] sm:text-lg text-slate-600 leading-relaxed max-w-2xl mx-auto lg:mx-0">
               Conecte seus treinos de corrida, ciclismo, natação e força à sua anamnese clínica.
               Receba planilhas dosadas por Inteligência Artificial, acompanhe sua evolução e alcance
               novos recordes sem ultrapassar seus limites.
             </p>
 
-            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-1">
+            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-2.5 sm:gap-3 pt-1">
               <button
                 type="button"
                 onClick={onNavigateToLogin}
-                className="w-full sm:w-auto justify-center bg-[#F97316] hover:bg-[#EA580C] text-white font-extrabold font-['Outfit'] text-sm sm:text-base px-7 py-3.5 rounded-full transition flex items-center gap-2 shadow-lg shadow-orange-500/20 cursor-pointer"
+                className="w-full sm:w-auto justify-center bg-[#F97316] hover:bg-[#EA580C] text-white font-extrabold font-['Outfit'] text-sm sm:text-base px-6 py-3 sm:px-7 sm:py-3.5 rounded-full transition flex items-center gap-2 shadow-lg shadow-orange-500/20 cursor-pointer"
               >
                 <span>Acessar Plataforma</span>
                 <ArrowRight className="w-4 h-4" />
@@ -230,43 +231,53 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
               <button
                 type="button"
                 onClick={onNavigateToRegister}
-                className="w-full sm:w-auto justify-center bg-white hover:bg-slate-50 text-[#111827] font-bold font-['Outfit'] text-sm sm:text-base px-7 py-3.5 rounded-full border border-slate-300 transition cursor-pointer"
+                className="w-full sm:w-auto justify-center bg-white hover:bg-slate-50 text-[#111827] font-bold font-['Outfit'] text-sm sm:text-base px-6 py-3 sm:px-7 sm:py-3.5 rounded-full border border-slate-300 transition cursor-pointer"
               >
                 Criar Conta Gratuita
               </button>
             </div>
 
-            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-5 pt-2 text-xs font-['IBM_Plex_Mono'] text-slate-500">
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-4 gap-y-2 pt-1 text-[11px] sm:text-xs font-['IBM_Plex_Mono'] text-slate-500">
               <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-500 shrink-0" />
                 Planilha Semanal &amp; Mensal
               </span>
               <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-500 shrink-0" />
                 46 Recordes + 26 Badges
               </span>
               <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-500 shrink-0" />
                 Segurança Clínica PAR-Q+
               </span>
             </div>
           </div>
 
-          {/* Right Hero Photography + Floating UI Overlays */}
-          <div className="lg:col-span-6 relative pb-10 sm:pb-6">
+          {/* Right Hero Photography + Floating UI Overlays (stacked cleanly on mobile so image stays clear) */}
+          <div className="lg:col-span-6 relative pb-2 sm:pb-6 space-y-3 sm:space-y-0">
             <div
-              className="relative rounded-3xl overflow-hidden shadow-2xl border border-slate-200/80 aspect-[4/3] sm:aspect-[16/11] transition-transform duration-150"
+              className="relative rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl sm:shadow-2xl border border-slate-200/80 aspect-[16/10] sm:aspect-[16/11] transition-transform duration-150 max-sm:!transform-none"
               style={{ transform: `translateY(${heroParallaxY}px)` }}
             >
               <img
                 src="/images/hero-runner.jpg"
                 alt="Atleta conferindo métricas no relógio durante treino ao amanhecer"
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover object-center"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#111827]/70 via-[#111827]/10 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#111827]/75 via-[#111827]/10 to-transparent" />
 
-              {/* Floating Top Coach Pill */}
-              <div className="animate-float-slow absolute top-4 left-4 right-4 sm:right-auto sm:max-w-xs bg-[#111827]/90 backdrop-blur-md text-white px-4 py-3 rounded-2xl border border-white/15 shadow-xl">
+              {/* Compact Badge on Mobile / Full Floating Coach Card on Desktop */}
+              <div className="sm:hidden absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 bg-[#111827]/85 backdrop-blur-md text-white px-3 py-2 rounded-xl border border-white/15">
+                <span className="flex items-center gap-1.5 text-[10px] font-['IBM_Plex_Mono'] text-[#F97316] font-bold uppercase">
+                  <Sparkles className="w-3 h-3 shrink-0" />
+                  Coach Gemini • IA
+                </span>
+                <span className="text-[10px] font-['IBM_Plex_Mono'] text-emerald-300 font-bold">
+                  Sub-20 nos 5km
+                </span>
+              </div>
+
+              <div className="hidden sm:block animate-float-slow absolute top-4 left-4 right-auto max-w-xs bg-[#111827]/90 backdrop-blur-md text-white px-4 py-3 rounded-2xl border border-white/15 shadow-xl">
                 <div className="flex items-center gap-1.5 text-[10px] font-['IBM_Plex_Mono'] text-[#F97316] font-bold uppercase">
                   <Sparkles className="w-3.5 h-3.5" />
                   Coach Gemini • Dosagem Inteligente
@@ -277,9 +288,9 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
               </div>
             </div>
 
-            {/* Floating Bottom Card Overlay (Parallax inverse motion) */}
+            {/* Bottom Card: clean standalone card on mobile, floating overlay on sm+ */}
             <div
-              className="relative sm:absolute sm:-bottom-4 sm:right-4 mx-4 sm:mx-0 -mt-12 sm:mt-0 w-auto sm:w-64 bg-white/95 backdrop-blur-md rounded-2xl overflow-hidden shadow-2xl border border-slate-200 transition-transform duration-150"
+              className="relative sm:absolute sm:-bottom-4 sm:right-4 w-full sm:w-64 bg-white/95 backdrop-blur-md rounded-2xl overflow-hidden shadow-lg sm:shadow-2xl border border-slate-200 transition-transform duration-150 max-sm:!transform-none"
               style={{ transform: `translateY(${heroCardParallaxY}px)` }}
             >
               <div className="bg-[#86EFAC] text-[#064E3B] px-3 py-1.5 grid grid-cols-3 items-center">
@@ -321,29 +332,31 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
       </section>
 
       {/* 3. Section: Treinador IA para Eventos (Zig-Zag + Scroll Reveal) */}
-      <section id="coach-ia" className="py-14 sm:py-22 px-4 sm:px-6 bg-white border-y border-slate-200/70">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <section id="coach-ia" className="py-10 sm:py-22 px-4 sm:px-6 bg-white border-y border-slate-200/70 overflow-hidden">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-10 items-center">
           <Reveal variant="left" className="lg:col-span-6 order-2 lg:order-1">
-            <div className="relative rounded-3xl overflow-hidden shadow-xl border border-slate-200 group">
-              <img
-                src="/images/coach-cycling.jpg"
-                alt="Ciclista subindo serra ao nascer do sol"
-                className="w-full h-72 sm:h-96 object-cover transition-transform duration-700 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#111827]/85 via-[#111827]/20 to-transparent" />
+            <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden shadow-lg sm:shadow-xl border border-slate-200 group bg-white">
+              <div className="relative h-52 sm:h-96 overflow-hidden">
+                <img
+                  src="/images/coach-cycling.jpg"
+                  alt="Ciclista subindo serra ao nascer do sol"
+                  className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#111827]/75 via-[#111827]/15 to-transparent" />
+              </div>
 
-              <div className="absolute bottom-4 left-4 right-4 bg-white/95 backdrop-blur-md rounded-2xl p-4 border border-slate-200 shadow-lg space-y-2.5">
+              <div className="relative sm:absolute sm:bottom-4 sm:left-4 sm:right-4 bg-white/95 backdrop-blur-md sm:rounded-2xl p-3.5 sm:p-4 border-t sm:border border-slate-200 sm:shadow-lg space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-lg bg-[#F97316] text-white flex items-center justify-center">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <div className="w-8 h-8 rounded-lg bg-[#F97316] text-white flex items-center justify-center shrink-0">
                       <Trophy className="w-4 h-4" />
                     </div>
-                    <div>
-                      <div className="text-xs font-bold font-['Outfit'] text-[#111827]">Evento + IA • Periodização Pronta</div>
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold font-['Outfit'] text-[#111827] truncate">Evento + IA • Periodização Pronta</div>
                       <div className="text-[10px] font-['IBM_Plex_Mono'] text-slate-500">5 km • Meta 20:00 (Atual 22:00)</div>
                     </div>
                   </div>
-                  <span className="text-[9px] font-['IBM_Plex_Mono'] font-bold bg-[#111827] text-[#F97316] px-2 py-0.5 rounded-full">
+                  <span className="text-[9px] font-['IBM_Plex_Mono'] font-bold bg-[#111827] text-[#F97316] px-2 py-0.5 rounded-full shrink-0">
                     GEMINI IA
                   </span>
                 </div>
@@ -355,15 +368,15 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
             </div>
           </Reveal>
 
-          <Reveal variant="right" delayMs={120} className="lg:col-span-6 order-1 lg:order-2 space-y-4">
-            <span className="inline-flex items-center gap-1.5 text-xs font-['IBM_Plex_Mono'] font-bold text-[#EA580C] uppercase tracking-wider">
+          <Reveal variant="right" delayMs={120} className="lg:col-span-6 order-1 lg:order-2 space-y-3 sm:space-y-4">
+            <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-['IBM_Plex_Mono'] font-bold text-[#EA580C] uppercase tracking-wider">
               <Cpu className="w-4 h-4" />
               COACH INTELIGENTE • GEMINI
             </span>
-            <h2 className="text-3xl sm:text-4xl font-black font-['Outfit'] text-[#111827] leading-tight">
+            <h2 className="text-2xl sm:text-4xl font-black font-['Outfit'] text-[#111827] leading-tight">
               Orientação proativa baseada nos seus objetivos e no seu ritmo real.
             </h2>
-            <p className="text-slate-600 text-base leading-relaxed">
+            <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
               Cadastre uma prova esportiva com data alvo, distância, pace ou tempo desejado.
               O Treinador IA monta toda a periodização semanal, mostra o resumo completo para sua
               aprovação e insere os treinos direto no seu calendário.
@@ -387,13 +400,13 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
       </section>
 
       {/* 4. Section: Planilhas Adaptativas & Foto Dinâmica por Modalidade */}
-      <section id="modalidades" className="py-14 sm:py-22 px-4 sm:px-6">
-        <div className="max-w-7xl mx-auto space-y-8">
-          <Reveal className="text-center max-w-2xl mx-auto space-y-3">
-            <span className="text-xs font-['IBM_Plex_Mono'] font-bold text-[#EA580C] uppercase tracking-wider">
+      <section id="modalidades" className="py-10 sm:py-22 px-4 sm:px-6 overflow-hidden">
+        <div className="max-w-7xl mx-auto space-y-6 sm:space-y-8">
+          <Reveal className="text-center max-w-2xl mx-auto space-y-2.5 sm:space-y-3">
+            <span className="text-[11px] sm:text-xs font-['IBM_Plex_Mono'] font-bold text-[#EA580C] uppercase tracking-wider">
               MULTI-MODALIDADE REAL
             </span>
-            <h2 className="text-3xl sm:text-4xl font-black font-['Outfit'] text-[#111827]">
+            <h2 className="text-2xl sm:text-4xl font-black font-['Outfit'] text-[#111827] leading-tight">
               Planos e métricas específicas para cada esporte
             </h2>
             <p className="text-slate-600 text-sm sm:text-base">
@@ -402,7 +415,7 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
           </Reveal>
 
           {/* Interactive Sport Pills */}
-          <Reveal delayMs={80} className="flex flex-wrap justify-center gap-2">
+          <Reveal delayMs={80} className="flex flex-wrap justify-center gap-1.5 sm:gap-2">
             {MODALITY_SHOWCASE.map((m) => {
               const active = m.id === selectedSport;
               return (
@@ -410,9 +423,9 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
                   key={m.id}
                   type="button"
                   onClick={() => setSelectedSport(m.id)}
-                  className={`px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold font-['Outfit'] flex items-center gap-2 border transition cursor-pointer ${
+                  className={`px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-bold font-['Outfit'] flex items-center gap-1.5 sm:gap-2 border transition cursor-pointer ${
                     active
-                      ? 'bg-[#111827] text-white border-[#111827] shadow-md scale-[1.03]'
+                      ? 'bg-[#111827] text-white border-[#111827] shadow-md'
                       : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300'
                   }`}
                 >
@@ -425,24 +438,24 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
 
           {/* Selected Sport Showcase Card with Photo */}
           <Reveal delayMs={140}>
-            <div className="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-md grid grid-cols-1 lg:grid-cols-12 max-w-6xl mx-auto">
-              <div className="lg:col-span-5 relative min-h-[240px] sm:min-h-[300px] overflow-hidden group">
+            <div className="bg-white border border-slate-200 rounded-2xl sm:rounded-3xl overflow-hidden shadow-md grid grid-cols-1 lg:grid-cols-12 max-w-6xl mx-auto">
+              <div className="lg:col-span-5 relative h-48 sm:h-64 lg:h-auto lg:min-h-[300px] overflow-hidden group">
                 <img
                   key={activeSport.image}
                   src={activeSport.image}
                   alt={activeSport.label}
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 animate-fade-in"
+                  className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105 animate-fade-in"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#111827]/70 via-transparent to-transparent" />
-                <span className={`absolute bottom-4 left-4 inline-flex items-center gap-1.5 text-[11px] font-['IBM_Plex_Mono'] font-bold px-3 py-1 rounded-full border backdrop-blur-sm ${activeSport.accent}`}>
-                  <GoogleIcon name={activeSport.icon} className="w-4 h-4" />
+                <span className={`absolute bottom-3 left-3 sm:bottom-4 sm:left-4 inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-['IBM_Plex_Mono'] font-bold px-2.5 sm:px-3 py-1 rounded-full border backdrop-blur-sm ${activeSport.accent}`}>
+                  <GoogleIcon name={activeSport.icon} className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                   {activeSport.label.toUpperCase()}
                 </span>
               </div>
 
-              <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-center space-y-5">
-                <div className="space-y-2.5">
-                  <h3 className="text-2xl sm:text-3xl font-bold font-['Outfit'] text-[#111827]">
+              <div className="lg:col-span-7 p-4 sm:p-8 flex flex-col justify-center space-y-4 sm:space-y-5">
+                <div className="space-y-2">
+                  <h3 className="text-xl sm:text-3xl font-bold font-['Outfit'] text-[#111827] leading-snug">
                     {activeSport.headline}
                   </h3>
                   <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
@@ -450,13 +463,13 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   {activeSport.metrics.map((metric) => (
                     <div
                       key={metric}
-                      className="bg-[#F8FAFC] border border-slate-200 rounded-2xl px-3.5 py-3 flex items-center justify-between gap-2 font-['IBM_Plex_Mono'] text-xs font-bold text-[#111827]"
+                      className="bg-[#F8FAFC] border border-slate-200 rounded-xl sm:rounded-2xl px-3 py-2.5 flex items-center justify-between gap-2 font-['IBM_Plex_Mono'] text-[11px] sm:text-xs font-bold text-[#111827]"
                     >
-                      <span className="truncate">{metric}</span>
+                      <span>{metric}</span>
                       <CheckCircle2 className="w-4 h-4 text-[#F97316] shrink-0" />
                     </div>
                   ))}
@@ -466,28 +479,28 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
           </Reveal>
 
           {/* 3-Photo Editorial Strip */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 pt-4">
-            <Reveal delayMs={50} className="relative rounded-2xl overflow-hidden border border-slate-200 h-56 group shadow-xs">
-              <img src="/images/swim-endurance.jpg" alt="Natação de performance" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#111827]/80 via-[#111827]/15 to-transparent" />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-5 pt-2 sm:pt-4">
+            <Reveal delayMs={50} className="relative rounded-2xl overflow-hidden border border-slate-200 h-44 sm:h-56 group shadow-xs">
+              <img src="/images/swim-endurance.jpg" alt="Natação de performance" className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#111827]/85 via-[#111827]/20 to-transparent" />
               <div className="absolute bottom-3.5 left-4 right-4 text-white">
                 <div className="text-[10px] font-['IBM_Plex_Mono'] text-cyan-300 font-bold uppercase">NATAÇÃO &amp; CSS</div>
                 <div className="text-sm font-bold font-['Outfit']">Metragem em piscina e águas abertas</div>
               </div>
             </Reveal>
 
-            <Reveal delayMs={150} className="relative rounded-2xl overflow-hidden border border-slate-200 h-56 group shadow-xs">
-              <img src="/images/coach-cycling.jpg" alt="Ciclismo de estrada" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#111827]/80 via-[#111827]/15 to-transparent" />
+            <Reveal delayMs={150} className="relative rounded-2xl overflow-hidden border border-slate-200 h-44 sm:h-56 group shadow-xs">
+              <img src="/images/coach-cycling.jpg" alt="Ciclismo de estrada" className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#111827]/85 via-[#111827]/20 to-transparent" />
               <div className="absolute bottom-3.5 left-4 right-4 text-white">
                 <div className="text-[10px] font-['IBM_Plex_Mono'] text-emerald-300 font-bold uppercase">CICLISMO &amp; WATTS</div>
                 <div className="text-sm font-bold font-['Outfit']">Potência FTP, cadência e altimetria</div>
               </div>
             </Reveal>
 
-            <Reveal delayMs={250} className="relative rounded-2xl overflow-hidden border border-slate-200 h-56 group shadow-xs">
-              <img src="/images/recovery-wellness.jpg" alt="Recuperação e bem-estar" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#111827]/80 via-[#111827]/15 to-transparent" />
+            <Reveal delayMs={250} className="relative rounded-2xl overflow-hidden border border-slate-200 h-44 sm:h-56 group shadow-xs">
+              <img src="/images/recovery-wellness.jpg" alt="Recuperação e bem-estar" className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#111827]/85 via-[#111827]/20 to-transparent" />
               <div className="absolute bottom-3.5 left-4 right-4 text-white">
                 <div className="text-[10px] font-['IBM_Plex_Mono'] text-amber-300 font-bold uppercase">SAÚDE &amp; RECUPERAÇÃO</div>
                 <div className="text-sm font-bold font-['Outfit']">Prevenção de lesões e força estrutural</div>
@@ -498,38 +511,38 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
       </section>
 
       {/* 5. Section: Saúde Clínica, Recuperação & Pilares (Zig-Zag + Stagger Cards) */}
-      <section id="saude" className="py-14 sm:py-22 px-4 sm:px-6 bg-white border-y border-slate-200/70 space-y-14">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <Reveal variant="left" className="lg:col-span-6 space-y-4">
-            <span className="inline-flex items-center gap-1.5 text-xs font-['IBM_Plex_Mono'] font-bold text-rose-600 uppercase tracking-wider">
+      <section id="saude" className="py-10 sm:py-22 px-4 sm:px-6 bg-white border-y border-slate-200/70 space-y-10 sm:space-y-14 overflow-hidden">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-10 items-center">
+          <Reveal variant="left" className="lg:col-span-6 space-y-3 sm:space-y-4">
+            <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-['IBM_Plex_Mono'] font-bold text-rose-600 uppercase tracking-wider">
               <HeartPulse className="w-4 h-4" />
               SAÚDE EM PRIMEIRO LUGAR
             </span>
-            <h2 className="text-3xl sm:text-4xl font-black font-['Outfit'] text-[#111827] leading-tight">
+            <h2 className="text-2xl sm:text-4xl font-black font-['Outfit'] text-[#111827] leading-tight">
               Descanse melhor, recupere com segurança e evolua sem quebrar.
             </h2>
-            <p className="text-slate-600 text-base leading-relaxed">
+            <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
               Seu histórico médico, dores articulares, nível de cansaço (Borg/RPE) e frequência
               cardíaca em repouso guiam cada ajuste de carga no calendário.
             </p>
-            <div className="grid grid-cols-2 gap-3 pt-2 font-['IBM_Plex_Mono']">
-              <div className="bg-[#F8FAFC] border border-slate-200 rounded-2xl p-3.5">
+            <div className="grid grid-cols-2 gap-3 pt-1 font-['IBM_Plex_Mono']">
+              <div className="bg-[#F8FAFC] border border-slate-200 rounded-2xl p-3 sm:p-3.5">
                 <div className="text-[10px] text-slate-400 font-bold uppercase">FC REPOUSO</div>
-                <div className="text-xl font-black text-[#111827] mt-0.5">46 bpm</div>
+                <div className="text-lg sm:text-xl font-black text-[#111827] mt-0.5">46 bpm</div>
               </div>
-              <div className="bg-[#F8FAFC] border border-slate-200 rounded-2xl p-3.5">
+              <div className="bg-[#F8FAFC] border border-slate-200 rounded-2xl p-3 sm:p-3.5">
                 <div className="text-[10px] text-slate-400 font-bold uppercase">VO2 MAX</div>
-                <div className="text-xl font-black text-[#F97316] mt-0.5">58.4 ml/kg</div>
+                <div className="text-lg sm:text-xl font-black text-[#F97316] mt-0.5">58.4 ml/kg</div>
               </div>
             </div>
           </Reveal>
 
           <Reveal variant="right" delayMs={100} className="lg:col-span-6">
-            <div className="relative rounded-3xl overflow-hidden shadow-xl border border-slate-200 group">
+            <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden shadow-lg sm:shadow-xl border border-slate-200 group">
               <img
                 src="/images/recovery-wellness.jpg"
                 alt="Atleta realizando alongamento e recuperação pós-treino"
-                className="w-full h-72 sm:h-96 object-cover transition-transform duration-700 group-hover:scale-105"
+                className="w-full h-52 sm:h-96 object-cover object-center transition-transform duration-700 group-hover:scale-105"
               />
               <div className="absolute top-4 right-4 bg-white/95 backdrop-blur-md px-3.5 py-2 rounded-2xl border border-slate-200 shadow-md flex items-center gap-2">
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -591,15 +604,15 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
       </section>
 
       {/* 6. Closing Conversion CTA Banner */}
-      <section className="py-16 sm:py-20 px-4 sm:px-6">
+      <section className="py-10 sm:py-20 px-4 sm:px-6 overflow-hidden">
         <Reveal>
-          <div className="max-w-5xl mx-auto bg-[#111827] text-white rounded-3xl p-8 sm:p-12 text-center space-y-5 shadow-2xl relative overflow-hidden">
+          <div className="max-w-5xl mx-auto bg-[#111827] text-white rounded-2xl sm:rounded-3xl p-6 sm:p-12 text-center space-y-4 sm:space-y-5 shadow-2xl relative overflow-hidden">
             <div className="pointer-events-none absolute -right-16 -top-16 w-64 h-64 rounded-full bg-[#F97316]/20 blur-2xl" />
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-['IBM_Plex_Mono'] font-bold text-[#F97316] uppercase tracking-wider">
+            <span className="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-['IBM_Plex_Mono'] font-bold text-[#F97316] uppercase tracking-wider">
               <ShieldCheck className="w-4 h-4" />
               PLATAFORMA PRONTA PARA VOCÊ
             </span>
-            <h2 className="text-3xl sm:text-4xl font-black font-['Outfit'] leading-tight">
+            <h2 className="text-2xl sm:text-4xl font-black font-['Outfit'] leading-tight">
               Comece a treinar com inteligência hoje mesmo.
             </h2>
             <p className="text-sm sm:text-base text-slate-300 max-w-2xl mx-auto">

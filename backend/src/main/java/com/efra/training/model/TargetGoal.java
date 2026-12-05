@@ -50,4 +50,25 @@ public class TargetGoal {
     private Double swimmingDoneKm;
     private Integer strengthTargetSessions;
     private Integer strengthDoneSessions;
+
+    @Transient
+    private Integer totalWorkoutsCount;
+    @Transient
+    private Integer completedWorkoutsCount;
+    @Transient
+    private Integer partialWorkoutsCount;
+    @Transient
+    private Integer missedWorkoutsCount;
+    @Transient
+    private Integer plannedRemainingCount;
+    @Transient
+    private Integer progressPct;
+    @Transient
+    private Double plannedTotalKm;
+    @Transient
+    private Double executedTotalKm;
+    @Transient
+    private Integer plannedTotalMinutes;
+    @Transient
+    private Integer executedTotalMinutes;
 }

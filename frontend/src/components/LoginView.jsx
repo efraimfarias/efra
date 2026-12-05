@@ -29,6 +29,7 @@ export default function LoginView({ onLoginSuccess, onNavigateToRegister, onNavi
     try {
       const response = await fetch('/api/auth/login', {
         method: 'POST',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
         },
@@ -38,9 +39,13 @@ export default function LoginView({ onLoginSuccess, onNavigateToRegister, onNavi
       const data = await response.json();
 
       if (response.ok && data.status === 'success') {
-        // Armazena a sessão localmente se "Manter conectado" estiver ativo
+        const serialized = JSON.stringify(data.user);
         if (rememberMe) {
-          localStorage.setItem('@EfraSports:user', JSON.stringify(data.user));
+          localStorage.setItem('@EfraSports:user', serialized);
+          sessionStorage.removeItem('@EfraSports:user');
+        } else {
+          sessionStorage.setItem('@EfraSports:user', serialized);
+          localStorage.removeItem('@EfraSports:user');
         }
         onLoginSuccess();
       } else {
@@ -59,15 +64,15 @@ export default function LoginView({ onLoginSuccess, onNavigateToRegister, onNavi
     setError('');
 
     try {
-      // 💡 Integração futura: Substitua este mock pelo payload real vindo do 'google.accounts.id'
       const mockGooglePayload = {
-        email: "efraim.google@email.com",
-        name: "Efraim Farias via Google",
-        providerId: "12345678901234567890"
+        email: "atleta.google@email.com",
+        name: "Atleta Google",
+        providerId: "google-oauth-demo-id"
       };
 
       const response = await fetch('/api/auth/google', {
         method: 'POST',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
         },
@@ -129,46 +134,46 @@ export default function LoginView({ onLoginSuccess, onNavigateToRegister, onNavi
       </div>
 
       {/* Main Dual Hero & Form Card */}
-      <div className="max-w-5xl mx-auto w-full my-auto py-8">
+      <div className="max-w-5xl mx-auto w-full my-auto py-3 sm:py-8">
         <div className="bg-white rounded-2xl shadow-xl border border-slate-200/80 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
 
-          {/* Left Panel: Telemetry Engine Hero */}
-          <div className="lg:col-span-5 bg-[#111827] p-8 text-white flex flex-col justify-between relative overflow-hidden">
+          {/* Left Panel: Telemetry Engine Hero (goes below form on mobile) */}
+          <div className="order-2 lg:order-1 lg:col-span-5 bg-[#111827] p-5 sm:p-8 text-white flex flex-col justify-between relative overflow-hidden">
             <div className="absolute -top-24 -left-24 w-64 h-64 bg-[#F97316]/10 rounded-full blur-3xl pointer-events-none"></div>
             <div className="absolute -bottom-24 -right-24 w-64 h-64 bg-[#06B6D4]/10 rounded-full blur-3xl pointer-events-none"></div>
 
             <div className="relative z-10">
-              <div className="inline-flex items-center gap-2 bg-[#1F2937] border border-slate-700/80 px-3 py-1 rounded-full text-[11px] font-['IBM_Plex_Mono'] text-[#F97316] font-bold tracking-wider mb-6">
+              <div className="inline-flex items-center gap-2 bg-[#1F2937] border border-slate-700/80 px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-['IBM_Plex_Mono'] text-[#F97316] font-bold tracking-wider mb-4 sm:mb-6">
                 <Cpu className="w-3.5 h-3.5 text-[#F97316]" />
                 TELEMETRY ENGINE V4.8
               </div>
 
-              <h1 className="text-3xl sm:text-4xl font-extrabold font-['Outfit'] text-white leading-tight mb-4">
+              <h1 className="text-2xl sm:text-4xl font-extrabold font-['Outfit'] text-white leading-tight mb-3 sm:mb-4">
                 Ciência aplicada ao <span className="text-[#F97316]">alto rendimento.</span>
               </h1>
 
-              <p className="text-slate-300 text-sm leading-relaxed mb-8 font-['Inter']">
+              <p className="text-slate-300 text-xs sm:text-sm leading-relaxed mb-5 sm:mb-8 font-['Inter']">
                 Periodização auto-gerenciada e adaptativa em tempo real com base nos seus feedbacks de prontidão, zonas de potência e biomarcadores.
               </p>
 
-              <div className="bg-[#1F2937]/90 border border-slate-700 rounded-xl p-4.5 mb-6 backdrop-blur-sm">
-                <div className="flex items-center justify-between text-xs font-['IBM_Plex_Mono'] text-slate-400 mb-3 border-b border-slate-700/80 pb-2">
-                  <span className="font-semibold tracking-wider">CARGA SEMANAL ACUMULADA</span>
+              <div className="bg-[#1F2937]/90 border border-slate-700 rounded-xl p-3.5 sm:p-4.5 mb-4 sm:mb-6 backdrop-blur-sm">
+                <div className="flex items-center justify-between text-[11px] sm:text-xs font-['IBM_Plex_Mono'] text-slate-400 mb-2.5 sm:mb-3 border-b border-slate-700/80 pb-2">
+                  <span className="font-semibold tracking-wider">CARGA SEMANAL</span>
                   <span className="text-[#F97316] font-bold">TSS: 742</span>
                 </div>
 
                 <div className="grid grid-cols-3 gap-2 text-center">
-                  <div className="bg-[#111827] p-2.5 rounded-lg border border-slate-800">
-                    <div className="text-[10px] text-slate-400 font-semibold mb-1">VO2 MAX</div>
-                    <div className="text-lg font-bold font-['IBM_Plex_Mono'] text-white">68.4</div>
+                  <div className="bg-[#111827] p-2 sm:p-2.5 rounded-lg border border-slate-800">
+                    <div className="text-[9px] sm:text-[10px] text-slate-400 font-semibold mb-1">VO2 MAX</div>
+                    <div className="text-base sm:text-lg font-bold font-['IBM_Plex_Mono'] text-white">68.4</div>
                   </div>
-                  <div className="bg-[#111827] p-2.5 rounded-lg border border-slate-800">
-                    <div className="text-[10px] text-slate-400 font-semibold mb-1">LIMIAR L2</div>
-                    <div className="text-lg font-bold font-['IBM_Plex_Mono'] text-[#06B6D4]">325 W</div>
+                  <div className="bg-[#111827] p-2 sm:p-2.5 rounded-lg border border-slate-800">
+                    <div className="text-[9px] sm:text-[10px] text-slate-400 font-semibold mb-1">LIMIAR L2</div>
+                    <div className="text-base sm:text-lg font-bold font-['IBM_Plex_Mono'] text-[#06B6D4]">325 W</div>
                   </div>
-                  <div className="bg-[#111827] p-2.5 rounded-lg border border-slate-800">
-                    <div className="text-[10px] text-slate-400 font-semibold mb-1">PRONTIDÃO</div>
-                    <div className="text-lg font-bold font-['IBM_Plex_Mono'] text-[#F97316]">94%</div>
+                  <div className="bg-[#111827] p-2 sm:p-2.5 rounded-lg border border-slate-800">
+                    <div className="text-[9px] sm:text-[10px] text-slate-400 font-semibold mb-1">PRONTIDÃO</div>
+                    <div className="text-base sm:text-lg font-bold font-['IBM_Plex_Mono'] text-[#F97316]">94%</div>
                   </div>
                 </div>
               </div>
@@ -181,7 +186,7 @@ export default function LoginView({ onLoginSuccess, onNavigateToRegister, onNavi
               </div>
             </div>
 
-            <div className="pt-8 border-t border-slate-800 mt-6 flex flex-wrap items-center justify-between gap-3 text-[11px] font-['IBM_Plex_Mono'] text-slate-400">
+            <div className="pt-5 sm:pt-8 border-t border-slate-800 mt-5 sm:mt-6 flex flex-wrap items-center justify-between gap-2 text-[10px] sm:text-[11px] font-['IBM_Plex_Mono'] text-slate-400">
               <span className="flex items-center gap-1.5 text-slate-300">
                 <ShieldCheck className="w-3.5 h-3.5 text-[#F97316]" /> WADA Compliant
               </span>
@@ -194,12 +199,12 @@ export default function LoginView({ onLoginSuccess, onNavigateToRegister, onNavi
             </div>
           </div>
 
-          {/* Right Panel: Login Form */}
-          <div className="lg:col-span-7 p-8 sm:p-12 flex flex-col justify-between">
+          {/* Right Panel: Login Form (shown FIRST on mobile) */}
+          <div className="order-1 lg:order-2 lg:col-span-7 p-5 sm:p-10 lg:p-12 flex flex-col justify-between">
             <div>
-              <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center justify-between gap-2 flex-wrap mb-3 sm:mb-4">
                 <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500 uppercase tracking-wider bg-slate-100 px-2.5 py-1 rounded">
-                  PLATAFORMA DE AUTO-GESTÃO DO ATLETA
+                  ACESSO DO ATLETA
                 </span>
                 <span className="flex items-center gap-1.5 text-[11px] text-[#C2410C] font-semibold">
                   <span className="w-2 h-2 rounded-full bg-[#F97316] animate-ping"></span>
@@ -207,10 +212,10 @@ export default function LoginView({ onLoginSuccess, onNavigateToRegister, onNavi
                 </span>
               </div>
 
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#111827] font-['Outfit'] mb-2">
+              <h2 className="text-xl sm:text-3xl font-extrabold text-[#111827] font-['Outfit'] mb-1.5 sm:mb-2">
                 Acesse sua Conta
               </h2>
-              <p className="text-slate-600 text-sm mb-6">
+              <p className="text-slate-600 text-xs sm:text-sm mb-5 sm:mb-6">
                 Gestão de periodização esportiva, telemetria e análise de desempenho.
               </p>
 
@@ -257,8 +262,8 @@ export default function LoginView({ onLoginSuccess, onNavigateToRegister, onNavi
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="ex: efraim.farias@email.com"
-                      className="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316] focus:border-transparent transition"
+                      placeholder="ex: seu@email.com"
+                      className="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316] focus:border-transparent transition"
                       required
                     />
                   </div>
@@ -279,7 +284,7 @@ export default function LoginView({ onLoginSuccess, onNavigateToRegister, onNavi
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Digite sua senha"
-                      className="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316] focus:border-transparent transition"
+                      className="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316] focus:border-transparent transition"
                       required
                     />
                     <button

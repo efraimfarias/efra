@@ -8,4 +8,5 @@ import java.util.Optional;
 @Repository
 public interface AthleteRepository extends JpaRepository<Athlete, Long> {
     Optional<Athlete> findByEmail(String email);
+    Optional<Athlete> findByEmailIgnoreCase(String email);
 }

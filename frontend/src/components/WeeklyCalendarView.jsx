@@ -210,7 +210,7 @@ const getCompactWorkoutCardData = (w, exactDayDate, todayIso) => {
         : (w.actualPowerWatts != null ? `${w.actualPowerWatts}W` : '-- km/h'))
       : '-- km/h';
   } else if (group === 'GYM_STRENGTH') {
-    planPace = w.plannedBorgScale != null ? `RPE ${w.plannedBorgScale}` : '0/km';
+    planPace = w.plannedBorgScale != null ? `RPE ${w.plannedBorgScale}` : 'Força / Core';
     actPace = hasRealized ? (w.actualRpe != null ? `RPE ${w.actualRpe}` : '--') : '--';
   } else {
     planPace = normalizePaceDisplay(w.plannedPace, '/km') || '0/km';
@@ -340,12 +340,15 @@ const formatKm = (val) => {
 };
 
 // 1. Altere o topo da função para receber o 'athleteId'
-export default function WeeklyCalendarView({ athleteId, athleteData = null, refreshTrigger = 0, onSelectWorkout, onViewMonthly, onOpenAnamnesis, onOpenEventPlanner }) {
+export default function WeeklyCalendarView({ athleteId, athleteData = null, refreshTrigger = 0, onSelectWorkout, onViewMonthly, onOpenAnamnesis, onOpenEventPlanner, onOpenEventReplan }) {
   const [filterModality, setFilterModality] = useState('TODOS');
   const [weekStartDate, setWeekStartDate] = useState(() => getMondayOfWeek(new Date()));
   const [days, setDays] = useState([]);
   const [weeklyDiagnosis, setWeeklyDiagnosis] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [athleteEvents, setAthleteEvents] = useState([]);
+  const [selectedEventIdx, setSelectedEventIdx] = useState(0);
+  const [eventsLoaded, setEventsLoaded] = useState(false);
   const [error, setError] = useState('');
   const [isNewWorkoutOpen, setIsNewWorkoutOpen] = useState(false);
   const [selectedDateForNew, setSelectedDateForNew] = useState(null);
@@ -432,9 +435,32 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
     }
   }, [athleteId, weekStartDate, generateEmptyCalendar]);
 
+  const fetchEventProgress = useCallback(async () => {
+    if (!athleteId) return;
+    try {
+      const res = await fetch(`/api/events?athleteId=${athleteId}`, {
+        method: 'GET',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include'
+      });
+      if (res.ok) {
+        const list = await res.json();
+        setAthleteEvents(Array.isArray(list) ? list : []);
+      }
+    } catch (err) {
+      console.warn('Erro ao carregar progresso dos eventos', err);
+    } finally {
+      setEventsLoaded(true);
+    }
+  }, [athleteId]);
+
   useEffect(() => {
     fetchWeeklyWorkouts();
   }, [fetchWeeklyWorkouts, refreshTrigger]);
+
+  useEffect(() => {
+    fetchEventProgress();
+  }, [fetchEventProgress, refreshTrigger]);
 
   const handlePrevWeek = () => {
     setWeekStartDate(prev => addDays(prev, -7));
@@ -552,11 +578,12 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
       setMoveToast(`"${workout.title}" concluído (realizado = planejado)!`);
       setTimeout(() => setMoveToast(''), 3000);
       fetchWeeklyWorkouts();
+      fetchEventProgress();
     } catch (err) {
       setDays(prevDaysSnapshot);
       setError(err.message || 'Não foi possível concluir o treino como planejado.');
     }
-  }, [days, fetchWeeklyWorkouts]);
+  }, [days, fetchWeeklyWorkouts, fetchEventProgress]);
 
   const handleMarkMissed = useCallback(async (workout) => {
     if (!workout?.id) return;
@@ -593,11 +620,12 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
       setMoveToast(`"${workout.title}" marcado como não realizado.`);
       setTimeout(() => setMoveToast(''), 3000);
       fetchWeeklyWorkouts();
+      fetchEventProgress();
     } catch (err) {
       setDays(prevDaysSnapshot);
       setError(err.message || 'Não foi possível marcar o treino como não realizado.');
     }
-  }, [days, fetchWeeklyWorkouts]);
+  }, [days, fetchWeeklyWorkouts, fetchEventProgress]);
 
   const handleFeedbackRating = useCallback(async (workout, rating) => {
     if (!workout?.id) return;
@@ -806,6 +834,21 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
 
   const activeDays = getFilteredDays();
 
+  const orderedEvents = useMemo(() => {
+    if (!athleteEvents?.length) return [];
+    const todayIso = formatIsoDate(new Date());
+    const upcoming = athleteEvents
+      .filter((ev) => ev.targetDate && ev.targetDate >= todayIso)
+      .sort((a, b) => String(a.targetDate).localeCompare(String(b.targetDate)));
+    const past = athleteEvents
+      .filter((ev) => !ev.targetDate || ev.targetDate < todayIso)
+      .sort((a, b) => String(b.targetDate || '').localeCompare(String(a.targetDate || '')));
+    return [...upcoming, ...past];
+  }, [athleteEvents]);
+
+  const safeEventIdx = orderedEvents.length > 0 ? selectedEventIdx % orderedEvents.length : 0;
+  const activeEvent = orderedEvents.length > 0 ? orderedEvents[safeEventIdx] : null;
+
   if (loading) {
     return <div className="p-8 text-center text-slate-500 font-['IBM_Plex_Mono']">⟳ Carregando telemetria semanal...</div>;
   }
@@ -813,130 +856,290 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
   return (
     <div className="max-w-[1720px] mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-6">
 
-      {/* 1. Controls & Filter Bar */}
-      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 sm:gap-4 bg-white p-3 sm:p-3.5 rounded-xl border border-slate-200 shadow-sm">
-        <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
-          <div className="flex bg-slate-100 p-0.5 rounded-lg font-['IBM_Plex_Mono'] text-xs font-semibold">
-            <button className="px-3 py-1.5 rounded-md bg-[#111827] text-white shadow-sm">
-              Semanal
-            </button>
-            <button
-              onClick={onViewMonthly}
-              className="px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-900"
-            >
-              Mensal
-            </button>
-          </div>
+      {/* 1. Controls, Filters & Event Loading Bar */}
+      <div className="bg-white p-3 sm:p-3.5 rounded-xl border border-slate-200 shadow-sm space-y-3">
+        {/* Linha Superior: Navegação Semanal + Legenda + Novo Treino */}
+        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
+            <div className="flex bg-slate-100 p-0.5 rounded-lg font-['IBM_Plex_Mono'] text-xs font-semibold">
+              <button className="px-3 py-1.5 rounded-md bg-[#111827] text-white shadow-sm">
+                Semanal
+              </button>
+              <button
+                onClick={onViewMonthly}
+                className="px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-900"
+              >
+                Mensal
+              </button>
+            </div>
 
-          <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 px-2 py-1 rounded-lg">
+            <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 px-2 py-1 rounded-lg">
+              <button
+                type="button"
+                onClick={handlePrevWeek}
+                title="Semana anterior"
+                aria-label="Semana anterior"
+                className="p-1 hover:bg-slate-200 rounded text-slate-600 transition cursor-pointer"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <span className="font-['IBM_Plex_Mono'] text-xs font-bold text-slate-800 px-1.5 flex items-center gap-1.5 whitespace-nowrap">
+                <CalendarIcon className="w-3.5 h-3.5 text-[#F97316]" />
+                Sem {isoWeekNumber} • {weekRangeLabel}
+              </span>
+              <button
+                type="button"
+                onClick={handleNextWeek}
+                title="Próxima semana"
+                aria-label="Próxima semana"
+                className="p-1 hover:bg-slate-200 rounded text-slate-600 transition cursor-pointer"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+
             <button
               type="button"
-              onClick={handlePrevWeek}
-              title="Semana anterior"
-              aria-label="Semana anterior"
-              className="p-1 hover:bg-slate-200 rounded text-slate-600 transition cursor-pointer"
+              onClick={handleGoToCurrentWeek}
+              className={`font-['IBM_Plex_Mono'] font-bold text-xs px-2.5 py-1.5 rounded-md border transition cursor-pointer ${
+                isCurrentWeek
+                  ? 'bg-orange-50 text-[#EA580C] border-orange-200'
+                  : 'bg-slate-100 hover:bg-orange-50 text-slate-700 hover:text-[#EA580C] border-slate-200 hover:border-orange-200'
+              }`}
             >
-              <ChevronLeft className="w-4 h-4" />
+              Hoje
             </button>
-            <span className="font-['IBM_Plex_Mono'] text-xs font-bold text-slate-800 px-1.5 flex items-center gap-1.5 whitespace-nowrap">
-              <CalendarIcon className="w-3.5 h-3.5 text-[#F97316]" />
-              Sem {isoWeekNumber} • {weekRangeLabel}
-            </span>
+          </div>
+
+          <div className="flex items-center justify-between xl:justify-end gap-2.5 flex-wrap">
+            <div className="hidden lg:flex items-center gap-1.5 text-[10px] font-['IBM_Plex_Mono'] text-slate-700">
+              <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 font-bold text-[#064E3B] whitespace-nowrap">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#86EFAC] border border-[#15803D]/50 shrink-0"></span>
+                Realizado
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-yellow-50 border border-yellow-200 font-bold text-[#713F12] whitespace-nowrap">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#FDE047] border border-amber-500/50 shrink-0"></span>
+                Parcial
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-orange-50 border border-orange-200 font-bold text-[#C2410C] whitespace-nowrap">
+                <span className="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-[#F97316] to-[#DC2626] shrink-0"></span>
+                Excedido
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-rose-50 border border-rose-200 font-bold text-[#B91C1C] whitespace-nowrap">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#EF4444] shrink-0"></span>
+                Não Realizado
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-slate-100 border border-slate-200 font-bold text-slate-600 whitespace-nowrap">
+                <span className="w-2.5 h-2.5 rounded-full bg-slate-300 border border-slate-400/50 shrink-0"></span>
+                A Fazer
+              </span>
+            </div>
+
             <button
               type="button"
-              onClick={handleNextWeek}
-              title="Próxima semana"
-              aria-label="Próxima semana"
-              className="p-1 hover:bg-slate-200 rounded text-slate-600 transition cursor-pointer"
+              onClick={() => {
+                setSelectedDateForNew(null);
+                setIsNewWorkoutOpen(true);
+              }}
+              className="bg-[#F97316] hover:bg-[#EA580C] text-white text-xs py-2 px-3.5 rounded-lg font-bold font-['Outfit'] flex items-center gap-1.5 transition shadow-xs cursor-pointer shrink-0 whitespace-nowrap"
             >
-              <ChevronRight className="w-4 h-4" />
+              <Plus className="w-3.5 h-3.5" />
+              Novo Treino
             </button>
           </div>
-
-          <button
-            type="button"
-            onClick={handleGoToCurrentWeek}
-            className={`font-['IBM_Plex_Mono'] font-bold text-xs px-2.5 py-1.5 rounded-md border transition cursor-pointer ${
-              isCurrentWeek
-                ? 'bg-orange-50 text-[#EA580C] border-orange-200'
-                : 'bg-slate-100 hover:bg-orange-50 text-slate-700 hover:text-[#EA580C] border-slate-200 hover:border-orange-200'
-            }`}
-          >
-            Hoje
-          </button>
         </div>
 
-        {/* Modality Filter Chips */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0 text-xs font-medium">
-          <span className="text-slate-400 font-['IBM_Plex_Mono'] text-[11px] font-bold">FILTRAR:</span>
-          {['TODOS', 'CORRIDA', 'CICLISMO', 'NATAÇÃO', 'FORÇA', 'MULTISPORT'].map((mod) => (
+        {/* Linha Inferior: Filtros à esquerda + "LOADING" Evolução do Evento à direita */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-2.5 border-t border-slate-100">
+          {/* Modality Filter Chips */}
+          <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 lg:pb-0 text-xs font-medium">
+            <span className="text-slate-400 font-['IBM_Plex_Mono'] text-[11px] font-bold shrink-0">FILTRAR:</span>
+            {['TODOS', 'CORRIDA', 'CICLISMO', 'NATAÇÃO', 'FORÇA', 'MULTISPORT'].map((mod) => (
+              <button
+                key={mod}
+                onClick={() => setFilterModality(mod)}
+                className={`px-3 py-1 rounded-full text-xs whitespace-nowrap transition cursor-pointer ${filterModality === mod
+                  ? 'bg-[#111827] text-[#F97316] font-bold shadow-sm'
+                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  }`}
+              >
+                {mod}
+              </button>
+            ))}
+          </div>
+
+          {/* Right Side: Event Evolution Loading Bar */}
+          {activeEvent ? (() => {
+            const pct = Math.max(0, Math.min(100, Number(activeEvent.progressPct ?? 0)));
+            const totalW = Number(activeEvent.totalWorkoutsCount ?? 0);
+            const completedW = Number(activeEvent.completedWorkoutsCount ?? 0);
+            const partialW = Number(activeEvent.partialWorkoutsCount ?? 0);
+            const missedW = Number(activeEvent.missedWorkoutsCount ?? 0);
+            const executedKm = Number(activeEvent.executedTotalKm ?? 0);
+            const plannedKm = Number(activeEvent.plannedTotalKm ?? 0);
+            const executedMin = Number(activeEvent.executedTotalMinutes ?? 0);
+            const plannedMin = Number(activeEvent.plannedTotalMinutes ?? 0);
+            const daysLeft = activeEvent.daysRemaining;
+            const todayIso = formatIsoDate(new Date());
+            const isPast = activeEvent.targetDate && activeEvent.targetDate < todayIso;
+            const countdownLabel = isPast
+              ? 'Encerrado'
+              : daysLeft === 0
+                ? 'Hoje!'
+                : daysLeft === 1
+                  ? 'Falta 1d'
+                  : `Faltam ${daysLeft ?? 0}d`;
+
+            const barFillClass = pct >= 100
+              ? 'bg-gradient-to-r from-[#15803D] to-emerald-500'
+              : pct >= 50
+                ? 'bg-gradient-to-r from-[#F97316] via-amber-500 to-emerald-500'
+                : 'bg-gradient-to-r from-[#F97316] to-amber-400';
+
+            return (
+              <div
+                onClick={() => {
+                  if (onOpenEventReplan) onOpenEventReplan(activeEvent);
+                  else onOpenEventPlanner?.();
+                }}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    if (onOpenEventReplan) onOpenEventReplan(activeEvent);
+                    else onOpenEventPlanner?.();
+                  }
+                }}
+                title="Clique para abrir ou reajustar os próximos treinos deste evento"
+                className="w-full lg:w-[410px] xl:w-[450px] shrink-0 bg-slate-50/90 hover:bg-orange-50/40 border border-slate-200 hover:border-orange-300 rounded-xl px-3 py-2 transition cursor-pointer group"
+              >
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <Trophy className="w-3.5 h-3.5 text-[#F97316] shrink-0" />
+                    <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold uppercase tracking-wider text-slate-400 shrink-0 hidden sm:inline">
+                      Evento:
+                    </span>
+                    <span className="text-xs font-['Outfit'] font-extrabold text-[#111827] truncate group-hover:text-[#EA580C] transition">
+                      {activeEvent.title}
+                    </span>
+                    <span className={`text-[10px] font-['IBM_Plex_Mono'] font-bold px-1.5 py-0.5 rounded-md shrink-0 ${
+                      isPast
+                        ? 'bg-slate-200 text-slate-600'
+                        : daysLeft <= 7
+                          ? 'bg-orange-100 text-[#EA580C]'
+                          : 'bg-white border border-slate-200 text-slate-600'
+                    }`}>
+                      {countdownLabel}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {orderedEvents.length > 1 && (
+                      <div className="flex items-center bg-white border border-slate-200 rounded-md overflow-hidden" onClick={(e) => e.stopPropagation()}>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedEventIdx((prev) => (prev - 1 + orderedEvents.length) % orderedEvents.length)}
+                          title="Evento anterior"
+                          aria-label="Evento anterior"
+                          className="p-0.5 hover:bg-slate-100 text-slate-500 cursor-pointer"
+                        >
+                          <ChevronLeft className="w-3 h-3" />
+                        </button>
+                        <span className="px-1 text-[9px] font-['IBM_Plex_Mono'] font-bold text-slate-500">
+                          {safeEventIdx + 1}/{orderedEvents.length}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedEventIdx((prev) => (prev + 1) % orderedEvents.length)}
+                          title="Próximo evento"
+                          aria-label="Próximo evento"
+                          className="p-0.5 hover:bg-slate-100 text-slate-500 cursor-pointer"
+                        >
+                          <ChevronRight className="w-3 h-3" />
+                        </button>
+                      </div>
+                    )}
+
+                    <span className={`font-['IBM_Plex_Mono'] text-xs font-black tabular-nums ${
+                      pct >= 100 ? 'text-[#15803D]' : 'text-[#EA580C]'
+                    }`}>
+                      {pct}%
+                    </span>
+                  </div>
+                </div>
+
+                {/* Barra de Loading da Evolução do Evento */}
+                <div className="relative h-2.5 w-full bg-slate-200/80 rounded-full overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-all duration-700 ease-out relative overflow-hidden ${barFillClass}`}
+                    style={{ width: `${pct}%`, minWidth: pct > 0 ? '8px' : '0px' }}
+                  >
+                    {pct > 0 && pct < 100 && (
+                      <div className="absolute inset-0 w-1/2 bg-gradient-to-r from-transparent via-white/45 to-transparent event-loading-shimmer" />
+                    )}
+                  </div>
+                  <div className="pointer-events-none absolute inset-y-0 left-1/4 w-px bg-white/60" />
+                  <div className="pointer-events-none absolute inset-y-0 left-2/4 w-px bg-white/60" />
+                  <div className="pointer-events-none absolute inset-y-0 left-3/4 w-px bg-white/60" />
+                </div>
+
+                <div className="mt-1 flex items-center justify-between gap-2 text-[10px] font-['IBM_Plex_Mono'] text-slate-500">
+                  <span className="truncate">
+                    <strong className="text-slate-700">{completedW}/{totalW}</strong> treinos
+                    {partialW > 0 ? ` • ${partialW} parc.` : ''}
+                    {missedW > 0 ? ` • ${missedW} não` : ''}
+                  </span>
+                  <span className="shrink-0 font-semibold text-slate-600">
+                    {plannedKm > 0
+                      ? `${formatKm(executedKm)} / ${formatKm(plannedKm)} km`
+                      : `${formatMinutesToHours(executedMin)} / ${formatMinutesToHours(plannedMin)}`}
+                  </span>
+                </div>
+              </div>
+            );
+          })() : eventsLoaded ? (
             <button
-              key={mod}
-              onClick={() => setFilterModality(mod)}
-              className={`px-3 py-1 rounded-full text-xs transition ${filterModality === mod
-                ? 'bg-[#111827] text-[#F97316] font-bold shadow-sm'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                }`}
+              type="button"
+              onClick={() => onOpenEventPlanner?.()}
+              className="w-full lg:w-auto shrink-0 inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl border border-dashed border-orange-300 bg-orange-50/60 hover:bg-orange-100/70 text-xs font-['IBM_Plex_Mono'] font-bold text-[#EA580C] transition cursor-pointer"
             >
-              {mod}
+              <Trophy className="w-3.5 h-3.5 text-[#F97316]" />
+              Criar Evento e acompanhar evolução
             </button>
-          ))}
-        </div>
-
-        {/* Status Legend & Quick Add */}
-        <div className="flex items-center justify-between xl:justify-end gap-2.5 flex-wrap">
-          <div className="hidden lg:flex items-center gap-1.5 text-[10px] font-['IBM_Plex_Mono'] text-slate-700">
-            <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 font-bold text-[#064E3B] whitespace-nowrap">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#86EFAC] border border-[#15803D]/50 shrink-0"></span>
-              Realizado
-            </span>
-            <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-yellow-50 border border-yellow-200 font-bold text-[#713F12] whitespace-nowrap">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#FDE047] border border-amber-500/50 shrink-0"></span>
-              Parcial
-            </span>
-            <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-orange-50 border border-orange-200 font-bold text-[#C2410C] whitespace-nowrap">
-              <span className="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-[#F97316] to-[#DC2626] shrink-0"></span>
-              Excedido
-            </span>
-            <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-rose-50 border border-rose-200 font-bold text-[#B91C1C] whitespace-nowrap">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#EF4444] shrink-0"></span>
-              Não Realizado
-            </span>
-            <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-slate-100 border border-slate-200 font-bold text-slate-600 whitespace-nowrap">
-              <span className="w-2.5 h-2.5 rounded-full bg-slate-300 border border-slate-400/50 shrink-0"></span>
-              A Fazer
-            </span>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              setSelectedDateForNew(null);
-              setIsNewWorkoutOpen(true);
-            }}
-            className="bg-[#F97316] hover:bg-[#EA580C] text-white text-xs py-2 px-3.5 rounded-lg font-bold font-['Outfit'] flex items-center gap-1.5 transition shadow-xs cursor-pointer shrink-0 whitespace-nowrap"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            Novo Treino
-          </button>
+          ) : null}
         </div>
       </div>
 
-      {/* Toast / Feedback de movimentação */}
+      {/* Toast / Notificação instantânea flutuante no centro da tela (acima do conteúdo) */}
       {(moveToast || error) && (
-        <div className={`px-4 py-2.5 rounded-xl text-xs font-['IBM_Plex_Mono'] font-bold flex items-center justify-between gap-2 border ${
-          error
-            ? 'bg-rose-50 border-rose-200 text-rose-700'
-            : 'bg-emerald-50 border-emerald-200 text-emerald-800'
-        }`}>
-          <span>{error || moveToast}</span>
-          <button
-            type="button"
-            onClick={() => { setError(''); setMoveToast(''); }}
-            className="text-current opacity-70 hover:opacity-100 cursor-pointer"
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed inset-0 z-[100] pointer-events-none flex items-center justify-center px-4"
+        >
+          <div
+            className={`pointer-events-auto animate-fade-in max-w-md w-auto px-5 py-3.5 rounded-2xl text-xs sm:text-sm font-['IBM_Plex_Mono'] font-bold flex items-center gap-3 border-2 shadow-2xl backdrop-blur-md ${
+              error
+                ? 'bg-rose-50/95 border-rose-400 text-rose-950 shadow-rose-900/20'
+                : 'bg-emerald-50/95 border-emerald-400 text-emerald-950 shadow-emerald-900/20'
+            }`}
           >
-            ✕
-          </button>
+            {error ? (
+              <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />
+            ) : (
+              <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+            )}
+            <span className="leading-snug">{error || moveToast}</span>
+            <button
+              type="button"
+              onClick={() => { setError(''); setMoveToast(''); }}
+              aria-label="Fechar notificação"
+              className="ml-1 p-1 rounded-lg text-current opacity-65 hover:opacity-100 hover:bg-black/5 transition cursor-pointer shrink-0"
+            >
+              ✕
+            </button>
+          </div>
         </div>
       )}
 
@@ -1012,7 +1215,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
               </div>
 
               {/* Workouts Stack */}
-              <div className="p-1.5 sm:p-1.5 space-y-2 flex-1 min-h-[90px] sm:min-h-[200px] xl:min-h-[350px] flex flex-col">
+              <div className={`p-1.5 space-y-2 flex-1 ${day.workouts && day.workouts.length > 0 ? 'min-h-[84px]' : 'min-h-[48px]'} sm:min-h-[200px] xl:min-h-[350px] flex flex-col`}>
                 {day.workouts && day.workouts.length > 0 ? (
                   day.workouts.map((w) => {
                     const todayIso = formatIsoDate(new Date());
@@ -1070,7 +1273,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                               : 'border-slate-200 hover:border-slate-300'
                         }`}
                       >
-                        {/* 1. Banner Superior por Status + Ícone da Modalidade + Seletor de Feedback no Canto Superior Direito */}
+                        {/* 1. Banner Superior por Status + Ícone da Modalidade + Seletor de Feedback */}
                         <div className={`${headerClass} rounded-t-[11px] px-2.5 py-1.5 grid grid-cols-3 items-center`}>
                           <div className="relative flex items-center justify-start" data-card-popover onClick={(e) => e.stopPropagation()}>
                             {(() => {
@@ -1255,8 +1458,8 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                           </div>
                         </div>
 
-                        {/* Título compacto do treino */}
-                        <div className="px-2 pt-1.5 pb-1 border-b border-slate-100 text-[11px] font-bold font-['Outfit'] text-[#111827] truncate text-center">
+                        {/* Título compacto do treino (maior no mobile) */}
+                        <div className="px-3 sm:px-2 pt-2 sm:pt-1.5 pb-1.5 sm:pb-1 border-b border-slate-100 text-sm sm:text-[11px] font-bold font-['Outfit'] text-[#111827] truncate text-center">
                           {w.title}
                         </div>
 
@@ -1264,9 +1467,9 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                         {brokenPrs.length > 0 && (
                           <div
                             title={brokenPrs.map(p => `${p.title}: ${p.displayValue}`).join(' • ')}
-                            className="bg-gradient-to-r from-amber-300 via-amber-400 to-[#F97316] text-[#111827] px-2 py-0.5 text-[9px] font-['IBM_Plex_Mono'] font-black tracking-wide flex items-center justify-center gap-1 border-b border-amber-500/40"
+                            className="bg-gradient-to-r from-amber-300 via-amber-400 to-[#F97316] text-[#111827] px-2 py-1 sm:py-0.5 text-[11px] sm:text-[9px] font-['IBM_Plex_Mono'] font-black tracking-wide flex items-center justify-center gap-1 border-b border-amber-500/40"
                           >
-                            <Trophy className="w-3 h-3 text-[#111827]" />
+                            <Trophy className="w-3.5 h-3.5 sm:w-3 sm:h-3 text-[#111827]" />
                             <span className="truncate">
                               {brokenPrs.length === 1
                                 ? `NOVO RP • ${brokenPrs[0].displayValue}`
@@ -1275,40 +1478,40 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                           </div>
                         )}
 
-                        {/* 2. Grade Comparativa Compacta */}
-                        <div className="px-2 py-2 space-y-1.5 font-['IBM_Plex_Mono'] text-[11px] tabular-nums">
+                        {/* 2. Grade Comparativa Compacta (mesma estrutura no Mobile e Desktop, fontes mais legíveis no Mobile) */}
+                        <div className="px-4 sm:px-2 py-2.5 sm:py-2 space-y-2 sm:space-y-1.5 font-['IBM_Plex_Mono'] text-[13px] sm:text-[11px] tabular-nums">
                           {/* Linha 1: Distância / Volume */}
-                          <div className="grid grid-cols-[1fr_20px_1fr] items-center gap-1">
+                          <div className="grid grid-cols-[1fr_40px_1fr] sm:grid-cols-[1fr_20px_1fr] items-center gap-1">
                             <span className="text-center text-[#111827] font-semibold truncate">{card.planDist}</span>
                             <span className="flex items-center justify-center text-[#111827]">
-                              <GoogleIcon name="add_road" filled className="w-3.5 h-3.5" />
+                              <GoogleIcon name="add_road" filled className="w-8 h-8 sm:w-3.5 sm:h-3.5 text-[30px] sm:text-[15px]" />
                             </span>
                             <span className={`text-center truncate ${actualPrimaryColor}`}>{card.actDist}</span>
                           </div>
 
                           {/* Linha 2: Duração */}
-                          <div className="grid grid-cols-[1fr_20px_1fr] items-center gap-1">
+                          <div className="grid grid-cols-[1fr_40px_1fr] sm:grid-cols-[1fr_20px_1fr] items-center gap-1">
                             <span className="text-center text-[#111827] font-medium truncate">{card.planDur}</span>
                             <span className="flex items-center justify-center text-[#111827]">
-                              <GoogleIcon name="timer" className="w-3.5 h-3.5" />
+                              <GoogleIcon name="timer" className="w-8 h-8 sm:w-3.5 sm:h-3.5 text-[30px] sm:text-[15px]" />
                             </span>
                             <span className={`text-center truncate ${actualPrimaryColor}`}>{card.actDur}</span>
                           </div>
 
                           {/* Linha 3: Pace / Velocidade / RPE */}
-                          <div className="grid grid-cols-[1fr_20px_1fr] items-center gap-1">
+                          <div className="grid grid-cols-[1fr_40px_1fr] sm:grid-cols-[1fr_20px_1fr] items-center gap-1">
                             <span className="text-center text-[#111827] font-medium truncate">{card.planPace}</span>
-                            <span className="flex items-center justify-center text-[#111827]">
-                              <GoogleIcon name="bolt" filled className="w-3.5 h-3.5" />
+                            <span className="flex items-center justify-center text-yellow-500">
+                              <GoogleIcon name="bolt" filled className="w-8 h-8 sm:w-3.5 sm:h-3.5 text-[30px] sm:text-[15px]" />
                             </span>
                             <span className={`text-center truncate ${actualPrimaryColor}`}>{card.actPace}</span>
                           </div>
 
                           {/* Linha 4: Zona/Intensidade e Frequência Cardíaca */}
-                          <div className="grid grid-cols-[1fr_20px_1fr] items-center gap-1">
+                          <div className="grid grid-cols-[1fr_40px_1fr] sm:grid-cols-[1fr_20px_1fr] items-center gap-1">
                             <span className="text-center text-[#111827] font-semibold truncate">{card.planIntensity}</span>
-                            <span className="flex items-center justify-center text-[#111827]">
-                              <GoogleIcon name="favorite" filled className="w-3.5 h-3.5" />
+                            <span className="flex items-center justify-center text-red-500">
+                              <GoogleIcon name="favorite" filled className="w-8 h-8 sm:w-3.5 sm:h-3.5 text-[30px] sm:text-[15px]" />
                             </span>
                             <span className={`text-center truncate ${card.hasRealized ? 'text-[#111827] font-semibold' : 'text-slate-400'}`}>
                               {card.actHr}
@@ -1320,7 +1523,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                             <div className="flex items-center justify-center">
                               {card.deltaLabel && (
                                 <span
-                                  className={`text-[8px] font-bold px-1.5 py-0.5 rounded-full leading-none ${
+                                  className={`text-[10px] sm:text-[8px] font-bold px-2 sm:px-1.5 py-0.5 rounded-full leading-none ${
                                     card.cardState === 'COMPLETED'
                                       ? 'bg-[#15803D] text-white'
                                       : card.cardState === 'OVER_ALERT'
@@ -1335,23 +1538,23 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
 
                             <div className="flex items-center justify-center">
                               {card.cardState === 'COMPLETED' ? (
-                                <span className="text-[8px] font-extrabold px-2 py-0.5 rounded-full bg-[#15803D] text-white leading-none whitespace-nowrap">
+                                <span className="text-[10px] sm:text-[8px] font-extrabold px-2.5 sm:px-2 py-0.5 rounded-full bg-[#15803D] text-white leading-none whitespace-nowrap">
                                   CUMPRIDO
                                 </span>
                               ) : card.cardState === 'PARTIAL' ? (
-                                <span className="text-[8px] font-extrabold px-1.5 py-0.5 rounded-full bg-[#CA8A04] text-white leading-none whitespace-nowrap">
+                                <span className="text-[10px] sm:text-[8px] font-extrabold px-2 sm:px-1.5 py-0.5 rounded-full bg-[#CA8A04] text-white leading-none whitespace-nowrap">
                                   {card.completionPct != null ? `PARCIAL ${card.completionPct}%` : 'INCOMPLETO'}
                                 </span>
                               ) : card.cardState === 'OVER_ALERT' ? (
-                                <span className="text-[8px] font-extrabold px-1.5 py-0.5 rounded-full bg-gradient-to-r from-[#EA580C] to-[#DC2626] text-white leading-none whitespace-nowrap">
+                                <span className="text-[10px] sm:text-[8px] font-extrabold px-2 sm:px-1.5 py-0.5 rounded-full bg-gradient-to-r from-[#EA580C] to-[#DC2626] text-white leading-none whitespace-nowrap">
                                   ALERTA +{card.completionPct - 100}%
                                 </span>
                               ) : card.cardState === 'MISSED' ? (
-                                <span className="text-[8px] font-extrabold px-1.5 py-0.5 rounded-full bg-[#B91C1C] text-white leading-none whitespace-nowrap">
+                                <span className="text-[10px] sm:text-[8px] font-extrabold px-2 sm:px-1.5 py-0.5 rounded-full bg-[#B91C1C] text-white leading-none whitespace-nowrap">
                                   {card.completionPct != null && card.completionPct > 0 ? `< 20% (${card.completionPct}%)` : 'NÃO REALIZADO'}
                                 </span>
                               ) : (
-                                <span className="text-[8px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 leading-none whitespace-nowrap">
+                                <span className="text-[10px] sm:text-[8px] font-bold px-2.5 sm:px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 leading-none whitespace-nowrap">
                                   PLANEJADO
                                 </span>
                               )}
@@ -1612,7 +1815,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
         <div className="flex items-center gap-2.5 w-full md:w-auto shrink-0 justify-end">
           <button className="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold py-2 px-3.5 rounded-lg transition flex items-center gap-1.5">
             <MessageSquare className="w-3.5 h-3.5 text-[#F97316]" />
-            Abrir Chat com Efraim
+            Abrir Chat com {athleteData?.athlete?.name?.split(' ')[0] || 'Treinador'}
           </button>
           <button className="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold py-2 px-3.5 rounded-lg border border-slate-300 transition flex items-center gap-1.5">
             <History className="w-3.5 h-3.5" />
@@ -1627,6 +1830,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
         onClose={() => setIsNewWorkoutOpen(false)}
         onWorkoutCreated={() => {
           fetchWeeklyWorkouts();
+          fetchEventProgress();
         }}
         athleteId={athleteId}
         defaultDate={selectedDateForNew}

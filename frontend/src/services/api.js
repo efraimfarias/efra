@@ -2,7 +2,8 @@ import axios from 'axios';
 
 const apiClient = axios.create({
   baseURL: '/api',
-  timeout: 4000,
+  timeout: 6000,
+  withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -418,88 +419,73 @@ export const mockData = {
 };
 
 export const api = {
-  login: async (email, password) => {
-    try {
-      const res = await apiClient.post('/auth/login', { email, password });
-      return res.data;
-    } catch {
-      return { token: 'mock-jwt-token', athlete: mockData.athlete, status: 'SUCCESS' };
-    }
+  getSessionUser: async () => {
+    const res = await apiClient.get('/auth/me');
+    return res.data;
   },
-  getWeeklyCalendar: async (athleteId = 1, week = 36, year = 2018) => {
+  login: async (email, password) => {
+    const res = await apiClient.post('/auth/login', { email, password });
+    return res.data;
+  },
+  getWeeklyCalendar: async (athleteId, week = 36, year = 2018) => {
+    if (!athleteId) {
+      return { weekNumber: week, year, workouts: [], weeklyDiagnosis: null };
+    }
     try {
       const res = await apiClient.get('/calendar/weekly', { params: { athleteId, week, year } });
       return res.data;
-    } catch {
-      return {
-        athlete: mockData.athlete,
-        weekNumber: week,
-        year: year,
-        workouts: mockData.workouts,
-        weeklyDiagnosis: mockData.weeklyDiagnosis
-      };
+    } catch (err) {
+      if (err?.response?.status === 401 || err?.response?.status === 403) throw err;
+      return { weekNumber: week, year, workouts: [], weeklyDiagnosis: null };
     }
   },
-  getMonthlyCalendar: async (athleteId = 1, month = 9, year = 2018) => {
+  getMonthlyCalendar: async (athleteId, month = 9, year = 2018) => {
+    if (!athleteId) {
+      return { month, year, workouts: [], targetGoals: [], totalVolumeKm: 0, totalTss: 0, monthlyTargetKm: 0, monthlyTargetTss: 0 };
+    }
     try {
       const res = await apiClient.get('/calendar/monthly', { params: { athleteId, month, year } });
       return res.data;
-    } catch {
+    } catch (err) {
+      if (err?.response?.status === 401 || err?.response?.status === 403) throw err;
       return {
-        athlete: mockData.athlete,
         month,
         year,
-        workouts: mockData.workouts,
-        targetGoals: [mockData.goal],
-        totalVolumeKm: 482.4,
-        totalTss: 1840,
-        monthlyTargetKm: 550.0,
-        monthlyTargetTss: 2150,
-        fatigueAtl: 68,
-        formTsb: 5
+        workouts: [],
+        targetGoals: [],
+        totalVolumeKm: 0,
+        totalTss: 0,
+        monthlyTargetKm: 0,
+        monthlyTargetTss: 0,
+        fatigueAtl: 0,
+        formTsb: 0
       };
     }
   },
-  getAthleteDetails: async (athleteId = 1) => {
-    try {
-      const [athRes, bioRes, medRes, avlRes, goalRes] = await Promise.all([
-        apiClient.get(`/athletes/${athleteId}`),
-        apiClient.get(`/athletes/${athleteId}/biometrics`),
-        apiClient.get(`/athletes/${athleteId}/medical-record`),
-        apiClient.get(`/athletes/${athleteId}/availability`),
-        apiClient.get(`/athletes/${athleteId}/goals`)
-      ]);
-      return {
-        athlete: athRes.data,
-        biometrics: bioRes.data,
-        medicalRecord: medRes.data,
-        availability: avlRes.data,
-        goals: goalRes.data
-      };
-    } catch {
-      return {
-        athlete: mockData.athlete,
-        biometrics: mockData.biometrics,
-        medicalRecord: mockData.medicalRecord,
-        availability: mockData.weeklyAvailability,
-        goals: [mockData.goal]
-      };
-    }
+  getAthleteDetails: async (athleteId) => {
+    const targetId = athleteId || 'me';
+    const athRes = await apiClient.get(`/athletes/${targetId}`);
+    const resolvedId = athRes.data?.id || athleteId;
+    const [bioRes, medRes, avlRes, goalRes] = await Promise.all([
+      apiClient.get(`/athletes/${resolvedId}/biometrics`).catch(() => ({ data: {} })),
+      apiClient.get(`/athletes/${resolvedId}/medical-record`).catch(() => ({ data: {} })),
+      apiClient.get(`/athletes/${resolvedId}/availability`).catch(() => ({ data: [] })),
+      apiClient.get(`/athletes/${resolvedId}/goals`).catch(() => ({ data: [] }))
+    ]);
+    return {
+      athlete: athRes.data,
+      biometrics: bioRes.data || {},
+      medicalRecord: medRes.data || {},
+      availability: avlRes.data || [],
+      goals: goalRes.data || []
+    };
   },
   updateWorkout: async (id, data) => {
-    try {
-      const res = await apiClient.put(`/workouts/${id}`, data);
-      return res.data;
-    } catch {
-      return { ...data, id };
-    }
+    const res = await apiClient.put(`/workouts/${id}`, data);
+    return res.data;
   },
   applyAutoAdjust: async (id) => {
-    try {
-      const res = await apiClient.post(`/workouts/${id}/auto-adjust`);
-      return res.data;
-    } catch {
-      return { success: true };
-    }
+    const res = await apiClient.post(`/workouts/${id}/auto-adjust`);
+    return res.data;
   }
 };

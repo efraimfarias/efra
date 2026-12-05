@@ -37,20 +37,11 @@ public class WorkoutService {
 
     @Transactional
     public WorkoutSession createWorkout(Long athleteId, WorkoutSession session) {
-        Athlete athlete = null;
-        if (athleteId != null) {
-            athlete = athleteRepository.findById(athleteId).orElse(null);
+        if (athleteId == null) {
+            throw new IllegalArgumentException("athleteId é obrigatório.");
         }
-        if (athlete == null) {
-            athlete = athleteRepository.findAll().stream().findFirst().orElseGet(() -> {
-                Athlete defaultAthlete = Athlete.builder()
-                        .name("Efraim Farias")
-                        .email("efraim.farias@email.com")
-                        .role("ATLETA PRO")
-                        .build();
-                return athleteRepository.save(defaultAthlete);
-            });
-        }
+        Athlete athlete = athleteRepository.findById(athleteId)
+                .orElseThrow(() -> new IllegalArgumentException("Atleta não encontrado com ID: " + athleteId));
         session.setAthlete(athlete);
 
         if (session.getDate() == null) {

@@ -17,9 +17,9 @@ export default function App() {
   const initialTab = urlParams.get('tab') || 'weekly';
   const initialModal = urlParams.get('modal') === 'true';
 
-  // RESOLUÇÃO: Só assume true se o localStorage REALMENTE existir.
+  // RESOLUÇÃO: Verifica localStorage ou sessionStorage e valida com o servidor via /api/auth/me
   const [isAuthenticated, setIsAuthenticated] = useState(() => {
-    return localStorage.getItem('@EfraSports:user') !== null;
+    return (localStorage.getItem('@EfraSports:user') || sessionStorage.getItem('@EfraSports:user')) !== null;
   });
 
   // Controle inteligente das telas públicas ('landing' | 'login' | 'register') quando não autenticado
@@ -28,34 +28,62 @@ export default function App() {
   const [activeTab, setActiveTab] = useState(initialTab); // 'weekly' | 'monthly' | 'settings'
   const [selectedWorkout, setSelectedWorkout] = useState(initialModal ? { id: 5 } : null);
   const [athleteData, setAthleteData] = useState(null);
+  const [loadingSession, setLoadingSession] = useState(false);
   const [calendarRefreshKey, setCalendarRefreshKey] = useState(0);
   const [isEventModalOpen, setIsEventModalOpen] = useState(false);
   const [replanTargetEvent, setReplanTargetEvent] = useState(null);
 
   const loadInitialData = async () => {
+    setLoadingSession(true);
     try {
-      const storedUser = JSON.parse(localStorage.getItem('@EfraSports:user'));
-      const data = await api.getAthleteDetails(storedUser?.id || 1);
+      const meRes = await api.getSessionUser();
+      const sessionUser = meRes?.user;
+      if (!sessionUser?.athleteId) {
+        throw new Error('Sessão sem atleta vinculado');
+      }
+      const serialized = JSON.stringify(sessionUser);
+      if (sessionStorage.getItem('@EfraSports:user')) {
+        sessionStorage.setItem('@EfraSports:user', serialized);
+      } else {
+        localStorage.setItem('@EfraSports:user', serialized);
+      }
+
+      const data = await api.getAthleteDetails(sessionUser.athleteId);
       setAthleteData(data);
     } catch (err) {
-      console.warn('API não conectada, utilizando mock local', err);
-      const storedUser = JSON.parse(localStorage.getItem('@EfraSports:user'));
-      if (storedUser) {
-        setAthleteData({ athlete: { name: storedUser.name, email: storedUser.email } });
+      const status = err?.response?.status;
+      if (status === 401 || status === 403 || err?.message?.includes('Sessão')) {
+        localStorage.removeItem('@EfraSports:user');
+        sessionStorage.removeItem('@EfraSports:user');
+        setAthleteData(null);
+        setIsAuthenticated(false);
+        setAuthScreen('login');
+      } else {
+        console.error('Erro ao carregar dados do atleta autenticado', err);
       }
+    } finally {
+      setLoadingSession(false);
     }
   };
 
   useEffect(() => {
-    // Só faz chamadas de API se o usuário estiver de fato autenticado
-    if (!isAuthenticated) return;
+    if (!isAuthenticated) {
+      setAthleteData(null);
+      return;
+    }
     loadInitialData();
   }, [isAuthenticated]);
 
-  // Função para encerrar a sessão de forma limpa e segura
-  const handleLogout = () => {
-    localStorage.clear(); // 🚀 Boa prática: Apaga absolutamente tudo do domínio, eliminando qualquer brecha de cache
-    window.location.href = window.location.origin; // Redireciona limpando a barra de endereços
+  // Função para encerrar a sessão de forma limpa e segura no servidor + navegador
+  const handleLogout = async () => {
+    try {
+      await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+    } catch {
+      // ignore
+    }
+    localStorage.clear();
+    sessionStorage.clear();
+    window.location.href = window.location.origin;
   };
 
   // 🔐 RESOLUÇÃO: Controle inteligente das telas públicas antes da autenticação
@@ -85,6 +113,28 @@ export default function App() {
     );
   }
 
+  const currentAthleteId = athleteData?.athlete?.id || null;
+
+  if (!currentAthleteId) {
+    return (
+      <div className="min-h-screen bg-[#F4F6F9] flex flex-col items-center justify-center p-6 text-center">
+        <div className="w-12 h-12 rounded-xl bg-[#111827] border border-[#1F2937] flex items-center justify-center font-bold font-['Outfit'] text-[#F97316] text-2xl mb-4 animate-pulse">
+          E
+        </div>
+        <div className="font-['Outfit'] font-bold text-slate-800 text-base">
+          {loadingSession ? 'Validando sua sessão e carregando seus treinos...' : 'Conectando à sua conta...'}
+        </div>
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="mt-4 text-xs font-['IBM_Plex_Mono'] text-slate-500 hover:text-[#EA580C] underline cursor-pointer"
+        >
+          Voltar para tela de login
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[#F4F6F9] flex flex-col font-['Inter'] text-[#111827] overflow-x-hidden">
       {/* Top Navigation */}
@@ -101,7 +151,7 @@ export default function App() {
         {activeTab === 'dashboard' && (
           <DashboardView
             refreshTrigger={calendarRefreshKey}
-            athleteId={athleteData?.athlete?.id || 1}
+            athleteId={currentAthleteId}
             onSelectWorkout={(w) => setSelectedWorkout(w)}
           />
         )}
@@ -109,19 +159,26 @@ export default function App() {
         {activeTab === 'weekly' && (
           <WeeklyCalendarView
             refreshTrigger={calendarRefreshKey}
-            athleteId={athleteData?.athlete?.id || 1} // 🚀 Passa o ID real do atleta logado (com fallback para 1)
+            athleteId={currentAthleteId}
             athleteData={athleteData}
             onSelectWorkout={(w) => setSelectedWorkout(w)}
             onViewMonthly={() => setActiveTab('monthly')}
             onOpenAnamnesis={() => setActiveTab('anamnesis')}
-            onOpenEventPlanner={() => setIsEventModalOpen(true)}
+            onOpenEventPlanner={() => {
+              setReplanTargetEvent(null);
+              setIsEventModalOpen(true);
+            }}
+            onOpenEventReplan={(goal) => {
+              setReplanTargetEvent(goal);
+              setIsEventModalOpen(true);
+            }}
           />
         )}
 
         {activeTab === 'monthly' && (
           <MonthlyCalendarView
             refreshTrigger={calendarRefreshKey}
-            athleteId={athleteData?.athlete?.id || 1}
+            athleteId={currentAthleteId}
             onViewWeekly={() => setActiveTab('weekly')}
             onSelectWorkout={(w) => setSelectedWorkout(w)}
             onOpenEventPlanner={() => {
@@ -138,14 +195,14 @@ export default function App() {
         {(activeTab === 'badges' || activeTab === 'achievements' || activeTab === 'records') && (
           <BadgesView
             refreshTrigger={calendarRefreshKey}
-            athleteId={athleteData?.athlete?.id || 1}
+            athleteId={currentAthleteId}
             onRecordsUpdated={() => setCalendarRefreshKey(prev => prev + 1)}
           />
         )}
 
         {(activeTab === 'settings' || activeTab === 'anamnesis') && (
           <AthleteSettingsView
-            athleteId={athleteData?.athlete?.id || 1}
+            athleteId={currentAthleteId}
             athleteData={athleteData}
             onAthleteUpdated={loadInitialData}
             initialTab={activeTab === 'anamnesis' ? 'medical' : 'profile'}
@@ -157,6 +214,7 @@ export default function App() {
       {selectedWorkout && (
         <WorkoutEditModal
           workout={selectedWorkout}
+          athleteName={athleteData?.athlete?.name}
           onClose={() => setSelectedWorkout(null)}
           onSave={() => {
             setCalendarRefreshKey(prev => prev + 1);
@@ -173,7 +231,7 @@ export default function App() {
           setIsEventModalOpen(false);
           setReplanTargetEvent(null);
         }}
-        athleteId={athleteData?.athlete?.id || 1}
+        athleteId={currentAthleteId}
         onPlanSaved={() => {
           setCalendarRefreshKey(prev => prev + 1);
         }}

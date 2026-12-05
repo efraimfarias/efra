@@ -1,11 +1,20 @@
 package com.efra.training.controller;
 
+import com.efra.training.model.Athlete;
 import com.efra.training.model.User;
 import com.efra.training.repository.UserRepository;
+import com.efra.training.service.CurrentAthleteService;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.AuthorityUtils;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -21,76 +30,96 @@ public class AuthController {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    @Autowired
+    private CurrentAthleteService currentAthleteService;
+
     @PostMapping("/register")
     public ResponseEntity<?> registerLocal(@RequestBody Map<String, String> request) {
-        if(userRepository.findByEmail(request.get("email")).isPresent()) {
+        String rawEmail = request.get("email");
+        String rawName = request.get("name");
+        String rawPassword = request.get("password");
+
+        if (rawEmail == null || rawEmail.isBlank() || rawPassword == null || rawPassword.isBlank()) {
+            return ResponseEntity.badRequest().body(Map.of("message", "E-mail e senha são obrigatórios."));
+        }
+        String email = rawEmail.trim().toLowerCase();
+        String name = (rawName != null && !rawName.isBlank()) ? rawName.trim() : email.split("@")[0];
+
+        if (userRepository.findByEmailIgnoreCase(email).isPresent()) {
             return ResponseEntity.badRequest().body(Map.of("message", "E-mail já cadastrado!"));
         }
+
         User user = new User();
-        user.setName(request.get("name"));
-        user.setEmail(request.get("email"));
-        user.setPassword(passwordEncoder.encode(request.get("password")));
+        user.setName(name);
+        user.setEmail(email);
+        user.setPassword(passwordEncoder.encode(rawPassword));
         user.setAuthProvider("LOCAL");
-        userRepository.save(user);
-        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("message", "Usuário criado com sucesso!"));
+        user = userRepository.save(user);
+
+        Athlete athlete = currentAthleteService.ensureAthleteForUser(user);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
+                "message", "Usuário criado com sucesso!",
+                "user", Map.of(
+                        "id", user.getId(),
+                        "athleteId", athlete.getId(),
+                        "name", user.getName(),
+                        "email", user.getEmail()
+                )
+        ));
     }
 
-        // 🔑 Endpoint de Login Tradicional Atualizado com Contexto de Segurança Oficinal
     @PostMapping("/login")
-    public org.springframework.http.ResponseEntity<?> loginLocal(
-            @RequestBody java.util.Map<String, String> request, 
-            jakarta.servlet.http.HttpServletRequest httpRequest) { // 🚀 ADICIONADO: httpRequest para persistir a sessão
-        
-        java.util.Optional<com.efra.training.model.User> userOpt = userRepository.findByEmail(request.get("email"));
+    public ResponseEntity<?> loginLocal(
+            @RequestBody Map<String, String> request,
+            HttpServletRequest httpRequest) {
+        String email = request.get("email") != null ? request.get("email").trim().toLowerCase() : "";
+        String password = request.get("password") != null ? request.get("password") : "";
+
+        Optional<User> userOpt = userRepository.findByEmailIgnoreCase(email);
 
         if (userOpt.isPresent() && "LOCAL".equals(userOpt.get().getAuthProvider())) {
-            com.efra.training.model.User user = userOpt.get();
-            
-            if (passwordEncoder.matches(request.get("password"), user.getPassword())) {
-                
-                // 🚀 O SEGREDO: Cria uma credencial oficial de autenticação reconhecida pelo Spring Security
-                org.springframework.security.authentication.UsernamePasswordAuthenticationToken authenticationToken =
-                        new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(
-                                user.getEmail(), null, org.springframework.security.core.authority.AuthorityUtils.createAuthorityList("ROLE_USER")
-                        );
-
-                // Injeta a autenticação no contexto do Spring Security
-                org.springframework.security.core.context.SecurityContext securityContext = 
-                        org.springframework.security.core.context.SecurityContextHolder.createEmptyContext();
-                securityContext.setAuthentication(authenticationToken);
-                org.springframework.security.core.context.SecurityContextHolder.setContext(securityContext);
-
-                // 🔑 CRUCIAL: Salva o carimbo de autenticação de forma estável na sessão HTTP vinculada ao Cookie JSESSIONID
-                httpRequest.getSession().setAttribute(
-                        org.springframework.security.web.context.HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, 
-                        securityContext
-                );
-
-                return org.springframework.http.ResponseEntity.ok(java.util.Map.of(
-                    "status", "success",
-                    "user", java.util.Map.of("id", user.getId(), "name", user.getName(), "email", user.getEmail())
+            User user = userOpt.get();
+            if (passwordEncoder.matches(password, user.getPassword())) {
+                establishSecuritySession(user, httpRequest);
+                Athlete athlete = currentAthleteService.ensureAthleteForUser(user);
+                return ResponseEntity.ok(Map.of(
+                        "status", "success",
+                        "user", Map.of(
+                                "id", user.getId(),
+                                "athleteId", athlete.getId(),
+                                "name", athlete.getName(),
+                                "email", athlete.getEmail()
+                        )
                 ));
             }
         }
-        return org.springframework.http.ResponseEntity.status(org.springframework.http.HttpStatus.UNAUTHORIZED)
-                .body(java.util.Map.of("message", "Usuário ou senha incorretos."));
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(Map.of("message", "Usuário ou senha incorretos."));
     }
 
-
     @PostMapping("/google")
-    public ResponseEntity<?> loginGoogle(@RequestBody Map<String, String> request) {
-        String email = request.get("email");
-        String name = request.get("name");
+    public ResponseEntity<?> loginGoogle(
+            @RequestBody Map<String, String> request,
+            HttpServletRequest httpRequest) {
+        String rawEmail = request.get("email");
+        if (rawEmail == null || rawEmail.isBlank()) {
+            return ResponseEntity.badRequest().body(Map.of("message", "E-mail Google inválido."));
+        }
+        String email = rawEmail.trim().toLowerCase();
+        String name = request.get("name") != null && !request.get("name").isBlank()
+                ? request.get("name").trim()
+                : email.split("@")[0];
         String providerId = request.get("providerId");
 
-        Optional<User> userOpt = userRepository.findByEmail(email);
+        Optional<User> userOpt = userRepository.findByEmailIgnoreCase(email);
         User user;
 
         if (userOpt.isPresent()) {
             user = userOpt.get();
-            if (user.getProviderId() == null) {
+            if (user.getProviderId() == null && providerId != null) {
                 user.setProviderId(providerId);
-                userRepository.save(user);
+                user = userRepository.save(user);
             }
         } else {
             user = new User();
@@ -98,12 +127,62 @@ public class AuthController {
             user.setName(name);
             user.setAuthProvider("GOOGLE");
             user.setProviderId(providerId);
-            userRepository.save(user);
+            user = userRepository.save(user);
         }
 
+        establishSecuritySession(user, httpRequest);
+        Athlete athlete = currentAthleteService.ensureAthleteForUser(user);
+
         return ResponseEntity.ok(Map.of(
-            "status", "success",
-            "user", Map.of("name", user.getName(), "email", user.getEmail())
+                "status", "success",
+                "user", Map.of(
+                        "id", user.getId(),
+                        "athleteId", athlete.getId(),
+                        "name", athlete.getName(),
+                        "email", athlete.getEmail()
+                )
         ));
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<?> getCurrentSessionUser() {
+        Athlete athlete = currentAthleteService.requireAuthenticatedAthlete();
+        Optional<User> userOpt = userRepository.findByEmailIgnoreCase(athlete.getEmail());
+        Long userId = userOpt.map(User::getId).orElse(athlete.getId());
+        return ResponseEntity.ok(Map.of(
+                "status", "success",
+                "user", Map.of(
+                        "id", userId,
+                        "athleteId", athlete.getId(),
+                        "name", athlete.getName(),
+                        "email", athlete.getEmail()
+                )
+        ));
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<?> logout(HttpServletRequest httpRequest) {
+        SecurityContextHolder.clearContext();
+        HttpSession session = httpRequest.getSession(false);
+        if (session != null) {
+            session.invalidate();
+        }
+        return ResponseEntity.ok(Map.of("status", "logged_out"));
+    }
+
+    private void establishSecuritySession(User user, HttpServletRequest httpRequest) {
+        UsernamePasswordAuthenticationToken authenticationToken =
+                new UsernamePasswordAuthenticationToken(
+                        user.getEmail(),
+                        null,
+                        AuthorityUtils.createAuthorityList("ROLE_USER")
+                );
+        SecurityContext securityContext = SecurityContextHolder.createEmptyContext();
+        securityContext.setAuthentication(authenticationToken);
+        SecurityContextHolder.setContext(securityContext);
+        httpRequest.getSession(true).setAttribute(
+                HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
+                securityContext
+        );
     }
 }

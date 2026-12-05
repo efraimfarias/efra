@@ -270,7 +270,7 @@ function EvolutionChart({ series, metricKey, unitLabel }) {
       )}
 
       <div className="w-full overflow-x-auto">
-        <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-[210px] sm:h-[230px] min-w-[420px]">
+        <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-[195px] sm:h-[230px] min-w-[330px] sm:min-w-[420px]">
           <defs>
             <linearGradient id="efraOrangeArea" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#F97316" stopOpacity="0.32" />

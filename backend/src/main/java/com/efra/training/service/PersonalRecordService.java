@@ -165,6 +165,13 @@ public class PersonalRecordService {
         return recordRepository.save(rec);
     }
 
+    @Transactional(readOnly = true)
+    public Long getRecordOwnerId(Long recordId) {
+        PersonalRecord rec = recordRepository.findById(recordId)
+                .orElseThrow(() -> new RuntimeException("Recorde não encontrado"));
+        return rec.getAthlete() != null ? rec.getAthlete().getId() : null;
+    }
+
     @Transactional
     public void clearRecord(Long recordId) {
         PersonalRecord rec = recordRepository.findById(recordId)

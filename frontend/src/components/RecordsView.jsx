@@ -265,9 +265,23 @@ export default function RecordsView({ athleteId = 1, refreshTrigger = 0, embedde
         </div>
       )}
       {toast && (
-        <div className="p-3.5 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-xs font-semibold flex items-center gap-2">
-          <Check className="w-4 h-4 text-emerald-600 shrink-0" />
-          <span>{toast}</span>
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed inset-0 z-[100] pointer-events-none flex items-center justify-center px-4"
+        >
+          <div className="pointer-events-auto animate-fade-in max-w-md w-auto px-5 py-3.5 bg-emerald-50/95 border-2 border-emerald-400 text-emerald-950 rounded-2xl text-xs sm:text-sm font-['IBM_Plex_Mono'] font-bold flex items-center gap-3 shadow-2xl shadow-emerald-900/20 backdrop-blur-md">
+            <Check className="w-5 h-5 text-emerald-600 shrink-0" />
+            <span className="leading-snug">{toast}</span>
+            <button
+              type="button"
+              onClick={() => setToast('')}
+              aria-label="Fechar notificação"
+              className="ml-1 p-1 rounded-lg text-current opacity-65 hover:opacity-100 hover:bg-black/5 transition cursor-pointer shrink-0"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       )}
 

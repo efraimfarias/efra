@@ -305,6 +305,15 @@ public class SmartCoachPlannerService {
     @Transactional(readOnly = true)
     public List<TargetGoal> getAthleteEvents(Long athleteId) {
         List<TargetGoal> goals = goalRepository.findByAthleteIdOrderByTargetDateDesc(athleteId);
+        List<WorkoutSession> athleteWorkouts = goals.isEmpty()
+                ? Collections.emptyList()
+                : workoutRepository.findByAthleteId(athleteId);
+        Map<Long, List<WorkoutSession>> workoutsByGoal = new HashMap<>();
+        for (WorkoutSession w : athleteWorkouts) {
+            if (w.getTargetGoalId() != null) {
+                workoutsByGoal.computeIfAbsent(w.getTargetGoalId(), k -> new ArrayList<>()).add(w);
+            }
+        }
         LocalDate today = LocalDate.now();
         for (TargetGoal g : goals) {
             if (g.getTargetDate() != null) {
@@ -312,8 +321,82 @@ public class SmartCoachPlannerService {
                 g.setDaysRemaining((int) days);
                 g.setWeeksRemaining((int) Math.ceil(days / 7.0));
             }
+            populateGoalProgress(g, workoutsByGoal.getOrDefault(g.getId(), Collections.emptyList()));
         }
         return goals;
+    }
+
+    private void populateGoalProgress(TargetGoal goal, List<WorkoutSession> linked) {
+        int total = linked.size();
+        int completed = 0;
+        int partial = 0;
+        int missed = 0;
+        int plannedRemaining = 0;
+        double ratioSum = 0.0;
+        double plannedKm = 0.0;
+        double executedKm = 0.0;
+        int plannedMin = 0;
+        int executedMin = 0;
+
+        for (WorkoutSession w : linked) {
+            String st = w.getStatus() != null ? w.getStatus().toUpperCase() : "PLANNED";
+            double pDist = w.getPlannedDistanceKm() != null ? w.getPlannedDistanceKm() : 0.0;
+            int pDur = w.getPlannedDurationMinutes() != null ? w.getPlannedDurationMinutes() : 0;
+
+            plannedKm += pDist;
+            plannedMin += pDur;
+
+            if ("COMPLETED".equals(st)) {
+                completed++;
+                executedKm += w.getActualDistanceKm() != null ? w.getActualDistanceKm() : pDist;
+                executedMin += w.getActualDurationMinutes() != null ? w.getActualDurationMinutes() : pDur;
+            } else if ("PARTIAL".equals(st)) {
+                partial++;
+                executedKm += w.getActualDistanceKm() != null ? w.getActualDistanceKm() : (pDist * 0.5);
+                executedMin += w.getActualDurationMinutes() != null ? w.getActualDurationMinutes() : (int) Math.round(pDur * 0.5);
+            } else if ("MISSED".equals(st)) {
+                missed++;
+            } else {
+                plannedRemaining++;
+            }
+
+            ratioSum += computeSessionCompletionRatio(w, st, pDist, pDur);
+        }
+
+        int pct = total > 0 ? Math.min(100, (int) Math.round((ratioSum / total) * 100.0)) : 0;
+        goal.setTotalWorkoutsCount(total);
+        goal.setCompletedWorkoutsCount(completed);
+        goal.setPartialWorkoutsCount(partial);
+        goal.setMissedWorkoutsCount(missed);
+        goal.setPlannedRemainingCount(plannedRemaining);
+        goal.setProgressPct(pct);
+        goal.setPlannedTotalKm(Math.round(plannedKm * 10.0) / 10.0);
+        goal.setExecutedTotalKm(Math.round(executedKm * 10.0) / 10.0);
+        goal.setPlannedTotalMinutes(plannedMin);
+        goal.setExecutedTotalMinutes(executedMin);
+    }
+
+    private double computeSessionCompletionRatio(WorkoutSession w, String st, double pDist, int pDur) {
+        if ("MISSED".equals(st)) return 0.0;
+        boolean hasActualDur = w.getActualDurationMinutes() != null && w.getActualDurationMinutes() > 0;
+        boolean hasActualDist = w.getActualDistanceKm() != null && w.getActualDistanceKm() > 0;
+        if ("PLANNED".equals(st) && !hasActualDur && !hasActualDist) return 0.0;
+        if (pDur > 0 && w.getActualDurationMinutes() != null) {
+            return Math.min(1.0, (double) w.getActualDurationMinutes() / pDur);
+        }
+        if (pDist > 0 && w.getActualDistanceKm() != null) {
+            return Math.min(1.0, w.getActualDistanceKm() / pDist);
+        }
+        if ("COMPLETED".equals(st)) return 1.0;
+        if ("PARTIAL".equals(st)) return 0.5;
+        return 0.0;
+    }
+
+    @Transactional(readOnly = true)
+    public Long getEventOwnerId(Long eventId) {
+        TargetGoal goal = goalRepository.findById(eventId)
+                .orElseThrow(() -> new IllegalArgumentException("Evento não encontrado."));
+        return goal.getAthlete() != null ? goal.getAthlete().getId() : null;
     }
 
     @Transactional

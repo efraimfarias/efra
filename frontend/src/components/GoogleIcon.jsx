@@ -12,12 +12,16 @@ const resolveFontSize = (className = '') => {
   return '18px';
 };
 
+const hasExplicitTextSize = (className = '') =>
+  /(?:^|\s)(?:[a-z-]+:)*text-(?:\[[^\]]+\]|xs|sm|base|lg|xl|[2-9]xl)(?=\s|$)/.test(className);
+
 export function GoogleIcon({ name, className = '', filled = false, style = {} }) {
+  const computedFontSize = hasExplicitTextSize(className) ? undefined : resolveFontSize(className);
   return (
     <span
       className={`material-symbols-rounded shrink-0 ${className}`}
       style={{
-        fontSize: resolveFontSize(className),
+        ...(computedFontSize ? { fontSize: computedFontSize } : {}),
         fontVariationSettings: `'FILL' ${filled ? 1 : 0}, 'wght' 500, 'GRAD' 0, 'opsz' 24`,
         ...style
       }}

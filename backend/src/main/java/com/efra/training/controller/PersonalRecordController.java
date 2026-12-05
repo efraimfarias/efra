@@ -1,6 +1,7 @@
 package com.efra.training.controller;
 
 import com.efra.training.model.PersonalRecord;
+import com.efra.training.service.CurrentAthleteService;
 import com.efra.training.service.PersonalRecordService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -15,18 +16,21 @@ import java.util.Map;
 public class PersonalRecordController {
 
     private final PersonalRecordService recordService;
+    private final CurrentAthleteService currentAthleteService;
 
     @GetMapping
-    public ResponseEntity<List<PersonalRecord>> getRecords(@RequestParam(defaultValue = "1") Long athleteId) {
-        return ResponseEntity.ok(recordService.ensureAndGetRecords(athleteId));
+    public ResponseEntity<List<PersonalRecord>> getRecords(@RequestParam(required = false) Long athleteId) {
+        Long verifiedId = currentAthleteService.resolveAndVerifyAthleteId(athleteId);
+        return ResponseEntity.ok(recordService.ensureAndGetRecords(verifiedId));
     }
 
     @PostMapping
     public ResponseEntity<?> saveManualRecord(
-            @RequestParam(defaultValue = "1") Long athleteId,
+            @RequestParam(required = false) Long athleteId,
             @RequestBody Map<String, Object> body) {
         try {
-            return ResponseEntity.ok(recordService.saveManualRecord(athleteId, body));
+            Long verifiedId = currentAthleteService.resolveAndVerifyAthleteId(athleteId);
+            return ResponseEntity.ok(recordService.saveManualRecord(verifiedId, body));
         } catch (IllegalArgumentException ex) {
             return ResponseEntity.badRequest().body(Map.of("message", ex.getMessage()));
         }
@@ -34,12 +38,14 @@ public class PersonalRecordController {
 
     @PostMapping("/recalculate")
     public ResponseEntity<List<PersonalRecord>> recalculateRecords(
-            @RequestParam(defaultValue = "1") Long athleteId) {
-        return ResponseEntity.ok(recordService.recalculateAllFromHistory(athleteId));
+            @RequestParam(required = false) Long athleteId) {
+        Long verifiedId = currentAthleteService.resolveAndVerifyAthleteId(athleteId);
+        return ResponseEntity.ok(recordService.recalculateAllFromHistory(verifiedId));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> clearRecord(@PathVariable Long id) {
+        currentAthleteService.verifyOwnership(recordService.getRecordOwnerId(id));
         recordService.clearRecord(id);
         return ResponseEntity.noContent().build();
     }

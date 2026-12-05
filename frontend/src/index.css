@@ -19,12 +19,15 @@
   --font-mono: 'IBM Plex Mono', monospace;
 }
 
+html,
 body {
   background-color: var(--color-canvas);
   color: #111827;
   font-family: var(--font-body);
+  overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -257,4 +260,24 @@ h1, h2, h3, h4, h5, h6 {
 .scroll-reveal-right.is-visible {
   opacity: 1;
   transform: translateX(0);
+}
+
+@media (max-width: 767px) {
+  .scroll-reveal-left,
+  .scroll-reveal-right {
+    transform: translateY(18px);
+  }
+  .scroll-reveal-left.is-visible,
+  .scroll-reveal-right.is-visible {
+    transform: translateY(0);
+  }
+}
+
+@keyframes eventLoadingShimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(220%); }
+}
+
+.event-loading-shimmer {
+  animation: eventLoadingShimmer 2.2s infinite ease-in-out;
 }

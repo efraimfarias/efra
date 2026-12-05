@@ -242,15 +242,16 @@ export default function MonthlyCalendarView({ athleteId = 1, refreshTrigger = 0,
     const goals = calendarData?.targetGoals || [];
     if (goals.length === 0) {
       return {
-        title: 'Ironman 70.3 Cascavel',
-        subtitle: 'Triatlo de Média Distância',
-        daysRemaining: 42,
-        weeksRemaining: 6,
-        currentPhase: 'Fase Específica • Bloco 2',
-        cyclingTargetKm: 350,
-        runningTargetKm: 160,
-        swimmingTargetKm: 40,
-        strengthTargetSessions: 10
+        isEmpty: true,
+        title: 'Nenhum Evento Cadastrado',
+        subtitle: 'Crie sua próxima meta com o Treinador IA',
+        daysRemaining: '--',
+        weeksRemaining: '--',
+        currentPhase: 'Sem ciclo ativo',
+        cyclingTargetKm: 0,
+        runningTargetKm: 0,
+        swimmingTargetKm: 0,
+        strengthTargetSessions: 0
       };
     }
     const futureGoals = goals
@@ -263,10 +264,10 @@ export default function MonthlyCalendarView({ athleteId = 1, refreshTrigger = 0,
   const todayLabel = `Hoje (${String(today.getDate()).padStart(2, '0')} ${PT_MONTHS_SHORT[today.getMonth()]})`;
   const isCurrentMonth = currentMonth === today.getMonth() + 1 && currentYear === today.getFullYear();
 
-  const cycTarget = primaryGoal.cyclingTargetKm || 350;
-  const runTarget = primaryGoal.runningTargetKm || 160;
-  const swimTarget = primaryGoal.swimmingTargetKm || 40;
-  const strTarget = primaryGoal.strengthTargetSessions || 10;
+  const cycTarget = primaryGoal.isEmpty ? Math.max(1, monthlyStats.cyclingKm || 1) : (primaryGoal.cyclingTargetKm || 100);
+  const runTarget = primaryGoal.isEmpty ? Math.max(1, monthlyStats.runningKm || 1) : (primaryGoal.runningTargetKm || 50);
+  const swimTarget = primaryGoal.isEmpty ? Math.max(1, monthlyStats.swimmingKm || 1) : (primaryGoal.swimmingTargetKm || 10);
+  const strTarget = primaryGoal.isEmpty ? Math.max(1, monthlyStats.strengthCount || 1) : (primaryGoal.strengthTargetSessions || 8);
 
   return (
     <div className="max-w-[1720px] mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-6">
@@ -419,11 +420,84 @@ export default function MonthlyCalendarView({ athleteId = 1, refreshTrigger = 0,
 
         {/* Monthly Calendar Matrix (Cols 1 to 9) */}
         <div className="lg:col-span-9 space-y-3">
-          <div className="flex items-center justify-between text-[11px] font-['IBM_Plex_Mono'] text-slate-400 md:hidden px-1">
-            <span>Deslize lateralmente para ver todos os dias</span>
-            <span>→</span>
+          {/* Mobile Native Weekly Agenda Cards (zero horizontal scroll) */}
+          <div className="md:hidden space-y-3">
+            {loading ? (
+              <div className="p-8 bg-white rounded-xl border border-slate-200 text-center text-xs text-slate-500 font-['IBM_Plex_Mono']">
+                ⟳ Carregando calendário de {monthTitle}...
+              </div>
+            ) : (
+              weeks.map((w, idx) => {
+                const daysWithWorkouts = w.days.filter(d => d.workouts && d.workouts.length > 0);
+                return (
+                  <div
+                    key={idx}
+                    className={`bg-white rounded-xl border overflow-hidden shadow-2xs ${
+                      w.isCurrent ? 'border-2 border-[#F97316]' : 'border-slate-200'
+                    }`}
+                  >
+                    <div className="bg-[#111827] text-white px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+                      <div className="font-['Outfit'] font-bold">
+                        {w.weekNum} <span className="text-slate-400 font-normal">• {w.name}</span>
+                      </div>
+                      <span className="font-['IBM_Plex_Mono'] text-[11px] font-bold text-[#FB923C]">
+                        {w.dist}
+                      </span>
+                    </div>
+
+                    {daysWithWorkouts.length === 0 ? (
+                      <div className="p-3 text-xs text-slate-400 font-['IBM_Plex_Mono']">
+                        Sem sessões programadas nesta semana.
+                      </div>
+                    ) : (
+                      <div className="divide-y divide-slate-100">
+                        {daysWithWorkouts.map((d) => (
+                          <div
+                            key={d.dateStr}
+                            className={`p-3 space-y-2 ${d.isToday ? 'bg-orange-50/40' : ''}`}
+                          >
+                            <div className="flex items-center justify-between text-xs font-['IBM_Plex_Mono']">
+                              <span className={`font-bold ${d.isToday ? 'text-[#EA580C]' : 'text-slate-700'}`}>
+                                Dia {d.day} {d.isToday ? '• HOJE' : ''}
+                              </span>
+                              {d.total && <span className="text-[11px] text-slate-500 font-semibold">{d.total}</span>}
+                            </div>
+                            <div className="space-y-1.5">
+                              {d.workouts.map((wk, wkIdx) => (
+                                <div
+                                  key={wk.id || wkIdx}
+                                  onClick={() => onSelectWorkout(wk)}
+                                  className={`p-2.5 rounded-lg border cursor-pointer flex items-center justify-between gap-2 ${
+                                    wk.color === 'lime'
+                                      ? 'bg-lime-50 border-lime-200 text-lime-950'
+                                      : wk.color === 'coral'
+                                      ? 'bg-rose-50 border-rose-200 text-rose-950'
+                                      : wk.color === 'cyan'
+                                      ? 'bg-cyan-50 border-cyan-200 text-cyan-950'
+                                      : wk.color === 'amber'
+                                      ? 'bg-amber-50 border-amber-200 text-amber-950'
+                                      : 'bg-slate-50 border-slate-200 text-slate-800'
+                                  }`}
+                                >
+                                  <span className="font-['Outfit'] font-bold text-xs leading-snug">{wk.title}</span>
+                                  {wk.dist && (
+                                    <span className="font-['IBM_Plex_Mono'] text-[11px] font-bold shrink-0">{wk.dist}</span>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })
+            )}
           </div>
-          <div className="overflow-x-auto pb-1">
+
+          {/* Desktop 7-column Grid */}
+          <div className="hidden md:block overflow-x-auto pb-1">
             <div className="min-w-[680px] space-y-4">
               {/* Days of week header */}
               <div className="bg-[#111827] text-white rounded-t-xl grid grid-cols-7 text-center font-['IBM_Plex_Mono'] text-xs font-bold py-2.5">

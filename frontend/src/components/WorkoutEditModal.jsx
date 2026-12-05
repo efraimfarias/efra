@@ -30,7 +30,7 @@ const FEEDBACK_FACES = [
   { value: 5, label: 'Muito bom', icon: 'sentiment_very_satisfied', activeCls: 'bg-emerald-100 border-emerald-500 text-emerald-700' }
 ];
 
-export default function WorkoutEditModal({ workout, onClose, onSave }) {
+export default function WorkoutEditModal({ workout, athleteName, onClose, onSave }) {
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
@@ -409,7 +409,7 @@ export default function WorkoutEditModal({ workout, onClose, onSave }) {
                 )}
               </div>
               <p className="text-xs text-slate-400 font-['IBM_Plex_Mono'] mt-1">
-                Atleta Atribuído: <strong className="text-white">Efraim Farias (PRO Triatleta)</strong> | Modalidade: {schema.modality.label} (#{id || 'N/A'})
+                Atleta: <strong className="text-white">{athleteName || workout?.athleteName || 'Atleta Autenticado'}</strong> | Modalidade: {schema.modality.label} (#{id || 'N/A'})
               </p>
             </div>
           </div>
