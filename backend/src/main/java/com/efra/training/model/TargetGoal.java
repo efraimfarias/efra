@@ -37,6 +37,9 @@ public class TargetGoal {
     private String currentBaselineValue; // "22:00", "4:24 /km", "225 W"
     private String currentPhase; // "Fase Específica • Bloco 2"
     private String priority; // "A", "B", "C"
+    private String periodizationModel; // "LINEAR", "REVERSE_LINEAR", "BLOCK", "UNDULATING"
+    private Integer transitionWeeks; // 0, 1 ou 2 semanas leves pós-prova
+    private LocalDate macroStartDate; // Início do macrociclo
     private String aiProviderUsed;
     @Column(length = 4000)
     private String aiPlanSummary;

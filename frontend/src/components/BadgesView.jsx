@@ -8,6 +8,7 @@ import {
   X
 } from './GoogleIcon';
 import GoogleIcon from './GoogleIcon';
+import { useI18n } from '../i18n/I18nContext';
 
 const CATEGORY_TABS = [
   { id: 'ALL', label: 'Todas', icon: 'workspace_premium' },
@@ -64,6 +65,7 @@ const getPlaceholderForBadge = (badge) => {
 };
 
 export default function BadgesView({ athleteId = 1, refreshTrigger = 0, onRecordsUpdated }) {
+  const { t } = useI18n();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [evaluating, setEvaluating] = useState(false);
@@ -176,7 +178,7 @@ export default function BadgesView({ athleteId = 1, refreshTrigger = 0, onRecord
   if (loading) {
     return (
       <div className="p-10 text-center text-slate-500 font-['IBM_Plex_Mono'] text-sm">
-        ⟳ Carregando galeria unificada de Badges e Marcas Pessoais...
+        {t('badges.loading')}
       </div>
     );
   }
@@ -204,18 +206,18 @@ export default function BadgesView({ athleteId = 1, refreshTrigger = 0, onRecord
           <div className="space-y-1">
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-lg sm:text-2xl font-bold font-['Outfit'] text-[#111827]">
-                Badges &amp; Melhores Marcas
+                {t('badges.title')}
               </h1>
               <span className="bg-[#F97316] text-white text-[10px] font-['IBM_Plex_Mono'] font-extrabold px-2 py-0.5 rounded uppercase">
                 {levelName} • {xpTotal} XP
               </span>
               <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-['IBM_Plex_Mono'] font-extrabold px-2 py-0.5 rounded">
-                {unlockedCount} / {totalCount} CONQUISTADAS
+                {t('badges.unlocked', { unlocked: unlockedCount, total: totalCount })}
               </span>
             </div>
 
             <p className="text-xs text-slate-500 font-medium">
-              Suas marcas pessoais, distâncias, potências, cargas e sequências de consistência unificadas em badges colecionáveis.
+              {t('badges.subtitle')}
             </p>
 
             <div className="flex items-center gap-3 max-w-md pt-0.5">
@@ -239,7 +241,7 @@ export default function BadgesView({ athleteId = 1, refreshTrigger = 0, onRecord
           className="w-full lg:w-auto justify-center bg-[#F97316] hover:bg-[#EA580C] text-white text-xs font-extrabold font-['Outfit'] px-5 py-2.5 rounded-xl transition flex items-center gap-2 shadow-sm cursor-pointer disabled:opacity-50"
         >
           <RefreshCw className={`w-4 h-4 ${evaluating ? 'animate-spin' : ''}`} />
-          {evaluating ? 'Recalculando histórico...' : 'Atualizar do Histórico'}
+          {evaluating ? t('badges.updating') : t('badges.updateHistory')}
         </button>
       </div>
 
@@ -266,7 +268,7 @@ export default function BadgesView({ athleteId = 1, refreshTrigger = 0, onRecord
                 }`}
               >
                 <GoogleIcon name={tab.icon} className="w-4 h-4" />
-                {tab.label}
+                {t(`badges.categories.${tab.id}`)}
               </button>
             );
           })}

@@ -26,14 +26,7 @@ export const mockData = {
     club: "Cascavel Triatlo",
     coachName: "Yuri Wolff (Clube Wolfpack)",
     city: "Cascavel/PR",
-    avatarUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=250&q=80",
-    emergencyContactName: "Mariana Farias (Cônjuge)",
-    emergencyContactPhone: "(45) 99844-3321",
-    doctorContactName: "Dr. Roberto Wellens (Cardio)",
-    doctorContactPhone: "(45) 99120-8414",
-    medicalSupportPhone: "(45) 97010-0090",
-    bloodType: "O+",
-    donorStatus: "Doador Não Restritivo"
+    avatarUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=250&q=80"
   },
   biometrics: {
     vo2Max: 58.4,
@@ -52,9 +45,6 @@ export const mockData = {
     bodyFatPercentage: 8.4,
     muscleMassKg: 36.2,
     bodyCompositionProtocol: "Dobra: Jackson-Pollock 7",
-    sweatRatePerHour: 1.15,
-    targetCarbsMinGrams: 75,
-    targetCarbsMaxGrams: 90,
     z1MaxBpm: 129,
     z2MinBpm: 130,
     z2MaxBpm: 144,

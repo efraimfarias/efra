@@ -1,7 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
-  ChevronLeft,
-  ChevronRight,
   Clock,
   Zap,
   TrendingUp,
@@ -10,8 +8,10 @@ import {
   Activity,
   RefreshCw
 } from './GoogleIcon';
+import CalendarControlBar from './CalendarControlBar';
 import { api } from '../services/api';
 import { getModalitySchema, matchesModalityFilter } from '../schemas/modalitySchema';
+import { useI18n } from '../i18n/I18nContext';
 
 const PT_MONTHS = [
   'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
@@ -55,12 +55,13 @@ const getWorkoutColor = (wk) => {
 const matchesFilter = (wk, filter) => matchesModalityFilter(wk.modality, filter);
 
 export default function MonthlyCalendarView({ athleteId = 1, refreshTrigger = 0, onViewWeekly, onSelectWorkout, onOpenEventPlanner, onOpenEventReplan }) {
+  const { t, monthsFull, monthsShort, weekdaysShort } = useI18n();
   const today = useMemo(() => new Date(), []);
   const todayStr = useMemo(() => formatIsoDate(today), [today]);
 
   const [currentMonth, setCurrentMonth] = useState(() => new Date().getMonth() + 1);
   const [currentYear, setCurrentYear] = useState(() => new Date().getFullYear());
-  const [activeFilter, setActiveFilter] = useState('TODAS');
+  const [activeFilter, setActiveFilter] = useState('TODOS');
   const [calendarData, setCalendarData] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -179,8 +180,10 @@ export default function MonthlyCalendarView({ athleteId = 1, refreshTrigger = 0,
       const activeWorkoutsCount = weekDays.reduce((acc, d) => acc + d.workouts.length, 0);
 
       builtWeeks.push({
-        weekNum: `SEMANA ${String(weekIso).padStart(2, '0')}${hasToday ? ' (SEMANA ATUAL)' : ''}`,
-        name: activeWorkoutsCount > 0 ? `${activeWorkoutsCount} ${activeWorkoutsCount === 1 ? 'sessão programada' : 'sessões programadas'}` : 'Sem sessões registradas',
+        weekNum: `${t('monthly.weekPrefix', { num: String(weekIso).padStart(2, '0') })}${hasToday ? ` ${t('monthly.currentWeekTag')}` : ''}`,
+        name: activeWorkoutsCount > 0
+          ? (activeWorkoutsCount === 1 ? t('monthly.sessionLabel') : t('monthly.sessionsLabel', { count: activeWorkoutsCount }))
+          : t('monthly.noSessions'),
         dist: `${weekDist.toFixed(1)} km`,
         time: formatDuration(weekMins),
         tss: `TSS ${weekTss}`,
@@ -195,7 +198,7 @@ export default function MonthlyCalendarView({ athleteId = 1, refreshTrigger = 0,
     }
 
     return builtWeeks;
-  }, [currentYear, currentMonth, workouts, activeFilter, todayStr]);
+  }, [currentYear, currentMonth, workouts, activeFilter, todayStr, t]);
 
   const monthlyStats = useMemo(() => {
     const filtered = workouts.filter(w => matchesFilter(w, activeFilter));
@@ -216,21 +219,24 @@ export default function MonthlyCalendarView({ athleteId = 1, refreshTrigger = 0,
       .filter(w => getModalitySchema(w.modality).id === 'GYM_STRENGTH')
       .length;
 
-    const targetKm = calendarData?.monthlyTargetKm || 550.0;
-    const targetTss = calendarData?.monthlyTargetTss || 2150;
-    const plannedMinutes = 42 * 60;
+    const targetKm = Number(calendarData?.monthlyTargetKm ?? 0);
+    const targetTss = Number(calendarData?.monthlyTargetTss ?? 0);
+    const plannedMinutes = workouts.reduce((sum, w) => sum + Number(w.plannedDurationMinutes ?? 0), 0);
 
     return {
       totalVolumeKm,
-      targetKm,
-      volumePct: Math.min(100, Math.round((totalVolumeKm / targetKm) * 1000) / 10),
+      targetKm: Math.round(targetKm * 10) / 10,
+      volumePct: targetKm > 0 ? Math.min(100, Math.round((totalVolumeKm / targetKm) * 1000) / 10) : 0,
       totalDurationFormatted: formatDuration(totalMinutes),
-      durationPct: Math.min(100, Math.round((totalMinutes / plannedMinutes) * 100)),
+      durationPct: plannedMinutes > 0 ? Math.min(100, Math.round((totalMinutes / plannedMinutes) * 100)) : 0,
       totalTss,
       targetTss,
       avgWeeklyTss: weeks.length > 0 ? Math.round(totalTss / weeks.length) : 0,
-      fatigueAtl: calendarData?.fatigueAtl ?? 68,
-      formTsb: calendarData?.formTsb ?? 5,
+      fatigueAtl: calendarData?.fatigueAtl ?? 0,
+      fitnessCtl: calendarData?.fitnessCtl ?? 0,
+      formTsb: calendarData?.formTsb ?? 0,
+      acwrRatio: Number(calendarData?.acwrRatio ?? 0),
+      acwrStatus: calendarData?.acwrStatus || 'NO_DATA',
       cyclingKm,
       runningKm,
       swimmingKm,
@@ -260,8 +266,8 @@ export default function MonthlyCalendarView({ athleteId = 1, refreshTrigger = 0,
     return futureGoals[0] || goals[0];
   }, [calendarData, todayStr]);
 
-  const monthTitle = `${PT_MONTHS[currentMonth - 1]} ${currentYear}`;
-  const todayLabel = `Hoje (${String(today.getDate()).padStart(2, '0')} ${PT_MONTHS_SHORT[today.getMonth()]})`;
+  const monthTitle = `${monthsFull[currentMonth - 1]} ${currentYear}`;
+  const todayLabel = t('monthly.todayShort', { date: `${String(today.getDate()).padStart(2, '0')} ${monthsShort[today.getMonth()]}` });
   const isCurrentMonth = currentMonth === today.getMonth() + 1 && currentYear === today.getFullYear();
 
   const cycTarget = primaryGoal.isEmpty ? Math.max(1, monthlyStats.cyclingKm || 1) : (primaryGoal.cyclingTargetKm || 100);
@@ -272,82 +278,31 @@ export default function MonthlyCalendarView({ athleteId = 1, refreshTrigger = 0,
   return (
     <div className="max-w-[1720px] mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-6">
 
-      {/* 1. Date Navigator & Filters Bar */}
-      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 sm:gap-4 bg-white p-3 sm:p-3.5 rounded-xl border border-slate-200">
-        <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
-          <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-lg">
-            <button
-              type="button"
-              onClick={handlePrevMonth}
-              title="Mês anterior"
-              aria-label="Mês anterior"
-              className="p-1 hover:bg-slate-200 rounded text-slate-600 transition cursor-pointer"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <span className="font-['Outfit'] text-sm font-extrabold text-[#111827] px-2 min-w-[130px] text-center">
-              {monthTitle}
-            </span>
-            <button
-              type="button"
-              onClick={handleNextMonth}
-              title="Próximo mês"
-              aria-label="Próximo mês"
-              className="p-1 hover:bg-slate-200 rounded text-slate-600 transition cursor-pointer"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleGoToToday}
-            className={`font-['IBM_Plex_Mono'] font-bold text-xs px-2.5 py-1.5 rounded-md border transition cursor-pointer ${
-              isCurrentMonth
-                ? 'bg-orange-50 hover:bg-orange-100 text-[#EA580C] border-orange-200'
-                : 'bg-slate-100 hover:bg-orange-50 text-slate-700 hover:text-[#EA580C] border-slate-200 hover:border-orange-200'
-            }`}
-          >
-            {todayLabel}
-          </button>
-
-          <div className="flex bg-slate-100 p-0.5 rounded-lg font-['IBM_Plex_Mono'] text-xs font-semibold">
-            <button
-              onClick={onViewWeekly}
-              className="px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-900"
-            >
-              Semanal
-            </button>
-            <button className="px-3 py-1.5 rounded-md bg-[#111827] text-white shadow-sm">
-              Mensal
-            </button>
-          </div>
-        </div>
-
-        {/* Modality Chips */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0">
-          {['TODAS', 'CORRIDA', 'BIKE', 'NATAÇÃO', 'FORÇA', 'TRIATHLON'].map((mod) => (
-            <button
-              key={mod}
-              onClick={() => setActiveFilter(mod)}
-              className={`px-3 py-1 rounded-full text-xs font-['IBM_Plex_Mono'] font-bold transition ${
-                activeFilter === mod
-                  ? 'bg-[#111827] text-[#F97316] shadow-sm'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-              }`}
-            >
-              {mod}
-            </button>
-          ))}
-        </div>
-      </div>
+      {/* 1. Controls, Filters & Event Loading Bar (same layout/positions as Weekly) */}
+      <CalendarControlBar
+        mode="monthly"
+        onSelectWeekly={onViewWeekly}
+        dateLabel={monthTitle}
+        onPrev={handlePrevMonth}
+        onNext={handleNextMonth}
+        prevTitle={t('monthly.prevMonth')}
+        nextTitle={t('monthly.nextMonth')}
+        isCurrentPeriod={isCurrentMonth}
+        onToday={handleGoToToday}
+        filterModality={activeFilter}
+        onChangeFilterModality={setActiveFilter}
+        athleteId={athleteId}
+        refreshTrigger={refreshTrigger}
+        onOpenEventPlanner={onOpenEventPlanner}
+        onOpenEventReplan={onOpenEventReplan}
+      />
 
       {/* 2. Top Monthly Metric KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {/* Volume Total Mês */}
         <div className="kinetic-card p-3.5 sm:p-5 bg-white border border-slate-200">
           <div className="flex items-center justify-between text-xs font-['IBM_Plex_Mono'] text-slate-500 mb-2">
-            <span className="font-bold uppercase tracking-wider">VOLUME TOTAL MÊS</span>
+            <span className="font-bold uppercase tracking-wider">{t('monthly.monthlyVolume')}</span>
             <TrendingUp className="w-4 h-4 text-emerald-600" />
           </div>
           <div className="text-2xl sm:text-3xl font-extrabold font-['IBM_Plex_Mono'] text-[#111827] mb-2">
@@ -357,7 +312,7 @@ export default function MonthlyCalendarView({ athleteId = 1, refreshTrigger = 0,
             <div className="h-full bg-emerald-600 rounded-full" style={{ width: `${monthlyStats.volumePct}%` }}></div>
           </div>
           <div className="flex justify-between text-[11px] font-['IBM_Plex_Mono'] text-slate-500">
-            <span>Meta: {monthlyStats.targetKm} km</span>
+            <span>{t('monthly.targetKm', { km: monthlyStats.targetKm })}</span>
             <span className="font-bold text-emerald-700">{monthlyStats.volumePct}%</span>
           </div>
         </div>
@@ -365,7 +320,7 @@ export default function MonthlyCalendarView({ athleteId = 1, refreshTrigger = 0,
         {/* Duração Acumulada */}
         <div className="kinetic-card p-5 bg-white border border-slate-200">
           <div className="flex items-center justify-between text-xs font-['IBM_Plex_Mono'] text-slate-500 mb-2">
-            <span className="font-bold uppercase tracking-wider">DURAÇÃO ACUMULADA</span>
+            <span className="font-bold uppercase tracking-wider">{t('monthly.timeTrained')}</span>
             <Clock className="w-4 h-4 text-[#06B6D4]" />
           </div>
           <div className="text-2xl sm:text-3xl font-extrabold font-['IBM_Plex_Mono'] text-[#111827] mb-2">
@@ -375,7 +330,7 @@ export default function MonthlyCalendarView({ athleteId = 1, refreshTrigger = 0,
             <div className="h-full bg-[#06B6D4] rounded-full" style={{ width: `${monthlyStats.durationPct}%` }}></div>
           </div>
           <div className="flex justify-between text-[11px] font-['IBM_Plex_Mono'] text-slate-500">
-            <span>Planejado: 42h 00m</span>
+            <span>{t('monthly.plannedTime')}</span>
             <span className="font-bold text-[#06B6D4]">{monthlyStats.durationPct}%</span>
           </div>
         </div>
@@ -383,37 +338,96 @@ export default function MonthlyCalendarView({ athleteId = 1, refreshTrigger = 0,
         {/* TSS Acumulado */}
         <div className="kinetic-card p-5 bg-white border border-slate-200">
           <div className="flex items-center justify-between text-xs font-['IBM_Plex_Mono'] text-slate-500 mb-2">
-            <span className="font-bold uppercase tracking-wider">TSS ACUMULADO (CARGA)</span>
+            <span className="font-bold uppercase tracking-wider">{t('monthly.loadTss')}</span>
             <Zap className="w-4 h-4 text-[#F43F5E]" />
           </div>
           <div className="text-2xl sm:text-3xl font-extrabold font-['IBM_Plex_Mono'] text-[#111827] mb-2">
             {monthlyStats.totalTss.toLocaleString('pt-BR')} <span className="text-sm font-semibold text-slate-400">pts</span>
           </div>
-          <div className="flex items-center justify-between text-[11px] font-['IBM_Plex_Mono'] text-slate-500">
-            <span>Previsão: {monthlyStats.targetTss.toLocaleString('pt-BR')} TSS</span>
-            <span className="bg-orange-100 text-[#C2410C] font-bold px-1.5 py-0.5 rounded text-[10px]">
-              Zona Ótima
-            </span>
+          <div className="flex items-center justify-between text-[11px] font-['IBM_Plex_Mono'] text-slate-500 gap-1">
+            <span>{t('monthly.forecastTss', { tss: monthlyStats.targetTss.toLocaleString('pt-BR') })}</span>
+            {(() => {
+              const badgeCls = monthlyStats.acwrStatus === 'OPTIMAL'
+                ? 'bg-emerald-100 text-emerald-800'
+                : monthlyStats.acwrStatus === 'WARNING'
+                  ? 'bg-amber-100 text-amber-800'
+                  : monthlyStats.acwrStatus === 'HIGH_RISK'
+                    ? 'bg-rose-100 text-rose-800'
+                    : monthlyStats.acwrStatus === 'UNDERTRAINING'
+                      ? 'bg-sky-100 text-sky-800'
+                      : 'bg-slate-100 text-slate-600';
+              const statusLabel = t(`monthly.acwrStatus.${monthlyStats.acwrStatus}`) || t('monthly.optimalZone');
+              return (
+                <span className={`${badgeCls} font-bold px-1.5 py-0.5 rounded text-[10px] whitespace-nowrap`}>
+                  {t('monthly.acwrLabel')} {monthlyStats.acwrRatio.toFixed(2)} • {statusLabel}
+                </span>
+              );
+            })()}
           </div>
         </div>
 
         {/* Carga Semanal Média */}
         <div className="kinetic-card p-5 bg-white border border-slate-200">
           <div className="flex items-center justify-between text-xs font-['IBM_Plex_Mono'] text-slate-500 mb-2">
-            <span className="font-bold uppercase tracking-wider">CARGA SEMANAL MÉDIA</span>
+            <span className="font-bold uppercase tracking-wider">{t('monthly.weeklyLoad')}</span>
             <Activity className="w-4 h-4 text-[#F97316]" />
           </div>
           <div className="text-2xl sm:text-3xl font-extrabold font-['IBM_Plex_Mono'] text-[#111827] mb-2">
-            {monthlyStats.avgWeeklyTss} <span className="text-sm font-semibold text-slate-400">TSS/sem</span>
+            {monthlyStats.avgWeeklyTss} <span className="text-sm font-semibold text-slate-400">{t('monthly.tssPerWeek')}</span>
           </div>
-          <div className="flex items-center justify-between text-[11px] font-['IBM_Plex_Mono'] text-slate-500">
-            <span>Fadiga (ATL): <strong>{monthlyStats.fatigueAtl}</strong></span>
-            <span className="text-emerald-700 font-bold">
-              Forma (TSB): {monthlyStats.formTsb >= 0 ? `+${monthlyStats.formTsb}` : monthlyStats.formTsb}
+          <div className="flex items-center justify-between text-[11px] font-['IBM_Plex_Mono'] text-slate-500 gap-1.5">
+            <span>{t('monthly.fatigueAtl')} <strong className="text-slate-800">{monthlyStats.fatigueAtl}</strong></span>
+            <span>{t('monthly.fitnessCtl')} <strong className="text-slate-800">{monthlyStats.fitnessCtl}</strong></span>
+            <span className={`font-bold ${monthlyStats.formTsb < -15 ? 'text-rose-600' : (monthlyStats.formTsb >= 0 ? 'text-emerald-700' : 'text-amber-700')}`}>
+              {t('monthly.formTsb')} {monthlyStats.formTsb >= 0 ? `+${monthlyStats.formTsb}` : monthlyStats.formTsb}
             </span>
           </div>
         </div>
       </div>
+
+      {/* Macrocycle / Mesocycle Timeline */}
+      {calendarData?.macrocycleTimeline?.phases?.length > 0 && (
+        <div className="kinetic-card p-3.5 sm:p-4 bg-white border border-slate-200 space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-['IBM_Plex_Mono']">
+            <div className="flex items-center gap-2">
+              <span className="font-bold uppercase tracking-wider text-slate-700">
+                {t('monthly.macrocycleTitle')}
+              </span>
+              <span className="bg-orange-100 text-[#C2410C] font-bold px-2 py-0.5 rounded text-[10px]">
+                {calendarData.macrocycleTimeline.modelLabel}
+              </span>
+            </div>
+            <span className="text-[11px] text-slate-500">
+              {t('monthly.macrocycleWeeks', { count: calendarData.macrocycleTimeline.totalWeeks })}
+            </span>
+          </div>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
+            {calendarData.macrocycleTimeline.phases.map((ph) => {
+              const cls = ph.key === 'BASE'
+                ? 'bg-sky-50 border-sky-200 text-sky-900'
+                : ph.key === 'SPECIFIC'
+                  ? 'bg-amber-50 border-amber-200 text-amber-900'
+                  : ph.key === 'TAPER'
+                    ? 'bg-orange-50 border-orange-300 text-orange-950'
+                    : 'bg-emerald-50 border-emerald-200 text-emerald-900';
+              return (
+                <div
+                  key={ph.key}
+                  className={`rounded-xl border px-3 py-2 transition-all ${cls} ${ph.active ? 'ring-2 ring-[#F97316]/60 shadow-xs' : 'opacity-85'}`}
+                >
+                  <div className="flex items-center justify-between gap-1 text-[10px] font-['IBM_Plex_Mono'] font-bold uppercase">
+                    <span>{ph.label}</span>
+                    <span>S{ph.startWeek}–S{ph.endWeek}</span>
+                  </div>
+                  <div className="text-[11px] opacity-85 mt-0.5 truncate" title={ph.focus}>
+                    {ph.focus}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* 3. Monthly Grid & Sidebar */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
@@ -424,7 +438,7 @@ export default function MonthlyCalendarView({ athleteId = 1, refreshTrigger = 0,
           <div className="md:hidden space-y-3">
             {loading ? (
               <div className="p-8 bg-white rounded-xl border border-slate-200 text-center text-xs text-slate-500 font-['IBM_Plex_Mono']">
-                ⟳ Carregando calendário de {monthTitle}...
+                {t('monthly.loadingMonth', { month: monthTitle })}
               </div>
             ) : (
               weeks.map((w, idx) => {
@@ -501,18 +515,14 @@ export default function MonthlyCalendarView({ athleteId = 1, refreshTrigger = 0,
             <div className="min-w-[680px] space-y-4">
               {/* Days of week header */}
               <div className="bg-[#111827] text-white rounded-t-xl grid grid-cols-7 text-center font-['IBM_Plex_Mono'] text-xs font-bold py-2.5">
-                <div>SEG</div>
-                <div>TER</div>
-                <div>QUA</div>
-                <div>QUI</div>
-                <div>SEX</div>
-                <div>SÁB</div>
-                <div>DOM</div>
+                {weekdaysShort.map((wd) => (
+                  <div key={wd}>{wd}</div>
+                ))}
               </div>
 
           {loading ? (
             <div className="p-10 bg-white rounded-xl border border-slate-200 text-center text-slate-500 font-['IBM_Plex_Mono']">
-              ⟳ Carregando calendário de {monthTitle}...
+              {t('monthly.loadingMonth', { month: monthTitle })}
             </div>
           ) : (
             weeks.map((w, idx) => (
@@ -610,7 +620,7 @@ export default function MonthlyCalendarView({ athleteId = 1, refreshTrigger = 0,
           {/* Target Goal Event Card */}
           <div className="kinetic-card p-5 bg-[#111827] text-white rounded-xl relative overflow-hidden">
             <div className="flex items-center justify-between text-xs font-['IBM_Plex_Mono'] text-[#F97316] mb-2">
-              <span className="font-bold tracking-wider">PRÓXIMO ALVO A</span>
+              <span className="font-bold tracking-wider">{t('monthly.targetEvent')}</span>
               <Target className="w-4 h-4 text-[#F97316]" />
             </div>
 
@@ -632,19 +642,19 @@ export default function MonthlyCalendarView({ athleteId = 1, refreshTrigger = 0,
                 <div className="text-3xl font-black font-['IBM_Plex_Mono'] text-[#F97316]">
                   {primaryGoal.daysRemaining}
                 </div>
-                <div className="text-[10px] font-['IBM_Plex_Mono'] text-slate-400 font-semibold uppercase">DIAS</div>
+                <div className="text-[10px] font-['IBM_Plex_Mono'] text-slate-400 font-semibold uppercase">{t('monthly.days')}</div>
               </div>
               <div className="bg-[#1F2937] p-3 rounded-lg border border-slate-700">
                 <div className="text-3xl font-black font-['IBM_Plex_Mono'] text-white">
                   {String(primaryGoal.weeksRemaining).padStart(2, '0')}
                 </div>
-                <div className="text-[10px] font-['IBM_Plex_Mono'] text-slate-400 font-semibold uppercase">SEMANAS</div>
+                <div className="text-[10px] font-['IBM_Plex_Mono'] text-slate-400 font-semibold uppercase">{t('monthly.weeks')}</div>
               </div>
             </div>
 
             <div className="bg-[#1F2937]/70 border border-slate-700 rounded-lg p-2.5 text-xs text-slate-300 flex items-center gap-2">
               <Activity className="w-4 h-4 text-[#06B6D4] shrink-0" />
-              <span>FASE ATUAL: <strong className="text-white">{primaryGoal.currentPhase}</strong></span>
+              <span>{t('monthly.currentPhase')} <strong className="text-white">{primaryGoal.currentPhase}</strong></span>
             </div>
 
             {primaryGoal?.id && onOpenEventReplan && (
@@ -654,7 +664,7 @@ export default function MonthlyCalendarView({ athleteId = 1, refreshTrigger = 0,
                 className="w-full mt-3 bg-[#1F2937] hover:bg-slate-800 border border-[#F97316]/60 text-[#FB923C] font-bold font-['Outfit'] text-xs py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
-                Redefinir Próximos Treinos
+                {t('monthly.replanBtn')}
               </button>
             )}
 
@@ -664,7 +674,7 @@ export default function MonthlyCalendarView({ athleteId = 1, refreshTrigger = 0,
                 onClick={onOpenEventPlanner}
                 className="w-full mt-2 bg-[#F97316] hover:bg-[#EA580C] text-white font-bold font-['Outfit'] text-xs py-2.5 px-4 rounded-xl transition cursor-pointer"
               >
-                + Cadastrar Evento com IA
+                {t('monthly.createEventBtn')}
               </button>
             )}
           </div>
@@ -673,70 +683,70 @@ export default function MonthlyCalendarView({ athleteId = 1, refreshTrigger = 0,
           <div className="kinetic-card p-5 bg-white border border-slate-200 space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-2">
               <h4 className="font-bold text-sm text-[#111827] font-['Outfit']">
-                Metas de Volume
+                {t('monthly.volumeGoals')}
               </h4>
               <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500 uppercase">
-                {PT_MONTHS[currentMonth - 1].toUpperCase()}
+                {monthsFull[currentMonth - 1].toUpperCase()}
               </span>
             </div>
 
             {/* Ciclismo */}
             <div>
               <div className="flex justify-between text-xs font-['IBM_Plex_Mono'] mb-1">
-                <span className="font-semibold text-slate-700">Ciclismo</span>
+                <span className="font-semibold text-slate-700">{t('monthly.cycling')}</span>
                 <span className="font-bold text-slate-900">{monthlyStats.cyclingKm.toFixed(1)} / {cycTarget} km</span>
               </div>
               <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
                 <div className="h-full bg-[#06B6D4] rounded-full" style={{ width: `${Math.min(100, (monthlyStats.cyclingKm / cycTarget) * 100)}%` }}></div>
               </div>
               <div className="flex justify-between text-[10px] font-['IBM_Plex_Mono'] text-slate-400 mt-1">
-                <span className="text-cyan-700 font-bold">{((monthlyStats.cyclingKm / cycTarget) * 100).toFixed(1)}% atingido</span>
-                <span>Faltam {Math.max(0, cycTarget - monthlyStats.cyclingKm).toFixed(1)} km</span>
+                <span className="text-cyan-700 font-bold">{t('monthly.achieved', { pct: ((monthlyStats.cyclingKm / cycTarget) * 100).toFixed(1) })}</span>
+                <span>{t('monthly.remainingKm', { km: Math.max(0, cycTarget - monthlyStats.cyclingKm).toFixed(1) })}</span>
               </div>
             </div>
 
             {/* Corrida */}
             <div>
               <div className="flex justify-between text-xs font-['IBM_Plex_Mono'] mb-1">
-                <span className="font-semibold text-slate-700">Corrida</span>
+                <span className="font-semibold text-slate-700">{t('monthly.running')}</span>
                 <span className="font-bold text-slate-900">{monthlyStats.runningKm.toFixed(1)} / {runTarget} km</span>
               </div>
               <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
                 <div className="h-full bg-[#F43F5E] rounded-full" style={{ width: `${Math.min(100, (monthlyStats.runningKm / runTarget) * 100)}%` }}></div>
               </div>
               <div className="flex justify-between text-[10px] font-['IBM_Plex_Mono'] text-slate-400 mt-1">
-                <span className="text-rose-700 font-bold">{((monthlyStats.runningKm / runTarget) * 100).toFixed(1)}% atingido</span>
-                <span>Faltam {Math.max(0, runTarget - monthlyStats.runningKm).toFixed(1)} km</span>
+                <span className="text-rose-700 font-bold">{t('monthly.achieved', { pct: ((monthlyStats.runningKm / runTarget) * 100).toFixed(1) })}</span>
+                <span>{t('monthly.remainingKm', { km: Math.max(0, runTarget - monthlyStats.runningKm).toFixed(1) })}</span>
               </div>
             </div>
 
             {/* Natação */}
             <div>
               <div className="flex justify-between text-xs font-['IBM_Plex_Mono'] mb-1">
-                <span className="font-semibold text-slate-700">Natação</span>
+                <span className="font-semibold text-slate-700">{t('monthly.swimming')}</span>
                 <span className="font-bold text-slate-900">{monthlyStats.swimmingKm.toFixed(1)} / {swimTarget} km</span>
               </div>
               <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
                 <div className="h-full bg-emerald-600 rounded-full" style={{ width: `${Math.min(100, (monthlyStats.swimmingKm / swimTarget) * 100)}%` }}></div>
               </div>
               <div className="flex justify-between text-[10px] font-['IBM_Plex_Mono'] text-slate-400 mt-1">
-                <span className="text-emerald-700 font-bold">{((monthlyStats.swimmingKm / swimTarget) * 100).toFixed(1)}% atingido</span>
-                <span>Faltam {Math.max(0, swimTarget - monthlyStats.swimmingKm).toFixed(1)} km</span>
+                <span className="text-emerald-700 font-bold">{t('monthly.achieved', { pct: ((monthlyStats.swimmingKm / swimTarget) * 100).toFixed(1) })}</span>
+                <span>{t('monthly.remainingKm', { km: Math.max(0, swimTarget - monthlyStats.swimmingKm).toFixed(1) })}</span>
               </div>
             </div>
 
             {/* Fortalecimento */}
             <div>
               <div className="flex justify-between text-xs font-['IBM_Plex_Mono'] mb-1">
-                <span className="font-semibold text-slate-700">Fortalecimento</span>
-                <span className="font-bold text-slate-900">{monthlyStats.strengthCount} / {strTarget} sessões</span>
+                <span className="font-semibold text-slate-700">{t('monthly.strength')}</span>
+                <span className="font-bold text-slate-900">{monthlyStats.strengthCount} / {strTarget}</span>
               </div>
               <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
                 <div className="h-full bg-[#F59E0B] rounded-full" style={{ width: `${Math.min(100, (monthlyStats.strengthCount / strTarget) * 100)}%` }}></div>
               </div>
               <div className="flex justify-between text-[10px] font-['IBM_Plex_Mono'] text-slate-400 mt-1">
-                <span className="text-amber-700 font-bold">{((monthlyStats.strengthCount / strTarget) * 100).toFixed(1)}% atingido</span>
-                <span>Faltam {Math.max(0, strTarget - monthlyStats.strengthCount)} sessões</span>
+                <span className="text-amber-700 font-bold">{t('monthly.achieved', { pct: ((monthlyStats.strengthCount / strTarget) * 100).toFixed(1) })}</span>
+                <span>{t('monthly.remainingSessions', { count: Math.max(0, strTarget - monthlyStats.strengthCount) })}</span>
               </div>
             </div>
           </div>

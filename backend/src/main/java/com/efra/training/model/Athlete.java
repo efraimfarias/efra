@@ -47,15 +47,6 @@ public class Athlete {
     private String city; // "Cascavel/PR"
     private String avatarUrl;
 
-    // Contatos de Emergência
-    private String emergencyContactName;
-    private String emergencyContactPhone;
-    private String doctorContactName;
-    private String doctorContactPhone;
-    private String medicalSupportPhone;
-    private String bloodType; // "O+"
-    private String donorStatus; // "Doador Não Restritivo"
-
     @OneToOne(mappedBy = "athlete", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private AthleteBiometrics biometrics;
 

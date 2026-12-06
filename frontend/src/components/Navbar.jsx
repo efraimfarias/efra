@@ -1,20 +1,19 @@
 import React from 'react';
 import { 
-  Calendar, 
-  Settings, 
-  User, 
+  Dumbbell, 
   Bell, 
   MessageSquare, 
-  Globe, 
+  Plus,
   Sliders, 
-  Layers, 
   BarChart2, 
   LogOut,
-  Trophy,
-  Award
+  Trophy
 } from './GoogleIcon';
+import LanguageSelector from './LanguageSelector';
+import { useI18n } from '../i18n/I18nContext';
 
-export default function Navbar({ activeTab, setActiveTab, onLogout, user, onOpenEventPlanner }) {
+export default function Navbar({ activeTab, setActiveTab, onLogout, user, onOpenEventPlanner, onOpenNewWorkout }) {
+  const { t } = useI18n();
   return (
     <>
     <header className="sticky top-0 z-50 bg-[#111827] border-b border-[#1F2937] text-white select-none">
@@ -53,7 +52,7 @@ export default function Navbar({ activeTab, setActiveTab, onLogout, user, onOpen
               }`}
             >
               <BarChart2 className="w-4 h-4" />
-              Dashboard
+              {t('nav.dashboard')}
             </button>
 
             <button
@@ -64,8 +63,8 @@ export default function Navbar({ activeTab, setActiveTab, onLogout, user, onOpen
                   : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
               }`}
             >
-              <Calendar className="w-4 h-4" />
-              Calendário
+              <Dumbbell className="w-4 h-4" />
+              {t('nav.calendar')}
             </button>
 
             <button
@@ -77,7 +76,7 @@ export default function Navbar({ activeTab, setActiveTab, onLogout, user, onOpen
               }`}
             >
               <Trophy className="w-4 h-4" />
-              Badges
+              {t('nav.badges')}
             </button>
 
             <button
@@ -89,33 +88,46 @@ export default function Navbar({ activeTab, setActiveTab, onLogout, user, onOpen
               }`}
             >
               <Sliders className="w-4 h-4" />
-              Configurações
+              {t('nav.settings')}
             </button>
           </nav>
         </div>
 
         {/* Right Tools & Athlete Card */}
-        <div className="flex items-center gap-1.5 sm:gap-3.5">
+        <div className="flex items-center gap-1.5 sm:gap-2.5">
+          {onOpenNewWorkout && (
+            <button
+              type="button"
+              onClick={onOpenNewWorkout}
+              className="bg-[#1F2937] hover:bg-slate-800 border border-slate-600/80 hover:border-[#F97316] text-white text-xs font-bold font-['Outfit'] px-2.5 sm:px-3.5 py-2 rounded-lg transition flex items-center gap-1.5 shadow-sm cursor-pointer"
+              title={t('nav.newWorkoutTitle')}
+            >
+              <Plus className="w-3.5 h-3.5 text-[#F97316] shrink-0" />
+              <span className="text-[11px] sm:text-xs whitespace-nowrap">
+                <span className="sm:hidden">{t('nav.newWorkoutShort')}</span>
+                <span className="hidden sm:inline">{t('nav.newWorkout')}</span>
+              </span>
+            </button>
+          )}
           {onOpenEventPlanner && (
             <button
               type="button"
               onClick={onOpenEventPlanner}
               className="bg-[#F97316] hover:bg-[#EA580C] text-white text-xs font-bold font-['Outfit'] px-2.5 sm:px-3.5 py-2 rounded-lg transition flex items-center gap-1.5 shadow-sm cursor-pointer"
-              title="Cadastrar Evento Esportivo com Treinador IA"
+              title={t('nav.eventAiTitle')}
             >
               <Trophy className="w-3.5 h-3.5 shrink-0" />
-              <span className="text-[11px] sm:text-xs whitespace-nowrap">Evento<span className="hidden sm:inline"> + IA</span></span>
+              <span className="text-[11px] sm:text-xs whitespace-nowrap">
+                {t('nav.eventAi')}<span className="hidden sm:inline">{t('nav.eventAiSuffix')}</span>
+              </span>
             </button>
           )}
-          <button 
-            title="Idioma" 
-            className="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors hidden sm:flex"
-          >
-            <Globe className="w-4 h-4" />
-          </button>
+
+          {/* Language Selector (Português / English / Español) */}
+          <LanguageSelector variant="dark" />
 
           <button 
-            title="Chat com Treinador" 
+            title={t('nav.chatCoach')} 
             className="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors relative hidden sm:flex"
           >
             <MessageSquare className="w-4 h-4" />
@@ -123,7 +135,7 @@ export default function Navbar({ activeTab, setActiveTab, onLogout, user, onOpen
           </button>
 
           <button 
-            title="Notificações" 
+            title={t('nav.notifications')} 
             className="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors hidden sm:flex"
           >
             <Bell className="w-4 h-4" />
@@ -149,7 +161,7 @@ export default function Navbar({ activeTab, setActiveTab, onLogout, user, onOpen
                 {user?.name || 'Atleta'}
               </div>
               <div className="text-[10px] font-['IBM_Plex_Mono'] text-[#F97316] leading-none font-medium">
-                {user?.role || 'ATLETA • ONLINE'}
+                {user?.role || t('nav.athleteOnline')}
               </div>
             </div>
           </div>
@@ -157,7 +169,7 @@ export default function Navbar({ activeTab, setActiveTab, onLogout, user, onOpen
           {/* Logout */}
           <button
             onClick={onLogout}
-            title="Sair / Trocar Conta"
+            title={t('nav.logout')}
             className="p-2 text-slate-400 hover:text-red-400 hover:bg-slate-800 rounded-lg transition-colors"
           >
             <LogOut className="w-4 h-4" />
@@ -172,10 +184,10 @@ export default function Navbar({ activeTab, setActiveTab, onLogout, user, onOpen
       className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#111827]/95 backdrop-blur-md border-t border-[#1F2937] grid grid-cols-4 px-1 pt-1.5 pb-[calc(0.4rem+env(safe-area-inset-bottom))] text-white select-none shadow-2xl"
     >
       {[
-        { id: 'dashboard', label: 'Dash', Icon: BarChart2 },
-        { id: 'weekly', label: 'Agenda', Icon: Calendar, match: (t) => t === 'weekly' || t === 'monthly' },
-        { id: 'badges', label: 'Badges', Icon: Trophy, match: (t) => t === 'badges' || t === 'achievements' || t === 'records' },
-        { id: 'settings', label: 'Perfil', Icon: Sliders, match: (t) => t === 'settings' || t === 'anamnesis' }
+        { id: 'dashboard', label: t('nav.mobile.dash'), Icon: BarChart2 },
+        { id: 'weekly', label: t('nav.mobile.agenda'), Icon: Dumbbell, match: (tKey) => tKey === 'weekly' || tKey === 'monthly' },
+        { id: 'badges', label: t('nav.mobile.badges'), Icon: Trophy, match: (tKey) => tKey === 'badges' || tKey === 'achievements' || tKey === 'records' },
+        { id: 'settings', label: t('nav.mobile.profile'), Icon: Sliders, match: (tKey) => tKey === 'settings' || tKey === 'anamnesis' }
       ].map(({ id, label, Icon, match }) => {
         const isActive = match ? match(activeTab) : activeTab === id;
         return (

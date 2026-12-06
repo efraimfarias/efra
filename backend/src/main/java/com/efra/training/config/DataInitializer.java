@@ -5,6 +5,7 @@ import com.efra.training.repository.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 import java.time.LocalDate;
 import java.util.List;
@@ -22,9 +23,11 @@ public class DataInitializer implements CommandLineRunner {
     private final WorkoutSessionRepository workoutRepository;
     private final WeeklyDiagnosisRepository diagnosisRepository;
     private final SportModalityRepository modalityRepository;
+    private final JdbcTemplate jdbcTemplate;
 
     @Override
     public void run(String... args) {
+        dropObsoleteAthleteColumns();
         seedSportModalitiesIfMissing();
 
         if (athleteRepository.count() > 0) {
@@ -50,13 +53,6 @@ public class DataInitializer implements CommandLineRunner {
                 .coachName("Yuri Wolff (Clube Wolfpack)")
                 .city("Cascavel/PR")
                 .avatarUrl("https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=250&q=80")
-                .emergencyContactName("Mariana Farias (Cônjuge)")
-                .emergencyContactPhone("(45) 99844-3321")
-                .doctorContactName("Dr. Roberto Wellens (Cardio)")
-                .doctorContactPhone("(45) 99120-8414")
-                .medicalSupportPhone("(45) 97010-0090")
-                .bloodType("O+")
-                .donorStatus("Doador Não Restritivo")
                 .build();
         athlete = athleteRepository.save(athlete);
 
@@ -79,9 +75,6 @@ public class DataInitializer implements CommandLineRunner {
                 .bodyFatPercentage(8.4)
                 .muscleMassKg(36.2)
                 .bodyCompositionProtocol("Dobra: Jackson-Pollock 7")
-                .sweatRatePerHour(1.15)
-                .targetCarbsMinGrams(75)
-                .targetCarbsMaxGrams(90)
                 .z1MaxBpm(129)
                 .z2MinBpm(130)
                 .z2MaxBpm(144)
@@ -353,6 +346,37 @@ public class DataInitializer implements CommandLineRunner {
         }
         if (inserted > 0) {
             log.info("Modalidades inseridas no catálogo (sem duplicar existentes): {}", inserted);
+        }
+    }
+
+    /** Removes deprecated columns from athletes and athlete_biometrics tables on startup. */
+    private void dropObsoleteAthleteColumns() {
+        List<String> obsoleteAthleteCols = List.of(
+                "emergency_contact_name",
+                "emergency_contact_phone",
+                "doctor_contact_name",
+                "doctor_contact_phone",
+                "medical_support_phone",
+                "blood_type",
+                "donor_status"
+        );
+        dropColumns("athletes", obsoleteAthleteCols);
+
+        List<String> obsoleteBiometricsCols = List.of(
+                "sweat_rate_per_hour",
+                "target_carbs_min_grams",
+                "target_carbs_max_grams"
+        );
+        dropColumns("athlete_biometrics", obsoleteBiometricsCols);
+    }
+
+    private void dropColumns(String tableName, List<String> columns) {
+        for (String col : columns) {
+            try {
+                jdbcTemplate.execute("ALTER TABLE " + tableName + " DROP COLUMN IF EXISTS " + col);
+            } catch (Exception ex) {
+                log.debug("Ignorando remoção de coluna {}.{}: {}", tableName, col, ex.getMessage());
+            }
         }
     }
 }

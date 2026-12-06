@@ -5,8 +5,6 @@ import {
   Activity,
   Calendar,
   Smartphone,
-  Droplets,
-  Phone,
   Bell,
   AlertTriangle,
   Info,
@@ -16,6 +14,22 @@ import {
   Check
 } from './GoogleIcon';
 import AnamnesisView from './AnamnesisView';
+import YesNoToggle, { parseTags, joinTags } from './YesNoToggle';
+import { useI18n } from '../i18n/I18nContext';
+
+const RUN_TERRAINS = ['Rua / Asfalto', 'Esteira', 'Trilha / Trail', 'Pista de Atletismo'];
+
+const GPS_DEVICES = ['Garmin', 'Apple Watch', 'Polar / Coros', 'Strava no Celular', 'Sem relógio GPS'];
+
+const DEFAULT_WEEKLY_SCHEDULE = [
+  { day: 'SEG', label: 'Segunda', available: true, minutes: 45 },
+  { day: 'TER', label: 'Terça', available: false, minutes: 45 },
+  { day: 'QUA', label: 'Quarta', available: true, minutes: 45 },
+  { day: 'QUI', label: 'Quinta', available: false, minutes: 45 },
+  { day: 'SEX', label: 'Sexta', available: true, minutes: 45 },
+  { day: 'SAB', label: 'Sábado', available: false, minutes: 60 },
+  { day: 'DOM', label: 'Domingo', available: true, minutes: 90 }
+];
 
 const computeAgeFromBirthDate = (birthDateStr, fallbackAge) => {
   if (!birthDateStr) return fallbackAge ?? '';
@@ -52,6 +66,7 @@ const computeBmi = (weight, height) => {
 };
 
 export default function AthleteSettingsView({ athleteId = 1, athleteData = null, onAthleteUpdated, initialTab = 'profile' }) {
+  const { t } = useI18n();
   const [activeTab, setActiveTab] = useState(initialTab);
   const [saving, setSaving] = useState(false);
 
@@ -84,14 +99,7 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
     coachName: '',
     stravaUrl: '',
     bio: '',
-    avatarUrl: '',
-    emergencyContactName: '',
-    emergencyContactPhone: '',
-    doctorContactName: '',
-    doctorContactPhone: '',
-    medicalSupportPhone: '',
-    bloodType: 'O+',
-    donorStatus: 'Doador Não Restritivo'
+    avatarUrl: ''
   });
 
   const [bioForm, setBioForm] = useState({
@@ -107,9 +115,6 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
     cssSwimPace: '1:38 / 100m',
     bodyFatPercentage: '8.4',
     muscleMassKg: '36.2',
-    sweatRatePerHour: '1.15',
-    targetCarbsMinGrams: '75',
-    targetCarbsMaxGrams: '90',
     z1MaxBpm: '129',
     z2MinBpm: '130',
     z2MaxBpm: '144',
@@ -147,14 +152,7 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
         coachName: a.coachName || '',
         stravaUrl: a.stravaUrl || '',
         bio: a.bio || '',
-        avatarUrl: a.avatarUrl || '',
-        emergencyContactName: a.emergencyContactName || '',
-        emergencyContactPhone: a.emergencyContactPhone || '',
-        doctorContactName: a.doctorContactName || '',
-        doctorContactPhone: a.doctorContactPhone || '',
-        medicalSupportPhone: a.medicalSupportPhone || '',
-        bloodType: a.bloodType || 'O+',
-        donorStatus: a.donorStatus || 'Doador Não Restritivo'
+        avatarUrl: a.avatarUrl || ''
       });
     }
 
@@ -173,9 +171,6 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
         cssSwimPace: b.cssSwimPace || '',
         bodyFatPercentage: b.bodyFatPercentage != null ? String(b.bodyFatPercentage) : '',
         muscleMassKg: b.muscleMassKg != null ? String(b.muscleMassKg) : '',
-        sweatRatePerHour: b.sweatRatePerHour != null ? String(b.sweatRatePerHour) : '',
-        targetCarbsMinGrams: b.targetCarbsMinGrams != null ? String(b.targetCarbsMinGrams) : '',
-        targetCarbsMaxGrams: b.targetCarbsMaxGrams != null ? String(b.targetCarbsMaxGrams) : '',
         z1MaxBpm: b.z1MaxBpm != null ? String(b.z1MaxBpm) : '129',
         z2MinBpm: b.z2MinBpm != null ? String(b.z2MinBpm) : '130',
         z2MaxBpm: b.z2MaxBpm != null ? String(b.z2MaxBpm) : '144',
@@ -189,6 +184,60 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
     }
   }, [athleteData]);
 
+  const [routineLoaded, setRoutineLoaded] = useState(false);
+  const [routineForm, setRoutineForm] = useState({
+    weeklySchedule: DEFAULT_WEEKLY_SCHEDULE,
+    runTerrains: 'Rua / Asfalto',
+    hasPoolAccess: true,
+    hasGymAccess: true,
+    hasBikeOrTrainer: true,
+    gpsDeviceBrand: 'Garmin',
+    avgSleepHours: 7.5,
+    dailyStressLevel: 'Moderado'
+  });
+
+  useEffect(() => {
+    let active = true;
+    setRoutineLoaded(false);
+    fetch(`/api/athletes/${athleteId}/anamnesis`, { credentials: 'include' })
+      .then((res) => {
+        if (res.status === 401) {
+          onAthleteUpdated?.();
+          return null;
+        }
+        return res.ok ? res.json() : null;
+      })
+      .then((data) => {
+        if (!active || !data) return;
+        let parsedSchedule = DEFAULT_WEEKLY_SCHEDULE;
+        try {
+          if (data.weeklyScheduleJson) {
+            const arr = JSON.parse(data.weeklyScheduleJson);
+            if (Array.isArray(arr) && arr.length === 7) parsedSchedule = arr;
+          }
+        } catch {
+          parsedSchedule = DEFAULT_WEEKLY_SCHEDULE;
+        }
+        setRoutineForm({
+          weeklySchedule: parsedSchedule,
+          runTerrains: data.runTerrains || 'Rua / Asfalto',
+          hasPoolAccess: data.hasPoolAccess ?? true,
+          hasGymAccess: data.hasGymAccess ?? true,
+          hasBikeOrTrainer: data.hasBikeOrTrainer ?? true,
+          gpsDeviceBrand: data.gpsDeviceBrand || 'Garmin',
+          avgSleepHours: data.avgSleepHours ?? 7.5,
+          dailyStressLevel: data.dailyStressLevel || 'Moderado'
+        });
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setRoutineLoaded(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [athleteId]);
+
   const setField = (key, val) => {
     setAthleteForm(prev => ({ ...prev, [key]: val }));
   };
@@ -196,6 +245,41 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
   const setBioField = (key, val) => {
     setBioForm(prev => ({ ...prev, [key]: val }));
   };
+
+  const setRoutineField = (key, val) => {
+    setRoutineForm(prev => ({ ...prev, [key]: val }));
+  };
+
+  const toggleRoutineTerrain = (terrain) => {
+    const current = parseTags(routineForm.runTerrains);
+    const next = current.includes(terrain)
+      ? current.filter((item) => item !== terrain)
+      : [...current, terrain];
+    setRoutineField('runTerrains', joinTags(next));
+  };
+
+  const handleToggleDaySchedule = (idx) => {
+    setRoutineForm(prev => ({
+      ...prev,
+      weeklySchedule: prev.weeklySchedule.map((d, i) => (i === idx ? { ...d, available: !d.available } : d))
+    }));
+  };
+
+  const handleChangeDayMinutes = (idx, mins) => {
+    setRoutineForm(prev => ({
+      ...prev,
+      weeklySchedule: prev.weeklySchedule.map((d, i) => (i === idx ? { ...d, minutes: Number(mins) } : d))
+    }));
+  };
+
+  const scheduleSummary = useMemo(() => {
+    const avail = routineForm.weeklySchedule.filter((d) => d.available);
+    const totalMin = avail.reduce((sum, d) => sum + Number(d.minutes || 0), 0);
+    return {
+      daysCount: avail.length,
+      totalHours: (totalMin / 60).toFixed(1)
+    };
+  }, [routineForm.weeklySchedule]);
 
   const calculatedAge = useMemo(
     () => computeAgeFromBirthDate(athleteForm.birthDate, athleteForm.age),
@@ -242,14 +326,7 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
       coachName: athleteForm.coachName || null,
       stravaUrl: athleteForm.stravaUrl || null,
       bio: athleteForm.bio || null,
-      avatarUrl: athleteForm.avatarUrl || null,
-      emergencyContactName: athleteForm.emergencyContactName || null,
-      emergencyContactPhone: athleteForm.emergencyContactPhone || null,
-      doctorContactName: athleteForm.doctorContactName || null,
-      doctorContactPhone: athleteForm.doctorContactPhone || null,
-      medicalSupportPhone: athleteForm.medicalSupportPhone || null,
-      bloodType: athleteForm.bloodType || null,
-      donorStatus: athleteForm.donorStatus || null
+      avatarUrl: athleteForm.avatarUrl || null
     };
 
     const bioPayload = {
@@ -266,9 +343,6 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
       cssSwimPace: bioForm.cssSwimPace || null,
       bodyFatPercentage: bioForm.bodyFatPercentage !== '' ? parseFloat(bioForm.bodyFatPercentage) : null,
       muscleMassKg: bioForm.muscleMassKg !== '' ? parseFloat(bioForm.muscleMassKg) : null,
-      sweatRatePerHour: bioForm.sweatRatePerHour !== '' ? parseFloat(bioForm.sweatRatePerHour) : null,
-      targetCarbsMinGrams: bioForm.targetCarbsMinGrams !== '' ? parseInt(bioForm.targetCarbsMinGrams, 10) : null,
-      targetCarbsMaxGrams: bioForm.targetCarbsMaxGrams !== '' ? parseInt(bioForm.targetCarbsMaxGrams, 10) : null,
       z1MaxBpm: bioForm.z1MaxBpm !== '' ? parseInt(bioForm.z1MaxBpm, 10) : null,
       z2MinBpm: bioForm.z2MinBpm !== '' ? parseInt(bioForm.z2MinBpm, 10) : null,
       z2MaxBpm: bioForm.z2MaxBpm !== '' ? parseInt(bioForm.z2MaxBpm, 10) : null,
@@ -280,8 +354,19 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
       z5MaxBpm: bioForm.z5MaxBpm !== '' ? parseInt(bioForm.z5MaxBpm, 10) : null
     };
 
+    const routinePayload = {
+      weeklyScheduleJson: JSON.stringify(routineForm.weeklySchedule),
+      runTerrains: routineForm.runTerrains || null,
+      hasPoolAccess: Boolean(routineForm.hasPoolAccess),
+      hasGymAccess: Boolean(routineForm.hasGymAccess),
+      hasBikeOrTrainer: Boolean(routineForm.hasBikeOrTrainer),
+      gpsDeviceBrand: routineForm.gpsDeviceBrand || null,
+      avgSleepHours: routineForm.avgSleepHours !== '' ? parseFloat(routineForm.avgSleepHours) : null,
+      dailyStressLevel: routineForm.dailyStressLevel || null
+    };
+
     try {
-      const [athRes, bioRes] = await Promise.all([
+      const requests = [
         fetch(`/api/athletes/${athleteId}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
@@ -294,13 +379,33 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
           credentials: 'include',
           body: JSON.stringify(bioPayload)
         })
-      ]);
+      ];
 
+      if (routineLoaded || activeTab === 'availability') {
+        requests.push(
+          fetch(`/api/athletes/${athleteId}/routine`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify(routinePayload)
+          })
+        );
+      }
+
+      const [athRes, bioRes, routineRes] = await Promise.all(requests);
+
+      if ([athRes, bioRes, routineRes].some((res) => res && res.status === 401)) {
+        await onAthleteUpdated?.();
+        throw new Error('Sessão expirada (401). Faça login novamente para salvar.');
+      }
       if (!athRes.ok) {
         throw new Error(`Erro ao salvar perfil (${athRes.status})`);
       }
       if (!bioRes.ok) {
         throw new Error(`Erro ao salvar biometria (${bioRes.status})`);
+      }
+      if (routineRes && !routineRes.ok) {
+        throw new Error(`Erro ao salvar rotina e disponibilidade (${routineRes.status})`);
       }
 
       setSavedSuccess(true);
@@ -314,6 +419,51 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
   };
 
   const availabilityList = athleteData?.availability || [];
+
+  const primaryHeaderItems = [
+    athleteForm.gender?.trim() ? <span key="gender">{athleteForm.gender.trim()}</span> : null,
+    calculatedAge !== '' ? (
+      <span key="age">
+        {calculatedAge} anos
+        {athleteForm.birthDate ? ` (${formatDateBr(athleteForm.birthDate)})` : ''}
+      </span>
+    ) : null,
+    athleteForm.height ? <span key="height">{`${Number(athleteForm.height).toFixed(2)}m`}</span> : null,
+    athleteForm.weight ? <span key="weight">{`${Number(athleteForm.weight).toFixed(1)} kg`}</span> : null,
+    bmi.value ? (
+      <span key="bmi" className="text-[#C2410C] font-bold">
+        IMC: {bmi.value} ({bmi.label})
+      </span>
+    ) : null
+  ].filter(Boolean);
+
+  const cityState = [athleteForm.city?.trim(), athleteForm.state?.trim()].filter(Boolean).join('/');
+  const country = athleteForm.country?.trim();
+  const locationLabel = cityState
+    ? (country ? `${cityState} (${country})` : cityState)
+    : country;
+
+  const secondaryHeaderItems = [
+    locationLabel ? <span key="location">{locationLabel}</span> : null,
+    athleteForm.club?.trim() ? (
+      <span key="club">
+        Clube: <strong>{athleteForm.club.trim()}</strong>
+      </span>
+    ) : null,
+    athleteForm.coachName?.trim() ? (
+      <span key="coach">
+        Coach: <strong>{athleteForm.coachName.trim()}</strong>
+      </span>
+    ) : null
+  ].filter(Boolean);
+
+  const renderDotSeparated = (items) =>
+    items.map((item, idx) => (
+      <React.Fragment key={item.key || idx}>
+        {idx > 0 && <span>•</span>}
+        {item}
+      </React.Fragment>
+    ));
 
   return (
     <div className="max-w-[1720px] mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-6">
@@ -352,35 +502,17 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
               )}
             </div>
 
-            <div className="text-xs text-slate-500 font-['IBM_Plex_Mono'] mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span>{athleteForm.gender || '-'}</span>
-              <span>•</span>
-              <span>
-                {calculatedAge !== '' ? `${calculatedAge} anos` : '-'}
-                {athleteForm.birthDate ? ` (${formatDateBr(athleteForm.birthDate)})` : ''}
-              </span>
-              <span>•</span>
-              <span>{athleteForm.height ? `${Number(athleteForm.height).toFixed(2)}m` : '-'}</span>
-              <span>•</span>
-              <span>{athleteForm.weight ? `${Number(athleteForm.weight).toFixed(1)} kg` : '-'}</span>
-              {bmi.value && (
-                <>
-                  <span>•</span>
-                  <span className="text-[#C2410C] font-bold">IMC: {bmi.value} ({bmi.label})</span>
-                </>
-              )}
-            </div>
+            {primaryHeaderItems.length > 0 && (
+              <div className="text-xs text-slate-500 font-['IBM_Plex_Mono'] mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                {renderDotSeparated(primaryHeaderItems)}
+              </div>
+            )}
 
-            <div className="text-xs text-slate-600 mt-1 flex flex-wrap items-center gap-2">
-              <span>
-                {athleteForm.city || '-'}{athleteForm.state ? `/${athleteForm.state}` : ''}
-                {athleteForm.country ? ` (${athleteForm.country})` : ''}
-              </span>
-              <span>•</span>
-              <span>Clube: <strong>{athleteForm.club || '-'}</strong></span>
-              <span>•</span>
-              <span>Coach: <strong>{athleteForm.coachName || '-'}</strong></span>
-            </div>
+            {secondaryHeaderItems.length > 0 && (
+              <div className="text-xs text-slate-600 mt-1 flex flex-wrap items-center gap-2">
+                {renderDotSeparated(secondaryHeaderItems)}
+              </div>
+            )}
           </div>
         </div>
 
@@ -423,11 +555,11 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
       {/* 2. Sub-tab Navigation */}
       <div className="flex items-center gap-2 border-b border-slate-200 overflow-x-auto pb-2 text-xs font-['IBM_Plex_Mono'] font-bold">
         {[
-          { id: 'profile', label: 'Dados Pessoais & Perfil do Atleta' },
-          { id: 'biometrics', label: 'Biometria, Limiares & Zonas' },
-          { id: 'medical', label: 'Anamnese & Histórico Médico' },
-          { id: 'availability', label: 'Disponibilidade Semanal & Rotina' },
-          { id: 'sensors', label: 'Dispositivos (Garmin / Sensores)' }
+          { id: 'profile', label: t('settings.tabProfile') },
+          { id: 'biometrics', label: t('settings.tabBiometrics') },
+          { id: 'medical', label: t('settings.tabMedical') },
+          { id: 'availability', label: t('settings.tabAvailability') },
+          { id: 'sensors', label: t('settings.tabDevices') }
         ].map((tab) => (
           <button
             key={tab.id}
@@ -756,88 +888,8 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
             </div>
           </div>
 
-          {/* Right Column (Cols 9-12): Emergency Contacts & Blood Type */}
+          {/* Right Column (Cols 9-12): Alert Preferences */}
           <div className="lg:col-span-4 space-y-6">
-            <div className="kinetic-card p-5 bg-white border border-slate-200 space-y-4">
-              <h4 className="font-bold text-sm text-[#111827] font-['Outfit'] flex items-center gap-2 border-b border-slate-100 pb-2">
-                <Phone className="w-4 h-4 text-rose-500" />
-                Contatos de Emergência & Saúde Básica
-              </h4>
-
-              <div className="space-y-3 font-['IBM_Plex_Mono']">
-                <div className="grid grid-cols-2 gap-2.5">
-                  <div>
-                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Tipo Sanguíneo</label>
-                    <select
-                      value={athleteForm.bloodType}
-                      onChange={(e) => setField('bloodType', e.target.value)}
-                      className="w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs font-bold text-rose-700"
-                    >
-                      {['O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'].map(bt => (
-                        <option key={bt} value={bt}>{bt}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Status Doador</label>
-                    <input
-                      type="text"
-                      value={athleteForm.donorStatus}
-                      onChange={(e) => setField('donorStatus', e.target.value)}
-                      className="w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs font-bold"
-                    />
-                  </div>
-                </div>
-
-                <div className="bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-2">
-                  <div className="text-[10px] font-bold text-slate-500 uppercase">Contato Principal</div>
-                  <input
-                    type="text"
-                    value={athleteForm.emergencyContactName}
-                    onChange={(e) => setField('emergencyContactName', e.target.value)}
-                    placeholder="Nome e parentesco"
-                    className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded text-xs font-bold"
-                  />
-                  <input
-                    type="text"
-                    value={athleteForm.emergencyContactPhone}
-                    onChange={(e) => setField('emergencyContactPhone', e.target.value)}
-                    placeholder="Telefone de emergência"
-                    className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded text-xs"
-                  />
-                </div>
-
-                <div className="bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-2">
-                  <div className="text-[10px] font-bold text-slate-500 uppercase">Médico Responsável</div>
-                  <input
-                    type="text"
-                    value={athleteForm.doctorContactName}
-                    onChange={(e) => setField('doctorContactName', e.target.value)}
-                    placeholder="Nome do médico / especialidade"
-                    className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded text-xs font-bold"
-                  />
-                  <input
-                    type="text"
-                    value={athleteForm.doctorContactPhone}
-                    onChange={(e) => setField('doctorContactPhone', e.target.value)}
-                    placeholder="Telefone do médico"
-                    className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded text-xs"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Suporte / Resgate Médico</label>
-                  <input
-                    type="text"
-                    value={athleteForm.medicalSupportPhone}
-                    onChange={(e) => setField('medicalSupportPhone', e.target.value)}
-                    placeholder="(45) 97010-0090"
-                    className="w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs font-bold"
-                  />
-                </div>
-              </div>
-            </div>
-
             <div className="kinetic-card p-5 bg-white border border-slate-200 space-y-3">
               <h4 className="font-bold text-sm text-[#111827] font-['Outfit'] flex items-center gap-2 border-b border-slate-100 pb-2">
                 <Bell className="w-4 h-4 text-slate-600" />
@@ -862,8 +914,8 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
           </div>
         </div>
       ) : activeTab === 'biometrics' ? (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-8 space-y-6">
+        <div className="space-y-6">
+          <div className="space-y-6">
             <div className="kinetic-card p-6 bg-white border border-slate-200 space-y-5">
               <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div className="flex items-center gap-2">
@@ -1008,76 +1060,201 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
               </div>
             </div>
           </div>
+        </div>
+      ) : activeTab === 'availability' ? (
+        <div className="space-y-6">
+          <section className="kinetic-card p-6 bg-white border border-slate-200 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div>
+                <h3 className="font-bold text-lg font-['Outfit'] text-[#111827] flex items-center gap-2">
+                  <Calendar className="w-5 h-5 text-[#F97316]" />
+                  <span>Rotina, Disponibilidade e Equipamentos</span>
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Selecione exatamente quais dias pode treinar e quanto tempo livre tem em cada dia.
+                </p>
+              </div>
+              <div className="bg-orange-50 border border-orange-200 px-3 py-1.5 rounded-xl font-['IBM_Plex_Mono'] text-xs font-bold text-[#EA580C]">
+                {scheduleSummary.daysCount} dias • {scheduleSummary.totalHours}h disponíveis/sem
+              </div>
+            </div>
 
-          {/* Right Column: Nutrição & Sudorese */}
-          <div className="lg:col-span-4 space-y-6">
-            <div className="kinetic-card p-5 bg-white border border-slate-200 space-y-3 font-['IBM_Plex_Mono']">
-              <h4 className="font-bold text-sm text-[#111827] font-['Outfit'] flex items-center gap-2 border-b border-slate-100 pb-2">
-                <Droplets className="w-4 h-4 text-[#06B6D4]" />
-                Nutrição & Hidratação Intra-Treino
-              </h4>
+            {/* 7-Day Schedule + Free Minutes */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 font-['IBM_Plex_Mono']">
+              {routineForm.weeklySchedule.map((item, idx) => (
+                <div
+                  key={item.day}
+                  className={`p-3 rounded-2xl border transition space-y-2 ${
+                    item.available
+                      ? 'bg-[#111827] text-white border-[#111827] shadow-xs'
+                      : 'bg-slate-50 text-slate-500 border-slate-200'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => handleToggleDaySchedule(idx)}
+                    className="w-full flex items-center justify-between cursor-pointer"
+                  >
+                    <span className="text-xs font-extrabold">{item.day}</span>
+                    <span
+                      className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] ${
+                        item.available ? 'bg-[#F97316] text-white' : 'bg-slate-200 text-slate-400'
+                      }`}
+                    >
+                      {item.available ? '✓' : ''}
+                    </span>
+                  </button>
+                  <div className="text-[10px] opacity-75">{item.label}</div>
 
-              <div className="grid grid-cols-2 gap-2.5">
-                <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
-                  <label className="block text-[10px] text-slate-500 font-bold mb-1">SUDORESE (L/h)</label>
-                  <input
-                    type="number"
-                    step="0.05"
-                    value={bioForm.sweatRatePerHour}
-                    onChange={(e) => setBioField('sweatRatePerHour', e.target.value)}
-                    className="w-full px-2 py-1 bg-white border border-slate-300 rounded text-sm font-bold text-[#06B6D4]"
-                  />
+                  {item.available ? (
+                    <select
+                      value={item.minutes}
+                      onChange={(e) => handleChangeDayMinutes(idx, e.target.value)}
+                      className="w-full px-2 py-1 rounded-lg bg-slate-800 border border-slate-700 text-white text-[11px] font-bold"
+                    >
+                      <option value={30}>30 min</option>
+                      <option value={45}>45 min</option>
+                      <option value={60}>1h 00m</option>
+                      <option value={75}>1h 15m</option>
+                      <option value={90}>1h 30m</option>
+                      <option value={120}>2h 00m</option>
+                      <option value={180}>3h+</option>
+                    </select>
+                  ) : (
+                    <div className="text-[10px] py-1 text-center text-slate-400">Dia livre / off</div>
+                  )}
                 </div>
-                <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
-                  <label className="block text-[10px] text-slate-500 font-bold mb-1">CHO ALVO (g/h)</label>
-                  <div className="flex items-center gap-1">
+              ))}
+            </div>
+
+            {/* Local e Equipamentos */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+              <div className="space-y-3">
+                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wide">
+                  Onde costuma correr?
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  {RUN_TERRAINS.map((ter) => {
+                    const active = parseTags(routineForm.runTerrains).includes(ter);
+                    return (
+                      <button
+                        key={ter}
+                        type="button"
+                        onClick={() => toggleRoutineTerrain(ter)}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-['IBM_Plex_Mono'] font-bold border transition cursor-pointer ${
+                          active
+                            ? 'bg-[#F97316] text-white border-[#EA580C]'
+                            : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                        }`}
+                      >
+                        {ter}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wide pt-2">
+                  Relógio GPS / Frequencímetro
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  {GPS_DEVICES.map((dev) => {
+                    const active = routineForm.gpsDeviceBrand === dev;
+                    return (
+                      <button
+                        key={dev}
+                        type="button"
+                        onClick={() => setRoutineField('gpsDeviceBrand', dev)}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-['IBM_Plex_Mono'] font-bold border transition cursor-pointer ${
+                          active
+                            ? 'bg-[#111827] text-white border-[#111827]'
+                            : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                        }`}
+                      >
+                        {dev}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="space-y-2.5 bg-slate-50/80 p-4 rounded-2xl border border-slate-200">
+                <div className="text-xs font-bold text-slate-700 uppercase tracking-wide mb-1">
+                  Acesso a Estrutura &amp; Recuperação
+                </div>
+
+                <div className="flex items-center justify-between gap-3 py-1">
+                  <span className="text-xs font-semibold text-slate-700">Tem acesso à piscina?</span>
+                  <YesNoToggle value={routineForm.hasPoolAccess} onChange={(v) => setRoutineField('hasPoolAccess', v)} />
+                </div>
+
+                <div className="flex items-center justify-between gap-3 py-1 border-t border-slate-200/70">
+                  <span className="text-xs font-semibold text-slate-700">Tem acesso à academia / musculação?</span>
+                  <YesNoToggle value={routineForm.hasGymAccess} onChange={(v) => setRoutineField('hasGymAccess', v)} />
+                </div>
+
+                <div className="flex items-center justify-between gap-3 py-1 border-t border-slate-200/70">
+                  <span className="text-xs font-semibold text-slate-700">Possui bicicleta / rolo de treino?</span>
+                  <YesNoToggle value={routineForm.hasBikeOrTrainer} onChange={(v) => setRoutineField('hasBikeOrTrainer', v)} />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3 pt-2 border-t border-slate-200/70 font-['IBM_Plex_Mono']">
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Sono médio (h/noite)</label>
                     <input
                       type="number"
-                      value={bioForm.targetCarbsMinGrams}
-                      onChange={(e) => setBioField('targetCarbsMinGrams', e.target.value)}
-                      className="w-full px-1.5 py-1 bg-white border border-slate-300 rounded text-xs font-bold text-[#C2410C]"
+                      step="0.5"
+                      value={routineForm.avgSleepHours}
+                      onChange={(e) => setRoutineField('avgSleepHours', e.target.value)}
+                      className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-bold text-[#111827]"
                     />
-                    <span>-</span>
-                    <input
-                      type="number"
-                      value={bioForm.targetCarbsMaxGrams}
-                      onChange={(e) => setBioField('targetCarbsMaxGrams', e.target.value)}
-                      className="w-full px-1.5 py-1 bg-white border border-slate-300 rounded text-xs font-bold text-[#C2410C]"
-                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Estresse Diário</label>
+                    <select
+                      value={routineForm.dailyStressLevel}
+                      onChange={(e) => setRoutineField('dailyStressLevel', e.target.value)}
+                      className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-bold text-[#111827]"
+                    >
+                      <option value="Baixo">Baixo</option>
+                      <option value="Moderado">Moderado</option>
+                      <option value="Alto">Alto</option>
+                    </select>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-      ) : activeTab === 'availability' ? (
-        <div className="kinetic-card p-6 bg-white border border-slate-200 space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <div className="flex items-center gap-2">
-              <Calendar className="w-5 h-5 text-[#06B6D4]" />
-              <h3 className="font-bold text-base font-['Outfit'] text-[#111827]">
-                Matriz de Disponibilidade Semanal
-              </h3>
-            </div>
-            <span className="text-xs font-['IBM_Plex_Mono'] font-bold text-slate-700 bg-slate-100 px-2.5 py-0.5 rounded">
-              {availabilityList.length} janelas configuradas
-            </span>
-          </div>
+          </section>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 font-['IBM_Plex_Mono']">
-            {availabilityList.map((slot, idx) => (
-              <div key={slot.id || idx} className="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
-                <div className="flex justify-between text-[10px] text-slate-500 font-bold mb-1">
-                  <span>{slot.dayOfWeek}</span>
-                  <span className="text-[#C2410C]">{slot.timeSlot}</span>
+          {availabilityList.length > 0 && (
+            <div className="kinetic-card p-6 bg-white border border-slate-200 space-y-4">
+              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div className="flex items-center gap-2">
+                  <Calendar className="w-5 h-5 text-[#06B6D4]" />
+                  <h3 className="font-bold text-base font-['Outfit'] text-[#111827]">
+                    Matriz de Disponibilidade Semanal
+                  </h3>
                 </div>
-                <div className="font-bold text-[#111827]">{slot.modality}</div>
-                <div className="text-[11px] text-slate-500 mt-0.5">
-                  {slot.durationMinutes} min • {slot.notes}
-                </div>
+                <span className="text-xs font-['IBM_Plex_Mono'] font-bold text-slate-700 bg-slate-100 px-2.5 py-0.5 rounded">
+                  {availabilityList.length} janelas configuradas
+                </span>
               </div>
-            ))}
-          </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 font-['IBM_Plex_Mono']">
+                {availabilityList.map((slot, idx) => (
+                  <div key={slot.id || idx} className="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
+                    <div className="flex justify-between text-[10px] text-slate-500 font-bold mb-1">
+                      <span>{slot.dayOfWeek}</span>
+                      <span className="text-[#C2410C]">{slot.timeSlot}</span>
+                    </div>
+                    <div className="font-bold text-[#111827]">{slot.modality}</div>
+                    <div className="text-[11px] text-slate-500 mt-0.5">
+                      {slot.durationMinutes} min • {slot.notes}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       ) : (
         <div className="kinetic-card p-6 bg-white border border-slate-200 space-y-4">

@@ -5,12 +5,9 @@ import {
   ArrowLeft,
   ArrowRight,
   Bone,
-  Calendar,
   Check,
   CheckCircle2,
-  Clock,
   HeartPulse,
-  Moon,
   Pill,
   Plus,
   Save,
@@ -21,13 +18,13 @@ import {
   Trophy
 } from './GoogleIcon';
 import GoogleIcon from './GoogleIcon';
+import YesNoToggle, { parseTags, joinTags } from './YesNoToggle';
 
 const WIZARD_STEPS = [
-  { id: 1, short: 'Experiência', title: 'Passo 1 de 5: Experiência Esportiva', icon: 'person' },
-  { id: 2, short: 'Objetivos', title: 'Passo 2 de 5: Objetivos e Metas', icon: 'target' },
-  { id: 3, short: 'Histórico', title: 'Passo 3 de 5: Histórico e Volume Atual', icon: 'monitoring' },
-  { id: 4, short: 'Rotina', title: 'Passo 4 de 5: Rotina e Equipamentos', icon: 'calendar_month' },
-  { id: 5, short: 'Saúde PAR-Q', title: 'Passo 5 de 5: Saúde, Lesões e Segurança', icon: 'stethoscope' }
+  { id: 1, short: 'Experiência', title: 'Passo 1 de 4: Experiência Esportiva', icon: 'person' },
+  { id: 2, short: 'Objetivos', title: 'Passo 2 de 4: Objetivos e Metas', icon: 'target' },
+  { id: 3, short: 'Histórico', title: 'Passo 3 de 4: Histórico e Volume Atual', icon: 'monitoring' },
+  { id: 4, short: 'Saúde PAR-Q', title: 'Passo 4 de 4: Saúde, Lesões e Segurança', icon: 'stethoscope' }
 ];
 
 const EXPERIENCE_LEVELS = [
@@ -67,20 +64,6 @@ const MODALITIES_MULTI = [
   'Crossfit'
 ];
 
-const RUN_TERRAINS = ['Rua / Asfalto', 'Esteira', 'Trilha / Trail', 'Pista de Atletismo'];
-
-const GPS_DEVICES = ['Garmin', 'Apple Watch', 'Polar / Coros', 'Strava no Celular', 'Sem relógio GPS'];
-
-const DEFAULT_WEEKLY_SCHEDULE = [
-  { day: 'SEG', label: 'Segunda', available: true, minutes: 45 },
-  { day: 'TER', label: 'Terça', available: false, minutes: 45 },
-  { day: 'QUA', label: 'Quarta', available: true, minutes: 45 },
-  { day: 'QUI', label: 'Quinta', available: false, minutes: 45 },
-  { day: 'SEX', label: 'Sexta', available: true, minutes: 45 },
-  { day: 'SAB', label: 'Sábado', available: false, minutes: 60 },
-  { day: 'DOM', label: 'Domingo', available: true, minutes: 90 }
-];
-
 const CARDIAC_TAGS = [
   'Problema Cardíaco',
   'Hipertensão',
@@ -107,13 +90,6 @@ const INJURY_TYPES = [
   'Ombro / Manguito'
 ];
 
-const parseTags = (raw) => {
-  if (!raw) return [];
-  return String(raw).split(',').map(s => s.trim()).filter(Boolean);
-};
-
-const joinTags = (arr) => arr.join(', ');
-
 const createEmptyInjury = () => ({
   id: `inj-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
   type: 'Joelho / Condromalácia',
@@ -122,35 +98,6 @@ const createEmptyInjury = () => ({
   recoveryStatus: 'Em Reabilitação',
   notes: ''
 });
-
-function YesNoToggle({ value, onChange, dangerOnYes = false }) {
-  return (
-    <div className="inline-flex bg-slate-100 p-0.5 rounded-lg border border-slate-200 font-['IBM_Plex_Mono'] text-xs font-bold shrink-0">
-      <button
-        type="button"
-        onClick={() => onChange(true)}
-        className={`px-3 py-1.5 rounded-md transition cursor-pointer ${
-          value === true
-            ? (dangerOnYes ? 'bg-rose-600 text-white shadow-xs' : 'bg-[#111827] text-[#F97316] shadow-xs')
-            : 'text-slate-600 hover:text-slate-900'
-        }`}
-      >
-        SIM
-      </button>
-      <button
-        type="button"
-        onClick={() => onChange(false)}
-        className={`px-3 py-1.5 rounded-md transition cursor-pointer ${
-          value === false
-            ? 'bg-emerald-600 text-white shadow-xs'
-            : 'text-slate-600 hover:text-slate-900'
-        }`}
-      >
-        NÃO
-      </button>
-    </div>
-  );
-}
 
 export default function AnamnesisView({ athleteId = 1, athleteData = null, embedded = false, onSaved }) {
   const [currentStep, setCurrentStep] = useState(1);
@@ -195,18 +142,7 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
     knownRestingHrBpm: athleteData?.biometrics?.restingHeartRate || '',
     knownMaxHrBpm: athleteData?.biometrics?.maxHeartRate || '',
 
-    // Bloco 4: Rotina, Disponibilidade e Equipamentos
-    weeklySchedule: DEFAULT_WEEKLY_SCHEDULE,
-    runTerrains: 'Rua / Asfalto',
-    hasPoolAccess: true,
-    hasGymAccess: true,
-    hasBikeOrTrainer: true,
-    gpsDeviceBrand: 'Garmin',
-    avgSleepHours: 7.5,
-    sleepQuality: 'Boa',
-    dailyStressLevel: 'Moderado',
-
-    // Bloco 5: Saúde, Lesões e Segurança (PAR-Q+)
+    // Bloco 4: Saúde, Lesões e Segurança (PAR-Q+)
     hadRecentInjury12m: false,
     recentInjuries: [],
     hasCurrentDiscomfort: false,
@@ -236,7 +172,13 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
     let active = true;
     setLoading(true);
     fetch(`/api/athletes/${athleteId}/anamnesis`, { credentials: 'include' })
-      .then(res => (res.ok ? res.json() : null))
+      .then((res) => {
+        if (res.status === 401) {
+          onSaved?.();
+          return null;
+        }
+        return res.ok ? res.json() : null;
+      })
       .then((data) => {
         if (!active || !data) return;
         let parsedInjuries = [];
@@ -244,16 +186,6 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
           parsedInjuries = data.recentInjuriesJson ? JSON.parse(data.recentInjuriesJson) : [];
         } catch {
           parsedInjuries = [];
-        }
-
-        let parsedSchedule = DEFAULT_WEEKLY_SCHEDULE;
-        try {
-          if (data.weeklyScheduleJson) {
-            const arr = JSON.parse(data.weeklyScheduleJson);
-            if (Array.isArray(arr) && arr.length === 7) parsedSchedule = arr;
-          }
-        } catch {
-          parsedSchedule = DEFAULT_WEEKLY_SCHEDULE;
         }
 
         setForm(prev => ({
@@ -287,16 +219,6 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
           baseCssPace: data.baseCssPace || athleteData?.biometrics?.cssSwimPace || '',
           knownRestingHrBpm: data.knownRestingHrBpm ?? athleteData?.biometrics?.restingHeartRate ?? '',
           knownMaxHrBpm: data.knownMaxHrBpm ?? athleteData?.biometrics?.maxHeartRate ?? '',
-
-          weeklySchedule: parsedSchedule,
-          runTerrains: data.runTerrains || prev.runTerrains,
-          hasPoolAccess: data.hasPoolAccess ?? prev.hasPoolAccess,
-          hasGymAccess: data.hasGymAccess ?? prev.hasGymAccess,
-          hasBikeOrTrainer: data.hasBikeOrTrainer ?? prev.hasBikeOrTrainer,
-          gpsDeviceBrand: data.gpsDeviceBrand || prev.gpsDeviceBrand,
-          avgSleepHours: data.avgSleepHours ?? prev.avgSleepHours,
-          sleepQuality: data.sleepQuality || prev.sleepQuality,
-          dailyStressLevel: data.dailyStressLevel || prev.dailyStressLevel,
 
           hadRecentInjury12m: Boolean(data.hadRecentInjury12m),
           recentInjuries: Array.isArray(parsedInjuries) ? parsedInjuries : [],
@@ -344,20 +266,6 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
     setField(key, joinTags(next));
   };
 
-  const handleToggleDaySchedule = (idx) => {
-    setForm(prev => ({
-      ...prev,
-      weeklySchedule: prev.weeklySchedule.map((d, i) => (i === idx ? { ...d, available: !d.available } : d))
-    }));
-  };
-
-  const handleChangeDayMinutes = (idx, mins) => {
-    setForm(prev => ({
-      ...prev,
-      weeklySchedule: prev.weeklySchedule.map((d, i) => (i === idx ? { ...d, minutes: Number(mins) } : d))
-    }));
-  };
-
   const handleAddInjury = () => {
     setForm(prev => ({
       ...prev,
@@ -386,15 +294,6 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
     if (!w || !h || h <= 0) return null;
     return (w / (h * h)).toFixed(1);
   }, [form.weightKg, form.heightMeters]);
-
-  const scheduleSummary = useMemo(() => {
-    const avail = form.weeklySchedule.filter(d => d.available);
-    const totalMin = avail.reduce((sum, d) => sum + Number(d.minutes || 0), 0);
-    return {
-      daysCount: avail.length,
-      totalHours: (totalMin / 60).toFixed(1)
-    };
-  }, [form.weeklySchedule]);
 
   const safetyAssessment = useMemo(() => {
     const redFlags = [];
@@ -442,7 +341,7 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
       level: 'CLEAR',
       title: 'TRIAGEM LIMPA • APTO PARA PRESCRIÇÃO PERSONALIZADA PELA IA',
       badge: 'PAR-Q+ LIBERADO',
-      items: ['Sem sinais impeditivos. A IA utilizará todos os seus 5 blocos para dosar a carga com segurança.'],
+      items: ['Sem sinais impeditivos. A IA utilizará todos os seus 4 blocos para dosar a carga com segurança.'],
       containerClass: 'bg-emerald-50 border-emerald-300 text-emerald-950',
       badgeClass: 'bg-emerald-600 text-white'
     };
@@ -451,8 +350,8 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
   const handleSave = async (e) => {
     e?.preventDefault();
     if (!form.parqDeclarationAccepted) {
-      setError('Confirme a leitura do termo de responsabilidade e recomendação médica no Passo 5.');
-      setCurrentStep(5);
+      setError('Confirme a leitura do termo de responsabilidade e recomendação médica no Passo 4.');
+      setCurrentStep(4);
       return;
     }
 
@@ -491,16 +390,6 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
       knownRestingHrBpm: form.knownRestingHrBpm !== '' ? parseInt(form.knownRestingHrBpm, 10) : null,
       knownMaxHrBpm: form.knownMaxHrBpm !== '' ? parseInt(form.knownMaxHrBpm, 10) : null,
 
-      weeklyScheduleJson: JSON.stringify(form.weeklySchedule),
-      runTerrains: form.runTerrains || null,
-      hasPoolAccess: Boolean(form.hasPoolAccess),
-      hasGymAccess: Boolean(form.hasGymAccess),
-      hasBikeOrTrainer: Boolean(form.hasBikeOrTrainer),
-      gpsDeviceBrand: form.gpsDeviceBrand || null,
-      avgSleepHours: form.avgSleepHours !== '' ? parseFloat(form.avgSleepHours) : null,
-      sleepQuality: form.sleepQuality || null,
-      dailyStressLevel: form.dailyStressLevel || null,
-
       hadRecentInjury12m: Boolean(form.hadRecentInjury12m),
       recentInjuriesJson: JSON.stringify(form.recentInjuries || []),
       hasCurrentDiscomfort: Boolean(form.hasCurrentDiscomfort),
@@ -533,6 +422,10 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
         credentials: 'include',
         body: JSON.stringify(payload)
       });
+      if (res.status === 401) {
+        await onSaved?.();
+        throw new Error('Sessão expirada (401). Faça login novamente para salvar.');
+      }
       if (!res.ok) {
         throw new Error(`Erro ao salvar anamnese (${res.status})`);
       }
@@ -582,7 +475,7 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
                   </span>
                 </div>
                 <p className="text-xs text-slate-500 font-['IBM_Plex_Mono'] mt-0.5">
-                  5 blocos rápidos para calibrar seu Treinador IA com precisão e segurança clínica
+                  4 blocos rápidos para calibrar seu Treinador IA com precisão e segurança clínica
                 </p>
               </div>
             </div>
@@ -621,7 +514,7 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
                 />
               </div>
 
-              <div className="grid grid-cols-5 gap-1.5 pt-1">
+              <div className="grid grid-cols-4 gap-1.5 pt-1">
                 {WIZARD_STEPS.map((st) => {
                   const isActive = currentStep === st.id;
                   const isPast = currentStep > st.id;
@@ -674,7 +567,7 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
         <section className="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-5 animate-fade-in">
           <div className="border-b border-slate-100 pb-3">
             <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-[#F97316] uppercase">
-              BLOCO 1 DE 5
+              BLOCO 1 DE 4
             </span>
             <h2 className="text-lg sm:text-xl font-bold font-['Outfit'] text-[#111827]">
               Nível de Experiência Esportiva
@@ -722,7 +615,7 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
         <section className="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-5 animate-fade-in">
           <div className="border-b border-slate-100 pb-3">
             <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-[#F97316] uppercase">
-              BLOCO 2 DE 5
+              BLOCO 2 DE 4
             </span>
             <h2 className="text-lg sm:text-xl font-bold font-['Outfit'] text-[#111827]">
               Objetivos e Metas
@@ -865,7 +758,7 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
         <section className="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-5 animate-fade-in">
           <div className="border-b border-slate-100 pb-3">
             <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-[#F97316] uppercase">
-              BLOCO 3 DE 5
+              BLOCO 3 DE 4
             </span>
             <h2 className="text-lg sm:text-xl font-bold font-['Outfit'] text-[#111827]">
               Histórico de Treino e Volume Atual
@@ -1019,179 +912,12 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
         </section>
       )}
 
-      {/* ==================== BLOCO 4: ROTINA, DISPONIBILIDADE E EQUIPAMENTOS ==================== */}
+      {/* ==================== BLOCO 4: SAÚDE, LESÕES E SEGURANÇA (TRIAGEM PAR-Q) ==================== */}
       {showStep(4) && (
-        <section className="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-5 animate-fade-in">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-            <div>
-              <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-[#F97316] uppercase">
-                BLOCO 4 DE 5
-              </span>
-              <h2 className="text-lg sm:text-xl font-bold font-['Outfit'] text-[#111827]">
-                Rotina, Disponibilidade e Equipamentos
-              </h2>
-              <p className="text-xs text-slate-500">
-                Selecione exatamente quais dias pode treinar e quanto tempo livre tem em cada dia.
-              </p>
-            </div>
-            <div className="bg-orange-50 border border-orange-200 px-3 py-1.5 rounded-xl font-['IBM_Plex_Mono'] text-xs font-bold text-[#EA580C]">
-              {scheduleSummary.daysCount} dias • {scheduleSummary.totalHours}h disponíveis/sem
-            </div>
-          </div>
-
-          {/* 7-Day Schedule + Free Minutes */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 font-['IBM_Plex_Mono']">
-            {form.weeklySchedule.map((item, idx) => (
-              <div
-                key={item.day}
-                className={`p-3 rounded-2xl border transition space-y-2 ${
-                  item.available
-                    ? 'bg-[#111827] text-white border-[#111827] shadow-xs'
-                    : 'bg-slate-50 text-slate-500 border-slate-200'
-                }`}
-              >
-                <button
-                  type="button"
-                  onClick={() => handleToggleDaySchedule(idx)}
-                  className="w-full flex items-center justify-between cursor-pointer"
-                >
-                  <span className="text-xs font-extrabold">{item.day}</span>
-                  <span
-                    className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] ${
-                      item.available ? 'bg-[#F97316] text-white' : 'bg-slate-200 text-slate-400'
-                    }`}
-                  >
-                    {item.available ? '✓' : ''}
-                  </span>
-                </button>
-                <div className="text-[10px] opacity-75">{item.label}</div>
-
-                {item.available ? (
-                  <select
-                    value={item.minutes}
-                    onChange={(e) => handleChangeDayMinutes(idx, e.target.value)}
-                    className="w-full px-2 py-1 rounded-lg bg-slate-800 border border-slate-700 text-white text-[11px] font-bold"
-                  >
-                    <option value={30}>30 min</option>
-                    <option value={45}>45 min</option>
-                    <option value={60}>1h 00m</option>
-                    <option value={75}>1h 15m</option>
-                    <option value={90}>1h 30m</option>
-                    <option value={120}>2h 00m</option>
-                    <option value={180}>3h+</option>
-                  </select>
-                ) : (
-                  <div className="text-[10px] py-1 text-center text-slate-400">Dia livre / off</div>
-                )}
-              </div>
-            ))}
-          </div>
-
-          {/* Local e Equipamentos */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
-            <div className="space-y-3">
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wide">
-                Onde costuma correr?
-              </label>
-              <div className="flex flex-wrap gap-2">
-                {RUN_TERRAINS.map((ter) => {
-                  const active = parseTags(form.runTerrains).includes(ter);
-                  return (
-                    <button
-                      key={ter}
-                      type="button"
-                      onClick={() => toggleTag('runTerrains', ter)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-['IBM_Plex_Mono'] font-bold border transition cursor-pointer ${
-                        active
-                          ? 'bg-[#F97316] text-white border-[#EA580C]'
-                          : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
-                      }`}
-                    >
-                      {ter}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wide pt-2">
-                Relógio GPS / Frequencímetro
-              </label>
-              <div className="flex flex-wrap gap-2">
-                {GPS_DEVICES.map((dev) => {
-                  const active = form.gpsDeviceBrand === dev;
-                  return (
-                    <button
-                      key={dev}
-                      type="button"
-                      onClick={() => setField('gpsDeviceBrand', dev)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-['IBM_Plex_Mono'] font-bold border transition cursor-pointer ${
-                        active
-                          ? 'bg-[#111827] text-white border-[#111827]'
-                          : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
-                      }`}
-                    >
-                      {dev}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="space-y-2.5 bg-slate-50/80 p-4 rounded-2xl border border-slate-200">
-              <div className="text-xs font-bold text-slate-700 uppercase tracking-wide mb-1">
-                Acesso a Estrutura &amp; Recuperação
-              </div>
-
-              <div className="flex items-center justify-between gap-3 py-1">
-                <span className="text-xs font-semibold text-slate-700">Tem acesso à piscina?</span>
-                <YesNoToggle value={form.hasPoolAccess} onChange={(v) => setField('hasPoolAccess', v)} />
-              </div>
-
-              <div className="flex items-center justify-between gap-3 py-1 border-t border-slate-200/70">
-                <span className="text-xs font-semibold text-slate-700">Tem acesso à academia / musculação?</span>
-                <YesNoToggle value={form.hasGymAccess} onChange={(v) => setField('hasGymAccess', v)} />
-              </div>
-
-              <div className="flex items-center justify-between gap-3 py-1 border-t border-slate-200/70">
-                <span className="text-xs font-semibold text-slate-700">Possui bicicleta / rolo de treino?</span>
-                <YesNoToggle value={form.hasBikeOrTrainer} onChange={(v) => setField('hasBikeOrTrainer', v)} />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3 pt-2 border-t border-slate-200/70 font-['IBM_Plex_Mono']">
-                <div>
-                  <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Sono médio (h/noite)</label>
-                  <input
-                    type="number"
-                    step="0.5"
-                    value={form.avgSleepHours}
-                    onChange={(e) => setField('avgSleepHours', e.target.value)}
-                    className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-bold text-[#111827]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Estresse Diário</label>
-                  <select
-                    value={form.dailyStressLevel}
-                    onChange={(e) => setField('dailyStressLevel', e.target.value)}
-                    className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-bold text-[#111827]"
-                  >
-                    <option value="Baixo">Baixo</option>
-                    <option value="Moderado">Moderado</option>
-                    <option value="Alto">Alto</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* ==================== BLOCO 5: SAÚDE, LESÕES E SEGURANÇA (TRIAGEM PAR-Q) ==================== */}
-      {showStep(5) && (
         <section className="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-5 animate-fade-in">
           <div className="border-b border-slate-100 pb-3">
             <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-rose-600 uppercase">
-              BLOCO 5 DE 5
+              BLOCO 4 DE 4
             </span>
             <h2 className="text-lg sm:text-xl font-bold font-['Outfit'] text-[#111827]">
               Saúde, Lesões e Segurança (Triagem PAR-Q+)

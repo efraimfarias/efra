@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { ArrowRight, Eye, EyeOff } from './GoogleIcon';
 import AuthShell from './AuthShell';
+import { useI18n } from '../i18n/I18nContext';
 
 export default function RegisterView({ onNavigateToLogin, onNavigateToLanding }) {
+  const { t } = useI18n();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -31,10 +33,10 @@ export default function RegisterView({ onNavigateToLogin, onNavigateToLanding })
           onNavigateToLogin();
         }, 1800);
       } else {
-        setError(data.message || 'Erro ao realizar o cadastro. Tente novamente.');
+        setError(data.message || t('auth.registerView.errRegister'));
       }
     } catch {
-      setError('Servidor indisponível no momento.');
+      setError(t('auth.registerView.errServer'));
     } finally {
       setLoading(false);
     }
@@ -50,28 +52,28 @@ export default function RegisterView({ onNavigateToLogin, onNavigateToLanding })
       heroImageAlt="Atleta se preparando para iniciar o ciclo de treinos"
       heroHeadline={
         <>
-          Comece sua jornada com{' '}
-          <span className="text-[#F97316]">clareza.</span>
+          {t('auth.registerView.heroTitlePrefix')}
+          <span className="text-[#F97316]">{t('auth.registerView.heroTitleAccent')}</span>
         </>
       }
-      heroDescription="Crie sua conta individual para montar planilhas sob medida para corrida, ciclismo, natação, força ou triatlo."
+      heroDescription={t('auth.registerView.heroDesc')}
       heroHighlights={[
-        'Planilha inicial progressiva por evento',
-        'Anamnese clínica PAR-Q+ integrada',
-        'Seus recordes, badges e dados só seus'
+        t('auth.registerView.h1'),
+        t('auth.registerView.h2'),
+        t('auth.registerView.h3')
       ]}
-      formBadge="NOVO ATLETA"
-      formTitle="Criar Conta Grátis"
-      formSubtitle="Preencha seus dados para gerar seu ambiente exclusivo de treinos."
+      formBadge={t('auth.registerView.badge')}
+      formTitle={t('auth.registerView.title')}
+      formSubtitle={t('auth.registerView.subtitle')}
       footerPrompt={
         <span>
-          Já possui uma conta ativa?{' '}
+          {t('auth.registerView.hasAccount')}{' '}
           <button
             type="button"
             onClick={onNavigateToLogin}
             className="text-[#EA580C] font-bold hover:underline cursor-pointer"
           >
-            Entrar agora
+            {t('auth.registerView.signInNow')}
           </button>
         </span>
       }
@@ -83,20 +85,20 @@ export default function RegisterView({ onNavigateToLogin, onNavigateToLanding })
       )}
       {success && (
         <div className="mb-4 p-3.5 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-2xl text-xs font-semibold">
-          ✓ Conta criada com sucesso! Redirecionando para o login...
+          {t('auth.registerView.successMsg')}
         </div>
       )}
 
       <form onSubmit={handleRegister} className="space-y-4">
         <div>
           <label className="block text-xs font-semibold text-slate-600 mb-1.5">
-            Nome completo
+            {t('auth.registerView.nameLabel')}
           </label>
           <input
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Seu nome"
+            placeholder={t('auth.registerView.namePlaceholder')}
             autoComplete="name"
             className="w-full px-4 py-3 bg-[#F8FAFC] border border-slate-200 rounded-2xl text-[#111827] text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316] focus:border-transparent transition"
             required
@@ -105,13 +107,13 @@ export default function RegisterView({ onNavigateToLogin, onNavigateToLanding })
 
         <div>
           <label className="block text-xs font-semibold text-slate-600 mb-1.5">
-            E-mail
+            {t('auth.emailLabel')}
           </label>
           <input
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="seu@email.com"
+            placeholder={t('auth.emailPlaceholder')}
             autoComplete="email"
             className="w-full px-4 py-3 bg-[#F8FAFC] border border-slate-200 rounded-2xl text-[#111827] text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316] focus:border-transparent transition"
             required
@@ -120,14 +122,14 @@ export default function RegisterView({ onNavigateToLogin, onNavigateToLanding })
 
         <div>
           <label className="block text-xs font-semibold text-slate-600 mb-1.5">
-            Senha
+            {t('auth.passwordLabel')}
           </label>
           <div className="relative">
             <input
               type={showPassword ? 'text' : 'password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Crie uma senha"
+              placeholder={t('auth.registerView.passwordPlaceholder')}
               autoComplete="new-password"
               className="w-full px-4 py-3 pr-11 bg-[#F8FAFC] border border-slate-200 rounded-2xl text-[#111827] text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316] focus:border-transparent transition"
               required
@@ -135,7 +137,7 @@ export default function RegisterView({ onNavigateToLogin, onNavigateToLanding })
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
+              aria-label={showPassword ? t('auth.passwordHide') : t('auth.passwordShow')}
               className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
             >
               {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -152,7 +154,7 @@ export default function RegisterView({ onNavigateToLogin, onNavigateToLanding })
             <span className="inline-block animate-spin">⟳</span>
           ) : (
             <>
-              <span>Criar Conta</span>
+              <span>{t('auth.registerView.submit')}</span>
               <ArrowRight className="w-4 h-4" />
             </>
           )}

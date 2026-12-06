@@ -60,6 +60,16 @@ public class EventPlannerController {
         return ResponseEntity.noContent().build();
     }
 
+    @GetMapping("/{id}/workouts")
+    public ResponseEntity<?> getEventWorkouts(@PathVariable Long id) {
+        try {
+            currentAthleteService.verifyOwnership(plannerService.getEventOwnerId(id));
+            return ResponseEntity.ok(plannerService.getEventWorkoutsDetail(id));
+        } catch (IllegalArgumentException ex) {
+            return ResponseEntity.badRequest().body(Map.of("message", ex.getMessage()));
+        }
+    }
+
     @GetMapping("/{id}/replan-summary")
     public ResponseEntity<?> getReplanSummary(
             @PathVariable Long id,

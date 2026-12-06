@@ -76,4 +76,12 @@ public class AthleteController {
         Long verifiedId = currentAthleteService.resolveAndVerifyAthleteId(id);
         return ResponseEntity.ok(athleteService.saveAnamnesis(verifiedId, anamnesis));
     }
+
+    @PutMapping("/{id}/routine")
+    public ResponseEntity<AthleteAnamnesis> saveRoutine(
+            @PathVariable Long id,
+            @RequestBody AthleteAnamnesis routine) {
+        Long verifiedId = currentAthleteService.resolveAndVerifyAthleteId(id);
+        return ResponseEntity.ok(athleteService.saveRoutine(verifiedId, routine));
+    }
 }

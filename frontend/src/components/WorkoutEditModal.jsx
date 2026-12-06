@@ -339,7 +339,7 @@ export default function WorkoutEditModal({ workout, athleteName, onClose, onSave
   ];
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 animate-fade-in">
+    <div className="fixed inset-0 z-[60] overflow-y-auto bg-slate-900/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 animate-fade-in">
       <div className="bg-[#F4F6F9] border border-slate-300 w-full max-w-[1400px] rounded-2xl shadow-2xl overflow-hidden flex flex-col my-auto max-h-[95vh]">
         {/* Modal Top Bar */}
         <div className="bg-[#111827] text-white px-4 sm:px-6 py-3.5 sm:py-4 flex flex-wrap items-center justify-between gap-3 sm:gap-4 border-b border-[#1F2937]">

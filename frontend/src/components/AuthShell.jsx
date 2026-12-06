@@ -1,5 +1,7 @@
 import React from 'react';
 import { CheckCircle2, Lock, ShieldCheck, Sparkles } from './GoogleIcon';
+import LanguageSelector from './LanguageSelector';
+import { useI18n } from '../i18n/I18nContext';
 
 /**
  * Shared authentication shell so LoginView and RegisterView share identical
@@ -22,6 +24,7 @@ export default function AuthShell({
   footerPrompt
 }) {
   const isLogin = mode === 'login';
+  const { t } = useI18n();
 
   return (
     <div className="min-h-screen bg-[#F6F5F1] text-[#111827] font-['Inter'] flex flex-col justify-between px-4 py-4 sm:px-8 sm:py-6 selection:bg-orange-100 selection:text-[#EA580C]">
@@ -48,40 +51,42 @@ export default function AuthShell({
           </div>
         </button>
 
-        <div className="flex items-center gap-2 sm:gap-4">
+        <div className="flex items-center gap-2 sm:gap-3">
           {onNavigateToLanding && (
             <button
               type="button"
               onClick={onNavigateToLanding}
-              className="text-xs sm:text-sm font-medium text-slate-600 hover:text-[#111827] px-2.5 py-1.5 rounded-full hover:bg-white/70 transition cursor-pointer"
+              className="hidden sm:inline-block text-xs sm:text-sm font-medium text-slate-600 hover:text-[#111827] px-2.5 py-1.5 rounded-full hover:bg-white/70 transition cursor-pointer"
             >
-              Apresentação
+              {t('auth.presentation')}
             </button>
           )}
+
+          <LanguageSelector variant="light" />
 
           {/* Segmented Mode Switcher */}
           <div className="bg-white/90 border border-slate-200/80 p-1 rounded-full flex items-center text-xs font-semibold font-['Outfit'] shadow-2xs">
             <button
               type="button"
               onClick={onNavigateToLogin}
-              className={`px-3.5 py-1.5 rounded-full transition cursor-pointer ${
+              className={`px-3 sm:px-3.5 py-1.5 rounded-full transition cursor-pointer ${
                 isLogin
                   ? 'bg-[#111827] text-white shadow-xs'
                   : 'text-slate-600 hover:text-[#111827]'
               }`}
             >
-              Entrar
+              {t('auth.login')}
             </button>
             <button
               type="button"
               onClick={onNavigateToRegister}
-              className={`px-3.5 py-1.5 rounded-full transition cursor-pointer ${
+              className={`px-3 sm:px-3.5 py-1.5 rounded-full transition cursor-pointer ${
                 !isLogin
                   ? 'bg-[#111827] text-white shadow-xs'
                   : 'text-slate-600 hover:text-[#111827]'
               }`}
             >
-              Criar Conta
+              {t('auth.register')}
             </button>
           </div>
         </div>
@@ -103,7 +108,7 @@ export default function AuthShell({
               <div className="inline-flex items-center gap-1.5 bg-white/14 backdrop-blur-md border border-white/20 px-3 py-1 rounded-full text-[10px] font-['IBM_Plex_Mono'] font-semibold text-white">
                 <Sparkles className="w-3.5 h-3.5 text-[#F97316]" />
                 <span>
-                  efr<strong className="text-[#F97316]">AI</strong> • COACH PESSOAL
+                  efr<strong className="text-[#F97316]">AI</strong> • {t('auth.coachBadge')}
                 </span>
               </div>
 
@@ -129,10 +134,10 @@ export default function AuthShell({
 
             <div className="relative z-10 pt-5 mt-6 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-[10px] font-['IBM_Plex_Mono'] text-slate-200">
               <span className="inline-flex items-center gap-1.5">
-                <Lock className="w-3.5 h-3.5 text-[#F97316]" /> Conta Isolada
+                <Lock className="w-3.5 h-3.5 text-[#F97316]" /> {t('auth.isolatedAccount')}
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" /> LGPD &amp; PAR-Q+
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" /> {t('auth.lgpdBadge')}
               </span>
             </div>
           </div>
@@ -146,7 +151,7 @@ export default function AuthShell({
                 </span>
                 <span className="inline-flex items-center gap-1.5 text-[11px] text-emerald-700 font-semibold">
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                  Acesso Seguro
+                  {t('auth.safeAccess')}
                 </span>
               </div>
 
@@ -173,10 +178,10 @@ export default function AuthShell({
       {/* Minimal Footer */}
       <footer className="max-w-5xl mx-auto w-full flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 py-3 border-t border-slate-200/70">
         <div className="font-['IBM_Plex_Mono']">
-          efr<strong className="text-[#EA580C]">AI</strong> • Saúde Clínica, Telemetria &amp; Coach IA
+          efr<strong className="text-[#EA580C]">AI</strong> • {t('auth.footerSub')}
         </div>
         <div className="text-[11px] text-slate-400">
-          Privacidade LGPD • Dados individuais por atleta
+          {t('auth.footerPrivacy')}
         </div>
       </footer>
     </div>

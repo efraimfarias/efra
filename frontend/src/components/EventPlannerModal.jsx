@@ -64,8 +64,8 @@ const DISTANCE_PRESETS_BY_GROUP = {
   ]
 };
 
-export default function EventPlannerModal({ isOpen, onClose, onPlanSaved, athleteId = 1, initialReplanEvent = null }) {
-  const [step, setStep] = useState('form'); // 'form' | 'replan' | 'preview'
+export default function EventPlannerModal({ isOpen, onClose, onPlanSaved, athleteId = 1, initialReplanEvent = null, refreshTrigger = 0, onSelectWorkout }) {
+  const [step, setStep] = useState('form'); // 'form' | 'event-workouts' | 'replan' | 'preview'
   const [eventName, setEventName] = useState('');
   const [targetDate, setTargetDate] = useState(() => {
     const d = new Date();
@@ -84,6 +84,8 @@ export default function EventPlannerModal({ isOpen, onClose, onPlanSaved, athlet
   const [currentBaselineValue, setCurrentBaselineValue] = useState('');
   const [coachPromptNotes, setCoachPromptNotes] = useState('');
   const [priority, setPriority] = useState('A');
+  const [periodizationModel, setPeriodizationModel] = useState('AUTO');
+  const [transitionWeeks, setTransitionWeeks] = useState(1);
   const [geminiApiKey, setGeminiApiKey] = useState('');
   const [showKeyInput, setShowKeyInput] = useState(false);
 
@@ -95,12 +97,21 @@ export default function EventPlannerModal({ isOpen, onClose, onPlanSaved, athlet
 
   // Replan state
   const [replanEvent, setReplanEvent] = useState(null);
+  const [replanOriginStep, setReplanOriginStep] = useState('form');
   const [replanFromDate, setReplanFromDate] = useState(() => new Date().toISOString().split('T')[0]);
   const [replanFrequency, setReplanFrequency] = useState(3);
   const [replanNotes, setReplanNotes] = useState('');
   const [markOverdueAsMissed, setMarkOverdueAsMissed] = useState(true);
   const [replanSummary, setReplanSummary] = useState(null);
   const [loadingReplanSummary, setLoadingReplanSummary] = useState(false);
+
+  // Event workouts inspection state
+  const [eventWorkoutsTarget, setEventWorkoutsTarget] = useState(null);
+  const [eventWorkoutsData, setEventWorkoutsData] = useState(null);
+  const [loadingEventWorkouts, setLoadingEventWorkouts] = useState(false);
+  const [eventStatusFilter, setEventStatusFilter] = useState('ALL'); // 'ALL' | 'COMPLETED' | 'PARTIAL' | 'MISSED' | 'FUTURE'
+  const [eventTimeFilter, setEventTimeFilter] = useState('ALL'); // 'ALL' | 'PAST' | 'FUTURE'
+  const [eventSearchQuery, setEventSearchQuery] = useState('');
 
   const schema = useMemo(() => getModalitySchema(modality), [modality]);
 
@@ -175,9 +186,38 @@ export default function EventPlannerModal({ isOpen, onClose, onPlanSaved, athlet
     }
   };
 
-  const openReplanForEvent = (ev) => {
+  const loadEventWorkouts = async (evId) => {
+    if (!evId) return;
+    setLoadingEventWorkouts(true);
+    try {
+      const res = await fetch(`/api/events/${evId}/workouts`, { credentials: 'include' });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.message || `Erro ao carregar treinos do evento (${res.status})`);
+      }
+      setEventWorkoutsData(data);
+    } catch (err) {
+      setError(err.message || 'Falha ao carregar treinos do evento.');
+    } finally {
+      setLoadingEventWorkouts(false);
+    }
+  };
+
+  const openEventWorkouts = (ev) => {
+    setEventWorkoutsTarget(ev);
+    setEventWorkoutsData(null);
+    setEventStatusFilter('ALL');
+    setEventTimeFilter('ALL');
+    setEventSearchQuery('');
+    setError('');
+    setStep('event-workouts');
+    loadEventWorkouts(ev.id);
+  };
+
+  const openReplanForEvent = (ev, origin = 'form') => {
     const todayIso = new Date().toISOString().split('T')[0];
     setReplanEvent(ev);
+    setReplanOriginStep(origin);
     setReplanFromDate(todayIso);
     setReplanFrequency(ev?.weeklyFrequencyDays || 3);
     setReplanNotes('');
@@ -194,13 +234,46 @@ export default function EventPlannerModal({ isOpen, onClose, onPlanSaved, athlet
       setError('');
       loadExistingEvents();
       if (initialReplanEvent?.id) {
-        openReplanForEvent(initialReplanEvent);
+        openEventWorkouts(initialReplanEvent);
       } else {
         setStep('form');
         setReplanEvent(null);
+        setEventWorkoutsTarget(null);
       }
     }
   }, [isOpen, athleteId, initialReplanEvent]);
+
+  useEffect(() => {
+    if (isOpen && step === 'event-workouts' && eventWorkoutsTarget?.id && refreshTrigger > 0) {
+      loadEventWorkouts(eventWorkoutsTarget.id);
+    }
+  }, [refreshTrigger]);
+
+  const filteredEventWorkouts = useMemo(() => {
+    const all = eventWorkoutsData?.workouts || [];
+    const todayIso = eventWorkoutsData?.today || new Date().toISOString().split('T')[0];
+    const q = eventSearchQuery.trim().toLowerCase();
+
+    return all.filter((w) => {
+      const st = (w.status || 'PLANNED').toUpperCase();
+      const d = w.date || '';
+      const isPast = d && d < todayIso;
+
+      if (eventTimeFilter === 'PAST' && !isPast) return false;
+      if (eventTimeFilter === 'FUTURE' && isPast) return false;
+
+      if (eventStatusFilter === 'COMPLETED' && st !== 'COMPLETED') return false;
+      if (eventStatusFilter === 'PARTIAL' && st !== 'PARTIAL') return false;
+      if (eventStatusFilter === 'MISSED' && !(st === 'MISSED' || (st === 'PLANNED' && isPast))) return false;
+      if (eventStatusFilter === 'FUTURE' && !(st === 'PLANNED' && !isPast)) return false;
+
+      if (q) {
+        const hay = `${w.title || ''} ${w.date || ''} ${w.modality || ''} ${w.sessionType || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [eventWorkoutsData, eventStatusFilter, eventTimeFilter, eventSearchQuery]);
 
   // Group preview workouts by ISO week / month label for clean display
   const groupedWorkouts = useMemo(() => {
@@ -276,6 +349,8 @@ export default function EventPlannerModal({ isOpen, onClose, onPlanSaved, athlet
           currentBaselineValue: currentBaselineValue.trim(),
           coachPromptNotes: coachPromptNotes.trim(),
           priority,
+          periodizationModel,
+          transitionWeeks,
           geminiApiKey: geminiApiKey.trim() || undefined
         })
       });
@@ -394,26 +469,32 @@ export default function EventPlannerModal({ isOpen, onClose, onPlanSaved, athlet
                 <h2 className="text-lg sm:text-xl font-bold font-['Outfit'] text-white">
                   {step === 'form'
                     ? 'Cadastrar Evento Esportivo & Treinador IA'
-                    : step === 'replan'
-                      ? 'Redefinir Próximos Treinos do Evento'
-                      : previewPlan?.isReplan
-                        ? 'Replanejamento Inteligente (Revisão)'
-                        : 'Resumo do Planejamento IA (Revisão)'}
+                    : step === 'event-workouts'
+                      ? 'Treinos & Progresso do Evento'
+                      : step === 'replan'
+                        ? 'Redefinir Próximos Treinos do Evento'
+                        : previewPlan?.isReplan
+                          ? 'Replanejamento Inteligente (Revisão)'
+                          : 'Resumo do Planejamento IA (Revisão)'}
                 </h2>
                 <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold bg-[#F97316] text-white px-2 py-0.5 rounded uppercase">
                   {step === 'form'
                     ? 'GEMINI / EFRA IA'
-                    : step === 'replan'
-                      ? 'ANÁLISE DE HISTÓRICO'
-                      : 'AGUARDANDO CONFIRMAÇÃO'}
+                    : step === 'event-workouts'
+                      ? 'HISTÓRICO & AGENDA'
+                      : step === 'replan'
+                        ? 'ANÁLISE DE HISTÓRICO'
+                        : 'AGUARDANDO CONFIRMAÇÃO'}
                 </span>
               </div>
               <p className="text-xs text-slate-400 font-['IBM_Plex_Mono']">
                 {step === 'form'
                   ? 'Informe o evento, data, dias/semana e modalidade para o Treinador IA montar a planilha'
-                  : step === 'replan'
-                    ? 'Preserva treinos feitos/parciais e recalcula apenas os próximos treinos com base no realizado'
-                    : 'Revise todo o planejamento gerado antes de atualizar a planilha ou voltar'}
+                  : step === 'event-workouts'
+                    ? 'Acompanhe todos os treinos passados, executados e futuros deste ciclo antes de redefinir'
+                    : step === 'replan'
+                      ? 'Preserva treinos feitos/parciais e recalcula apenas os próximos treinos com base no realizado'
+                      : 'Revise todo o planejamento gerado antes de atualizar a planilha ou voltar'}
               </p>
             </div>
           </div>
@@ -760,6 +841,52 @@ export default function EventPlannerModal({ isOpen, onClose, onPlanSaved, athlet
                     </select>
                   </div>
                 </div>
+
+                {/* Periodization Model & Post-Race Transition */}
+                <div className="pt-3 border-t border-slate-100 grid grid-cols-1 md:grid-cols-12 gap-4">
+                  <div className="md:col-span-7">
+                    <label className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-2">
+                      Modelo de Periodização (Macrociclo)
+                    </label>
+                    <select
+                      value={periodizationModel}
+                      onChange={(e) => setPeriodizationModel(e.target.value)}
+                      className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold text-[#111827]"
+                    >
+                      <option value="AUTO">Inteligente (Automático pela distância &amp; nível)</option>
+                      <option value="LINEAR">Linear Clássica (Volume alto → Velocidade perto da prova)</option>
+                      <option value="REVERSE_LINEAR">Linear Reversa (Qualidade cedo → Volume longo / Maratona)</option>
+                      <option value="BLOCK">Em Blocos (Foco concentrado de 2–4 sem por capacidade)</option>
+                      <option value="UNDULATING">Ondulatória (Alternância semanal p/ várias provas)</option>
+                    </select>
+                  </div>
+
+                  <div className="md:col-span-5">
+                    <label className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-2">
+                      Transição Pós-Prova (Recuperação Ativa)
+                    </label>
+                    <div className="grid grid-cols-3 gap-1.5">
+                      {[
+                        { val: 0, label: 'Sem' },
+                        { val: 1, label: '1 sem' },
+                        { val: 2, label: '2 sem' }
+                      ].map((opt) => (
+                        <button
+                          key={opt.val}
+                          type="button"
+                          onClick={() => setTransitionWeeks(opt.val)}
+                          className={`py-2 px-2 rounded-xl text-xs font-bold font-['IBM_Plex_Mono'] border transition-all ${
+                            transitionWeeks === opt.val
+                              ? 'bg-[#111827] text-white border-[#111827] shadow-xs'
+                              : 'bg-slate-50 text-slate-600 border-slate-300 hover:bg-slate-100'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
               </div>
 
               {/* Optional Gemini Key Config */}
@@ -815,12 +942,21 @@ export default function EventPlannerModal({ isOpen, onClose, onPlanSaved, athlet
                         <div className="flex items-center gap-1.5 shrink-0">
                           <button
                             type="button"
-                            onClick={() => openReplanForEvent(ev)}
+                            onClick={() => openEventWorkouts(ev)}
+                            className="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-[11px] font-['Outfit'] flex items-center gap-1 transition cursor-pointer"
+                            title="Ver todos os treinos passados, executados e futuros deste evento"
+                          >
+                            <Calendar className="w-3 h-3" />
+                            <span>Ver Treinos</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => openReplanForEvent(ev, 'form')}
                             className="px-2.5 py-1.5 rounded-lg bg-orange-50 hover:bg-orange-100 text-[#C2410C] border border-orange-200 font-bold text-[11px] font-['Outfit'] flex items-center gap-1 transition cursor-pointer"
                             title="Recalcular apenas os próximos treinos não realizados considerando seu histórico real"
                           >
                             <RefreshCw className="w-3 h-3" />
-                            <span>Redefinir Próximos</span>
+                            <span>Redefinir</span>
                           </button>
                           <button
                             type="button"
@@ -866,6 +1002,285 @@ export default function EventPlannerModal({ isOpen, onClose, onPlanSaved, athlet
                 </button>
               </div>
             </form>
+          ) : step === 'event-workouts' && eventWorkoutsTarget ? (
+            <div className="space-y-4">
+              {(() => {
+                const ev = eventWorkoutsData?.event || eventWorkoutsTarget;
+                const summary = eventWorkoutsData?.summary || {};
+                const pct = Math.min(100, Math.round(ev.completionPct || 0));
+                const execCount = ev.completedWorkoutsCount ?? ((summary.completedCount || 0) + (summary.partialCount || 0));
+                const totalCount = ev.totalWorkoutsCount ?? summary.totalCount ?? 0;
+                const missedTotal = (summary.missedCount || 0) + (summary.overduePlannedCount || 0);
+                const todayIso = eventWorkoutsData?.today || new Date().toISOString().split('T')[0];
+                const rawCountdown = ev.targetDate && todayIso
+                  ? Math.round((new Date(`${ev.targetDate}T12:00:00`) - new Date(`${todayIso}T12:00:00`)) / 86400000)
+                  : ev.daysRemaining;
+                const daysBadge = rawCountdown == null
+                  ? ''
+                  : rawCountdown < 0
+                    ? `Há ${Math.abs(rawCountdown)}d`
+                    : rawCountdown === 0
+                      ? 'Hoje!'
+                      : `Faltam ${rawCountdown}d`;
+
+                return (
+                  <>
+                    {/* Event Overview Banner + Replan Button */}
+                    <div className="bg-[#111827] text-white p-4 sm:p-5 rounded-2xl border border-slate-800 space-y-3">
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div className="space-y-1 min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-[#F97316] uppercase tracking-wider">
+                              EVENTO ALVO • CICLO COMPLETO
+                            </span>
+                            {daysBadge && (
+                              <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold bg-slate-800 border border-slate-700 text-slate-200 px-2 py-0.5 rounded-md">
+                                {daysBadge}
+                              </span>
+                            )}
+                            {eventWorkoutsData?.periodizationModelLabel && (
+                              <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold bg-[#F97316]/20 border border-[#F97316]/40 text-orange-300 px-2 py-0.5 rounded-md">
+                                {eventWorkoutsData.periodizationModelLabel}
+                              </span>
+                            )}
+                          </div>
+                          <h3 className="text-xl font-extrabold font-['Outfit'] truncate">{ev.title}</h3>
+                          <p className="text-xs text-slate-300 font-['IBM_Plex_Mono']">
+                            Prova: {formatDateBr(ev.targetDate)} {ev.subtitle ? `• ${ev.subtitle}` : ''} • {execCount}/{totalCount} treinos concluídos ({pct}%)
+                          </p>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => setStep('form')}
+                            className="px-3 py-2 rounded-xl border border-slate-600 text-xs font-bold text-slate-200 hover:bg-slate-800 transition flex items-center gap-1.5 cursor-pointer"
+                          >
+                            <ArrowLeft className="w-3.5 h-3.5" />
+                            Voltar aos Eventos
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => openReplanForEvent(ev, 'event-workouts')}
+                            className="px-4 py-2 rounded-xl bg-[#F97316] hover:bg-[#EA580C] text-white font-extrabold font-['Outfit'] text-xs flex items-center gap-1.5 shadow-md transition cursor-pointer"
+                          >
+                            <RefreshCw className="w-3.5 h-3.5" />
+                            <span>Redefinir Próximos Treinos</span>
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Progress Bar */}
+                      <div className="space-y-1">
+                        <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
+                          <div
+                            className="h-full bg-gradient-to-r from-[#F97316] via-amber-400 to-emerald-500 transition-all duration-300"
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                        <div className="flex justify-between text-[11px] font-['IBM_Plex_Mono'] text-slate-400">
+                          <span>{(ev.executedDistanceKm || 0).toFixed(1)} / {(ev.totalPlannedDistanceKm || 0).toFixed(1)} km executados</span>
+                          <span>{pct}% concluído</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Macrocycle Timeline */}
+                    {eventWorkoutsData?.macrocycleTimeline?.phases?.length > 0 && (
+                      <div className="bg-white border border-slate-200 rounded-xl p-3 space-y-2 shadow-xs">
+                        <div className="flex items-center justify-between text-[11px] font-['IBM_Plex_Mono']">
+                          <span className="font-bold text-slate-700 uppercase tracking-wider">
+                            Mesociclos do Evento ({eventWorkoutsData.macrocycleTimeline.totalWeeks} sem)
+                          </span>
+                          <span className="text-slate-500">{eventWorkoutsData.macrocycleTimeline.modelLabel}</span>
+                        </div>
+                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
+                          {eventWorkoutsData.macrocycleTimeline.phases.map((ph) => {
+                            const tone = ph.key === 'BASE'
+                              ? 'bg-sky-50 border-sky-200 text-sky-900'
+                              : ph.key === 'SPECIFIC'
+                                ? 'bg-amber-50 border-amber-200 text-amber-900'
+                                : ph.key === 'TAPER'
+                                  ? 'bg-orange-50 border-orange-300 text-orange-950'
+                                  : 'bg-emerald-50 border-emerald-200 text-emerald-900';
+                            return (
+                              <div
+                                key={ph.key}
+                                className={`rounded-lg border px-2.5 py-1.5 ${tone} ${ph.active ? 'ring-2 ring-[#F97316]/60' : 'opacity-85'}`}
+                              >
+                                <div className="flex items-center justify-between text-[10px] font-['IBM_Plex_Mono'] font-bold uppercase">
+                                  <span>{ph.label}</span>
+                                  <span>Sem {ph.startWeek}–{ph.endWeek}</span>
+                                </div>
+                                <div className="text-[11px] opacity-85 truncate" title={ph.focus}>{ph.focus}</div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Clickable KPI Filter Summary */}
+                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 font-['IBM_Plex_Mono']">
+                      {[
+                        { id: 'ALL', label: 'Todos', count: summary.totalCount || 0, activeCls: 'bg-[#111827] text-white border-[#111827]', baseCls: 'bg-white text-[#111827] border-slate-200 hover:bg-slate-50' },
+                        { id: 'COMPLETED', label: 'Realizados', count: summary.completedCount || 0, activeCls: 'bg-emerald-700 text-white border-emerald-700', baseCls: 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100' },
+                        { id: 'PARTIAL', label: 'Parciais', count: summary.partialCount || 0, activeCls: 'bg-amber-600 text-white border-amber-600', baseCls: 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100' },
+                        { id: 'MISSED', label: 'Não Feitos / Venc.', count: missedTotal, activeCls: 'bg-rose-600 text-white border-rose-600', baseCls: 'bg-rose-50 text-rose-800 border-rose-200 hover:bg-rose-100' },
+                        { id: 'FUTURE', label: 'Futuros Planej.', count: summary.futurePlannedCount || 0, activeCls: 'bg-cyan-700 text-white border-cyan-700', baseCls: 'bg-cyan-50 text-cyan-800 border-cyan-200 hover:bg-cyan-100 col-span-2 sm:col-span-1' }
+                      ].map((card) => (
+                        <button
+                          key={card.id}
+                          type="button"
+                          onClick={() => setEventStatusFilter(card.id)}
+                          className={`rounded-xl border p-2.5 text-center transition cursor-pointer ${
+                            eventStatusFilter === card.id ? card.activeCls : card.baseCls
+                          }`}
+                        >
+                          <div className="text-[10px] font-bold uppercase">{card.label}</div>
+                          <div className="text-lg font-black">{card.count}</div>
+                        </button>
+                      ))}
+                    </div>
+
+                    {/* Time Horizon Tabs & Search */}
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white p-3 rounded-xl border border-slate-200 shadow-xs">
+                      <div className="flex flex-wrap items-center gap-1.5 font-['IBM_Plex_Mono'] text-[11px]">
+                        {[
+                          { id: 'ALL', label: `Todos (${summary.totalCount || 0})` },
+                          { id: 'PAST', label: `Passados (${summary.pastCount || 0})` },
+                          { id: 'FUTURE', label: `Hoje & Futuros (${summary.futureCount || 0})` }
+                        ].map((tab) => (
+                          <button
+                            key={tab.id}
+                            type="button"
+                            onClick={() => setEventTimeFilter(tab.id)}
+                            className={`px-3 py-1.5 rounded-lg font-bold transition cursor-pointer ${
+                              eventTimeFilter === tab.id
+                                ? 'bg-[#111827] text-white'
+                                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                            }`}
+                          >
+                            {tab.label}
+                          </button>
+                        ))}
+                      </div>
+
+                      <input
+                        type="text"
+                        value={eventSearchQuery}
+                        onChange={(e) => setEventSearchQuery(e.target.value)}
+                        placeholder="Buscar por título, modalidade ou data..."
+                        className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-[#111827] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316] sm:w-64"
+                      />
+                    </div>
+
+                    {/* Full Chronological Workouts List */}
+                    <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs">
+                      {loadingEventWorkouts ? (
+                        <div className="p-8 text-center text-xs font-['IBM_Plex_Mono'] text-slate-500">
+                          ⟳ Carregando todos os treinos do evento...
+                        </div>
+                      ) : filteredEventWorkouts.length === 0 ? (
+                        <div className="p-8 text-center text-xs font-['IBM_Plex_Mono'] text-slate-500">
+                          Nenhum treino encontrado para o filtro selecionado.
+                        </div>
+                      ) : (
+                        <div className="divide-y divide-slate-100 max-h-[420px] overflow-y-auto">
+                          {filteredEventWorkouts.map((w) => {
+                            const wSchema = getModalitySchema(w.modality);
+                            const st = (w.status || 'PLANNED').toUpperCase();
+                            const isPast = w.date && w.date < todayIso;
+                            const isToday = w.date === todayIso;
+                            const isOverdue = st === 'PLANNED' && isPast;
+
+                            const statusBadge = st === 'COMPLETED'
+                              ? { text: 'REALIZADO', cls: 'bg-emerald-100 text-emerald-800 border-emerald-200' }
+                              : st === 'PARTIAL'
+                                ? { text: 'PARCIAL', cls: 'bg-amber-100 text-amber-800 border-amber-200' }
+                                : st === 'MISSED'
+                                  ? { text: 'NÃO REALIZADO', cls: 'bg-rose-100 text-rose-800 border-rose-200' }
+                                  : isOverdue
+                                    ? { text: 'VENCIDO', cls: 'bg-rose-50 text-rose-700 border-rose-200' }
+                                    : { text: 'PLANEJADO', cls: 'bg-slate-100 text-slate-700 border-slate-200' };
+
+                            const distVal = w.actualDistanceKm ?? w.plannedDistanceKm;
+                            const minsVal = w.actualDurationMinutes ?? w.plannedDurationMinutes;
+
+                            return (
+                              <div
+                                key={w.id}
+                                onClick={() => onSelectWorkout?.(w)}
+                                className={`p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition ${
+                                  onSelectWorkout ? 'hover:bg-orange-50/50 cursor-pointer' : 'hover:bg-slate-50'
+                                } ${isToday ? 'bg-orange-50/30 border-l-4 border-l-[#F97316]' : ''}`}
+                              >
+                                <div className="flex items-start gap-3 min-w-0">
+                                  <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 border border-slate-200 bg-slate-50">
+                                    <GoogleIcon name={wSchema.icon} className="w-4 h-4 text-[#111827]" />
+                                  </div>
+                                  <div className="min-w-0">
+                                    <div className="flex items-center gap-1.5 flex-wrap">
+                                      <span className="text-[11px] font-['IBM_Plex_Mono'] font-bold text-slate-500">
+                                        {formatDateBr(w.date)}
+                                      </span>
+                                      {isToday && (
+                                        <span className="text-[9px] font-['IBM_Plex_Mono'] font-extrabold px-1.5 py-0.5 rounded bg-[#F97316] text-white">
+                                          HOJE
+                                        </span>
+                                      )}
+                                      {!isToday && (
+                                        <span className={`text-[9px] font-['IBM_Plex_Mono'] font-bold px-1.5 py-0.5 rounded ${
+                                          isPast ? 'bg-slate-100 text-slate-500' : 'bg-cyan-50 text-cyan-700'
+                                        }`}>
+                                          {isPast ? 'PASSADO' : 'FUTURO'}
+                                        </span>
+                                      )}
+                                      <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-600 uppercase">
+                                        {wSchema.label}
+                                      </span>
+                                    </div>
+                                    <div className="font-bold font-['Outfit'] text-sm text-[#111827] truncate">
+                                      {w.title}
+                                    </div>
+                                    {(w.stage2Desc || w.systemDiagnosis) && (
+                                      <p className="text-xs text-slate-500 line-clamp-1 mt-0.5">
+                                        {w.stage2Desc || w.systemDiagnosis}
+                                      </p>
+                                    )}
+                                  </div>
+                                </div>
+
+                                <div className="flex items-center gap-2 flex-wrap shrink-0 pl-12 sm:pl-0 font-['IBM_Plex_Mono'] text-[11px]">
+                                  {distVal != null && (
+                                    <span className="bg-cyan-50 text-cyan-800 font-bold px-2 py-0.5 rounded">
+                                      {wSchema.id === 'SWIMMING' ? `${Math.round(distVal * 1000)}m` : `${Number(distVal).toFixed(1)} km`}
+                                    </span>
+                                  )}
+                                  {minsVal != null && (
+                                    <span className="bg-slate-100 text-slate-700 font-bold px-2 py-0.5 rounded">
+                                      {minsVal}m
+                                    </span>
+                                  )}
+                                  {w.plannedHeartRateZone && (
+                                    <span className="bg-rose-50 text-rose-700 font-bold px-2 py-0.5 rounded">
+                                      {w.plannedHeartRateZone}
+                                    </span>
+                                  )}
+                                  <span className={`px-2 py-0.5 rounded-md border font-extrabold text-[10px] ${statusBadge.cls}`}>
+                                    {statusBadge.text}
+                                  </span>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  </>
+                );
+              })()}
+            </div>
           ) : step === 'replan' && replanEvent ? (
             <form onSubmit={handleGenerateReplanPreview} className="space-y-4">
               {/* Target Event Banner */}
@@ -881,11 +1296,11 @@ export default function EventPlannerModal({ isOpen, onClose, onPlanSaved, athlet
                 </div>
                 <button
                   type="button"
-                  onClick={() => setStep('form')}
+                  onClick={() => setStep(replanOriginStep === 'event-workouts' && eventWorkoutsTarget ? 'event-workouts' : 'form')}
                   className="px-3 py-1.5 rounded-lg border border-slate-600 text-xs font-bold text-slate-200 hover:bg-slate-800 transition flex items-center gap-1.5 cursor-pointer"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
-                  Voltar aos Eventos
+                  {replanOriginStep === 'event-workouts' ? 'Voltar aos Treinos' : 'Voltar aos Eventos'}
                 </button>
               </div>
 
@@ -1094,10 +1509,55 @@ export default function EventPlannerModal({ isOpen, onClose, onPlanSaved, athlet
                       {previewPlan?.eventName} • {formatDateBr(previewPlan?.targetDate)}
                     </h3>
                   </div>
-                  <span className="bg-[#111827] text-white text-[11px] font-['IBM_Plex_Mono'] font-bold px-3 py-1 rounded-lg">
-                    {previewPlan?.currentPhase}
-                  </span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {previewPlan?.periodizationModelLabel && (
+                      <span className="bg-orange-100 text-[#C2410C] border border-orange-200 text-[11px] font-['IBM_Plex_Mono'] font-bold px-2.5 py-1 rounded-lg">
+                        {previewPlan.periodizationModelLabel}
+                      </span>
+                    )}
+                    <span className="bg-[#111827] text-white text-[11px] font-['IBM_Plex_Mono'] font-bold px-3 py-1 rounded-lg">
+                      {previewPlan?.currentPhase}
+                    </span>
+                  </div>
                 </div>
+
+                {previewPlan?.macrocycleTimeline?.phases?.length > 0 && (
+                  <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+                    <div className="flex items-center justify-between text-[11px] font-['IBM_Plex_Mono']">
+                      <span className="font-bold text-slate-700 uppercase tracking-wider">
+                        Ciclo &amp; Mesociclos ({previewPlan.macrocycleTimeline.totalWeeks} sem)
+                      </span>
+                      <span className="text-slate-500">
+                        {previewPlan.macrocycleTimeline.modelLabel}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                      {previewPlan.macrocycleTimeline.phases.map((ph) => {
+                        const tone = ph.key === 'BASE'
+                          ? 'bg-sky-50 border-sky-200 text-sky-900'
+                          : ph.key === 'SPECIFIC'
+                            ? 'bg-amber-50 border-amber-200 text-amber-900'
+                            : ph.key === 'TAPER'
+                              ? 'bg-orange-50 border-orange-300 text-orange-950'
+                              : 'bg-emerald-50 border-emerald-200 text-emerald-900';
+                        return (
+                          <div
+                            key={ph.key}
+                            className={`rounded-lg border px-2.5 py-2 ${tone} ${ph.active ? 'ring-2 ring-[#F97316]/60' : ''}`}
+                          >
+                            <div className="flex items-center justify-between gap-1 text-[10px] font-['IBM_Plex_Mono'] font-bold uppercase">
+                              <span>{ph.label}</span>
+                              <span>Sem {ph.startWeek}–{ph.endWeek}</span>
+                            </div>
+                            <div className="text-[11px] opacity-85 mt-0.5 leading-snug">
+                              {ph.focus}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
 
                 {previewPlan?.isReplan && (
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200 font-['IBM_Plex_Mono'] text-xs">

@@ -60,6 +60,10 @@ public class SmartCoachPlannerService {
         String currentBaselineValue = req.get("currentBaselineValue") != null ? String.valueOf(req.get("currentBaselineValue")).trim() : "";
         String coachPromptNotes = req.get("coachPromptNotes") != null ? String.valueOf(req.get("coachPromptNotes")).trim() : "";
         String priority = String.valueOf(req.getOrDefault("priority", "A")).trim();
+        String requestedModel = req.get("periodizationModel") != null ? String.valueOf(req.get("periodizationModel")).trim() : "AUTO";
+        int transitionWeeks = req.get("transitionWeeks") != null
+                ? Math.max(0, Math.min(2, Integer.parseInt(String.valueOf(req.get("transitionWeeks")))))
+                : 1;
         String requestGeminiKey = req.get("geminiApiKey") != null ? String.valueOf(req.get("geminiApiKey")).trim() : "";
 
         if (eventName.isEmpty()) {
@@ -92,6 +96,16 @@ public class SmartCoachPlannerService {
 
         long daysRemaining = Math.max(0, ChronoUnit.DAYS.between(today, targetDate));
         int weeksRemaining = (int) Math.max(1, Math.ceil(daysRemaining / 7.0));
+        String resolvedModel = PeriodizationSupport.resolveModel(
+                requestedModel,
+                modality,
+                eventDistanceKm,
+                priority,
+                anamnesis != null ? anamnesis.getExperienceLevel() : null
+        );
+        Map<String, Object> macrocycleTimeline = PeriodizationSupport.buildMacrocycleTimeline(
+                today, targetDate, transitionWeeks, resolvedModel, today
+        );
 
         Map<String, Object> planResult = null;
         String aiProviderUsed = "Treinador Inteligente EFRA IA (Motor Periodizado)";
@@ -100,12 +114,14 @@ public class SmartCoachPlannerService {
             try {
                 planResult = callGeminiPlanner(apiKey, athlete, biometrics, anamnesis, safety, goalAnalysis, dosingPlan,
                         eventName, targetDate, weeklyFreq, modality, targetDistanceLabel, eventDistanceKm,
-                        goalMetricType, goalTargetValue, currentBaselineValue, coachPromptNotes, today, weeksRemaining);
+                        goalMetricType, goalTargetValue, currentBaselineValue, coachPromptNotes, today, weeksRemaining,
+                        resolvedModel, transitionWeeks);
                 if (planResult != null) {
                     aiProviderUsed = "Google Gemini 2.5 Flash (Treinador IA)";
                     planResult = ensureFullHorizonToTargetDate(
                             planResult, biometrics, anamnesis, safety, goalAnalysis, dosingPlan,
-                            eventName, targetDate, modality, targetDistanceLabel, eventDistanceKm, today, weeksRemaining
+                            eventName, targetDate, modality, targetDistanceLabel, eventDistanceKm, today, weeksRemaining,
+                            resolvedModel, transitionWeeks
                     );
                 }
             } catch (Exception ex) {
@@ -116,7 +132,8 @@ public class SmartCoachPlannerService {
         if (planResult == null) {
             planResult = generateLocalPeriodizedPlan(athlete, biometrics, anamnesis, safety, goalAnalysis, dosingPlan,
                     eventName, targetDate, weeklyFreq, modality, targetDistanceLabel, eventDistanceKm,
-                    goalMetricType, goalTargetValue, currentBaselineValue, coachPromptNotes, today, weeksRemaining);
+                    goalMetricType, goalTargetValue, currentBaselineValue, coachPromptNotes, today, weeksRemaining,
+                    resolvedModel, transitionWeeks);
         }
 
         @SuppressWarnings("unchecked")
@@ -152,6 +169,11 @@ public class SmartCoachPlannerService {
         response.put("targetPaceComputed", goalAnalysis.targetPaceSecPerKm > 0 ? formatPaceFromSec(goalAnalysis.targetPaceSecPerKm) : null);
         response.put("currentPaceComputed", goalAnalysis.currentPaceSecPerKm > 0 ? formatPaceFromSec(goalAnalysis.currentPaceSecPerKm) : null);
         response.put("priority", priority);
+        response.put("periodizationModel", resolvedModel);
+        response.put("periodizationModelLabel", PeriodizationSupport.modelLabel(resolvedModel));
+        response.put("periodizationModelDescription", PeriodizationSupport.modelDescription(resolvedModel));
+        response.put("transitionWeeks", transitionWeeks);
+        response.put("macrocycleTimeline", macrocycleTimeline);
         response.put("aiProviderUsed", aiProviderUsed);
         response.put("currentPhase", planResult.getOrDefault("currentPhase", "Base & Construção"));
         response.put("planSummary", planResult.get("planSummary"));
@@ -185,6 +207,10 @@ public class SmartCoachPlannerService {
         String goalTargetValue = toStr(payload.get("goalTargetValue"));
         String currentBaselineValue = toStr(payload.get("currentBaselineValue"));
         String priority = String.valueOf(payload.getOrDefault("priority", "A"));
+        String periodizationModel = String.valueOf(payload.getOrDefault("periodizationModel", "LINEAR"));
+        int transitionWeeks = payload.get("transitionWeeks") != null
+                ? Math.max(0, Math.min(2, Integer.parseInt(String.valueOf(payload.get("transitionWeeks")))))
+                : 1;
         String aiProviderUsed = String.valueOf(payload.getOrDefault("aiProviderUsed", "Treinador IA"));
         String planSummary = payload.get("planSummary") != null ? String.valueOf(payload.get("planSummary")) : "";
         String currentPhase = String.valueOf(payload.getOrDefault("currentPhase", "Fase Base • Bloco 1"));
@@ -229,6 +255,9 @@ public class SmartCoachPlannerService {
                 .currentBaselineValue(currentBaselineValue)
                 .currentPhase(currentPhase)
                 .priority(priority)
+                .periodizationModel(periodizationModel)
+                .transitionWeeks(transitionWeeks)
+                .macroStartDate(LocalDate.now())
                 .aiProviderUsed(aiProviderUsed)
                 .aiPlanSummary(planSummary)
                 .cyclingTargetKm(cycKm > 0 ? Math.round(cycKm * 10.0) / 10.0 : 120.0)
@@ -412,6 +441,92 @@ public class SmartCoachPlannerService {
     }
 
     @Transactional(readOnly = true)
+    public Map<String, Object> getEventWorkoutsDetail(Long eventId) {
+        TargetGoal goal = goalRepository.findById(eventId)
+                .orElseThrow(() -> new IllegalArgumentException("Evento não encontrado."));
+        LocalDate today = LocalDate.now();
+        List<WorkoutSession> linked = new ArrayList<>(workoutRepository.findByTargetGoalId(eventId));
+        linked.sort(Comparator
+                .comparing(WorkoutSession::getDate, Comparator.nullsLast(Comparator.naturalOrder()))
+                .thenComparing(WorkoutSession::getId, Comparator.nullsLast(Comparator.naturalOrder())));
+
+        if (goal.getTargetDate() != null) {
+            long days = Math.max(0, ChronoUnit.DAYS.between(today, goal.getTargetDate()));
+            goal.setDaysRemaining((int) days);
+            goal.setWeeksRemaining((int) Math.ceil(days / 7.0));
+        }
+        populateGoalProgress(goal, linked);
+
+        int completed = 0;
+        int partial = 0;
+        int missed = 0;
+        int overduePlanned = 0;
+        int futurePlanned = 0;
+        int pastCount = 0;
+        int futureCount = 0;
+        LocalDate earliestDate = null;
+
+        for (WorkoutSession w : linked) {
+            LocalDate d = w.getDate();
+            if (d != null) {
+                if (earliestDate == null || d.isBefore(earliestDate)) earliestDate = d;
+                if (d.isBefore(today)) pastCount++;
+                else futureCount++;
+            }
+            String st = w.getStatus() != null ? w.getStatus().toUpperCase() : "PLANNED";
+            switch (st) {
+                case "COMPLETED" -> completed++;
+                case "PARTIAL" -> partial++;
+                case "MISSED" -> missed++;
+                default -> {
+                    if (d != null && d.isBefore(today)) overduePlanned++;
+                    else futurePlanned++;
+                }
+            }
+        }
+
+        LocalDate macroStart = goal.getMacroStartDate() != null
+                ? goal.getMacroStartDate()
+                : (earliestDate != null ? earliestDate : today);
+        AthleteAnamnesis anamnesis = goal.getAthlete() != null
+                ? anamnesisRepository.findByAthleteId(goal.getAthlete().getId()).orElse(null)
+                : null;
+        String expLevel = anamnesis != null ? anamnesis.getExperienceLevel() : null;
+        String resolvedModel = PeriodizationSupport.resolveModel(
+                goal.getPeriodizationModel(),
+                goal.getModality(),
+                goal.getEventDistanceKm(),
+                goal.getPriority(),
+                expLevel
+        );
+        int transitionWeeks = goal.getTransitionWeeks() != null ? goal.getTransitionWeeks() : 0;
+        Map<String, Object> macrocycleTimeline = goal.getTargetDate() != null
+                ? PeriodizationSupport.buildMacrocycleTimeline(macroStart, goal.getTargetDate(), transitionWeeks, resolvedModel, today)
+                : null;
+
+        Map<String, Object> summary = new LinkedHashMap<>();
+        summary.put("totalCount", linked.size());
+        summary.put("completedCount", completed);
+        summary.put("partialCount", partial);
+        summary.put("missedCount", missed);
+        summary.put("overduePlannedCount", overduePlanned);
+        summary.put("futurePlannedCount", futurePlanned);
+        summary.put("pastCount", pastCount);
+        summary.put("futureCount", futureCount);
+
+        Map<String, Object> res = new LinkedHashMap<>();
+        res.put("event", goal);
+        res.put("today", today.toString());
+        res.put("periodizationModel", resolvedModel);
+        res.put("periodizationModelLabel", PeriodizationSupport.modelLabel(resolvedModel));
+        res.put("transitionWeeks", transitionWeeks);
+        res.put("macrocycleTimeline", macrocycleTimeline);
+        res.put("summary", summary);
+        res.put("workouts", linked);
+        return res;
+    }
+
+    @Transactional(readOnly = true)
     public Map<String, Object> getReplanSummary(Long eventId, String fromDateStr) {
         TargetGoal goal = goalRepository.findById(eventId)
                 .orElseThrow(() -> new IllegalArgumentException("Evento não encontrado."));
@@ -453,6 +568,12 @@ public class SmartCoachPlannerService {
                 : "";
         boolean markOverdueAsMissed = request.get("markOverdueAsMissed") == null
                 || Boolean.parseBoolean(String.valueOf(request.get("markOverdueAsMissed")));
+        String requestedModel = request.get("periodizationModel") != null
+                ? String.valueOf(request.get("periodizationModel")).trim()
+                : (goal.getPeriodizationModel() != null ? goal.getPeriodizationModel() : "AUTO");
+        int transitionWeeks = request.get("transitionWeeks") != null
+                ? Math.max(0, Math.min(2, Integer.parseInt(String.valueOf(request.get("transitionWeeks")))))
+                : (goal.getTransitionWeeks() != null ? goal.getTransitionWeeks() : 1);
 
         List<WorkoutSession> linked = workoutRepository.findByTargetGoalId(eventId);
         HistoricalAdaptation adaptation = analyzeEventHistory(goal, linked, effectiveFrom, coachPromptNotes);
@@ -490,13 +611,25 @@ public class SmartCoachPlannerService {
                 .filter(s -> s.getDate() != null && s.getDate().isBefore(effectiveFrom))
                 .count();
 
+        String resolvedModel = PeriodizationSupport.resolveModel(
+                requestedModel,
+                goal.getModality(),
+                goal.getEventDistanceKm(),
+                goal.getPriority(),
+                anamnesis != null ? anamnesis.getExperienceLevel() : null
+        );
+        Map<String, Object> macrocycleTimeline = PeriodizationSupport.buildMacrocycleTimeline(
+                macroStart, targetDate, transitionWeeks, resolvedModel, effectiveFrom
+        );
+
         List<Map<String, Object>> newWorkouts = generatePeriodizedWorkoutsRange(
                 biometrics, anamnesis, safety, goalAnalysis, dosingPlan,
                 goal.getTitle(), targetDate, goal.getModality(),
                 goal.getTargetDistanceLabel() != null ? goal.getTargetDistanceLabel() : "",
                 goal.getEventDistanceKm(),
                 macroStart, effectiveFrom, totalMacroWeeks, initialSessionCounter,
-                adaptation, occupiedExecutedDates
+                adaptation, occupiedExecutedDates,
+                resolvedModel, transitionWeeks
         );
 
         double totalKm = newWorkouts.stream()
@@ -547,6 +680,11 @@ public class SmartCoachPlannerService {
         response.put("goalAnalysisLabel", goalAnalysis.summaryLine);
         response.put("targetPaceComputed", goalAnalysis.targetPaceSecPerKm > 0 ? formatPaceFromSec(goalAnalysis.targetPaceSecPerKm) : null);
         response.put("priority", goal.getPriority());
+        response.put("periodizationModel", resolvedModel);
+        response.put("periodizationModelLabel", PeriodizationSupport.modelLabel(resolvedModel));
+        response.put("periodizationModelDescription", PeriodizationSupport.modelDescription(resolvedModel));
+        response.put("transitionWeeks", transitionWeeks);
+        response.put("macrocycleTimeline", macrocycleTimeline);
         response.put("aiProviderUsed", "Treinador Inteligente EFRA IA (Replanejamento Adaptativo)");
         response.put("currentPhase", currentPhase);
         response.put("planSummary", summary.toString().trim());
@@ -572,6 +710,12 @@ public class SmartCoachPlannerService {
                 : LocalDate.now();
         boolean markOverdueAsMissed = payload.get("markOverdueAsMissed") == null
                 || Boolean.parseBoolean(String.valueOf(payload.get("markOverdueAsMissed")));
+        if (payload.get("periodizationModel") != null) {
+            goal.setPeriodizationModel(String.valueOf(payload.get("periodizationModel")));
+        }
+        if (payload.get("transitionWeeks") != null) {
+            goal.setTransitionWeeks(Math.max(0, Math.min(2, Integer.parseInt(String.valueOf(payload.get("transitionWeeks"))))));
+        }
 
         List<WorkoutSession> linked = workoutRepository.findByTargetGoalId(eventId);
         int markedMissedCount = 0;
@@ -921,9 +1065,13 @@ public class SmartCoachPlannerService {
             String currentBaselineValue,
             String coachPromptNotes,
             LocalDate today,
-            int weeksRemaining
+            int weeksRemaining,
+            String periodizationModel,
+            int transitionWeeks
     ) throws Exception {
         LocalDate horizonEnd = weeksRemaining <= 14 ? targetDate : today.plusWeeks(14);
+        String modelLabel = PeriodizationSupport.modelLabel(periodizationModel);
+        String modelDesc = PeriodizationSupport.modelDescription(periodizationModel);
 
         String prompt = String.format("""
             Você é um Treinador Esportivo de Alto Rendimento e Fisiologista (EFRA Sports).
@@ -945,6 +1093,7 @@ public class SmartCoachPlannerService {
             - Observações extras do atleta: %s
             - Disponibilidade MÁXIMA informada pelo atleta: até %d dias/semana.
             - Dosagem recomendada pelo fisiologista: %d sessões/semana (%s). NÃO agende treinos em todos os 7 dias só porque há disponibilidade — inclua dias de descanso e semana regenerativa (deload) a cada 4 semanas.
+            - Modelo de Periodização: %s (%s). Pós-prova (Transição): %d semana(s) de recuperação ativa após a prova (completadas automaticamente ao final).
             - Gerar treinos entre %s e %s (se o evento passar de 14 semanas, cubra as primeiras 14 semanas com detalhes; o motor periodizado EFRA completará automaticamente os meses restantes até a data da prova).
 
             REGRAS:
@@ -1013,6 +1162,7 @@ public class SmartCoachPlannerService {
                 goalAnalysis.summaryLine,
                 coachPromptNotes.isBlank() ? "Nenhuma" : coachPromptNotes,
                 weeklyFreq, dosingPlan.recommendedDaysPerWeek, dosingPlan.rationale,
+                modelLabel, modelDesc, transitionWeeks,
                 today, horizonEnd, today, horizonEnd,
                 currentBaselineValue.isBlank() ? "base" : currentBaselineValue,
                 goalTargetValue.isBlank() ? "meta" : goalTargetValue,
@@ -1076,7 +1226,9 @@ public class SmartCoachPlannerService {
             String targetDistanceLabel,
             Double eventDistanceKm,
             LocalDate today,
-            int weeksRemaining
+            int weeksRemaining,
+            String periodizationModel,
+            int transitionWeeks
     ) {
         List<Map<String, Object>> rawWorkouts = (List<Map<String, Object>>) geminiResult.getOrDefault("workouts", List.of());
         List<Map<String, Object>> combined = new ArrayList<>();
@@ -1102,9 +1254,14 @@ public class SmartCoachPlannerService {
             List<Map<String, Object>> tail = generatePeriodizedWorkoutsRange(
                     bio, anamnesis, safety, goalAnalysis, dosingPlan,
                     eventName, targetDate, modality,
-                    targetDistanceLabel, eventDistanceKm, today, resumeFrom, weeksRemaining, combined.size()
+                    targetDistanceLabel, eventDistanceKm, today, resumeFrom, weeksRemaining, combined.size(),
+                    periodizationModel, transitionWeeks
             );
             combined.addAll(tail);
+        } else if (transitionWeeks > 0) {
+            combined.addAll(generateTransitionWorkouts(
+                    targetDate, transitionWeeks, modality, bio, safety, Set.of()
+            ));
         }
 
         Map<String, Object> updated = new LinkedHashMap<>(geminiResult);
@@ -1126,13 +1283,15 @@ public class SmartCoachPlannerService {
             LocalDate planStartDate,
             LocalDate cursorStartDate,
             int totalWeeks,
-            int initialSessionCounter
+            int initialSessionCounter,
+            String periodizationModel,
+            int transitionWeeks
     ) {
         return generatePeriodizedWorkoutsRange(
                 bio, anamnesis, safety, goalAnalysis, dosingPlan,
                 eventName, targetDate, modality, targetDistanceLabel, eventDistanceKm,
                 planStartDate, cursorStartDate, totalWeeks, initialSessionCounter,
-                null, Set.of()
+                null, Set.of(), periodizationModel, transitionWeeks
         );
     }
 
@@ -1152,7 +1311,9 @@ public class SmartCoachPlannerService {
             int totalWeeks,
             int initialSessionCounter,
             HistoricalAdaptation adaptation,
-            Set<LocalDate> occupiedExecutedDates
+            Set<LocalDate> occupiedExecutedDates,
+            String periodizationModel,
+            int transitionWeeks
     ) {
         int weeksTotal = Math.max(1, totalWeeks);
         int effectiveWeeklyFreq = dosingPlan.recommendedDaysPerWeek;
@@ -1201,9 +1362,9 @@ public class SmartCoachPlannerService {
 
             List<DayOfWeek> activeWeekDays = isTaperWeek ? taperTrainingDays : (isDeloadWeek ? deloadTrainingDays : normalTrainingDays);
 
-            double progressionFactor = isTaperWeek
-                    ? 0.65
-                    : (isDeloadWeek ? 0.75 : (1.0 + cycleProgress * 0.35));
+            double progressionFactor = PeriodizationSupport.progressionMultiplier(
+                    periodizationModel, cycleProgress, weekIndex, isDeloadWeek, isTaperWeek
+            );
             double factor = startVolumeFactor * progressionFactor;
 
             long daysFromReplan = adaptation != null ? Math.max(0, ChronoUnit.DAYS.between(cursorStartDate, cursor)) : 999L;
@@ -1294,6 +1455,10 @@ public class SmartCoachPlannerService {
                     String prevDiag = toStr(w.get("systemDiagnosis"));
                     String note = adaptation.adaptationLabel;
                     w.put("systemDiagnosis", (prevDiag != null ? prevDiag + " • " : "") + "Reajuste IA: " + note);
+                } else {
+                    String prevDiag = toStr(w.get("systemDiagnosis"));
+                    String modelTag = PeriodizationSupport.modelLabel(periodizationModel);
+                    w.put("systemDiagnosis", (prevDiag != null ? prevDiag + " • " : "") + modelTag);
                 }
 
                 workouts.add(w);
@@ -1302,7 +1467,110 @@ public class SmartCoachPlannerService {
             cursor = cursor.plusDays(1);
         }
 
+        if (transitionWeeks > 0) {
+            workouts.addAll(generateTransitionWorkouts(
+                    targetDate, transitionWeeks, modality, bio, safety, occupiedExecutedDates
+            ));
+        }
+
         return workouts;
+    }
+
+    private List<Map<String, Object>> generateTransitionWorkouts(
+            LocalDate targetDate,
+            int transitionWeeks,
+            String modality,
+            AthleteBiometrics bio,
+            SafetyContext safety,
+            Set<LocalDate> occupiedExecutedDates
+    ) {
+        List<Map<String, Object>> transition = new ArrayList<>();
+        if (transitionWeeks <= 0 || targetDate == null) return transition;
+        int z2Hr = (bio != null && bio.getZ2MaxBpm() != null) ? bio.getZ2MaxBpm() : 142;
+        String baseCss = (bio != null && bio.getCssSwimPace() != null) ? bio.getCssSwimPace() : "1:45 /100m";
+        String modUpper = modality != null ? modality.toUpperCase() : "RUN";
+        boolean isTri = modUpper.contains("TRIATHLON") || modUpper.contains("MULTISPORT");
+        boolean isSwim = modUpper.contains("SWIM") || modUpper.contains("NATACAO");
+        boolean isBike = modUpper.contains("RIDE") || modUpper.contains("BIKE") || modUpper.contains("MTB");
+
+        LocalDate end = targetDate.plusWeeks(transitionWeeks);
+        LocalDate cursor = targetDate.plusDays(1);
+        while (!cursor.isAfter(end)) {
+            if (occupiedExecutedDates != null && occupiedExecutedDates.contains(cursor)) {
+                cursor = cursor.plusDays(1);
+                continue;
+            }
+            DayOfWeek dow = cursor.getDayOfWeek();
+            boolean activeDay = (dow == DayOfWeek.TUESDAY || dow == DayOfWeek.THURSDAY || dow == DayOfWeek.SATURDAY);
+            if (!activeDay) {
+                cursor = cursor.plusDays(1);
+                continue;
+            }
+            long weekAfter = Math.max(1, ((ChronoUnit.DAYS.between(targetDate, cursor) - 1) / 7) + 1);
+            String recMod = isTri
+                    ? (dow == DayOfWeek.TUESDAY ? "PoolSwim" : (dow == DayOfWeek.THURSDAY ? "WeightTraining" : "Ride"))
+                    : (isSwim ? "PoolSwim" : (isBike ? "Ride" : (dow == DayOfWeek.THURSDAY ? "WeightTraining" : "Run")));
+
+            Map<String, Object> w = new LinkedHashMap<>();
+            w.put("date", cursor.toString());
+            w.put("modality", recMod);
+            w.put("sessionType", "REGENERATIVO");
+            w.put("plannedHeartRateZone", "ZONA 1-2");
+            w.put("plannedHeartRateBpm", Math.max(105, z2Hr - 12));
+            w.put("plannedBorgScale", 3);
+            w.put("plannedDurationMinutes", weekAfter == 1 ? 30 : 40);
+            w.put("plannedTss", weekAfter == 1 ? 20 : 28);
+            if ("WeightTraining".equals(recMod)) {
+                w.put("title", "Transição • Mobilidade e Core");
+                w.put("plannedDistanceKm", null);
+                w.put("stage1Title", "Liberação");
+                w.put("stage1Desc", "10 min liberação miofascial e respiração diafragmática");
+                w.put("stage2Title", "Bloco Principal");
+                w.put("stage2Desc", "Mobilidade de quadril/tornozelo + estabilidade de core sem carga");
+                w.put("stage3Title", "Fechamento");
+                w.put("stage3Desc", "5 min alongamento leve");
+            } else if ("PoolSwim".equals(recMod)) {
+                w.put("title", "Transição • Natação Solta Regenerativa");
+                w.put("plannedDistanceKm", weekAfter == 1 ? 0.8 : 1.2);
+                w.put("plannedPace", baseCss);
+                w.put("poolLengthMeters", 25);
+                w.put("swimStroke", "Crawl Leve");
+                w.put("stage1Title", "Aquecimento");
+                w.put("stage1Desc", "200m crawl bem solto");
+                w.put("stage2Title", "Bloco Principal");
+                w.put("stage2Desc", (weekAfter == 1 ? "400m" : "800m") + " contínuo em Z1 sem pressão articular");
+                w.put("stage3Title", "Soltura");
+                w.put("stage3Desc", "200m educativos leves");
+            } else if ("Ride".equals(recMod)) {
+                w.put("title", "Transição • Giro Leve Pós-Prova");
+                w.put("plannedDistanceKm", weekAfter == 1 ? 18.0 : 25.0);
+                w.put("plannedAvgSpeedKmh", 25.0);
+                w.put("plannedCadence", 90);
+                w.put("stage1Title", "Aquecimento");
+                w.put("stage1Desc", "10 min giro muito leve em Z1");
+                w.put("stage2Title", "Bloco Principal");
+                w.put("stage2Desc", "Spin regenerativo com cadência alta e baixo torque (Z1-Z2)");
+                w.put("stage3Title", "Desaquecimento");
+                w.put("stage3Desc", "5 min soltura final");
+            } else {
+                w.put("title", "Transição • Trote Regenerativo Pós-Prova");
+                w.put("plannedDistanceKm", weekAfter == 1 ? 4.0 : 6.0);
+                w.put("plannedPace", "6:30 /km");
+                w.put("stage1Title", "Caminhada + Trote");
+                w.put("stage1Desc", "5 min caminhada rápida + 5 min trote leve");
+                w.put("stage2Title", "Bloco Principal");
+                w.put("stage2Desc", "Rodagem solta em Z1-Z2 focada em recuperação muscular");
+                w.put("stage3Title", "Desaquecimento");
+                w.put("stage3Desc", "5 min alongamento suave");
+            }
+            w.put("systemDiagnosis", String.format(
+                    "Fase Transição (Sem %d pós-prova): recuperação física e mental sem carga de impacto%s.",
+                    weekAfter, safety.hasInjuryOrDiscomfort ? " (proteção articular)" : ""
+            ));
+            transition.add(w);
+            cursor = cursor.plusDays(1);
+        }
+        return transition;
     }
 
     private Map<String, Object> generateLocalPeriodizedPlan(
@@ -1323,12 +1591,14 @@ public class SmartCoachPlannerService {
             String currentBaselineValue,
             String coachPromptNotes,
             LocalDate today,
-            int weeksRemaining
+            int weeksRemaining,
+            String periodizationModel,
+            int transitionWeeks
     ) {
         List<Map<String, Object>> workouts = generatePeriodizedWorkoutsRange(
                 bio, anamnesis, safety, goalAnalysis, dosingPlan,
                 eventName, targetDate, modality, targetDistanceLabel, eventDistanceKm,
-                today, today, weeksRemaining, 0
+                today, today, weeksRemaining, 0, periodizationModel, transitionWeeks
         );
 
         String currentPhase = weeksRemaining <= 2
@@ -1369,7 +1639,11 @@ public class SmartCoachPlannerService {
                     formatPaceFromSec(z4Lo), formatPaceFromSec(z4Hi),
                     formatPaceFromSec(Math.max(150, tPace - 5)), formatPaceFromSec(tPace)));
         }
-        summary.append("Estrutura em 4 Fases (Construção e Adaptação → Sobrecarga Específica → Pico e Simulação → Polimento Final). ");
+        summary.append(String.format(
+                "Estrutura %s (Base → Específica → Polimento%s). ",
+                PeriodizationSupport.modelLabel(periodizationModel),
+                transitionWeeks > 0 ? " → Transição " + transitionWeeks + " sem" : ""
+        ));
         if (!coachPromptNotes.isBlank()) {
             summary.append("Contexto considerado: \"").append(coachPromptNotes).append("\". ");
         }
@@ -1522,11 +1796,13 @@ public class SmartCoachPlannerService {
                 if (isPenultimateTaper) rawMeters *= 0.75;
             }
             int meters = (int) (Math.round(rawMeters / 100.0) * 100);
+            int warmupMeters = meters <= 1000 ? 200 : 300;
+            int cooldownMeters = meters <= 1000 ? 100 : 200;
+            int mainMeters = Math.max(400, meters - warmupMeters - cooldownMeters);
             int paceSec100 = goalAnalysis.targetPaceSecPerKm > 0
                     ? (int) Math.round(goalAnalysis.targetPaceSecPerKm)
                     : parsePaceToSec(baseCss, 105);
             if (paceSec100 > 180) paceSec100 = 105;
-            int mins = Math.max(25, (int) Math.round((meters / 100.0) * (paceSec100 / 60.0) * 1.15));
 
             boolean allowSwimHigh = isQualitySlot && !safety.restrictedHighIntensity;
             boolean isSwimModerateQuality = isQualitySlot && safety.restrictedHighIntensity;
@@ -1539,17 +1815,28 @@ public class SmartCoachPlannerService {
             String stage2Desc;
 
             if (isTaper) {
-                title = switch (slotIndex) {
-                    case 0 -> "Natação Ativação + 4×50m Ritmo";
-                    case 1 -> "Natação Solta Pré-Prova Z1-Z2";
-                    case 2 -> "Natação Técnica & Deslizamento Z1";
-                    default -> (slotIndex % 2 == 0) ? "Natação Relaxamento Aquático Z1" : "Natação Solta de Cadência Z1";
-                };
                 zone = "ZONA 2";
                 hr = z2Hr;
                 sessionType = "REGENERATIVO";
                 paceOffset = 4;
-                stage2Desc = "Volume leve mantendo sensibilidade de água com 4×50m progressivos no ritmo de prova.";
+                switch (slotIndex) {
+                    case 0 -> {
+                        title = "Natação Ativação + 4×50m Ritmo";
+                        stage2Desc = "Nado leve contínuo intercalado com 4×50m progressivos no ritmo de prova (30s pausa) apenas para sensibilidade.";
+                    }
+                    case 1 -> {
+                        title = "Natação Solta Pré-Prova Z1-Z2";
+                        stage2Desc = String.format("Nado contínuo bem solto (%dm) em Z1-Z2 sem acelerações para poupar energia.", mainMeters);
+                    }
+                    case 2 -> {
+                        title = "Natação Técnica & Deslizamento Z1";
+                        stage2Desc = "Séries leves de 50m focando deslize, alinhamento corporal e saída limpa da parede.";
+                    }
+                    default -> {
+                        title = (slotIndex % 2 == 0) ? "Natação Relaxamento Aquático Z1" : "Natação Solta de Cadência Z1";
+                        stage2Desc = String.format("Nado regenerativo solto (%dm) em Z1 priorizando respiração tranquila e amplitude.", mainMeters);
+                    }
+                }
             } else if (isLastSlotOfWeek) {
                 zone = "ZONA 2";
                 hr = z2Hr;
@@ -1557,49 +1844,105 @@ public class SmartCoachPlannerService {
                 paceOffset = isDeload ? 8 : 5;
                 if (isPenultimateTaper) {
                     title = "Natação Fundo Polimento Leve Z2";
-                    stage2Desc = String.format("Nado contínuo solto (%dm) priorizando eficiência e baixa fadiga pré-prova.", meters);
+                    stage2Desc = String.format("Nado contínuo solto (%dm) priorizando eficiência e baixa fadiga pré-prova.", mainMeters);
                 } else if (isDeload) {
                     title = deloadVariant == 0 ? "Natação Fundo Regenerativo (Deload)"
                             : (deloadVariant == 1 ? "Natação Contínua Solta Z2 (Deload)" : "Natação Aeróbia Leve (Deload)");
-                    stage2Desc = String.format("Sessão regenerativa (%dm) em Z2 com respiração bilateral confortável.", meters);
+                    stage2Desc = String.format("Sessão regenerativa contínua (%dm) em Z2 com respiração bilateral confortável.", mainMeters);
                 } else if (phase == 1) {
-                    title = (motif % 3 == 0) ? "Natação Fundo Aeróbio Base Z2"
-                            : (motif % 3 == 1 ? "Natação Contínua Cadência Z2" : "Natação Resistência Aeróbia Z2");
-                    stage2Desc = "Nado contínuo em blocos longos (400m/800m) focando deslize e constância de braçada.";
+                    if (motif % 3 == 0) {
+                        title = "Natação Fundo Aeróbio Base Z2";
+                        stage2Desc = String.format("Nado contínuo (%dm) em blocos longos de 400m focando deslize e constância de braçada.", mainMeters);
+                    } else if (motif % 3 == 1) {
+                        title = "Natação Contínua Cadência Z2";
+                        stage2Desc = String.format("Nado contínuo (%dm) mantendo cadência constante de braçada e giro calmo em Z2.", mainMeters);
+                    } else {
+                        title = "Natação Resistência Aeróbia Z2";
+                        stage2Desc = String.format("Bloco aeróbio sustentado de %dm em Z2 com foco em controle respiratório.", mainMeters);
+                    }
                 } else if (phase == 2) {
-                    title = (motif % 3 == 0) ? "Natação Fundo Construção Z2"
-                            : (motif % 3 == 1 ? "Natação Progressiva em Águas Abertas/Piscina" : "Natação Volume Específico Z2");
-                    stage2Desc = "Blocos progressivos sustentando ritmo estável em Z2 até o terço final firme.";
+                    if (motif % 3 == 0) {
+                        title = "Natação Fundo Construção Z2";
+                        stage2Desc = String.format("Nado contínuo (%dm) em Z2 construindo resistência específica de fundo.", mainMeters);
+                    } else if (motif % 3 == 1) {
+                        title = "Natação Progressiva em Águas Abertas/Piscina";
+                        stage2Desc = String.format("Bloco progressivo de %dm evoluindo suavemente da Z2 para Z3 no terço final.", mainMeters);
+                    } else {
+                        title = "Natação Volume Específico Z2";
+                        stage2Desc = String.format("Volume específico contínuo de %dm em ritmo estável Z2 e técnica limpa.", mainMeters);
+                    }
                 } else {
-                    title = (motif % 2 == 0) ? "Natação Simulado Específico Z2-Z3" : "Natação Fundo Sustentado Pré-Polimento";
-                    stage2Desc = "Simulação de ritmo de prova com controle respiratório e viradas fluidas.";
+                    if (motif % 2 == 0) {
+                        title = "Natação Simulado Específico Z2-Z3";
+                        stage2Desc = String.format("Simulado de %dm em ritmo de prova com controle respiratório e viradas fluidas.", mainMeters);
+                    } else {
+                        title = "Natação Fundo Sustentado Pré-Polimento";
+                        stage2Desc = String.format("Nado sustentado de %dm em Z2 alta consolidando ritmo para o polimento.", mainMeters);
+                    }
                 }
             } else if (isPreLongSlot) {
                 zone = isDeload ? "ZONA 2" : "ZONA 3";
                 hr = isDeload ? z2Hr : z3Hr;
                 sessionType = isDeload ? "REGENERATIVO" : "TEMPO_RUN";
                 paceOffset = 4;
-                title = isDeload ? "Natação Solta & Mobilidade (Deload)"
-                        : (weekNum % 2 == 0 ? "Natação Técnica, Viradas & Ritmo Z3" : "Natação Navegação & Respiração Z2-Z3");
-                stage2Desc = "Blocos de 200m em ritmo controlado Z3 com foco em viradas, orientação e respiração bilateral.";
+                if (isDeload) {
+                    title = "Natação Solta & Mobilidade (Deload)";
+                    stage2Desc = String.format("Nado leve de %dm em Z2 com educativos de respiração e braçada solta.", mainMeters);
+                } else if (weekNum % 2 == 0) {
+                    title = "Natação Técnica, Viradas & Ritmo Z3";
+                    stage2Desc = String.format("Blocos de 200m (%dm total) em ritmo controlado Z3 com foco em entrada na parede e viradas.", mainMeters);
+                } else {
+                    title = "Natação Navegação & Respiração Z2-Z3";
+                    stage2Desc = String.format("Blocos de 250m (%dm total) em Z2-Z3 treinando visada frontal e respiração bilateral 3×1.", mainMeters);
+                }
             } else if (allowSwimHigh) {
                 zone = isDeload ? "ZONA 2" : "ZONA 4";
                 hr = isDeload ? z2Hr : z4Hr;
                 sessionType = isDeload ? "REGENERATIVO" : "INTERVALADO_Z5";
                 paceOffset = isDeload ? 6 : 0;
                 if (isDeload) {
-                    title = deloadVariant == 0 ? "Natação Séries Leves 8×50m (Deload)" : "Natação Técnica & Tiros Soltos (Deload)";
-                    stage2Desc = "Séries curtas em ritmo fluido com pausas generosas de 30s para recuperar.";
+                    if (deloadVariant == 0) {
+                        title = "Natação Séries Leves 8×50m (Deload)";
+                        mainMeters = 400;
+                        stage2Desc = "8×50m em ritmo fluido com pausas generosas de 30s para recuperar.";
+                    } else {
+                        title = "Natação Técnica & Tiros Soltos (Deload)";
+                        mainMeters = 600;
+                        stage2Desc = "6×100m alternando 50m educativo + 50m solto com 25s de descanso.";
+                    }
                 } else {
-                    title = switch (motif) {
-                        case 0 -> "Natação Séries CSS 10×100m";
-                        case 1 -> "Natação Limiar 5×200m Ritmo Prova";
-                        case 2 -> "Natação Pirâmide CSS 100-200-300-200-100m";
-                        case 3 -> "Natação Velocidade Crítica 8×150m";
-                        case 4 -> "Natação Fracionado 4×300m Z4";
-                        default -> "Natação Mista 3×200m + 6×50m CSS";
-                    };
-                    stage2Desc = "Séries no ritmo alvo CSS com pausas curtas de 15–25s mantendo qualidade de braçada.";
+                    switch (motif) {
+                        case 0 -> {
+                            title = "Natação Séries CSS 10×100m";
+                            mainMeters = 1000;
+                            stage2Desc = "10×100m no ritmo alvo CSS com pausas curtas de 15–20s mantendo qualidade de braçada.";
+                        }
+                        case 1 -> {
+                            title = "Natação Limiar 5×200m Ritmo Prova";
+                            mainMeters = 1000;
+                            stage2Desc = "5×200m no ritmo de limiar/prova com pausas de 25s controlando a eficiência.";
+                        }
+                        case 2 -> {
+                            title = "Natação Pirâmide CSS 100-200-300-200-100m";
+                            mainMeters = 900;
+                            stage2Desc = "Pirâmide 100-200-300-200-100m em CSS com 20s a 30s de pausa entre cada degrau.";
+                        }
+                        case 3 -> {
+                            title = "Natação Velocidade Crítica 8×150m";
+                            mainMeters = 1200;
+                            stage2Desc = "8×150m sustentando velocidade crítica (Z4) com 20s de descanso entre séries.";
+                        }
+                        case 4 -> {
+                            title = "Natação Fracionado 4×300m Z4";
+                            mainMeters = 1200;
+                            stage2Desc = "4×300m firmes em Z4 com 30s de intervalo focando parciais negativas.";
+                        }
+                        default -> {
+                            title = "Natação Mista 3×200m + 6×50m CSS";
+                            mainMeters = 900;
+                            stage2Desc = "3×200m contínuos em CSS (25s pausa) + 6×50m ágeis para fechar com técnica limpa.";
+                        }
+                    }
                 }
             } else if (isSwimModerateQuality) {
                 zone = isDeload ? "ZONA 2" : "ZONA 3";
@@ -1607,54 +1950,112 @@ public class SmartCoachPlannerService {
                 sessionType = isDeload ? "REGENERATIVO" : "TEMPO_RUN";
                 paceOffset = 3;
                 if (isDeload) {
-                    title = deloadVariant == 0 ? "Natação Regenerativa c/ Educativos (Deload)" : "Natação Fluidez Controlada Z2 (Deload)";
-                    stage2Desc = "Blocos leves de 100m focando amplitude de braçada dentro da faixa segura PAR-Q+.";
+                    if (deloadVariant == 0) {
+                        title = "Natação Regenerativa c/ Educativos (Deload)";
+                        mainMeters = Math.max(400, mainMeters);
+                        stage2Desc = String.format("Blocos leves de 100m (%dm total) com educativos focando amplitude dentro da faixa segura PAR-Q+.", mainMeters);
+                    } else {
+                        title = "Natação Fluidez Controlada Z2 (Deload)";
+                        mainMeters = Math.max(400, mainMeters);
+                        stage2Desc = String.format("Nado fluido e contínuo (%dm) em Z2 com respiração confortável (PAR-Q+).", mainMeters);
+                    }
                 } else {
-                    title = switch (motif) {
-                        case 0 -> "Natação Pirâmide Progressiva Z2-Z3";
-                        case 1 -> "Natação Escada Controlada 4×250m Z3";
-                        case 2 -> "Natação Blocos Sub-Limiar 6×150m Z3";
-                        case 3 -> "Natação Ritmo Constante 3×400m Z3";
-                        case 4 -> "Natação Fartlek Aquático Z2-Z3";
-                        default -> "Natação Sustentação Técnica 5×200m Z3";
-                    };
-                    stage2Desc = "Séries controladas evoluindo de Z2 para Z3 sem exceder limite respiratório seguro.";
+                    switch (motif) {
+                        case 0 -> {
+                            title = "Natação Pirâmide Progressiva Z2-Z3";
+                            mainMeters = 900;
+                            stage2Desc = "Pirâmide 100-200-300-200-100m progredindo de Z2 para Z3 com 25s de descanso.";
+                        }
+                        case 1 -> {
+                            title = "Natação Escada Controlada 4×250m Z3";
+                            mainMeters = 1000;
+                            stage2Desc = "4×250m contínuos em ritmo Z3 com 25s de intervalo mantendo conforto respiratório.";
+                        }
+                        case 2 -> {
+                            title = "Natação Blocos Sub-Limiar 6×150m Z3";
+                            mainMeters = 900;
+                            stage2Desc = "6×150m em Z3 sub-limiar com 20s de pausa mantendo braçada longa.";
+                        }
+                        case 3 -> {
+                            title = "Natação Ritmo Constante 3×400m Z3";
+                            mainMeters = 1200;
+                            stage2Desc = "3×400m constantes em Z3 com 30s de intervalo focando regularidade.";
+                        }
+                        case 4 -> {
+                            title = "Natação Fartlek Aquático Z2-Z3";
+                            mainMeters = Math.max(800, mainMeters);
+                            stage2Desc = String.format("Fartlek de %dm alternando 50m firmes em Z3 e 50m soltos em Z2.", mainMeters);
+                        }
+                        default -> {
+                            title = "Natação Sustentação Técnica 5×200m Z3";
+                            mainMeters = 1000;
+                            stage2Desc = "5×200m em Z3 controlada (25s pausa) mantendo contagem estável de braçadas.";
+                        }
+                    }
                 }
             } else if (isThresholdSlot) {
                 zone = "ZONA 3";
                 hr = z3Hr;
                 sessionType = "TEMPO_RUN";
                 paceOffset = 3;
-                title = switch (motif % 4) {
-                    case 0 -> "Natação Ritmo Cruzeiro 3×400m Z3";
-                    case 1 -> "Natação Progressiva 2×600m (Z2→Z3)";
-                    case 2 -> "Natação Tempo Contínuo 1000m Z3";
-                    default -> "Natação Blocos 4×300m Pace Constante";
-                };
-                stage2Desc = "Sustentação aeróbia firme em Z3 buscando eficiência hidrodinâmica e contagem estável de braçadas.";
+                switch (motif % 4) {
+                    case 0 -> {
+                        title = "Natação Ritmo Cruzeiro 3×400m Z3";
+                        mainMeters = 1200;
+                        stage2Desc = "3×400m em ritmo cruzeiro Z3 com 30s de pausa mantendo eficiência hidrodinâmica.";
+                    }
+                    case 1 -> {
+                        title = "Natação Progressiva 2×600m (Z2→Z3)";
+                        mainMeters = 1200;
+                        stage2Desc = "2×600m progredindo os últimos 200m de cada bloco de Z2 para Z3 (40s pausa).";
+                    }
+                    case 2 -> {
+                        title = "Natação Tempo Contínuo 1000m Z3";
+                        mainMeters = 1000;
+                        stage2Desc = "1000m contínuos sustentando ritmo firme Z3 sem pausas intermediárias.";
+                    }
+                    default -> {
+                        title = "Natação Blocos 4×300m Pace Constante";
+                        mainMeters = 1200;
+                        stage2Desc = "4×300m em pace constante Z3 com 25s de descanso e contagem regular de braçadas.";
+                    }
+                }
             } else if (weekdayVariant == 0) {
-                title = (weekNum % 2 == 0) ? "Natação Técnica, Alinhamento & Educativos" : "Natação Pegada Alta & Controle Core";
                 zone = "ZONA 2";
                 hr = z2Hr;
                 sessionType = "REGENERATIVO";
                 paceOffset = 8;
-                stage2Desc = "Ênfase em educativos de deslizamento, pegada alta e controle de pernada.";
+                if (weekNum % 2 == 0) {
+                    title = "Natação Técnica, Alinhamento & Educativos";
+                    stage2Desc = String.format("Séries de 50m/100m (%dm total) com foco em deslizamento, alinhamento e pegada alta.", mainMeters);
+                } else {
+                    title = "Natação Pegada Alta & Controle Core";
+                    stage2Desc = String.format("Blocos de 100m (%dm total) com foco em estabilidade de quadril e tração subaquática.", mainMeters);
+                }
             } else if (weekdayVariant == 1) {
-                title = (weekNum % 2 == 0) ? "Natação Pullbuoy, Força & Respiração" : "Natação Palmar/Pullbuoy Resistência Z2";
                 zone = "ZONA 2";
                 hr = z2Hr;
                 sessionType = "TEMPO_RUN";
                 paceOffset = 6;
-                stage2Desc = "Séries com pullbuoy (3×400m) focando tração subaquática e respiração bilateral 3×1.";
+                String pullSet = mainMeters >= 1200 ? "3×400m" : (mainMeters >= 800 ? "4×200m" : "4×150m");
+                if (weekNum % 2 == 0) {
+                    title = "Natação Pullbuoy, Força & Respiração";
+                    stage2Desc = String.format("Séries com pullbuoy (%s) focando tração subaquática e respiração bilateral 3×1.", pullSet);
+                } else {
+                    title = "Natação Palmar/Pullbuoy Resistência Z2";
+                    stage2Desc = String.format("Séries com palmar e pullbuoy (%s) em Z2 desenvolvendo força específica de braçada.", pullSet);
+                }
             } else {
                 title = (weekNum % 2 == 0) ? "Natação Solta Regenerativa & Fluidez" : "Natação Recuperação Ativa & Pernada Leve";
                 zone = "ZONA 1";
                 hr = Math.max(115, z2Hr - 12);
                 sessionType = "REGENERATIVO";
                 paceOffset = 12;
-                stage2Desc = "Sessão leve de recuperação ativa priorizando relaxamento e alongamento na água.";
+                stage2Desc = String.format("Sessão leve de %dm em Z1 alternando nado solto e pernada suave para recuperação ativa.", mainMeters);
             }
 
+            meters = warmupMeters + mainMeters + cooldownMeters;
+            int mins = Math.max(25, (int) Math.round((meters / 100.0) * (paceSec100 / 60.0) * 1.15));
             String paceLabel = formatPace100m(paceSec100 + paceOffset);
             Map<String, Object> w = baseWorkoutMap(date, title, modality, sessionType,
                     meters / 1000.0, mins, paceLabel, zone, hr, null,
@@ -1664,12 +2065,14 @@ public class SmartCoachPlannerService {
                 w.put("poolLengthMeters", 25);
             }
             w.put("swimStroke", allowSwimHigh ? "Crawl / Livre" : (weekdayVariant == 1 ? "Crawl c/ Pullbuoy" : "Educativos + Crawl"));
-            w.put("stage1Title", "Etapa 1: Aquecimento Técnico (400m)");
-            w.put("stage1Desc", "200m crawl solto + 4x50m educativos (pegada e respiração bilateral).");
-            w.put("stage2Title", "Etapa 2: Bloco Principal (" + Math.max(400, meters - 600) + "m)");
+            w.put("stage1Title", "Etapa 1: Aquecimento Técnico (" + warmupMeters + "m)");
+            w.put("stage1Desc", warmupMeters == 200
+                    ? "100m crawl solto + 2x50m educativos (pegada e respiração bilateral)."
+                    : "150m crawl solto + 3x50m educativos (pegada e respiração bilateral).");
+            w.put("stage2Title", "Etapa 2: Bloco Principal (" + mainMeters + "m)");
             w.put("stage2Desc", stage2Desc);
-            w.put("stage3Title", "Etapa 3: Soltura (200m)");
-            w.put("stage3Desc", "200m costas/crawl regenerativo.");
+            w.put("stage3Title", "Etapa 3: Soltura (" + cooldownMeters + "m)");
+            w.put("stage3Desc", cooldownMeters + "m costas/crawl regenerativo.");
             w.put("systemDiagnosis", buildSafetyDiagnosis(safety, String.format("Fase %d • Semana %d • Bloco aquático calibrado", phase, weekNum)));
             return w;
         }
@@ -1715,12 +2118,6 @@ public class SmartCoachPlannerService {
             String mainDesc;
 
             if (isTaper) {
-                title = switch (slotIndex) {
-                    case 0 -> "Ciclismo Ativação + 3×1 min Ritmo";
-                    case 1 -> "Ciclismo Soltura Pré-Prova Z1-Z2";
-                    case 2 -> "Ciclismo Giro Leve & Cadência Alta Z1";
-                    default -> (slotIndex % 2 == 0) ? "Ciclismo Polimento Ultra Leve Z1" : "Ciclismo Giro Solto Pré-Largada";
-                };
                 ftpPct = 66;
                 sessionType = "REGENERATIVO";
                 zone = "ZONA 2";
@@ -1728,7 +2125,24 @@ public class SmartCoachPlannerService {
                 cadence = 94;
                 tss = 38;
                 borg = 4;
-                mainDesc = "Giro leve com acelerações curtas para manter tônus neuromuscular sem fadigar.";
+                switch (slotIndex) {
+                    case 0 -> {
+                        title = "Ciclismo Ativação + 3×1 min Ritmo";
+                        mainDesc = "Giro leve em Z2 com 3 acelerações de 1 min em ritmo de prova (2 min solto entre cada) para manter tônus neuromuscular.";
+                    }
+                    case 1 -> {
+                        title = "Ciclismo Soltura Pré-Prova Z1-Z2";
+                        mainDesc = "Giro contínuo bem solto em Z1-Z2 mantendo pernas leves sem acumular fadiga.";
+                    }
+                    case 2 -> {
+                        title = "Ciclismo Giro Leve & Cadência Alta Z1";
+                        mainDesc = "Rodagem leve em Z1 priorizando cadência alta (94–98 rpm) e soltura articular.";
+                    }
+                    default -> {
+                        title = (slotIndex % 2 == 0) ? "Ciclismo Polimento Ultra Leve Z1" : "Ciclismo Giro Solto Pré-Largada";
+                        mainDesc = "Giro regenerativo ultra leve em Z1 com foco em mobilidade e respiração tranquila.";
+                    }
+                }
             } else if (isLastSlotOfWeek) {
                 ftpPct = isDeload ? 68 : 74;
                 sessionType = "LONGO";
@@ -1743,52 +2157,151 @@ public class SmartCoachPlannerService {
                 } else if (isDeload) {
                     title = deloadVariant == 0 ? "Ciclismo Longão Regenerativo (Deload)"
                             : (deloadVariant == 1 ? "Ciclismo Endurance Leve Z2 (Deload)" : "Ciclismo Fundo Confortável (Deload)");
-                    mainDesc = "Giro aeróbio leve em Z2 consolidando volume sem desgaste.";
+                    mainDesc = String.format("Giro aeróbio leve de %.1f km em Z2 consolidando volume sem desgaste.", km);
                 } else if (phase == 1) {
-                    title = (motif % 3 == 0) ? "Ciclismo Longão Endurance Base Z2"
-                            : (motif % 3 == 1 ? "Ciclismo Fundo Cadência Constante Z2" : "Ciclismo Base Aeróbia Estrutural Z2");
-                    mainDesc = "Volume contínuo em Z2 sustentada mantendo cadência redonda (85–90 rpm) e hidratação.";
+                    if (motif % 3 == 0) {
+                        title = "Ciclismo Longão Endurance Base Z2";
+                        mainDesc = String.format("%.1f km contínuos em Z2 sustentada com cadência redonda (85–90 rpm) e hidratação.", km);
+                    } else if (motif % 3 == 1) {
+                        title = "Ciclismo Fundo Cadência Constante Z2";
+                        mainDesc = String.format("%.1f km em Z2 mantendo cadência constante (88–92 rpm) e pedalada uniforme.", km);
+                    } else {
+                        title = "Ciclismo Base Aeróbia Estrutural Z2";
+                        mainDesc = String.format("Endurance contínuo de %.1f km em Z2 fortalecendo resistência aeróbia de base.", km);
+                    }
                 } else if (phase == 2) {
-                    title = (motif % 3 == 0) ? "Ciclismo Longão Construção Z2"
-                            : (motif % 3 == 1 ? "Ciclismo Longão c/ Blocos Tempo Z3" : "Ciclismo Endurance Sub-Limiar");
-                    mainDesc = "Endurance longo intercalando 3 blocos de 15 min firmes em Z3 no terço médio.";
+                    if (motif % 3 == 0) {
+                        title = "Ciclismo Longão Construção Z2";
+                        mainDesc = String.format("%.1f km contínuos de resistência aeróbia em Z2 com controle de cadência e nutrição.", km);
+                    } else if (motif % 3 == 1) {
+                        title = "Ciclismo Longão c/ Blocos Tempo Z3";
+                        ftpPct = 78;
+                        zone = "ZONA 2-3";
+                        mainDesc = String.format("Endurance de %.1f km intercalando 3 blocos de 15 min firmes em Z3 no terço médio.", km);
+                    } else {
+                        title = "Ciclismo Endurance Sub-Limiar";
+                        ftpPct = 79;
+                        zone = "ZONA 2-3";
+                        mainDesc = String.format("%.1f km em Z2 sustentada fechando com 25 min firmes em sub-limiar (Z3).", km);
+                    }
                 } else {
-                    title = (motif % 2 == 0) ? "Ciclismo Simulado Ritmo de Prova" : "Ciclismo Longão Específico Z2-Z3";
-                    mainDesc = "Simulação de posição aero e nutrição em ritmo alvo de prova.";
+                    if (motif % 2 == 0) {
+                        title = "Ciclismo Simulado Ritmo de Prova";
+                        ftpPct = 80;
+                        zone = "ZONA 2-3";
+                        hr = z3Hr;
+                        mainDesc = String.format("Simulado de %.1f km em posição aero com blocos sustentados no ritmo alvo e protocolo nutricional.", km);
+                    } else {
+                        title = "Ciclismo Longão Específico Z2-Z3";
+                        ftpPct = 78;
+                        zone = "ZONA 2-3";
+                        mainDesc = String.format("Endurance específico de %.1f km em Z2-Z3 consolidando eficiência antes do polimento.", km);
+                    }
                 }
             } else if (isPreLongSlot) {
-                ftpPct = isDeload ? 65 : 78;
-                sessionType = isDeload ? "REGENERATIVO" : "TEMPO_RUN";
-                zone = isDeload ? "ZONA 2" : "ZONA 3";
-                hr = isDeload ? z2Hr : z3Hr;
-                cadence = 96;
-                tss = isDeload ? 45 : 68;
-                borg = isDeload ? 4 : 6;
-                title = isDeload ? "Ciclismo Giro Leve & Mobilidade (Deload)"
-                        : (weekNum % 2 == 0 ? "Ciclismo Cadência Alta & Tempo Z3" : "Ciclismo Sprints Curtos 6×15s + Z2");
-                mainDesc = isDeload ? "Giro regenerativo solto preparando pernas para domingo."
-                        : "2×15 min em ritmo controlado Z3 (96 rpm) ativando cadência sem esgotar.";
-            } else if (allowHigh) {
-                ftpPct = isDeload ? 72 : 88;
-                sessionType = isDeload ? "REGENERATIVO" : "INTERVALADO_Z5";
-                zone = isDeload ? "ZONA 2" : "ZONA 4";
-                hr = isDeload ? z2Hr : z4Hr;
-                cadence = 92;
-                tss = isDeload ? 48 : 85;
-                borg = isDeload ? 5 : 8;
                 if (isDeload) {
-                    title = deloadVariant == 0 ? "Ciclismo Soltura c/ 4×2 min Z3 (Deload)" : "Ciclismo Técnica & Cadência (Deload)";
-                    mainDesc = "Estímulos breves apenas para ativação sem acumular lactato.";
+                    ftpPct = 65;
+                    sessionType = "REGENERATIVO";
+                    zone = "ZONA 2";
+                    hr = z2Hr;
+                    cadence = 94;
+                    tss = 45;
+                    borg = 4;
+                    title = "Ciclismo Giro Leve & Mobilidade (Deload)";
+                    mainDesc = "Giro regenerativo solto em Z2 preparando as pernas para o longo de domingo.";
+                } else if (weekNum % 2 == 0) {
+                    ftpPct = 78;
+                    sessionType = "TEMPO_RUN";
+                    zone = "ZONA 3";
+                    hr = z3Hr;
+                    cadence = 96;
+                    tss = 68;
+                    borg = 6;
+                    title = "Ciclismo Cadência Alta & Tempo Z3";
+                    mainDesc = "2×15 min em ritmo controlado Z3 (96 rpm) com 5 min em Z1 entre séries, ativando cadência sem esgotar.";
                 } else {
-                    title = switch (motif) {
-                        case 0 -> "Ciclismo Sweet Spot 3×12 min (88% FTP)";
-                        case 1 -> "Ciclismo Limiar Contínuo 2×20 min";
-                        case 2 -> "Ciclismo Over-Under 4×8 min Z4";
-                        case 3 -> "Ciclismo VO2máx 5×4 min (105% FTP)";
-                        case 4 -> "Ciclismo Pirâmide FTP 4'-8'-10'-8'-4'";
-                        default -> "Ciclismo Força em Subida 4×6 min Z4";
-                    };
-                    mainDesc = "Intervalos estruturados por potência em zona de limiar/VO2 com giro leve entre séries.";
+                    ftpPct = 70;
+                    sessionType = "REGENERATIVO";
+                    zone = "ZONA 2";
+                    hr = z2Hr;
+                    cadence = 95;
+                    tss = 56;
+                    borg = 5;
+                    title = "Ciclismo Sprints Curtos 6×15s + Z2";
+                    mainDesc = "Rodagem aeróbia em Z2 intercalada com 6 sprints curtos de 15s (alta cadência, 3 min em Z1-Z2 entre cada) para ativação neuromuscular.";
+                }
+            } else if (allowHigh) {
+                if (isDeload) {
+                    ftpPct = 72;
+                    sessionType = "REGENERATIVO";
+                    zone = "ZONA 2";
+                    hr = z2Hr;
+                    cadence = 92;
+                    tss = 48;
+                    borg = 5;
+                    if (deloadVariant == 0) {
+                        title = "Ciclismo Soltura c/ 4×2 min Z3 (Deload)";
+                        mainDesc = "Giro em Z2 com 4 estímulos breves de 2 min em Z3 (3 min solto entre séries) apenas para ativação sem acumular lactato.";
+                    } else {
+                        title = "Ciclismo Técnica & Cadência (Deload)";
+                        mainDesc = "Exercícios de pedalada redonda e variação de cadência (85–100 rpm) em Z2 sem carga de desgaste.";
+                    }
+                } else {
+                    sessionType = "INTERVALADO_Z5";
+                    tss = 85;
+                    borg = 8;
+                    switch (motif) {
+                        case 0 -> {
+                            title = "Ciclismo Sweet Spot 3×12 min (88% FTP)";
+                            ftpPct = 88;
+                            zone = "ZONA 3-4";
+                            hr = z4Hr;
+                            cadence = 90;
+                            mainDesc = "3×12 min em Sweet Spot (88% FTP) com 4 min de giro leve em Z1 entre blocos.";
+                        }
+                        case 1 -> {
+                            title = "Ciclismo Limiar Contínuo 2×20 min";
+                            ftpPct = 95;
+                            zone = "ZONA 4";
+                            hr = z4Hr;
+                            cadence = 92;
+                            mainDesc = "2×20 min no limiar funcional (95% FTP) com 5 min de giro regenerativo em Z1 entre blocos.";
+                        }
+                        case 2 -> {
+                            title = "Ciclismo Over-Under 4×8 min Z4";
+                            ftpPct = 96;
+                            zone = "ZONA 4";
+                            hr = z4Hr;
+                            cadence = 92;
+                            mainDesc = "4×8 min alternando 2 min Under (92% FTP) e 2 min Over (104% FTP), com 4 min solto em Z1 entre séries.";
+                        }
+                        case 3 -> {
+                            title = "Ciclismo VO2máx 5×4 min (105% FTP)";
+                            ftpPct = 105;
+                            zone = "ZONA 5";
+                            hr = z5Hr;
+                            cadence = 98;
+                            tss = 90;
+                            borg = 9;
+                            mainDesc = "5×4 min em VO2máx (105% FTP, cadência 95–105 rpm) com 4 min de giro leve em Z1 entre séries.";
+                        }
+                        case 4 -> {
+                            title = "Ciclismo Pirâmide FTP 4'-8'-10'-8'-4'";
+                            ftpPct = 95;
+                            zone = "ZONA 4";
+                            hr = z4Hr;
+                            cadence = 92;
+                            mainDesc = "Pirâmide em limiar (4'-8'-10'-8'-4' a ~95% FTP) com recuperação em Z1 equivalente à metade de cada bloco.";
+                        }
+                        default -> {
+                            title = "Ciclismo Força em Subida 4×6 min Z4";
+                            ftpPct = 93;
+                            zone = "ZONA 4";
+                            hr = z4Hr;
+                            cadence = 75;
+                            mainDesc = "4×6 min em subida sustentada (93% FTP, cadência controlada 70–78 rpm) com 4 min descendo/girando leve.";
+                        }
+                    }
                 }
             } else if (isCycleModerateQuality) {
                 ftpPct = isDeload ? 68 : 80;
@@ -1799,18 +2312,41 @@ public class SmartCoachPlannerService {
                 tss = isDeload ? 45 : 72;
                 borg = isDeload ? 4 : 6;
                 if (isDeload) {
-                    title = deloadVariant == 0 ? "Ciclismo Regenerativo Z2-Z3 (Deload)" : "Ciclismo Cadência Suave (Deload)";
-                    mainDesc = "Giro controlado respeitando limite seguro PAR-Q+ em semana regenerativa.";
+                    if (deloadVariant == 0) {
+                        title = "Ciclismo Regenerativo Z2-Z3 (Deload)";
+                        mainDesc = "Giro controlado alternando blocos confortáveis Z2-Z3 respeitando limite seguro PAR-Q+ em semana regenerativa.";
+                    } else {
+                        title = "Ciclismo Cadência Suave (Deload)";
+                        mainDesc = "Giro contínuo leve em Z2 com cadência solta (90–94 rpm) respeitando limite seguro PAR-Q+.";
+                    }
                 } else {
-                    title = switch (motif) {
-                        case 0 -> "Ciclismo Tempo Sub-Limiar 3×12 min Z3";
-                        case 1 -> "Ciclismo Pirâmide Controlada 4'-6'-8'-6'-4' Z3";
-                        case 2 -> "Ciclismo Blocos Constantes 4×8 min Z3";
-                        case 3 -> "Ciclismo Progressivo 35 min (Z2→Z3)";
-                        case 4 -> "Ciclismo Cadência & Ritmo 2×16 min Z3";
-                        default -> "Ciclismo Torque Moderado 5×5 min Z3";
-                    };
-                    mainDesc = "Séries contínuas a ~80% FTP mantendo respiração controlada em Z3 (segurança PAR-Q+).";
+                    switch (motif) {
+                        case 0 -> {
+                            title = "Ciclismo Tempo Sub-Limiar 3×12 min Z3";
+                            mainDesc = "3×12 min contínuos em Z3 (~80% FTP) com 3 min de giro leve em Z1-Z2 entre séries (PAR-Q+).";
+                        }
+                        case 1 -> {
+                            title = "Ciclismo Pirâmide Controlada 4'-6'-8'-6'-4' Z3";
+                            mainDesc = "Pirâmide 4'-6'-8'-6'-4' em Z3 (~80% FTP) com 2 min soltos em Z1-Z2 entre blocos (PAR-Q+).";
+                        }
+                        case 2 -> {
+                            title = "Ciclismo Blocos Constantes 4×8 min Z3";
+                            mainDesc = "4×8 min em ritmo estável Z3 (~80% FTP) com 3 min de giro leve entre blocos (PAR-Q+).";
+                        }
+                        case 3 -> {
+                            title = "Ciclismo Progressivo 35 min (Z2→Z3)";
+                            mainDesc = "20 min em Z2 seguidos de 15 min firmes em Z3 (~80% FTP) com respiração controlada (PAR-Q+).";
+                        }
+                        case 4 -> {
+                            title = "Ciclismo Cadência & Ritmo 2×16 min Z3";
+                            mainDesc = "2×16 min em Z3 com cadência fluida (92–95 rpm) e 4 min de recuperação em Z1 (PAR-Q+).";
+                        }
+                        default -> {
+                            title = "Ciclismo Torque Moderado 5×5 min Z3";
+                            cadence = 76;
+                            mainDesc = "5×5 min em cadência moderada (72–78 rpm) em Z3 (~80% FTP) com 3 min girando solto (PAR-Q+).";
+                        }
+                    }
                 }
             } else if (isThresholdSlot) {
                 ftpPct = 82;
@@ -1820,15 +2356,27 @@ public class SmartCoachPlannerService {
                 cadence = 90;
                 tss = 74;
                 borg = 7;
-                title = switch (motif % 4) {
-                    case 0 -> "Ciclismo Tempo Sustentado 30 min Z3";
-                    case 1 -> "Ciclismo Sweet Spot Curto 3×10 min";
-                    case 2 -> "Ciclismo Ritmo Contínuo 2×18 min Z3";
-                    default -> "Ciclismo Progressivo Aeróbio 40 min";
-                };
-                mainDesc = "Ritmo constante em zona de tempo desenvolvendo resistência muscular específica.";
+                switch (motif % 4) {
+                    case 0 -> {
+                        title = "Ciclismo Tempo Sustentado 30 min Z3";
+                        mainDesc = "30 min contínuos em zona de tempo Z3 desenvolvendo resistência muscular específica.";
+                    }
+                    case 1 -> {
+                        title = "Ciclismo Sweet Spot Curto 3×10 min";
+                        ftpPct = 87;
+                        zone = "ZONA 3-4";
+                        mainDesc = "3×10 min em Sweet Spot (87% FTP) com 3 min de giro leve em Z1 entre séries.";
+                    }
+                    case 2 -> {
+                        title = "Ciclismo Ritmo Contínuo 2×18 min Z3";
+                        mainDesc = "2×18 min em ritmo constante Z3 com 4 min de giro leve entre blocos.";
+                    }
+                    default -> {
+                        title = "Ciclismo Progressivo Aeróbio 40 min";
+                        mainDesc = "40 min progressivos iniciando em Z2 e evoluindo até Z3 firme nos últimos 15 min.";
+                    }
+                }
             } else if (weekdayVariant == 0) {
-                title = (weekNum % 2 == 0) ? "Ciclismo Base Aeróbia & Técnica Z2" : "Ciclismo Eficiência de Pedalada Z2";
                 ftpPct = 68;
                 sessionType = "REGENERATIVO";
                 zone = "ZONA 2";
@@ -1836,9 +2384,14 @@ public class SmartCoachPlannerService {
                 cadence = 92;
                 tss = 52;
                 borg = 5;
-                mainDesc = "Rodagem aeróbia estável em Z2 focando pedalada redonda e economia mecânica.";
+                if (weekNum % 2 == 0) {
+                    title = "Ciclismo Base Aeróbia & Técnica Z2";
+                    mainDesc = "Rodagem aeróbia estável em Z2 com exercícios de pedalada circular e cadência constante.";
+                } else {
+                    title = "Ciclismo Eficiência de Pedalada Z2";
+                    mainDesc = "Giro contínuo em Z2 focando simetria bilateral, postura relaxada e economia mecânica.";
+                }
             } else if (weekdayVariant == 1) {
-                title = (weekNum % 2 == 0) ? "Ciclismo Força & Torque Baixa Cadência" : "Ciclismo Subidas Controladas 4×5 min Z2-Z3";
                 ftpPct = 75;
                 sessionType = "TEMPO_RUN";
                 zone = "ZONA 2";
@@ -1846,7 +2399,13 @@ public class SmartCoachPlannerService {
                 cadence = 72;
                 tss = 62;
                 borg = 6;
-                mainDesc = "4×6 min em marcha pesada (70–75 rpm) em Z2-Z3 para ganho de força específica.";
+                if (weekNum % 2 == 0) {
+                    title = "Ciclismo Força & Torque Baixa Cadência";
+                    mainDesc = "4×6 min em marcha pesada (70–75 rpm) em Z2-Z3 com 3 min de giro leve (95 rpm) entre séries.";
+                } else {
+                    title = "Ciclismo Subidas Controladas 4×5 min Z2-Z3";
+                    mainDesc = "4×5 min em subida controlada (72–78 rpm, Z2-Z3) com 3 min descendo/girando leve entre blocos.";
+                }
             } else {
                 title = (weekNum % 2 == 0) ? "Ciclismo Giro Regenerativo Solto Z1-Z2" : "Ciclismo Recuperação Ativa Cadência Livre";
                 ftpPct = 60;
@@ -1856,7 +2415,7 @@ public class SmartCoachPlannerService {
                 cadence = 94;
                 tss = 36;
                 borg = 3;
-                mainDesc = "Recuperação ativa leve girando solto sem sobrecarga articular.";
+                mainDesc = "Recuperação ativa leve em Z1 girando solto sem sobrecarga muscular ou articular.";
             }
 
             int watts = (int) Math.round(interpolatedFtp * (ftpPct / 100.0));
@@ -1922,7 +2481,7 @@ public class SmartCoachPlannerService {
             Map<String, Object> w = baseWorkoutMap(date, title, modality, (isPreLongSlot || isTaper || isDeload) ? "REGENERATIVO" : "CORE",
                     null, mins, null, (isPreLongSlot || isTaper || isDeload || safety.restrictedHighIntensity) ? "ZONA 2" : "ZONA 3",
                     z2Hr, null, (isPreLongSlot || isTaper || isDeload) ? 30 : 48, (isPreLongSlot || isTaper || isDeload) ? 4 : 6);
-            w.put("strengthBlocksJson", buildDefaultStrengthJson(modUpper));
+            applyStrengthStagesAndBlocks(w, modUpper, title, mins, isTaper, isDeload, isPreLongSlot);
             w.put("systemDiagnosis", buildSafetyDiagnosis(safety, String.format("Fase %d • Semana %d • Sessão de força/condicionamento", phase, weekNum)));
             return w;
         }
@@ -2010,7 +2569,7 @@ public class SmartCoachPlannerService {
                 borg = 3;
                 stage2Desc = "15 min de caminhada/trote bem leve + mobilidade de quadril e panturrilha para chegar com as pernas descansadas.";
             }
-        } else if (isQualitySlot && !modUpper.equals("WALK")) {
+        } else if (isQualitySlot && !modUpper.equals("WALK") && !modUpper.equals("HIKE")) {
             if (safety.restrictedHighIntensity) {
                 chosenPaceSec = z3PaceSec;
                 sessionType = "TEMPO_RUN";
@@ -2290,7 +2849,7 @@ public class SmartCoachPlannerService {
                 }
                 mins = Math.max(35, (int) Math.round((km * z4PaceSec) / 60.0) + 12);
             }
-        } else if (isThresholdSlot && !modUpper.equals("WALK")) {
+        } else if (isThresholdSlot && !modUpper.equals("WALK") && !modUpper.equals("HIKE")) {
             if (isDeload) {
                 chosenPaceSec = deloadVariant == 0 ? z2PaceSec : z3PaceSec;
                 double workMins = deloadVariant == 0 ? 30.0 : (deloadVariant == 1 ? 20.0 : 24.0);
@@ -2589,7 +3148,7 @@ public class SmartCoachPlannerService {
             }
             mins = Math.max(30, (int) Math.round((km * chosenPaceSec) / 60.0));
         } else if (isPreLongSlot) {
-            boolean satTempo = !modUpper.equals("WALK") && (weekNum % 2 == 1) && !isDeload;
+            boolean satTempo = !modUpper.equals("WALK") && !modUpper.equals("HIKE") && (weekNum % 2 == 1) && !isDeload;
             km = Math.round(Math.max(3.5, Math.min(13.5, currentTargetLongKm * 0.46 * factor)) * 10.0) / 10.0;
             if (satTempo) {
                 chosenPaceSec = z3PaceSec;
@@ -2602,14 +3161,21 @@ public class SmartCoachPlannerService {
                 stage2Desc = String.format("%.1f km em ritmo contínuo Z3 (%s), ativando cadência sem esgotar para o Longo.", km, formatPaceFromSec(z3PaceSec));
             } else {
                 chosenPaceSec = z2PaceSec;
-                title = modUpper.equals("WALK") ? "Caminhada Técnica & Cadência Z2"
-                        : ((weekNum / 2) % 2 == 0 ? "Rodagem Solta + 6×100m Retas" : "Rodagem Leve + Educativos Z2");
                 sessionType = "REGENERATIVO";
                 hrZone = "ZONA 2";
                 hrBpm = z2Hr;
                 tss = 46;
                 borg = 5;
-                stage2Desc = String.format("%.1f km confortáveis em Z2 (%s) finalizando com 6 acelerações curtas de 100m.", km, formatPaceFromSec(z2PaceSec));
+                if (modUpper.equals("WALK") || modUpper.equals("HIKE")) {
+                    title = modUpper.equals("HIKE") ? "Trilha Leve & Cadência Z2" : "Caminhada Técnica & Cadência Z2";
+                    stage2Desc = String.format("%.1f km em passo firme e cadência regular (%s) em Z2 preparando para o fundo.", km, formatPaceFromSec(z2PaceSec));
+                } else if ((weekNum / 2) % 2 == 0) {
+                    title = "Rodagem Solta + 6×100m Retas";
+                    stage2Desc = String.format("%.1f km confortáveis em Z2 (%s) finalizando com 6 acelerações curtas de 100m.", km, formatPaceFromSec(z2PaceSec));
+                } else {
+                    title = "Rodagem Leve + Educativos Z2";
+                    stage2Desc = String.format("%.1f km confortáveis em Z2 (%s) focando educativos de coordenação (skipping, anfersen e dribling).", km, formatPaceFromSec(z2PaceSec));
+                }
             }
             mins = Math.max(25, (int) Math.round((km * chosenPaceSec) / 60.0));
         } else {
@@ -2623,17 +3189,32 @@ public class SmartCoachPlannerService {
             tss = 42;
             borg = 4;
             if (weekdayVariant == 1) {
-                title = modUpper.equals("WALK") ? "Caminhada Ritmada + Passada"
-                        : (weekNum % 2 == 0 ? "Fartlek Leve Z2 + 6×30s Acelerações" : "Rodagem Técnica Z2 + 4×100m");
-                stage2Desc = String.format("%.1f km em base Z2 (%s) intercalando estímulos leves com recuperação solta.", km, formatPaceFromSec(z2PaceSec));
+                if (modUpper.equals("WALK") || modUpper.equals("HIKE")) {
+                    title = modUpper.equals("HIKE") ? "Trilha Ritmada + Subidas Leves" : "Caminhada Ritmada + Passada";
+                    stage2Desc = String.format("%.1f km em ritmo contínuo Z2 (%s) focando amplitude de passada e postura ativa.", km, formatPaceFromSec(z2PaceSec));
+                } else if (weekNum % 2 == 0) {
+                    title = "Fartlek Leve Z2 + 6×30s Acelerações";
+                    stage2Desc = String.format("%.1f km em base Z2 (%s) intercalando 6 acelerações soltas de 30s (90s trote leve entre elas).", km, formatPaceFromSec(z2PaceSec));
+                } else {
+                    title = "Rodagem Técnica Z2 + 4×100m";
+                    stage2Desc = String.format("%.1f km constantes em Z2 (%s) finalizando com 4×100m progressivos leves (pausa caminhando).", km, formatPaceFromSec(z2PaceSec));
+                }
             } else if (weekdayVariant == 2) {
-                title = modUpper.equals("WALK") ? "Caminhada Regenerativa Curta"
-                        : (weekNum % 2 == 0 ? "Rodagem Regenerativa Curta Z1-Z2" : "Soltura Aeróbia Leve Z1-Z2");
-                stage2Desc = String.format("Rodagem solta de %.1f km em ritmo bem leve (%s) para recuperação articular.", km, formatPaceFromSec(z2PaceSec + 10));
+                if (modUpper.equals("WALK") || modUpper.equals("HIKE")) {
+                    title = modUpper.equals("HIKE") ? "Trilha Curta Regenerativa" : "Caminhada Regenerativa Curta";
+                    stage2Desc = String.format("Caminhada solta de %.1f km em Z1-Z2 (%s) para recuperação ativa.", km, formatPaceFromSec(z2PaceSec + 10));
+                } else {
+                    title = (weekNum % 2 == 0) ? "Rodagem Regenerativa Curta Z1-Z2" : "Soltura Aeróbia Leve Z1-Z2";
+                    stage2Desc = String.format("Rodagem solta de %.1f km em ritmo bem leve (%s) para recuperação articular.", km, formatPaceFromSec(z2PaceSec + 10));
+                }
             } else {
-                title = modUpper.equals("WALK") ? "Caminhada Aeróbia Contínua"
-                        : (weekNum % 2 == 0 ? "Rodagem Base Aeróbia Z2" : "Rodagem Contínua Cadência Z2");
-                stage2Desc = String.format("Rodagem constante de %.1f km em Z2 (%s) para construir lastro aeróbio.", km, formatPaceFromSec(z2PaceSec));
+                if (modUpper.equals("WALK") || modUpper.equals("HIKE")) {
+                    title = modUpper.equals("HIKE") ? "Trilha Aeróbia Contínua Z2" : "Caminhada Aeróbia Contínua";
+                    stage2Desc = String.format("%.1f km contínuos em Z2 (%s) consolidando resistência aeróbia.", km, formatPaceFromSec(z2PaceSec));
+                } else {
+                    title = (weekNum % 2 == 0) ? "Rodagem Base Aeróbia Z2" : "Rodagem Contínua Cadência Z2";
+                    stage2Desc = String.format("Rodagem constante de %.1f km em Z2 (%s) para construir lastro aeróbio.", km, formatPaceFromSec(z2PaceSec));
+                }
             }
         }
 
@@ -2994,6 +3575,142 @@ public class SmartCoachPlannerService {
         m.put("plannedTss", tss);
         m.put("plannedBorgScale", borg);
         return m;
+    }
+
+    private void applyStrengthStagesAndBlocks(
+            Map<String, Object> w, String modUpper, String title, int mins,
+            boolean isTaper, boolean isDeload, boolean isPreLongSlot
+    ) {
+        String lower = title != null ? title.toLowerCase() : "";
+        boolean isYogaOrPilates = modUpper.equals("YOGA") || modUpper.equals("PILATES");
+        boolean isCardioOrHiit = modUpper.equals("CARDIO") || modUpper.equals("HIIT");
+        boolean isCrossfit = modUpper.equals("CROSSFIT");
+        boolean isUpperCore = lower.contains("superiores");
+        boolean isUnilateral = lower.contains("unilateral");
+        boolean isEccentric = lower.contains("excêntrica");
+
+        w.put("stage1Title", "Etapa 1: Aquecimento & Ativação (10 min)");
+        w.put("stage3Title", "Etapa 3: Soltura & Respiração (5 min)");
+
+        List<Map<String, String>> blocks;
+        if (isTaper) {
+            w.put("stage1Desc", "Mobilidade dinâmica leve de tornozelos, quadris e coluna torácica.");
+            w.put("stage2Title", "Etapa 2: Bloco Principal (" + Math.max(10, mins - 15) + " min)");
+            w.put("stage2Desc", "Séries submáximas de ativação neuromuscular e estabilidade de core sem gerar fadiga muscular.");
+            w.put("stage3Desc", "Respiração diafragmática e alongamento suave pré-prova.");
+            blocks = List.of(
+                    Map.of("id", "b1", "blockName", "Bloco 1", "exerciseName", "Mobilidade Tornozelo & Quadril Dinâmica", "sets", "2", "reps", "45s", "loadKg", "0", "restSeconds", "30"),
+                    Map.of("id", "b2", "blockName", "Bloco 2", "exerciseName", "Ponte Glúteo Unilateral + Prancha Leve", "sets", "2", "reps", "30s", "loadKg", "0", "restSeconds", "45")
+            );
+        } else if (isYogaOrPilates) {
+            w.put("stage1Desc", "Respiração nasal consciente + mobilidade articular suave.");
+            w.put("stage2Title", "Etapa 2: " + (modUpper.equals("YOGA") ? "Fluxo Postural & Mobilidade" : "Controle de Core & Estabilidade"));
+            w.put("stage2Desc", lower.contains("fluxo")
+                    ? "Sequência fluida conectando respiração, abertura de quadril e mobilidade de coluna."
+                    : (lower.contains("postura")
+                        ? "Sequência controlada de alinhamento postural, estabilidade lombar e fortalecimento profundo do core."
+                        : "Sequência restaurativa focando flexibilidade posterior, quadril e recuperação articular."));
+            w.put("stage3Desc", "Relaxamento guiado de 5 min reduzindo frequência cardíaca.");
+            blocks = modUpper.equals("YOGA")
+                    ? List.of(
+                        Map.of("id", "b1", "blockName", "Bloco 1", "exerciseName", "Saudação ao Sol + Abertura de Quadril (Pigeon)", "sets", "3", "reps", "60s", "loadKg", "0", "restSeconds", "20"),
+                        Map.of("id", "b2", "blockName", "Bloco 2", "exerciseName", "Mobilidade Torácica + Alongamento Cadeia Posterior", "sets", "3", "reps", "45s", "loadKg", "0", "restSeconds", "20")
+                    )
+                    : List.of(
+                        Map.of("id", "b1", "blockName", "Bloco 1", "exerciseName", "Hundred + Dead Bug Controlado (Core)", "sets", "3", "reps", "12", "loadKg", "0", "restSeconds", "30"),
+                        Map.of("id", "b2", "blockName", "Bloco 2", "exerciseName", "Swan Dive + Ponte com Extensão de Quadril", "sets", "3", "reps", "10", "loadKg", "0", "restSeconds", "30")
+                    );
+        } else if (isCardioOrHiit) {
+            w.put("stage1Desc", "10 min cardio progressivo leve em Z1-Z2 + mobilidade articular.");
+            w.put("stage2Title", "Etapa 2: Bloco Principal (" + Math.max(15, mins - 15) + " min)");
+            if (lower.contains("hiit")) {
+                w.put("stage2Desc", "8 blocos de 45s em alta intensidade metabólica (Z4) com 45s de recuperação ativa em Z1.");
+                blocks = List.of(
+                        Map.of("id", "b1", "blockName", "Bloco 1", "exerciseName", "Air Bike / Remo / Corrida Estacionária (45s forte / 45s leve)", "sets", "8", "reps", "45s", "loadKg", "0", "restSeconds", "45"),
+                        Map.of("id", "b2", "blockName", "Bloco 2", "exerciseName", "Thruster com Halteres Leves + Mountain Climber", "sets", "4", "reps", "30s", "loadKg", "8", "restSeconds", "45")
+                );
+            } else if (lower.contains("fartlek")) {
+                w.put("stage2Desc", "Cardio contínuo alternando 3 min em Z3 e 2 min soltos em Z2 com cadência fluida.");
+                blocks = List.of(
+                        Map.of("id", "b1", "blockName", "Bloco 1", "exerciseName", "Alternado Z2/Z3 no Ergômetro ou Pista (3' Z3 / 2' Z2)", "sets", "5", "reps", "5 min", "loadKg", "0", "restSeconds", "0"),
+                        Map.of("id", "b2", "blockName", "Bloco 2", "exerciseName", "Prancha Isométrica Final", "sets", "3", "reps", "40s", "loadKg", "0", "restSeconds", "30")
+                );
+            } else {
+                w.put("stage2Desc", "Cardio contínuo aeróbio em Z2 sustentada com controle respiratório e postura.");
+                blocks = List.of(
+                        Map.of("id", "b1", "blockName", "Bloco 1", "exerciseName", "Cardio Contínuo Z2 (Elíptico / Remo / Bike Erg)", "sets", "1", "reps", Math.max(20, mins - 20) + " min", "loadKg", "0", "restSeconds", "0"),
+                        Map.of("id", "b2", "blockName", "Bloco 2", "exerciseName", "Mobilidade de Quadril & Core", "sets", "3", "reps", "45s", "loadKg", "0", "restSeconds", "30")
+                );
+            }
+            w.put("stage3Desc", "5 min desaceleração em Z1 + alongamento leve.");
+        } else if (isCrossfit) {
+            w.put("stage1Desc", "Mobilidade de ombro/quadril + 2 rounds leves de ativação.");
+            w.put("stage2Title", "Etapa 2: Condicionamento (" + Math.max(18, mins - 15) + " min)");
+            w.put("stage2Desc", lower.contains("kettlebell")
+                    ? "EMOM/Circuito aeróbio combinando Kettlebell Swing, Box Step-Up e Remada mantendo técnica constante."
+                    : "Circuito funcional moderado focando resistência de core, tração e estabilidade sem falha muscular.");
+            w.put("stage3Desc", "Soltura lombar, flexores de quadril e hidratação.");
+            blocks = List.of(
+                    Map.of("id", "b1", "blockName", "Bloco 1", "exerciseName", "Kettlebell Swing + Goblet Squat Controlado", "sets", "4", "reps", "12", "loadKg", "16", "restSeconds", "60"),
+                    Map.of("id", "b2", "blockName", "Bloco 2", "exerciseName", "Remada Unilateral + Farmer Carry (Core)", "sets", "3", "reps", "10", "loadKg", "20", "restSeconds", "60"),
+                    Map.of("id", "b3", "blockName", "Bloco 3", "exerciseName", "Prancha Lateral + Hollow Hold", "sets", "3", "reps", "35s", "loadKg", "0", "restSeconds", "45")
+            );
+        } else if (isPreLongSlot || isDeload || lower.contains("mobilidade")) {
+            w.put("stage1Desc", "Liberação miofascial leve + aquecimento articular de quadril e tornozelo.");
+            w.put("stage2Title", "Etapa 2: Bloco Core & Mobilidade (" + Math.max(15, mins - 15) + " min)");
+            w.put("stage2Desc", "Trabalho regenerativo de estabilidade de core, glúteo médio e mobilidade sem desgaste para o treino principal.");
+            w.put("stage3Desc", "Alongamento suave e respiração diafragmática.");
+            blocks = List.of(
+                    Map.of("id", "b1", "blockName", "Bloco 1", "exerciseName", "Ostra com Miniband + Ponte Unilateral Leve", "sets", "3", "reps", "12", "loadKg", "0", "restSeconds", "45"),
+                    Map.of("id", "b2", "blockName", "Bloco 2", "exerciseName", "Prancha Frontal + Pallof Press Core", "sets", "3", "reps", "40s", "loadKg", "10", "restSeconds", "45")
+            );
+        } else if (isUpperCore) {
+            w.put("stage1Desc", "Mobilidade escapular e rotação torácica (3×10) antes da carga.");
+            w.put("stage2Title", "Etapa 2: Força Superiores & Core (" + Math.max(20, mins - 15) + " min)");
+            w.put("stage2Desc", "Séries de postura, empurrar/puxar para membros superiores e estabilidade anti-rotacional de core.");
+            w.put("stage3Desc", "Alongamento peitoral, dorsais e descompressão lombar.");
+            blocks = List.of(
+                    Map.of("id", "b1", "blockName", "Bloco 1", "exerciseName", "Remada Curvada / Baixa com Controle Escapular", "sets", "4", "reps", "10", "loadKg", "32", "restSeconds", "75"),
+                    Map.of("id", "b2", "blockName", "Bloco 2", "exerciseName", "Supino com Halteres / Desenvolvimento Alternado", "sets", "3", "reps", "10", "loadKg", "16", "restSeconds", "75"),
+                    Map.of("id", "b3", "blockName", "Bloco 3", "exerciseName", "Prancha com Toque no Ombro + Ab Wheel/Pallof", "sets", "3", "reps", "12", "loadKg", "0", "restSeconds", "45")
+            );
+        } else if (isUnilateral) {
+            w.put("stage1Desc", "Ativação de glúteo médio e equilíbrio monopodal (8 min).");
+            w.put("stage2Title", "Etapa 2: Potência Unilateral & Tornozelo/Quadril");
+            w.put("stage2Desc", "Séries unilaterais para corrigir assimetrias, estabilizar pelve e melhorar rigidez elástica do tornozelo.");
+            w.put("stage3Desc", "Alongamento de flexores de quadril e panturrilha.");
+            blocks = List.of(
+                    Map.of("id", "b1", "blockName", "Bloco 1", "exerciseName", "Step-Up Explosivo Controlado no Banco", "sets", "4", "reps", "8/lado", "loadKg", "16", "restSeconds", "75"),
+                    Map.of("id", "b2", "blockName", "Bloco 2", "exerciseName", "Stiff Unilateral com Halter + Glúteo Médio", "sets", "3", "reps", "10/lado", "loadKg", "14", "restSeconds", "60"),
+                    Map.of("id", "b3", "blockName", "Bloco 3", "exerciseName", "Saltos Contidos + Sóleo Unilateral", "sets", "3", "reps", "12", "loadKg", "10", "restSeconds", "45")
+            );
+        } else if (isEccentric) {
+            w.put("stage1Desc", "Aquecimento progressivo com foco em extensão e flexão controlada de joelho.");
+            w.put("stage2Title", "Etapa 2: Força Excêntrica & Prevenção");
+            w.put("stage2Desc", "Ênfase em fase excêntrica lenta (3–4s na descida) para blindagem de tendão patelar, Aquiles e isquiotibiais.");
+            w.put("stage3Desc", "Soltura leve de cadeia posterior.");
+            blocks = List.of(
+                    Map.of("id", "b1", "blockName", "Bloco 1", "exerciseName", "Agachamento Búlgaro (Fase Excêntrica 3s)", "sets", "4", "reps", "8/lado", "loadKg", "20", "restSeconds", "75"),
+                    Map.of("id", "b2", "blockName", "Bloco 2", "exerciseName", "Panturrilha Excêntrica no Degrau + RDL", "sets", "3", "reps", "12", "loadKg", "24", "restSeconds", "60"),
+                    Map.of("id", "b3", "blockName", "Bloco 3", "exerciseName", "Nordic Curl Assistido / Ponte Isquios", "sets", "3", "reps", "8", "loadKg", "0", "restSeconds", "60")
+            );
+        } else {
+            w.put("stage1Desc", "Ativação de core, quadril e padrão de agachamento (8 min).");
+            w.put("stage2Title", "Etapa 2: Força Preventiva & Membros Inferiores");
+            w.put("stage2Desc", "Fortalecimento estrutural de quadríceps, posteriores, glúteos e panturrilha para suporte articular.");
+            w.put("stage3Desc", "Soltura muscular leve + hidratação.");
+            blocks = List.of(
+                    Map.of("id", "b1", "blockName", "Bloco 1", "exerciseName", "Agachamento Goblet / Búlgaro", "sets", "4", "reps", "10", "loadKg", "24", "restSeconds", "75"),
+                    Map.of("id", "b2", "blockName", "Bloco 2", "exerciseName", "Elevação Pélvica + Panturrilha Excêntrica", "sets", "3", "reps", "12", "loadKg", "30", "restSeconds", "60"),
+                    Map.of("id", "b3", "blockName", "Bloco 3", "exerciseName", "Prancha & Anti-Rotação Core", "sets", "3", "reps", "40s", "loadKg", "0", "restSeconds", "45")
+            );
+        }
+
+        try {
+            w.put("strengthBlocksJson", objectMapper.writeValueAsString(blocks));
+        } catch (Exception e) {
+            w.put("strengthBlocksJson", "[]");
+        }
     }
 
     private String buildDefaultStrengthJson(String modUpper) {

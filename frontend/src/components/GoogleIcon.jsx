@@ -13,7 +13,7 @@ const resolveFontSize = (className = '') => {
 };
 
 const hasExplicitTextSize = (className = '') =>
-  /(?:^|\s)(?:[a-z-]+:)*text-(?:\[[^\]]+\]|xs|sm|base|lg|xl|[2-9]xl)(?=\s|$)/.test(className);
+  /(?:^|\s)(?:[a-z-]+:)*!?text-(?:\[[^\]]+\]|xs|sm|base|lg|xl|[2-9]xl)!?(?=\s|$)/.test(className);
 
 export function GoogleIcon({ name, className = '', filled = false, style = {} }) {
   const computedFontSize = hasExplicitTextSize(className) ? undefined : resolveFontSize(className);

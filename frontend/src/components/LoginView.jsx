@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { ArrowRight, Eye, EyeOff } from './GoogleIcon';
 import AuthShell from './AuthShell';
+import { useI18n } from '../i18n/I18nContext';
 
 export default function LoginView({ onLoginSuccess, onNavigateToRegister, onNavigateToLanding }) {
+  const { t } = useI18n();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -38,10 +40,10 @@ export default function LoginView({ onLoginSuccess, onNavigateToRegister, onNavi
         }
         onLoginSuccess();
       } else {
-        setError(data.message || 'Falha na autenticação. Verifique suas credenciais.');
+        setError(data.message || t('auth.loginView.errAuth'));
       }
     } catch {
-      setError('Não foi possível conectar ao servidor de autenticação.');
+      setError(t('auth.loginView.errServer'));
     } finally {
       setLoading(false);
     }
@@ -57,28 +59,28 @@ export default function LoginView({ onLoginSuccess, onNavigateToRegister, onNavi
       heroImageAlt="Ciclista treinando ao nascer do sol"
       heroHeadline={
         <>
-          Seu plano adaptado ao seu{' '}
-          <span className="text-[#F97316]">ritmo real.</span>
+          {t('auth.loginView.heroTitlePrefix')}
+          <span className="text-[#F97316]">{t('auth.loginView.heroTitleAccent')}</span>
         </>
       }
-      heroDescription="Acesse seus treinos da semana, acompanhe a evolução do seu evento e ajuste cargas futuras com Inteligência Artificial."
+      heroDescription={t('auth.loginView.heroDesc')}
       heroHighlights={[
-        'Loading da evolução do evento ao vivo',
-        'Reajuste inteligente dos próximos treinos',
-        'Apenas seus treinos e dados na sua conta'
+        t('auth.loginView.h1'),
+        t('auth.loginView.h2'),
+        t('auth.loginView.h3')
       ]}
-      formBadge="ACESSO DO ATLETA"
-      formTitle="Entrar na sua Conta"
-      formSubtitle="Digite seu e-mail e senha para abrir seu calendário de treinos."
+      formBadge={t('auth.loginView.badge')}
+      formTitle={t('auth.loginView.title')}
+      formSubtitle={t('auth.loginView.subtitle')}
       footerPrompt={
         <span>
-          Ainda não tem conta?{' '}
+          {t('auth.loginView.noAccount')}{' '}
           <button
             type="button"
             onClick={onNavigateToRegister}
             className="text-[#EA580C] font-bold hover:underline cursor-pointer"
           >
-            Criar conta grátis
+            {t('auth.loginView.createFree')}
           </button>
         </span>
       }
@@ -92,13 +94,13 @@ export default function LoginView({ onLoginSuccess, onNavigateToRegister, onNavi
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label className="block text-xs font-semibold text-slate-600 mb-1.5">
-            E-mail
+            {t('auth.emailLabel')}
           </label>
           <input
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="seu@email.com"
+            placeholder={t('auth.emailPlaceholder')}
             autoComplete="email"
             className="w-full px-4 py-3 bg-[#F8FAFC] border border-slate-200 rounded-2xl text-[#111827] text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316] focus:border-transparent transition"
             required
@@ -107,14 +109,14 @@ export default function LoginView({ onLoginSuccess, onNavigateToRegister, onNavi
 
         <div>
           <label className="block text-xs font-semibold text-slate-600 mb-1.5">
-            Senha
+            {t('auth.passwordLabel')}
           </label>
           <div className="relative">
             <input
               type={showPassword ? 'text' : 'password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Digite sua senha"
+              placeholder={t('auth.passwordLabel')}
               autoComplete="current-password"
               className="w-full px-4 py-3 pr-11 bg-[#F8FAFC] border border-slate-200 rounded-2xl text-[#111827] text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316] focus:border-transparent transition"
               required
@@ -122,7 +124,7 @@ export default function LoginView({ onLoginSuccess, onNavigateToRegister, onNavi
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
+              aria-label={showPassword ? t('auth.passwordHide') : t('auth.passwordShow')}
               className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
             >
               {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -138,7 +140,7 @@ export default function LoginView({ onLoginSuccess, onNavigateToRegister, onNavi
               onChange={(e) => setRememberMe(e.target.checked)}
               className="w-4 h-4 rounded text-[#F97316] focus:ring-[#F97316] border-slate-300"
             />
-            <span>Manter conectado neste dispositivo</span>
+            <span>{t('auth.loginView.rememberMe')}</span>
           </label>
         </div>
 
@@ -151,7 +153,7 @@ export default function LoginView({ onLoginSuccess, onNavigateToRegister, onNavi
             <span className="inline-block animate-spin">⟳</span>
           ) : (
             <>
-              <span>Entrar</span>
+              <span>{t('auth.loginView.submit')}</span>
               <ArrowRight className="w-4 h-4" />
             </>
           )}

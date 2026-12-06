@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import GoogleIcon from '../GoogleIcon';
 import {
   MODALITY_CATEGORIES,
@@ -6,20 +6,21 @@ import {
   getModalityEntry
 } from '../../schemas/modalitySchema';
 
+const DEFAULT_QUICK_CODES = ['Run', 'Ride', 'PoolSwim', 'WeightTraining', 'Triathlon'];
+
 export default function ModalitySelector({ value, onChange }) {
   const [apiModalities, setApiModalities] = useState([]);
-  const selectedEntry = useMemo(() => getModalityEntry(value), [value]);
-  const [activeCategory, setActiveCategory] = useState(selectedEntry.category || 'RUN_WALK');
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const searchInputRef = useRef(null);
 
-  useEffect(() => {
-    setActiveCategory(getModalityEntry(value).category || 'RUN_WALK');
-  }, [value]);
+  const selectedEntry = useMemo(() => getModalityEntry(value), [value]);
 
   useEffect(() => {
     let active = true;
     fetch('/api/modalities')
-      .then(res => (res.ok ? res.json() : []))
-      .then(data => {
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => {
         if (active && Array.isArray(data) && data.length > 0) {
           setApiModalities(data);
         }
@@ -30,22 +31,31 @@ export default function ModalitySelector({ value, onChange }) {
     };
   }, []);
 
+  useEffect(() => {
+    if (isExpanded) {
+      const id = setTimeout(() => searchInputRef.current?.focus(), 40);
+      return () => clearTimeout(id);
+    }
+    return undefined;
+  }, [isExpanded]);
+
   const modalitiesList = useMemo(() => {
     if (apiModalities.length === 0) return MODALITY_CATALOG;
 
-    const merged = MODALITY_CATALOG.map(local => {
-      const remote = apiModalities.find(r => r.code.toLowerCase() === local.code.toLowerCase());
+    const merged = MODALITY_CATALOG.map((local) => {
+      const remote = apiModalities.find((r) => r.code.toLowerCase() === local.code.toLowerCase());
       return remote ? { ...local, label: remote.label || local.label } : local;
     });
 
     for (const remote of apiModalities) {
-      if (!merged.some(m => m.code.toLowerCase() === remote.code.toLowerCase())) {
+      if (!merged.some((m) => m.code.toLowerCase() === remote.code.toLowerCase())) {
         merged.push({
           code: remote.code,
           label: remote.label,
-          category: remote.groupCode === 'SWIMMING' || remote.groupCode === 'MULTISPORT'
-            ? 'AQUATICS_MULTISPORT'
-            : remote.groupCode,
+          category:
+            remote.groupCode === 'SWIMMING' || remote.groupCode === 'MULTISPORT'
+              ? 'AQUATICS_MULTISPORT'
+              : remote.groupCode,
           schemaGroup: remote.groupCode,
           icon: 'emoji_events'
         });
@@ -54,85 +64,194 @@ export default function ModalitySelector({ value, onChange }) {
     return merged;
   }, [apiModalities]);
 
-  const categoryModalities = useMemo(
-    () => modalitiesList.filter(m => m.category === activeCategory),
-    [modalitiesList, activeCategory]
-  );
+  const quickItems = useMemo(() => {
+    const defaults = DEFAULT_QUICK_CODES
+      .map((code) => modalitiesList.find((m) => m.code.toLowerCase() === code.toLowerCase()))
+      .filter(Boolean);
 
-  const gridColsClass = useMemo(() => {
-    if (categoryModalities.length <= 4) return 'grid-cols-2 sm:grid-cols-4';
-    if (categoryModalities.length >= 6) return 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-6';
-    return 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5';
-  }, [categoryModalities.length]);
+    const isDefaultSelected = defaults.some(
+      (m) => m.code.toLowerCase() === selectedEntry.code.toLowerCase()
+    );
+
+    if (!isDefaultSelected && selectedEntry?.code) {
+      const fromCatalog =
+        modalitiesList.find((m) => m.code.toLowerCase() === selectedEntry.code.toLowerCase()) ||
+        selectedEntry;
+      return [fromCatalog, ...defaults];
+    }
+
+    return defaults;
+  }, [modalitiesList, selectedEntry]);
+
+  const groupedCatalog = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return MODALITY_CATEGORIES.map((cat) => {
+      const catMatch = q && cat.label.toLowerCase().includes(q);
+      const items = modalitiesList.filter((m) => {
+        if (m.category !== cat.id) return false;
+        if (!q || catMatch) return true;
+        return (
+          m.label.toLowerCase().includes(q) ||
+          (m.subtitle && m.subtitle.toLowerCase().includes(q)) ||
+          m.code.toLowerCase().includes(q)
+        );
+      });
+      return { ...cat, items };
+    }).filter((cat) => cat.items.length > 0);
+  }, [modalitiesList, searchQuery]);
+
+  const handleSelectModality = (code) => {
+    onChange(code);
+    setIsExpanded(false);
+    setSearchQuery('');
+  };
 
   return (
-    <div className="space-y-3">
-      {/* Category Filter Tabs (Segmented Bar — never truncates labels) */}
-      <div className="flex flex-wrap gap-1.5 bg-slate-100/90 p-1.5 rounded-xl border border-slate-200/80">
-        {MODALITY_CATEGORIES.map((cat) => {
-          const isCatActive = activeCategory === cat.id;
-          const hasSelectedChild = selectedEntry.category === cat.id;
-          return (
-            <button
-              type="button"
-              key={cat.id}
-              onClick={() => setActiveCategory(cat.id)}
-              className={`flex-1 min-w-fit px-3 py-2 rounded-lg text-left transition flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap ${
-                isCatActive
-                  ? 'bg-[#111827] text-white shadow-xs'
-                  : 'bg-transparent hover:bg-white/80 text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <GoogleIcon
-                name={cat.icon}
-                className={`w-4 h-4 shrink-0 ${isCatActive ? 'text-[#F97316]' : 'text-slate-500'}`}
-              />
-              <span className="font-['Outfit'] font-bold text-xs">{cat.label}</span>
-              {hasSelectedChild && !isCatActive && (
-                <span
-                  className="w-2 h-2 rounded-full bg-[#F97316] shrink-0"
-                  title="Modalidade atual pertence a esta categoria"
-                />
-              )}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Modalities in Active Category */}
-      <div className={`grid ${gridColsClass} gap-2`}>
-        {categoryModalities.map((m) => {
+    <div className="space-y-2.5">
+      {/* Barra Principal de Acesso Rápido (1 clique para as principais + botão Mais) */}
+      <div className="flex flex-wrap items-center gap-2">
+        {quickItems.map((m) => {
           const isSelected = value?.toLowerCase() === m.code.toLowerCase();
           return (
             <button
               type="button"
               key={m.code}
-              onClick={() => onChange(m.code)}
-              className={`relative p-3 rounded-xl border text-center transition flex flex-col items-center justify-center gap-1 cursor-pointer ${
+              onClick={() => handleSelectModality(m.code)}
+              title={m.subtitle || m.label}
+              className={`px-3 py-2 rounded-xl border transition flex items-center gap-2 cursor-pointer whitespace-nowrap ${
                 isSelected
-                  ? 'bg-[#111827] text-white border-[#F97316] ring-2 ring-[#F97316]/30 shadow-sm'
-                  : 'bg-slate-50/80 hover:bg-white text-slate-800 border-slate-200 hover:border-slate-300 hover:shadow-xs'
+                  ? 'bg-[#111827] text-white border-[#F97316] ring-2 ring-[#F97316]/25 shadow-sm'
+                  : 'bg-slate-50/90 hover:bg-white text-slate-700 border-slate-200 hover:border-slate-300 hover:shadow-2xs'
               }`}
             >
-              {isSelected && (
-                <span className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-[#F97316] text-white flex items-center justify-center">
-                  <GoogleIcon name="check" className="w-2.5 h-2.5" />
-                </span>
-              )}
               <GoogleIcon
                 name={m.icon}
-                className={`w-5 h-5 ${isSelected ? 'text-[#F97316]' : 'text-slate-600'}`}
+                className={`w-4 h-4 shrink-0 ${isSelected ? 'text-[#F97316]' : 'text-slate-500'}`}
               />
-              <span className="font-['Outfit'] font-bold text-xs leading-tight mt-0.5">{m.label}</span>
-              {m.subtitle && (
-                <span className={`text-[10px] leading-tight ${isSelected ? 'text-slate-300' : 'text-slate-400'}`}>
-                  {m.subtitle}
+              <span className="font-['Outfit'] font-bold text-xs">{m.label}</span>
+              {isSelected && (
+                <span className="w-3.5 h-3.5 rounded-full bg-[#F97316] text-white flex items-center justify-center shrink-0">
+                  <GoogleIcon name="check" className="w-2.5 h-2.5" />
                 </span>
               )}
             </button>
           );
         })}
+
+        <button
+          type="button"
+          onClick={() => setIsExpanded((prev) => !prev)}
+          aria-expanded={isExpanded}
+          className={`ml-auto px-3 py-2 rounded-xl border text-xs font-['IBM_Plex_Mono'] font-bold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+            isExpanded
+              ? 'bg-[#111827] text-[#F97316] border-[#111827] shadow-xs'
+              : 'bg-white hover:bg-slate-50 text-slate-600 hover:text-[#111827] border-slate-200 hover:border-slate-300'
+          }`}
+        >
+          <GoogleIcon name="apps" className="w-3.5 h-3.5 shrink-0" />
+          <span>Todas ({modalitiesList.length})</span>
+          <GoogleIcon
+            name={isExpanded ? 'expand_less' : 'expand_more'}
+            className="w-4 h-4 shrink-0"
+          />
+        </button>
       </div>
+
+      {/* Catálogo Completo Pesquisável (abre apenas sob demanda) */}
+      {isExpanded && (
+        <div
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') {
+              e.stopPropagation();
+              setIsExpanded(false);
+            }
+          }}
+          className="bg-slate-50/90 border border-slate-200 rounded-xl p-3 sm:p-3.5 space-y-3 animate-fade-in"
+        >
+          {/* Busca instantânea */}
+          <div className="relative">
+            <GoogleIcon
+              name="search"
+              className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+            />
+            <input
+              ref={searchInputRef}
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Buscar modalidade... Ex: Trail, Gravel, HIIT, Crossfit, Águas Abertas"
+              className="w-full pl-9 pr-8 py-2 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-[#111827] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#F97316] focus:border-transparent"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                aria-label="Limpar busca"
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
+              >
+                <GoogleIcon name="close" className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+
+          {groupedCatalog.length === 0 ? (
+            <div className="py-4 text-center text-xs font-['IBM_Plex_Mono'] text-slate-400">
+              Nenhuma modalidade encontrada para &ldquo;{searchQuery}&rdquo;.
+            </div>
+          ) : (
+            <div className="space-y-3 max-h-[260px] overflow-y-auto pr-1">
+              {groupedCatalog.map((cat) => (
+                <div key={cat.id} className="space-y-1.5">
+                  <div className="flex items-center gap-1.5 text-[10px] font-['IBM_Plex_Mono'] font-bold uppercase tracking-wider text-slate-500">
+                    <GoogleIcon name={cat.icon} className="w-3.5 h-3.5 text-[#F97316]" />
+                    <span>{cat.label}</span>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5">
+                    {cat.items.map((m) => {
+                      const isSelected = value?.toLowerCase() === m.code.toLowerCase();
+                      return (
+                        <button
+                          type="button"
+                          key={m.code}
+                          onClick={() => handleSelectModality(m.code)}
+                          className={`relative px-2.5 py-2 rounded-lg border text-left transition flex items-center gap-2 cursor-pointer ${
+                            isSelected
+                              ? 'bg-[#111827] text-white border-[#F97316] shadow-xs'
+                              : 'bg-white hover:bg-orange-50/40 text-slate-800 border-slate-200 hover:border-orange-300'
+                          }`}
+                        >
+                          <GoogleIcon
+                            name={m.icon}
+                            className={`w-4 h-4 shrink-0 ${isSelected ? 'text-[#F97316]' : 'text-slate-500'}`}
+                          />
+                          <div className="min-w-0 flex-1">
+                            <div className="font-['Outfit'] font-bold text-[11px] leading-tight truncate">
+                              {m.label}
+                            </div>
+                            {m.subtitle && (
+                              <div
+                                className={`text-[9px] leading-tight truncate ${
+                                  isSelected ? 'text-slate-300' : 'text-slate-400'
+                                }`}
+                              >
+                                {m.subtitle}
+                              </div>
+                            )}
+                          </div>
+                          {isSelected && (
+                            <GoogleIcon name="check_circle" filled className="w-3.5 h-3.5 text-[#F97316] shrink-0" />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

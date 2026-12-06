@@ -45,11 +45,6 @@ public class AthleteBiometrics {
     private Double muscleMassKg; // 36.2 kg
     private String bodyCompositionProtocol; // "Dobra: Jackson-Pollock 7"
 
-    // Nutrição & Hidratação Intra-Treino
-    private Double sweatRatePerHour; // 1.15 L/h
-    private Integer targetCarbsMinGrams; // 75
-    private Integer targetCarbsMaxGrams; // 90
-
     // Espectro de Zonas Cardíacas (bpm)
     private Integer z1MaxBpm; // < 130 bpm
     private Integer z2MinBpm; // 130

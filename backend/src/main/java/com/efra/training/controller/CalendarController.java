@@ -32,4 +32,11 @@ public class CalendarController {
         Long verifiedId = currentAthleteService.resolveAndVerifyAthleteId(athleteId);
         return ResponseEntity.ok(calendarService.getMonthlyCalendar(verifiedId, month, year));
     }
+
+    @GetMapping("/load-metrics")
+    public ResponseEntity<Map<String, Object>> getLoadMetrics(
+            @RequestParam(required = false) Long athleteId) {
+        Long verifiedId = currentAthleteService.resolveAndVerifyAthleteId(athleteId);
+        return ResponseEntity.ok(calendarService.computeLoadMetrics(verifiedId, java.time.LocalDate.now()));
+    }
 }

@@ -86,14 +86,6 @@ public class AthleteService {
         existing.setBio(updated.getBio());
         existing.setAvatarUrl(updated.getAvatarUrl());
 
-        existing.setEmergencyContactName(updated.getEmergencyContactName());
-        existing.setEmergencyContactPhone(updated.getEmergencyContactPhone());
-        existing.setDoctorContactName(updated.getDoctorContactName());
-        existing.setDoctorContactPhone(updated.getDoctorContactPhone());
-        existing.setMedicalSupportPhone(updated.getMedicalSupportPhone());
-        existing.setBloodType(updated.getBloodType());
-        existing.setDonorStatus(updated.getDonorStatus());
-
         return athleteRepository.save(existing);
     }
 
@@ -113,9 +105,6 @@ public class AthleteService {
         existing.setCssSwimPace(updated.getCssSwimPace());
         existing.setBodyFatPercentage(updated.getBodyFatPercentage());
         existing.setMuscleMassKg(updated.getMuscleMassKg());
-        existing.setSweatRatePerHour(updated.getSweatRatePerHour());
-        existing.setTargetCarbsMinGrams(updated.getTargetCarbsMinGrams());
-        existing.setTargetCarbsMaxGrams(updated.getTargetCarbsMaxGrams());
         existing.setZ1MaxBpm(updated.getZ1MaxBpm());
         existing.setZ2MinBpm(updated.getZ2MinBpm());
         existing.setZ2MaxBpm(updated.getZ2MaxBpm());
@@ -132,6 +121,27 @@ public class AthleteService {
     public AthleteAnamnesis getAnamnesis(Long athleteId) {
         return anamnesisRepository.findByAthleteId(athleteId)
                 .orElseGet(() -> buildDefaultAnamnesis(athleteId));
+    }
+
+    @Transactional
+    public AthleteAnamnesis saveRoutine(Long athleteId, AthleteAnamnesis payload) {
+        AthleteAnamnesis target = anamnesisRepository.findByAthleteId(athleteId)
+                .orElseGet(() -> buildDefaultAnamnesis(athleteId));
+
+        target.setWeeklyScheduleJson(payload.getWeeklyScheduleJson());
+        target.setRunTerrains(payload.getRunTerrains());
+        target.setHasPoolAccess(payload.getHasPoolAccess());
+        target.setHasGymAccess(payload.getHasGymAccess());
+        target.setHasBikeOrTrainer(payload.getHasBikeOrTrainer());
+        target.setGpsDeviceBrand(payload.getGpsDeviceBrand());
+        target.setAvgSleepHours(payload.getAvgSleepHours());
+        if (payload.getSleepQuality() != null) {
+            target.setSleepQuality(payload.getSleepQuality());
+        }
+        target.setDailyStressLevel(payload.getDailyStressLevel());
+        target.setUpdatedAt(LocalDateTime.now());
+
+        return anamnesisRepository.save(target);
     }
 
     @Transactional
@@ -179,9 +189,9 @@ public class AthleteService {
         target.setParallelActivities(payload.getParallelActivities());
         target.setParallelActivitiesDetails(payload.getParallelActivitiesDetails());
 
-        target.setAvgSleepHours(payload.getAvgSleepHours());
-        target.setSleepQuality(payload.getSleepQuality());
-        target.setDailyStressLevel(payload.getDailyStressLevel());
+        if (payload.getAvgSleepHours() != null) target.setAvgSleepHours(payload.getAvgSleepHours());
+        if (payload.getSleepQuality() != null) target.setSleepQuality(payload.getSleepQuality());
+        if (payload.getDailyStressLevel() != null) target.setDailyStressLevel(payload.getDailyStressLevel());
         target.setAllergiesAndEnvironment(payload.getAllergiesAndEnvironment());
         target.setNutritionHydrationNotes(payload.getNutritionHydrationNotes());
         target.setMainGoalAndTimeline(payload.getMainGoalAndTimeline());
@@ -205,12 +215,12 @@ public class AthleteService {
         target.setKnownRestingHrBpm(payload.getKnownRestingHrBpm());
         target.setKnownMaxHrBpm(payload.getKnownMaxHrBpm());
 
-        target.setWeeklyScheduleJson(payload.getWeeklyScheduleJson());
-        target.setRunTerrains(payload.getRunTerrains());
-        target.setHasPoolAccess(payload.getHasPoolAccess());
-        target.setHasGymAccess(payload.getHasGymAccess());
-        target.setHasBikeOrTrainer(payload.getHasBikeOrTrainer());
-        target.setGpsDeviceBrand(payload.getGpsDeviceBrand());
+        if (payload.getWeeklyScheduleJson() != null) target.setWeeklyScheduleJson(payload.getWeeklyScheduleJson());
+        if (payload.getRunTerrains() != null) target.setRunTerrains(payload.getRunTerrains());
+        if (payload.getHasPoolAccess() != null) target.setHasPoolAccess(payload.getHasPoolAccess());
+        if (payload.getHasGymAccess() != null) target.setHasGymAccess(payload.getHasGymAccess());
+        if (payload.getHasBikeOrTrainer() != null) target.setHasBikeOrTrainer(payload.getHasBikeOrTrainer());
+        if (payload.getGpsDeviceBrand() != null) target.setGpsDeviceBrand(payload.getGpsDeviceBrand());
 
         target.setUpdatedAt(LocalDateTime.now());
 

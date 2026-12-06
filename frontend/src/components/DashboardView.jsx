@@ -17,6 +17,7 @@ import {
 } from './GoogleIcon';
 import GoogleIcon from './GoogleIcon';
 import { getModalitySchema, matchesModalityFilter } from '../schemas/modalitySchema';
+import { useI18n } from '../i18n/I18nContext';
 
 const PT_MONTHS_FULL = [
   'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
@@ -382,7 +383,9 @@ function EvolutionChart({ series, metricKey, unitLabel }) {
 }
 
 export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSelectWorkout }) {
+  const { t, monthsFull, monthsShort } = useI18n();
   const [workouts, setWorkouts] = useState([]);
+  const [loadMetrics, setLoadMetrics] = useState(null);
   const [loading, setLoading] = useState(true);
 
   // Filters
@@ -407,15 +410,24 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
   useEffect(() => {
     let active = true;
     setLoading(true);
-    fetch(`/api/workouts?athleteId=${athleteId}`, { credentials: 'include' })
-      .then(res => (res.ok ? res.json() : []))
-      .then(data => {
+    Promise.all([
+      fetch(`/api/workouts?athleteId=${athleteId}`, { credentials: 'include' })
+        .then(res => (res.ok ? res.json() : [])),
+      fetch(`/api/calendar/load-metrics?athleteId=${athleteId}`, { credentials: 'include' })
+        .then(res => (res.ok ? res.json() : null))
+        .catch(() => null)
+    ])
+      .then(([data, metrics]) => {
         if (active) {
           setWorkouts(Array.isArray(data) ? data : []);
+          setLoadMetrics(metrics);
         }
       })
       .catch(() => {
-        if (active) setWorkouts([]);
+        if (active) {
+          setWorkouts([]);
+          setLoadMetrics(null);
+        }
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -446,7 +458,7 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
       const start = toLocalIsoDate(weekMonday);
       const sunday = addDays(weekMonday, 6);
       const end = toLocalIsoDate(sunday);
-      const label = `${String(weekMonday.getDate()).padStart(2, '0')} ${PT_MONTHS_SHORT[weekMonday.getMonth()]} - ${String(sunday.getDate()).padStart(2, '0')} ${PT_MONTHS_SHORT[sunday.getMonth()]}`;
+      const label = `${String(weekMonday.getDate()).padStart(2, '0')} ${monthsShort[weekMonday.getMonth()]} - ${String(sunday.getDate()).padStart(2, '0')} ${monthsShort[sunday.getMonth()]}`;
       return { start, end, label };
     }
     if (periodMode === 'month') {
@@ -454,10 +466,10 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
       const start = `${y}-${String(m).padStart(2, '0')}-01`;
       const lastDay = new Date(y, m, 0).getDate();
       const end = `${y}-${String(m).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
-      return { start, end, label: `${PT_MONTHS_FULL[m - 1]} ${y}` };
+      return { start, end, label: `${monthsFull[m - 1]} ${y}` };
     }
-    return { start: null, end: null, label: 'Todo o Histórico' };
-  }, [periodMode, selectedDay, weekMonday, selectedMonth]);
+    return { start: null, end: null, label: t('dashboard.periods.all') };
+  }, [periodMode, selectedDay, weekMonday, selectedMonth, monthsShort, monthsFull, t]);
 
   // Step 1 filter: Period + Modality (keeps Status breakdown accurate for counts)
   const periodAndModalityWorkouts = useMemo(() => {
@@ -700,14 +712,14 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-xl sm:text-2xl font-bold font-['Outfit'] text-[#111827]">
-                Dashboard de Performance
+                {t('dashboard.title')}
               </h1>
               <span className="bg-[#F97316] text-white text-[10px] font-['IBM_Plex_Mono'] font-extrabold px-2 py-0.5 rounded uppercase">
                 {periodRange.label}
               </span>
             </div>
             <p className="text-xs text-slate-500 font-['IBM_Plex_Mono'] mt-0.5">
-              Compare planejado vs realizado, evolução de carga e adesão por modalidade
+              {t('dashboard.subtitle')}
             </p>
           </div>
         </div>
@@ -716,10 +728,10 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="flex bg-slate-100 p-1 rounded-xl font-['IBM_Plex_Mono'] text-xs font-bold">
             {[
-              { id: 'day', label: 'Dia' },
-              { id: 'week', label: 'Semana' },
-              { id: 'month', label: 'Mês' },
-              { id: 'all', label: 'Tudo' }
+              { id: 'day', label: t('dashboard.periods.day') },
+              { id: 'week', label: t('dashboard.periods.week') },
+              { id: 'month', label: t('dashboard.periods.month') },
+              { id: 'all', label: t('dashboard.periods.all') }
             ].map((p) => (
               <button
                 key={p.id}
@@ -821,7 +833,7 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
         {/* Modality Filter Pills */}
         <div className="flex items-center gap-1.5 flex-wrap">
           <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-400 uppercase mr-1">
-            Modalidade:
+            {t('dashboard.modalityLabel')}
           </span>
           {MODALITY_FILTER_OPTIONS.map((m) => {
             const active = filterModality === m.id;
@@ -837,7 +849,7 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
                 }`}
               >
                 <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: active ? '#F97316' : m.color }} />
-                {m.label}
+                {t(`dashboard.modalities.${m.id}`)}
               </button>
             );
           })}
@@ -846,7 +858,7 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
         {/* Status Filter Pills */}
         <div className="flex items-center gap-1.5 flex-wrap">
           <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-400 uppercase mr-1">
-            Execução:
+            {t('dashboard.statusLabel')}
           </span>
           {STATUS_FILTER_OPTIONS.map((st) => {
             const active = filterStatus === st.id;
@@ -870,7 +882,7 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                 }`}
               >
-                <span>{st.label}</span>
+                <span>{t(`dashboard.statuses.${st.id}`)}</span>
                 <span
                   className={`text-[10px] px-1.5 py-0.2 rounded-full ${
                     active ? 'bg-white/20 text-white' : 'bg-white text-slate-700'
@@ -995,6 +1007,61 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
           </div>
         </div>
       </div>
+
+      {/* 3b. Monitor de Carga Aguda vs Crônica (ACWR / ATL / CTL / TSB) */}
+      {loadMetrics && (
+        <div className="bg-white px-4 py-3 rounded-2xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Activity className="w-4 h-4 text-[#F97316]" />
+            <span className="text-xs font-['IBM_Plex_Mono'] font-bold uppercase tracking-wider text-slate-700">
+              Monitor de Carga &amp; Risco (EWMA Real)
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 sm:gap-5 text-xs font-['IBM_Plex_Mono']">
+            <div>
+              <span className="text-slate-400">ATL (7d): </span>
+              <strong className="text-[#111827]">{loadMetrics.fatigueAtl ?? 0}</strong>
+            </div>
+            <div>
+              <span className="text-slate-400">CTL (28d): </span>
+              <strong className="text-[#111827]">{loadMetrics.fitnessCtl ?? 0}</strong>
+            </div>
+            <div>
+              <span className="text-slate-400">TSB: </span>
+              <strong className={(loadMetrics.formTsb ?? 0) < -15 ? 'text-rose-600' : ((loadMetrics.formTsb ?? 0) >= 0 ? 'text-emerald-700' : 'text-amber-700')}>
+                {(loadMetrics.formTsb ?? 0) >= 0 ? `+${loadMetrics.formTsb ?? 0}` : loadMetrics.formTsb}
+              </strong>
+            </div>
+            {(() => {
+              const st = loadMetrics.acwrStatus || 'NO_DATA';
+              const ratio = Number(loadMetrics.acwrRatio ?? 0).toFixed(2);
+              const cls = st === 'OPTIMAL'
+                ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                : st === 'WARNING'
+                  ? 'bg-amber-100 text-amber-800 border-amber-200'
+                  : st === 'HIGH_RISK'
+                    ? 'bg-rose-100 text-rose-800 border-rose-200'
+                    : st === 'UNDERTRAINING'
+                      ? 'bg-sky-100 text-sky-800 border-sky-200'
+                      : 'bg-slate-100 text-slate-600 border-slate-200';
+              const lbl = st === 'OPTIMAL'
+                ? 'Zona Ótima (0.8–1.3)'
+                : st === 'WARNING'
+                  ? 'Atenção (1.3–1.5)'
+                  : st === 'HIGH_RISK'
+                    ? 'Risco Alto (>1.5)'
+                    : st === 'UNDERTRAINING'
+                      ? 'Carga Baixa (<0.8)'
+                      : 'Sem histórico 28d';
+              return (
+                <span className={`px-2.5 py-1 rounded-full border font-bold text-[11px] ${cls}`}>
+                  ACWR {ratio} • {lbl}
+                </span>
+              );
+            })()}
+          </div>
+        </div>
+      )}
 
       {/* 4. Main Charts Grid: Evolution Line/Area + Donut Pie Chart */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">

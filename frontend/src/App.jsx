@@ -10,9 +10,12 @@ import BadgesView from './components/BadgesView';
 import WorkoutEditModal from './components/WorkoutEditModal';
 import AthleteSettingsView from './components/AthleteSettingsView';
 import EventPlannerModal from './components/EventPlannerModal';
+import NewWorkoutModal from './components/NewWorkoutModal';
 import { api } from './services/api';
+import { useI18n } from './i18n/I18nContext';
 
 export default function App() {
+  const { t } = useI18n();
   const urlParams = new URLSearchParams(window.location.search);
   const initialTab = urlParams.get('tab') || 'weekly';
   const initialModal = urlParams.get('modal') === 'true';
@@ -32,6 +35,13 @@ export default function App() {
   const [calendarRefreshKey, setCalendarRefreshKey] = useState(0);
   const [isEventModalOpen, setIsEventModalOpen] = useState(false);
   const [replanTargetEvent, setReplanTargetEvent] = useState(null);
+  const [isNewWorkoutOpen, setIsNewWorkoutOpen] = useState(false);
+  const [selectedDateForNew, setSelectedDateForNew] = useState(null);
+
+  const handleOpenNewWorkout = (defaultDate = null) => {
+    setSelectedDateForNew(defaultDate);
+    setIsNewWorkoutOpen(true);
+  };
 
   const loadInitialData = async () => {
     setLoadingSession(true);
@@ -122,14 +132,14 @@ export default function App() {
           E
         </div>
         <div className="font-['Outfit'] font-bold text-slate-800 text-base">
-          {loadingSession ? 'Validando sua sessão e carregando seus treinos...' : 'Conectando à sua conta...'}
+          {loadingSession ? t('app.validatingSession') : t('app.connecting')}
         </div>
         <button
           type="button"
           onClick={handleLogout}
           className="mt-4 text-xs font-['IBM_Plex_Mono'] text-slate-500 hover:text-[#EA580C] underline cursor-pointer"
         >
-          Voltar para tela de login
+          {t('app.backToLogin')}
         </button>
       </div>
     );
@@ -143,7 +153,11 @@ export default function App() {
         setActiveTab={setActiveTab}
         onLogout={handleLogout} // Passando a função com limpeza de cache ativa
         user={athleteData?.athlete}
-        onOpenEventPlanner={() => setIsEventModalOpen(true)}
+        onOpenNewWorkout={() => handleOpenNewWorkout(null)}
+        onOpenEventPlanner={() => {
+          setReplanTargetEvent(null);
+          setIsEventModalOpen(true);
+        }}
       />
 
       {/* Main Content View Switcher */}
@@ -164,6 +178,7 @@ export default function App() {
             onSelectWorkout={(w) => setSelectedWorkout(w)}
             onViewMonthly={() => setActiveTab('monthly')}
             onOpenAnamnesis={() => setActiveTab('anamnesis')}
+            onOpenNewWorkout={handleOpenNewWorkout}
             onOpenEventPlanner={() => {
               setReplanTargetEvent(null);
               setIsEventModalOpen(true);
@@ -227,6 +242,8 @@ export default function App() {
       <EventPlannerModal
         isOpen={isEventModalOpen}
         initialReplanEvent={replanTargetEvent}
+        refreshTrigger={calendarRefreshKey}
+        onSelectWorkout={(w) => setSelectedWorkout(w)}
         onClose={() => {
           setIsEventModalOpen(false);
           setReplanTargetEvent(null);
@@ -235,6 +252,20 @@ export default function App() {
         onPlanSaved={() => {
           setCalendarRefreshKey(prev => prev + 1);
         }}
+      />
+
+      {/* Modal de Cadastro de Novo Treino com Persistência no Postgres */}
+      <NewWorkoutModal
+        isOpen={isNewWorkoutOpen}
+        onClose={() => {
+          setIsNewWorkoutOpen(false);
+          setSelectedDateForNew(null);
+        }}
+        onWorkoutCreated={() => {
+          setCalendarRefreshKey(prev => prev + 1);
+        }}
+        athleteId={currentAthleteId}
+        defaultDate={selectedDateForNew}
       />
     </div>
   );
