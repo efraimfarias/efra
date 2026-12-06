@@ -2,8 +2,6 @@ import React, { useState, useEffect, useMemo } from 'react';
 import {
   Activity,
   AlertTriangle,
-  ArrowLeft,
-  ArrowRight,
   Bone,
   Check,
   CheckCircle2,
@@ -19,13 +17,6 @@ import {
 } from './GoogleIcon';
 import GoogleIcon from './GoogleIcon';
 import YesNoToggle, { parseTags, joinTags } from './YesNoToggle';
-
-const WIZARD_STEPS = [
-  { id: 1, short: 'Experiência', title: 'Passo 1 de 4: Experiência Esportiva', icon: 'person' },
-  { id: 2, short: 'Objetivos', title: 'Passo 2 de 4: Objetivos e Metas', icon: 'target' },
-  { id: 3, short: 'Histórico', title: 'Passo 3 de 4: Histórico e Volume Atual', icon: 'monitoring' },
-  { id: 4, short: 'Saúde PAR-Q', title: 'Passo 4 de 4: Saúde, Lesões e Segurança', icon: 'stethoscope' }
-];
 
 const EXPERIENCE_LEVELS = [
   {
@@ -100,9 +91,6 @@ const createEmptyInjury = () => ({
 });
 
 export default function AnamnesisView({ athleteId = 1, athleteData = null, embedded = false, onSaved }) {
-  const [currentStep, setCurrentStep] = useState(1);
-  const [showAllInOnePage, setShowAllInOnePage] = useState(false);
-
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
@@ -447,19 +435,15 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
     );
   }
 
-  const activeStepMeta = WIZARD_STEPS[currentStep - 1];
-  const progressPct = Math.round((currentStep / WIZARD_STEPS.length) * 100);
-  const showStep = (stepNum) => showAllInOnePage || currentStep === stepNum;
-
   const wrapperClass = embedded
     ? 'space-y-5'
     : 'max-w-[1380px] mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5';
 
   return (
     <form onSubmit={handleSave} className={wrapperClass}>
-      {/* 1. Wizard Header & Progress Bar */}
+      {/* 1. Page Header */}
       {!embedded && (
-        <div className="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+        <div className="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-xs">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="flex items-start sm:items-center gap-3.5">
               <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-[#111827] border-2 border-[#F97316] flex items-center justify-center text-[#F97316] shrink-0">
@@ -471,80 +455,24 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
                     Anamnese Esportiva &amp; Perfil IA
                   </h1>
                   <span className="bg-[#F97316] text-white text-[10px] font-['IBM_Plex_Mono'] font-extrabold px-2 py-0.5 rounded uppercase">
-                    {showAllInOnePage ? 'VISÃO COMPLETA' : activeStepMeta.title}
+                    FICHA COMPLETA
                   </span>
                 </div>
                 <p className="text-xs text-slate-500 font-['IBM_Plex_Mono'] mt-0.5">
-                  4 blocos rápidos para calibrar seu Treinador IA com precisão e segurança clínica
+                  Preencha em uma única tela para calibrar seu Treinador IA com precisão e segurança clínica
                 </p>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setShowAllInOnePage(prev => !prev)}
-                className="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-['IBM_Plex_Mono'] font-bold text-slate-700 transition cursor-pointer"
-              >
-                {showAllInOnePage ? 'Modo Passo a Passo' : 'Ver Tudo em 1 Tela'}
-              </button>
-
-              <button
-                type="submit"
-                disabled={saving}
-                className="bg-[#F97316] hover:bg-[#EA580C] text-white font-extrabold font-['Outfit'] text-xs sm:text-sm py-2.5 px-5 rounded-xl transition flex items-center gap-2 shadow-sm cursor-pointer disabled:opacity-50"
-              >
-                <Save className="w-4 h-4" />
-                {saving ? 'Salvando...' : 'Salvar Anamnese'}
-              </button>
-            </div>
+            <button
+              type="submit"
+              disabled={saving}
+              className="bg-[#F97316] hover:bg-[#EA580C] text-white font-extrabold font-['Outfit'] text-xs sm:text-sm py-2.5 px-5 rounded-xl transition flex items-center gap-2 shadow-sm cursor-pointer disabled:opacity-50"
+            >
+              <Save className="w-4 h-4" />
+              {saving ? 'Salvando...' : 'Salvar Anamnese'}
+            </button>
           </div>
-
-          {/* Progress Bar + Clickable Steps */}
-          {!showAllInOnePage && (
-            <div className="space-y-2.5 pt-2 border-t border-slate-100">
-              <div className="flex items-center justify-between text-[11px] font-['IBM_Plex_Mono'] font-bold">
-                <span className="text-[#EA580C]">{activeStepMeta.title}</span>
-                <span className="text-slate-400">{progressPct}% concluído</span>
-              </div>
-              <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-gradient-to-r from-[#F97316] to-amber-400 rounded-full transition-all duration-300"
-                  style={{ width: `${progressPct}%` }}
-                />
-              </div>
-
-              <div className="grid grid-cols-4 gap-1.5 pt-1">
-                {WIZARD_STEPS.map((st) => {
-                  const isActive = currentStep === st.id;
-                  const isPast = currentStep > st.id;
-                  return (
-                    <button
-                      key={st.id}
-                      type="button"
-                      onClick={() => setCurrentStep(st.id)}
-                      className={`px-2 py-2 rounded-xl border text-left transition flex items-center gap-1.5 cursor-pointer ${
-                        isActive
-                          ? 'bg-[#111827] text-white border-[#111827] shadow-xs'
-                          : isPast
-                            ? 'bg-emerald-50/70 text-emerald-800 border-emerald-200 hover:bg-emerald-100/60'
-                            : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'
-                      }`}
-                    >
-                      <GoogleIcon
-                        name={isPast ? 'check_circle' : st.icon}
-                        filled={isActive || isPast}
-                        className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#F97316]' : ''}`}
-                      />
-                      <span className="text-[10px] sm:text-xs font-['Outfit'] font-bold truncate">
-                        {st.id}. {st.short}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
         </div>
       )}
 
@@ -563,11 +491,10 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
       )}
 
       {/* ==================== BLOCO 1: EXPERIÊNCIA ESPORTIVA ==================== */}
-      {showStep(1) && (
-        <section className="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-5 animate-fade-in">
+      <section className="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-5 animate-fade-in">
           <div className="border-b border-slate-100 pb-3">
             <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-[#F97316] uppercase">
-              BLOCO 1 DE 4
+              1. EXPERIÊNCIA ESPORTIVA
             </span>
             <h2 className="text-lg sm:text-xl font-bold font-['Outfit'] text-[#111827]">
               Nível de Experiência Esportiva
@@ -608,14 +535,12 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
             </div>
           </div>
         </section>
-      )}
 
       {/* ==================== BLOCO 2: OBJETIVOS E METAS ==================== */}
-      {showStep(2) && (
-        <section className="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-5 animate-fade-in">
+      <section className="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-5 animate-fade-in">
           <div className="border-b border-slate-100 pb-3">
             <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-[#F97316] uppercase">
-              BLOCO 2 DE 4
+              2. OBJETIVOS E METAS
             </span>
             <h2 className="text-lg sm:text-xl font-bold font-['Outfit'] text-[#111827]">
               Objetivos e Metas
@@ -751,14 +676,12 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
             </div>
           </div>
         </section>
-      )}
 
       {/* ==================== BLOCO 3: HISTÓRICO DE TREINO E VOLUME ATUAL ==================== */}
-      {showStep(3) && (
-        <section className="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-5 animate-fade-in">
+      <section className="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-5 animate-fade-in">
           <div className="border-b border-slate-100 pb-3">
             <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-[#F97316] uppercase">
-              BLOCO 3 DE 4
+              3. HISTÓRICO E VOLUME ATUAL
             </span>
             <h2 className="text-lg sm:text-xl font-bold font-['Outfit'] text-[#111827]">
               Histórico de Treino e Volume Atual
@@ -910,14 +833,12 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
             </div>
           </div>
         </section>
-      )}
 
       {/* ==================== BLOCO 4: SAÚDE, LESÕES E SEGURANÇA (TRIAGEM PAR-Q) ==================== */}
-      {showStep(4) && (
-        <section className="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-5 animate-fade-in">
+      <section className="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-5 animate-fade-in">
           <div className="border-b border-slate-100 pb-3">
             <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-rose-600 uppercase">
-              BLOCO 4 DE 4
+              4. SAÚDE, LESÕES E SEGURANÇA (TRIAGEM PAR-Q+)
             </span>
             <h2 className="text-lg sm:text-xl font-bold font-['Outfit'] text-[#111827]">
               Saúde, Lesões e Segurança (Triagem PAR-Q+)
@@ -1184,58 +1105,17 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
             </label>
           </div>
         </section>
-      )}
 
-      {/* Wizard Bottom Navigation Bar */}
-      <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-        {!showAllInOnePage ? (
-          <>
-            <button
-              type="button"
-              disabled={currentStep === 1}
-              onClick={() => setCurrentStep(prev => Math.max(1, prev - 1))}
-              className="px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center gap-1.5 disabled:opacity-40 cursor-pointer"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Passo Anterior
-            </button>
-
-            <div className="text-center text-xs font-['IBM_Plex_Mono'] font-bold text-slate-400 hidden sm:block">
-              Bloco {currentStep} de {WIZARD_STEPS.length}
-            </div>
-
-            {currentStep < WIZARD_STEPS.length ? (
-              <button
-                type="button"
-                onClick={() => setCurrentStep(prev => Math.min(WIZARD_STEPS.length, prev + 1))}
-                className="bg-[#F97316] hover:bg-[#EA580C] text-white font-extrabold font-['Outfit'] py-2.5 px-6 rounded-xl transition flex items-center justify-center gap-2 shadow-sm cursor-pointer"
-              >
-                <span>Próximo Passo</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            ) : (
-              <button
-                type="submit"
-                disabled={saving}
-                className="bg-[#F97316] hover:bg-[#EA580C] text-white font-extrabold font-['Outfit'] py-2.5 px-6 rounded-xl transition flex items-center justify-center gap-2 shadow-md cursor-pointer disabled:opacity-50"
-              >
-                <Check className="w-4 h-4 stroke-[3]" />
-                <span>{saving ? 'Salvando Anamnese...' : 'Finalizar & Salvar Anamnese'}</span>
-              </button>
-            )}
-          </>
-        ) : (
-          <div className="w-full flex justify-end">
-            <button
-              type="submit"
-              disabled={saving}
-              className="w-full sm:w-auto justify-center bg-[#F97316] hover:bg-[#EA580C] text-white font-extrabold font-['Outfit'] py-3 px-8 rounded-xl transition flex items-center gap-2 shadow-md cursor-pointer disabled:opacity-50"
-            >
-              <Check className="w-4 h-4 stroke-[3]" />
-              <span>{saving ? 'Salvando...' : 'Salvar Toda a Anamnese'}</span>
-            </button>
-          </div>
-        )}
+      {/* Save Bottom Action Bar */}
+      <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex justify-end">
+        <button
+          type="submit"
+          disabled={saving}
+          className="w-full sm:w-auto justify-center bg-[#F97316] hover:bg-[#EA580C] text-white font-extrabold font-['Outfit'] py-3 px-8 rounded-xl transition flex items-center gap-2 shadow-md cursor-pointer disabled:opacity-50"
+        >
+          <Check className="w-4 h-4 stroke-[3]" />
+          <span>{saving ? 'Salvando...' : 'Salvar Anamnese & Histórico Médico'}</span>
+        </button>
       </div>
     </form>
   );

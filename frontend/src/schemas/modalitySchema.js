@@ -181,15 +181,27 @@ export const getBorderIndicatorColor = (modalityCode) => {
   return cat ? cat.color : 'LIME';
 };
 
+const FILTER_GROUP_MAP = {
+  RUN_WALK: 'RUN_WALK',
+  CORRIDA: 'RUN_WALK',
+  CYCLING: 'CYCLING',
+  CICLISMO: 'CYCLING',
+  BIKE: 'CYCLING',
+  SWIMMING: 'SWIMMING',
+  'NATAÇÃO': 'SWIMMING',
+  NATACAO: 'SWIMMING',
+  GYM_STRENGTH: 'GYM_STRENGTH',
+  'FORÇA': 'GYM_STRENGTH',
+  FORCA: 'GYM_STRENGTH',
+  MULTISPORT: 'MULTISPORT',
+  TRIATHLON: 'MULTISPORT'
+};
+
 export const matchesModalityFilter = (modalityCode, filterKey) => {
-  if (!filterKey || filterKey === 'TODOS' || filterKey === 'TODAS') return true;
-  const entry = getModalityEntry(modalityCode);
-  if (filterKey === 'CORRIDA') return entry.schemaGroup === 'RUN_WALK';
-  if (filterKey === 'CICLISMO' || filterKey === 'BIKE') return entry.schemaGroup === 'CYCLING';
-  if (filterKey === 'NATAÇÃO') return entry.schemaGroup === 'SWIMMING';
-  if (filterKey === 'FORÇA') return entry.schemaGroup === 'GYM_STRENGTH';
-  if (filterKey === 'MULTISPORT' || filterKey === 'TRIATHLON') return entry.schemaGroup === 'MULTISPORT';
-  return true;
+  if (!filterKey || filterKey === 'TODOS' || filterKey === 'TODAS' || filterKey === 'ALL') return true;
+  const targetGroup = FILTER_GROUP_MAP[String(filterKey).toUpperCase()];
+  if (!targetGroup) return false;
+  return getModalityEntry(modalityCode).schemaGroup === targetGroup;
 };
 
 export const createDefaultStrengthBlock = (index = 1) => ({

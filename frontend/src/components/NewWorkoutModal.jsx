@@ -364,13 +364,21 @@ export default function NewWorkoutModal({ isOpen, onClose, onWorkoutCreated, ath
 
   if (!isOpen) return null;
 
-  const handlePlannedChange = (field, val) => {
+  const handlePlannedChange = (fieldOrPatch, val) => {
     setActivePresetId(null);
-    setPlannedValues(prev => ({ ...prev, [field]: val }));
+    setPlannedValues(prev =>
+      typeof fieldOrPatch === 'object' && fieldOrPatch !== null
+        ? { ...prev, ...fieldOrPatch }
+        : { ...prev, [fieldOrPatch]: val }
+    );
   };
 
-  const handleActualChange = (field, val) => {
-    setActualValues(prev => ({ ...prev, [field]: val }));
+  const handleActualChange = (fieldOrPatch, val) => {
+    setActualValues(prev =>
+      typeof fieldOrPatch === 'object' && fieldOrPatch !== null
+        ? { ...prev, ...fieldOrPatch }
+        : { ...prev, [fieldOrPatch]: val }
+    );
   };
 
   const handleModalityChange = (nextModality) => {

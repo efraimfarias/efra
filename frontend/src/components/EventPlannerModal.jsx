@@ -10,10 +10,8 @@ import {
   Clock,
   Route,
   Zap,
-  Cpu,
   Trash2,
   ArrowLeft,
-  KeyRound,
   RefreshCw,
   CheckCircle2
 } from './GoogleIcon';
@@ -86,8 +84,6 @@ export default function EventPlannerModal({ isOpen, onClose, onPlanSaved, athlet
   const [priority, setPriority] = useState('A');
   const [periodizationModel, setPeriodizationModel] = useState('AUTO');
   const [transitionWeeks, setTransitionWeeks] = useState(1);
-  const [geminiApiKey, setGeminiApiKey] = useState('');
-  const [showKeyInput, setShowKeyInput] = useState(false);
 
   const [generating, setGenerating] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -350,8 +346,7 @@ export default function EventPlannerModal({ isOpen, onClose, onPlanSaved, athlet
           coachPromptNotes: coachPromptNotes.trim(),
           priority,
           periodizationModel,
-          transitionWeeks,
-          geminiApiKey: geminiApiKey.trim() || undefined
+          transitionWeeks
         })
       });
 
@@ -384,8 +379,7 @@ export default function EventPlannerModal({ isOpen, onClose, onPlanSaved, athlet
           fromDate: replanFromDate,
           weeklyFrequency: replanFrequency,
           coachPromptNotes: replanNotes.trim(),
-          markOverdueAsMissed,
-          geminiApiKey: geminiApiKey.trim() || undefined
+          markOverdueAsMissed
         })
       });
       const data = await res.json();
@@ -479,7 +473,7 @@ export default function EventPlannerModal({ isOpen, onClose, onPlanSaved, athlet
                 </h2>
                 <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold bg-[#F97316] text-white px-2 py-0.5 rounded uppercase">
                   {step === 'form'
-                    ? 'GEMINI / EFRA IA'
+                    ? 'EFRA IA'
                     : step === 'event-workouts'
                       ? 'HISTÓRICO & AGENDA'
                       : step === 'replan'
@@ -887,36 +881,6 @@ export default function EventPlannerModal({ isOpen, onClose, onPlanSaved, athlet
                     </div>
                   </div>
                 </div>
-              </div>
-
-              {/* Optional Gemini Key Config */}
-              <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-2 shadow-xs">
-                <div className="flex items-center justify-between flex-wrap gap-2">
-                  <div className="flex items-center gap-2 text-xs text-slate-700">
-                    <Cpu className="w-4 h-4 text-[#F97316]" />
-                    <span>
-                      <strong>Motor IA:</strong> Usa <strong>Google Gemini</strong> (se configurado no servidor ou chave abaixo) com fallback automático para o <strong>Treinador Inteligente EFRA</strong> considerando sua Biometria e Anamnese.
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setShowKeyInput(!showKeyInput)}
-                    className="text-xs font-['IBM_Plex_Mono'] font-bold text-[#EA580C] hover:underline flex items-center gap-1 cursor-pointer"
-                  >
-                    <KeyRound className="w-3.5 h-3.5" />
-                    {showKeyInput ? 'Ocultar chave Gemini' : 'Informar chave Gemini (opcional)'}
-                  </button>
-                </div>
-
-                {showKeyInput && (
-                  <input
-                    type="password"
-                    value={geminiApiKey}
-                    onChange={(e) => setGeminiApiKey(e.target.value)}
-                    placeholder="Cole sua Gemini API Key aqui (opcional — se vazio, usa chave do servidor ou motor local)"
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs font-['IBM_Plex_Mono']"
-                  />
-                )}
               </div>
 
               {/* Existing Events List */}

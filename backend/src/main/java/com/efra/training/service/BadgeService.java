@@ -56,6 +56,16 @@ public class BadgeService {
                     "Complete 100 treinos realizados.", 100, "treinos", null, false),
             new BadgeDef("EVENT_PLANNER", "Foco no Alvo", "START", "BRONZE", 100, "target",
                     "Cadastre pelo menos 1 Evento Esportivo no calendário.", 1, "evento", null, false),
+            new BadgeDef("TWENTY_FIVE_SESSIONS", "Embalado (25 Treinos)", "START", "BRONZE", 180, "bolt",
+                    "Conclua 25 treinos registrados como realizados.", 25, "treinos", null, false),
+            new BadgeDef("TWO_HUNDRED_SESSIONS", "Máquina de Treinar (200)", "START", "LENDARIO", 1200, "workspace_premium",
+                    "Complete 200 treinos realizados no sistema.", 200, "treinos", null, false),
+            new BadgeDef("TRIPLE_THREAT", "Atleta Completo (3 Modalidades)", "START", "PRATA", 220, "diversity_3",
+                    "Realize treinos em pelo menos 3 pilares diferentes (Corrida, Bike, Natação ou Força).", 3, "mod", null, false),
+            new BadgeDef("ALL_ROUNDER_4", "Polivalente (4 Frentes)", "START", "OURO", 400, "stars",
+                    "Realize treinos em todos os 4 pilares: Corrida, Ciclismo, Natação e Força.", 4, "mod", null, false),
+            new BadgeDef("VOICE_OF_ATHLETE", "Diário do Atleta", "START", "BRONZE", 100, "rate_review",
+                    "Registre seu feedback ou anotações em 10 treinos realizados.", 10, "treinos", null, false),
 
             // 2. CORRIDA (RUN_WALK) — Tiros, Distâncias Clássicas, Pace & Longões (Zero Duplicatas)
             new BadgeDef("RUN_400M", "Tiro 400 m", "RUN_WALK", "BRONZE", 60, "sprint",
@@ -88,6 +98,70 @@ public class BadgeService {
                     "Conquiste seu maior ganho de elevação em uma única corrida.", 1, "marca", "RUN_MAX_ELEV", true),
             new BadgeDef("RUN_100K_MONTH", "Centena no Asfalto", "RUN_WALK", "OURO", 350, "route",
                     "Acumule 100 km de corrida dentro de um único mês.", 100, "km", null, false),
+            new BadgeDef("RUN_TOTAL_100K", "Primeiros 100 km na Rua", "RUN_WALK", "BRONZE", 150, "directions_run",
+                    "Acumule 100 km totais somados em corridas e caminhadas realizadas.", 100, "km", null, false),
+            new BadgeDef("RUN_TOTAL_500K", "Meio Milhar (500 km)", "RUN_WALK", "PRATA", 320, "route",
+                    "Acumule 500 km totais em treinos de corrida realizados.", 500, "km", null, false),
+            new BadgeDef("RUN_TOTAL_1000K", "Clube dos 1.000 km Corridos", "RUN_WALK", "OURO", 600, "emoji_events",
+                    "Acumule 1.000 km totais em sessões de corrida no sistema.", 1000, "km", null, false),
+            new BadgeDef("RUN_TRAIL_BLAZER", "Desbravador de Trilhas", "RUN_WALK", "BRONZE", 140, "terrain",
+                    "Conclua 3 sessões realizadas de Trail Run ou Trilha / Hike.", 3, "treinos", null, false),
+            new BadgeDef("RUN_200K_MONTH", "Mês Épico (200 km)", "RUN_WALK", "OURO", 450, "calendar_month",
+                    "Acumule 200 km de corrida dentro de um único mês.", 200, "km", null, false),
+            new BadgeDef("RUN_CLIMBER_1000M", "Cabra da Montanha (1.000 m+)", "RUN_WALK", "PRATA", 240, "landscape",
+                    "Acumule 1.000 m de elevação positiva somada em corridas.", 1000, "m", null, false),
+            new BadgeDef("RUN_SPEEDSTER_10", "Rei da Pista (10 Tiros)", "RUN_WALK", "PRATA", 220, "sprint",
+                    "Conclua 10 sessões intervaladas ou de tiros em Z5 na corrida.", 10, "sess", null, false),
+            new BadgeDef("RUN_SUB6_PACE", "Pace Sub-6:00/km", "RUN_WALK", "BRONZE", 120, "speed",
+                    "Conclua uma corrida de ≥ 5 km com pace médio real abaixo de 06:00 /km.", 1, "marca", null, false),
+            new BadgeDef("RUN_SUB5_PACE", "Barreira dos 5:00/km", "RUN_WALK", "PRATA", 240, "speed",
+                    "Conclua uma corrida de ≥ 5 km com pace médio real abaixo de 05:00 /km.", 1, "marca", null, false),
+            new BadgeDef("RUN_SUB430_PACE", "Expresso Sub-4:30/km", "RUN_WALK", "OURO", 420, "speed",
+                    "Sustente pace médio real abaixo de 04:30 /km em uma corrida de ≥ 5 km.", 1, "marca", null, false),
+            new BadgeDef("RUN_SUB4_PACE", "Foguete Sub-4:00/km", "RUN_WALK", "LENDARIO", 800, "flash_on",
+                    "Sustente pace médio real abaixo de 04:00 /km em uma corrida de ≥ 5 km.", 1, "marca", null, false),
+            new BadgeDef("RUN_SUB45_10K", "10K Sub-45 min", "RUN_WALK", "OURO", 500, "emoji_events",
+                    "Corra ≥ 10 km sustentando pace médio real de até 04:30 /km.", 1, "marca", null, false),
+            new BadgeDef("RUN_KM_FLASH_330", "Km Relâmpago (< 3:30)", "RUN_WALK", "LENDARIO", 650, "bolt",
+                    "Registre um melhor quilômetro abaixo de 03:30 /km em uma corrida.", 1, "marca", null, false),
+            new BadgeDef("RUN_CADENCE_180", "Metrônomo 180 spm", "RUN_WALK", "PRATA", 260, "directions_run",
+                    "Conclua 5 corridas sustentando cadência ótima ≥ 180 spm.", 5, "sess", null, false),
+            new BadgeDef("RUN_CADENCE_ELITE", "Cadência de Elite (185+ spm)", "RUN_WALK", "OURO", 380, "sprint",
+                    "Complete uma corrida de ≥ 5 km com cadência média real ≥ 185 spm.", 1, "marca", null, false),
+            new BadgeDef("RUN_Z2_MASTER", "Motor Aeróbio Puro (Z2)", "RUN_WALK", "BRONZE", 150, "favorite",
+                    "Conclua 10 corridas regenerativas/base focadas em Zona 2.", 10, "sess", null, false),
+            new BadgeDef("RUN_LOW_HR_HERO", "Coração Econômico (< 145 bpm)", "RUN_WALK", "PRATA", 240, "monitor_heart",
+                    "Corra ≥ 10 km mantendo FC média real de até 145 bpm.", 1, "marca", null, false),
+            new BadgeDef("RUN_TEMPO_MASTER", "Relógio Suíço no Limiar", "RUN_WALK", "PRATA", 250, "schedule",
+                    "Conclua 10 treinos de Tempo Run / Limiar realizados na corrida.", 10, "sess", null, false),
+            new BadgeDef("RUN_Z5_HUNTER", "Soprador de VO2máx (30 min Z5)", "RUN_WALK", "OURO", 360, "whatshot",
+                    "Acumule 30 minutos reais em Zona 5 somados nas suas corridas.", 30, "min", null, false),
+            new BadgeDef("RUN_Z4_ENGINE", "Trator de Limiar (120 min Z4)", "RUN_WALK", "OURO", 400, "local_fire_department",
+                    "Acumule 120 minutos (2h) reais em Zona 4 nas corridas.", 120, "min", null, false),
+            new BadgeDef("RUN_PACE_SNIPER", "Pace Sniper (±5s do Alvo)", "RUN_WALK", "PRATA", 260, "my_location",
+                    "Acerte o pace planejado com margem de até ±5 seg/km em 5 corridas.", 5, "sess", null, false),
+            new BadgeDef("RUN_LONG_STRONG", "Longão de Respeito (25 km+)", "RUN_WALK", "OURO", 480, "hiking",
+                    "Complete um longão de corrida de pelo menos 25 km em uma sessão.", 25, "km", null, false),
+            new BadgeDef("RUN_ULTRA_35K", "Além do Muro (35 km+)", "RUN_WALK", "LENDARIO", 850, "trophy",
+                    "Corra 35 km ou mais em um único treino superando o muro da maratona.", 35, "km", null, false),
+            new BadgeDef("RUN_FIVE_LONGS", "Fundo de Titânio (5× 15 km+)", "RUN_WALK", "OURO", 420, "route",
+                    "Conclua 5 treinos longos de corrida com 15 km ou mais.", 5, "sess", null, false),
+            new BadgeDef("RUN_TREADMILL_MASTER", "Domador da Esteira (10 Sessões)", "RUN_WALK", "BRONZE", 130, "directions_run",
+                    "Conclua 10 corridas realizadas na esteira mantendo a consistência indoor.", 10, "sess", null, false),
+            new BadgeDef("RUN_MOUNTAIN_KING", "Cabra Alfa (500 m+ em 1 Dia)", "RUN_WALK", "OURO", 380, "terrain",
+                    "Conquiste 500 m ou mais de ganho de elevação em uma única corrida.", 500, "m", null, false),
+            new BadgeDef("RUN_TRAIL_50K", "Ultra das Trilhas (50 km Trail)", "RUN_WALK", "PRATA", 300, "forest",
+                    "Acumule 50 km totais realizados em Trail Run ou Trilha.", 50, "km", null, false),
+            new BadgeDef("RUN_SESSIONS_25", "Corredor Assíduo (25 Corridas)", "RUN_WALK", "BRONZE", 160, "directions_run",
+                    "Conclua 25 sessões de corrida realizadas.", 25, "sess", null, false),
+            new BadgeDef("RUN_SESSIONS_75", "Viciado no Asfalto (75 Corridas)", "RUN_WALK", "OURO", 450, "directions_run",
+                    "Conclua 75 sessões de corrida realizadas.", 75, "sess", null, false),
+            new BadgeDef("RUN_TOTAL_2000K", "Volta no Estado (2.000 km)", "RUN_WALK", "LENDARIO", 1100, "public",
+                    "Acumule 2.000 km totais somados em treinos de corrida no sistema.", 2000, "km", null, false),
+            new BadgeDef("RUN_SUNDAY_CLUB", "Clube do Longão de Domingo", "RUN_WALK", "PRATA", 220, "wb_sunny",
+                    "Realize 10 corridas aos Domingos mantendo o ritual do longão.", 10, "sess", null, false),
+            new BadgeDef("RUN_ZERO_STOP", "Sensação Perfeita (10× Nota 5)", "RUN_WALK", "BRONZE", 150, "sentiment_very_satisfied",
+                    "Finalize 10 corridas avaliando sua sensação com nota máxima (5/5).", 10, "sess", null, false),
 
             // 3. CICLISMO (CYCLING) — Distâncias, Elevação, Velocidade & Potência
             new BadgeDef("BIKE_40K", "Pelotão 40K", "CYCLING", "BRONZE", 100, "directions_bike",
@@ -114,6 +188,22 @@ public class BadgeService {
                     "Registre sua maior potência média de 20 min / FTP no ciclismo.", 1, "marca", "BIKE_PWR_20M_FTP", true),
             new BadgeDef("BIKE_PWR_60M", "Potência 60 min (Limiar)", "CYCLING", "LENDARIO", 600, "electric_bolt",
                     "Registre sua melhor potência sustentada por 60 minutos.", 1, "marca", "BIKE_PWR_60M", true),
+            new BadgeDef("BIKE_60K", "Pelotão 60K", "CYCLING", "BRONZE", 160, "directions_bike",
+                    "Pedale pelo menos 60 km em uma única sessão.", 60, "km", null, false),
+            new BadgeDef("BIKE_160K", "Century Ride (160 km)", "CYCLING", "LENDARIO", 750, "directions_bike",
+                    "Conclua um pedal épico de 160 km ou mais no mesmo dia.", 160, "km", null, false),
+            new BadgeDef("BIKE_TOTAL_500K", "500 km de Pedal", "CYCLING", "BRONZE", 180, "route",
+                    "Acumule 500 km totais pedalados em treinos realizados.", 500, "km", null, false),
+            new BadgeDef("BIKE_TOTAL_2000K", "Passista 2.000 km", "CYCLING", "OURO", 500, "route",
+                    "Acumule 2.000 km totais em sessões de ciclismo realizadas.", 2000, "km", null, false),
+            new BadgeDef("BIKE_TOTAL_5000K", "Lenda do Pelotão (5.000 km)", "CYCLING", "LENDARIO", 900, "trophy",
+                    "Acumule 5.000 km totais pedalados no sistema.", 5000, "km", null, false),
+            new BadgeDef("BIKE_ELEV_5000M", "Escalador HC (5.000 m D+)", "CYCLING", "OURO", 420, "landscape",
+                    "Acumule 5.000 m de ganho de elevação em treinos de ciclismo.", 5000, "m", null, false),
+            new BadgeDef("BIKE_VIRTUAL_10", "Mestre do Rolo (10 Sessões)", "CYCLING", "BRONZE", 130, "pedal_bike",
+                    "Conclua 10 sessões realizadas de Ciclismo Virtual / Rolo indoor.", 10, "sess", null, false),
+            new BadgeDef("BIKE_MTB_GRAVEL_5", "Alma Off-Road (MTB/Gravel)", "CYCLING", "BRONZE", 150, "terrain",
+                    "Conclua 5 pedais realizados de Mountain Bike ou Gravel.", 5, "sess", null, false),
 
             // 4. NATAÇÃO (SWIMMING) — Provas Clássicas, Pace & Metragem
             new BadgeDef("SWIM_50M", "Velocidade 50 m", "SWIMMING", "BRONZE", 80, "pool",
@@ -134,6 +224,18 @@ public class BadgeService {
                     "Mantenha seu ritmo mais rápido por 100 m em ≥ 300 m nadados.", 1, "marca", "SWIM_BEST_PACE", true),
             new BadgeDef("SWIM_MAX_METERS", "Maior Metragem na Sessão", "SWIMMING", "PRATA", 200, "waves",
                     "Registre seu recorde de volume máximo em uma sessão na água.", 1, "marca", "SWIM_MAX_METERS", true),
+            new BadgeDef("SWIM_2000M", "Fundo 2.000 m", "SWIMMING", "OURO", 350, "pool",
+                    "Nade pelo menos 2.000 m em uma única sessão na água.", 2000, "m", null, false),
+            new BadgeDef("SWIM_5000M", "Maratonista Aquático (5.000 m)", "SWIMMING", "LENDARIO", 700, "waves",
+                    "Nade 5.000 m ou mais em uma única sessão contínua.", 5000, "m", null, false),
+            new BadgeDef("SWIM_TOTAL_10K", "Peixe d'Água (10 km Totais)", "SWIMMING", "BRONZE", 140, "waves",
+                    "Acumule 10 km (10.000 m) nadados em treinos realizados.", 10, "km", null, false),
+            new BadgeDef("SWIM_TOTAL_50K", "Golfinho 50 km", "SWIMMING", "PRATA", 300, "waves",
+                    "Acumule 50 km totais nadados em sessões realizadas.", 50, "km", null, false),
+            new BadgeDef("SWIM_TOTAL_100K", "Poseidon (100 km na Água)", "SWIMMING", "LENDARIO", 650, "trophy",
+                    "Acumule 100 km totais nadados no sistema.", 100, "km", null, false),
+            new BadgeDef("SWIM_OPEN_WATER", "Águas Abertas Sem Medo", "SWIMMING", "PRATA", 200, "sailing",
+                    "Conclua pelo menos 3 treinos realizados de Natação em Águas Abertas.", 3, "sess", null, false),
 
             // 5. MUSCULAÇÃO & MULTIESPORTE (GYM_MULTI)
             new BadgeDef("GYM_5_SESSIONS", "Base Blindada", "GYM_MULTI", "BRONZE", 120, "fitness_center",
@@ -158,6 +260,20 @@ public class BadgeService {
                     "Registre seu recorde de repetições seguidas na Barra Fixa.", 1, "marca", "GYM_MAX_PULLUPS", true),
             new BadgeDef("GYM_MAX_CRUNCHES", "Máximo de Abdominais", "GYM_MULTI", "BRONZE", 120, "accessibility_new",
                     "Registre seu recorde máximo de repetições de Abdominais.", 1, "marca", "GYM_MAX_CRUNCHES", true),
+            new BadgeDef("GYM_20_SESSIONS", "Corpo Blindado (20 Forças)", "GYM_MULTI", "PRATA", 240, "fitness_center",
+                    "Conclua 20 treinos de Musculação, Força ou CrossFit.", 20, "sess", null, false),
+            new BadgeDef("GYM_50_SESSIONS", "Colosso de Ferro (50 Forças)", "GYM_MULTI", "OURO", 450, "fitness_center",
+                    "Conclua 50 treinos de força realizados.", 50, "sess", null, false),
+            new BadgeDef("MOBILITY_ZEN_5", "Corpo & Mente (Yoga/Pilates)", "GYM_MULTI", "BRONZE", 120, "self_improvement",
+                    "Conclua 5 sessões realizadas de Yoga, Pilates ou Mobilidade.", 5, "sess", null, false),
+            new BadgeDef("HIIT_WARRIOR_5", "Motor Metabólico (5 HIITs)", "GYM_MULTI", "BRONZE", 140, "flash_on",
+                    "Conclua 5 treinos realizados de HIIT ou Cardio.", 5, "sess", null, false),
+            new BadgeDef("TRI_BRICK_5", "Engrenagem T2 (5 Multiesportes)", "GYM_MULTI", "PRATA", 320, "sync_alt",
+                    "Complete 5 sessões de Triathlon ou Multiesporte realizados.", 5, "sess", null, false),
+            new BadgeDef("TRI_BRICK_15", "Iron Athlete (15 Multiesportes)", "GYM_MULTI", "OURO", 550, "sync_alt",
+                    "Complete 15 sessões de Triathlon / Multiesporte no sistema.", 15, "sess", null, false),
+            new BadgeDef("FINISH_RACE_GOAL", "Cruzou a Linha de Chegada", "GYM_MULTI", "OURO", 500, "emoji_events",
+                    "Conclua o treino do dia da prova de pelo menos 1 Evento cadastrado.", 1, "prova", null, false),
 
             // 6. CONSISTÊNCIA & VOLUME (CONSISTENCY)
             new BadgeDef("WEEK_WARRIOR", "Semana 100% Verde", "CONSISTENCY", "PRATA", 180, "verified",
@@ -173,7 +289,23 @@ public class BadgeService {
             new BadgeDef("STREAK_7D", "Semana Imparável (7 dias)", "CONSISTENCY", "PRATA", 300, "local_fire_department",
                     "Treine 7 dias seguidos mantendo consistência máxima.", 7, "dias", null, false),
             new BadgeDef("STREAK_30D", "Hábito Inquebrável (30 dias)", "CONSISTENCY", "LENDARIO", 1000, "whatshot",
-                    "Alcance uma sequência de 30 dias seguidos treinando.", 30, "dias", null, false)
+                    "Alcance uma sequência de 30 dias seguidos treinando.", 30, "dias", null, false),
+            new BadgeDef("STREAK_14D", "Quinzena de Aço (14 dias)", "CONSISTENCY", "OURO", 500, "local_fire_department",
+                    "Treine 14 dias consecutivos sem quebrar a sequência.", 14, "dias", null, false),
+            new BadgeDef("WEEK_WARRIOR_4", "Mês Impecável (4 Semanas)", "CONSISTENCY", "OURO", 420, "verified",
+                    "Feche 4 semanas inteiras cumprindo 100% dos treinos planejados.", 4, "sem", null, false),
+            new BadgeDef("WEEK_WARRIOR_12", "Trimestre Perfeito (12 Semanas)", "CONSISTENCY", "LENDARIO", 900, "verified",
+                    "Feche 12 semanas cumprindo todos os treinos programados.", 12, "sem", null, false),
+            new BadgeDef("WEEKEND_WARRIOR_5", "Rei do Fim de Semana", "CONSISTENCY", "BRONZE", 150, "weekend",
+                    "Treine no Sábado e no Domingo do mesmo fim de semana por 5 vezes.", 5, "fds", null, false),
+            new BadgeDef("TOTAL_HOURS_25", "25 Horas no Relógio", "CONSISTENCY", "BRONZE", 140, "timer",
+                    "Acumule 25 horas totais de treinos realizados.", 25, "h", null, false),
+            new BadgeDef("TOTAL_HOURS_100", "Centena de Horas (100h)", "CONSISTENCY", "OURO", 420, "schedule",
+                    "Acumule 100 horas totais de treinos realizados.", 100, "h", null, false),
+            new BadgeDef("TOTAL_TSS_2000", "Motor de Carga (2.000 TSS)", "CONSISTENCY", "PRATA", 260, "electric_bolt",
+                    "Acumule 2.000 pontos de TSS real em treinos executados.", 2000, "TSS", null, false),
+            new BadgeDef("TOTAL_TSS_10000", "Potência Crônica (10.000 TSS)", "CONSISTENCY", "LENDARIO", 850, "electric_bolt",
+                    "Acumule 10.000 pontos de TSS acumulado no sistema.", 10000, "TSS", null, false)
     );
 
     @Transactional
@@ -203,13 +335,52 @@ public class BadgeService {
 
         int realizedCount = 0;
         double maxRunDist = 0;
+        double maxRunSingleElev = 0;
+        double totalRunKm = 0;
+        double totalRunElevM = 0;
+        double totalTrailKm = 0;
+        int runSessionsCount = 0;
+        int trailRunCount = 0;
+        int treadmillRunCount = 0;
+        int runSpeedSessionsCount = 0;
+        int runTempoSessionsCount = 0;
+        int runZ2SessionsCount = 0;
+        int runCadence180Count = 0;
+        int runCadenceEliteHit = 0;
+        int runSub6Hit = 0;
+        int runSub5Hit = 0;
+        int runSub430Hit = 0;
+        int runSub4Hit = 0;
+        int runSub45_10kHit = 0;
+        int runBestKm330Hit = 0;
+        int runLowHrHeroHit = 0;
+        int runPaceSniperCount = 0;
+        int runFiveLongsCount = 0;
+        int runSundayCount = 0;
+        int runMaxRatingCount = 0;
+        int runZ5SecondsTotal = 0;
+        int runZ4SecondsTotal = 0;
         Map<String, Double> runMonthKm = new HashMap<>();
 
         double maxBikeDist = 0;
+        double totalBikeKm = 0;
+        double totalBikeElevM = 0;
+        int virtualBikeCount = 0;
+        int mtbGravelCount = 0;
+
         double maxSwimMeters = 0;
+        double totalSwimKm = 0;
+        int openWaterSwimCount = 0;
 
         int gymSessionsCount = 0;
+        int mobilityZenCount = 0;
+        int hiitCardioCount = 0;
         int multiSessionsCount = 0;
+        int feedbackSessionsCount = 0;
+        int totalActualMinutes = 0;
+        int totalActualTss = 0;
+        int raceFinishCount = 0;
+        Set<String> corePillars = new HashSet<>();
 
         Set<LocalDate> trainedDays = new TreeSet<>();
         Map<LocalDate, Boolean> weekHasWorkouts = new HashMap<>();
@@ -238,12 +409,128 @@ public class BadgeService {
             realizedCount++;
             if (s.getDate() != null) trainedDays.add(s.getDate());
             LocalDate wDate = s.getDate() != null ? s.getDate() : LocalDate.now();
+            if (s.getFeedbackRating() != null || (s.getAthleteFeedbackNotes() != null && !s.getAthleteFeedbackNotes().isBlank())) {
+                feedbackSessionsCount++;
+                if (feedbackSessionsCount == 10) {
+                    unlockDateHint.putIfAbsent("VOICE_OF_ATHLETE", wDate);
+                    unlockWorkoutHint.putIfAbsent("VOICE_OF_ATHLETE", s.getId());
+                }
+            }
+            if (s.getActualDurationMinutes() != null) totalActualMinutes += s.getActualDurationMinutes();
+            if (s.getActualTss() != null) totalActualTss += s.getActualTss();
+            if (s.getTitle() != null && s.getTitle().toUpperCase().startsWith("PROVA ALVO:")) {
+                raceFinishCount++;
+                unlockDateHint.putIfAbsent("FINISH_RACE_GOAL", wDate);
+                unlockWorkoutHint.putIfAbsent("FINISH_RACE_GOAL", s.getId());
+            }
 
+            String modUpper = s.getModality() != null ? s.getModality().toUpperCase() : "";
             String grp = resolveGroup(s.getModality());
             double dist = s.getActualDistanceKm() != null ? s.getActualDistanceKm() : 0.0;
+            double elev = s.getActualElevationGainM() != null ? s.getActualElevationGainM() : 0.0;
 
             if ("RUN_WALK".equals(grp)) {
+                corePillars.add("RUN_WALK");
+                boolean isPureRun = !modUpper.equals("WALK") && !modUpper.equals("HIKE");
                 if (dist > maxRunDist) maxRunDist = dist;
+                if (elev > maxRunSingleElev) maxRunSingleElev = elev;
+                totalRunKm += dist;
+                totalRunElevM += elev;
+                if (modUpper.equals("TRAILRUN") || modUpper.equals("HIKE")) {
+                    trailRunCount++;
+                    totalTrailKm += dist;
+                }
+                if (modUpper.equals("TREADMILLRUN")) treadmillRunCount++;
+
+                if (isPureRun) {
+                    runSessionsCount++;
+                    if (dist >= 15.0) runFiveLongsCount++;
+                    if (s.getDate() != null && s.getDate().getDayOfWeek() == DayOfWeek.SUNDAY) runSundayCount++;
+                    if (s.getFeedbackRating() != null && s.getFeedbackRating() >= 5) runMaxRatingCount++;
+
+                    if ("INTERVALADO_Z5".equalsIgnoreCase(s.getSessionType())
+                            || (s.getTitle() != null && (s.getTitle().contains("Tiro") || s.getTitle().contains("Interval")))) {
+                        runSpeedSessionsCount++;
+                    }
+                    if ("TEMPO_RUN".equalsIgnoreCase(s.getSessionType())) {
+                        runTempoSessionsCount++;
+                    }
+
+                    int z2s = s.getZ2SecondsActual() != null ? s.getZ2SecondsActual() : 0;
+                    int z4s = s.getZ4SecondsActual() != null ? s.getZ4SecondsActual() : 0;
+                    int z5s = s.getZ5SecondsActual() != null ? s.getZ5SecondsActual() : 0;
+                    runZ4SecondsTotal += z4s;
+                    runZ5SecondsTotal += z5s;
+                    int totalZSec = z2s + z4s + z5s
+                            + (s.getZ1SecondsActual() != null ? s.getZ1SecondsActual() : 0)
+                            + (s.getZ3SecondsActual() != null ? s.getZ3SecondsActual() : 0);
+                    boolean mostlyZ2 = (totalZSec > 0 && z2s >= totalZSec * 0.60)
+                            || ("REGENERATIVO".equalsIgnoreCase(s.getSessionType()) && (s.getActualHeartRateAvg() == null || s.getActualHeartRateAvg() <= 152))
+                            || (s.getPlannedHeartRateZone() != null && s.getPlannedHeartRateZone().contains("2") && "COMPLETED".equalsIgnoreCase(s.getStatus()));
+                    if (mostlyZ2) runZ2SessionsCount++;
+
+                    Integer cad = s.getActualCadence();
+                    if (cad != null) {
+                        if (cad >= 180) runCadence180Count++;
+                        if (cad >= 185 && dist >= 5.0) {
+                            runCadenceEliteHit = 1;
+                            unlockDateHint.putIfAbsent("RUN_CADENCE_ELITE", wDate);
+                            unlockWorkoutHint.putIfAbsent("RUN_CADENCE_ELITE", s.getId());
+                        }
+                    }
+
+                    if (dist >= 10.0 && s.getActualHeartRateAvg() != null && s.getActualHeartRateAvg() > 0 && s.getActualHeartRateAvg() <= 145) {
+                        runLowHrHeroHit = 1;
+                        unlockDateHint.putIfAbsent("RUN_LOW_HR_HERO", wDate);
+                        unlockWorkoutHint.putIfAbsent("RUN_LOW_HR_HERO", s.getId());
+                    }
+
+                    Double paceSec = parsePaceSeconds(s.getActualPace());
+                    if (paceSec == null && dist >= 1.0 && s.getActualDurationMinutes() != null && s.getActualDurationMinutes() > 0) {
+                        double durSec = (s.getActualDurationSeconds() != null && s.getActualDurationSeconds() > 0)
+                                ? s.getActualDurationSeconds()
+                                : s.getActualDurationMinutes() * 60.0;
+                        paceSec = durSec / dist;
+                    }
+                    if (paceSec != null && dist >= 5.0) {
+                        if (paceSec < 360.0) {
+                            runSub6Hit = 1;
+                            unlockDateHint.putIfAbsent("RUN_SUB6_PACE", wDate);
+                            unlockWorkoutHint.putIfAbsent("RUN_SUB6_PACE", s.getId());
+                        }
+                        if (paceSec < 300.0) {
+                            runSub5Hit = 1;
+                            unlockDateHint.putIfAbsent("RUN_SUB5_PACE", wDate);
+                            unlockWorkoutHint.putIfAbsent("RUN_SUB5_PACE", s.getId());
+                        }
+                        if (paceSec < 270.0) {
+                            runSub430Hit = 1;
+                            unlockDateHint.putIfAbsent("RUN_SUB430_PACE", wDate);
+                            unlockWorkoutHint.putIfAbsent("RUN_SUB430_PACE", s.getId());
+                        }
+                        if (paceSec < 240.0) {
+                            runSub4Hit = 1;
+                            unlockDateHint.putIfAbsent("RUN_SUB4_PACE", wDate);
+                            unlockWorkoutHint.putIfAbsent("RUN_SUB4_PACE", s.getId());
+                        }
+                    }
+                    if (paceSec != null && dist >= 10.0 && paceSec <= 270.0) {
+                        runSub45_10kHit = 1;
+                        unlockDateHint.putIfAbsent("RUN_SUB45_10K", wDate);
+                        unlockWorkoutHint.putIfAbsent("RUN_SUB45_10K", s.getId());
+                    }
+                    Double bestKmSec = parsePaceSeconds(s.getActualBestKmPace());
+                    if (bestKmSec != null && bestKmSec < 210.0) {
+                        runBestKm330Hit = 1;
+                        unlockDateHint.putIfAbsent("RUN_KM_FLASH_330", wDate);
+                        unlockWorkoutHint.putIfAbsent("RUN_KM_FLASH_330", s.getId());
+                    }
+                    Double planPaceSec = parsePaceSeconds(s.getPlannedPace());
+                    if (paceSec != null && planPaceSec != null && Math.abs(paceSec - planPaceSec) <= 5.0) {
+                        runPaceSniperCount++;
+                    }
+                }
+
                 if (s.getDate() != null) {
                     String ym = s.getDate().toString().substring(0, 7);
                     runMonthKm.merge(ym, dist, Double::sum);
@@ -253,21 +540,40 @@ public class BadgeService {
                 if (dist >= 10.0) { unlockDateHint.putIfAbsent("RUN_10K", wDate); unlockWorkoutHint.putIfAbsent("RUN_10K", s.getId()); }
                 if (dist >= 15.0) { unlockDateHint.putIfAbsent("RUN_15K", wDate); unlockWorkoutHint.putIfAbsent("RUN_15K", s.getId()); }
                 if (dist >= 21.1) { unlockDateHint.putIfAbsent("RUN_21K", wDate); unlockWorkoutHint.putIfAbsent("RUN_21K", s.getId()); }
+                if (dist >= 25.0) { unlockDateHint.putIfAbsent("RUN_LONG_STRONG", wDate); unlockWorkoutHint.putIfAbsent("RUN_LONG_STRONG", s.getId()); }
+                if (dist >= 35.0) { unlockDateHint.putIfAbsent("RUN_ULTRA_35K", wDate); unlockWorkoutHint.putIfAbsent("RUN_ULTRA_35K", s.getId()); }
                 if (dist >= 42.2) { unlockDateHint.putIfAbsent("RUN_42K", wDate); unlockWorkoutHint.putIfAbsent("RUN_42K", s.getId()); }
             } else if ("CYCLING".equals(grp)) {
+                corePillars.add("CYCLING");
                 if (dist > maxBikeDist) maxBikeDist = dist;
+                totalBikeKm += dist;
+                totalBikeElevM += elev;
+                if (modUpper.equals("VIRTUALRIDE")) virtualBikeCount++;
+                if (modUpper.equals("MOUNTAINBIKERIDE") || modUpper.equals("GRAVELRIDE")) mtbGravelCount++;
                 if (dist >= 40.0) { unlockDateHint.putIfAbsent("BIKE_40K", wDate); unlockWorkoutHint.putIfAbsent("BIKE_40K", s.getId()); }
+                if (dist >= 60.0) { unlockDateHint.putIfAbsent("BIKE_60K", wDate); unlockWorkoutHint.putIfAbsent("BIKE_60K", s.getId()); }
                 if (dist >= 100.0) { unlockDateHint.putIfAbsent("BIKE_100K", wDate); unlockWorkoutHint.putIfAbsent("BIKE_100K", s.getId()); }
+                if (dist >= 160.0) { unlockDateHint.putIfAbsent("BIKE_160K", wDate); unlockWorkoutHint.putIfAbsent("BIKE_160K", s.getId()); }
             } else if ("SWIMMING".equals(grp)) {
+                corePillars.add("SWIMMING");
                 double meters = dist * 1000.0;
                 if (meters > maxSwimMeters) maxSwimMeters = meters;
+                totalSwimKm += dist;
+                if (modUpper.equals("OPENWATERSWIM")) openWaterSwimCount++;
                 if (meters >= 400.0) { unlockDateHint.putIfAbsent("SWIM_400M", wDate); unlockWorkoutHint.putIfAbsent("SWIM_400M", s.getId()); }
                 if (meters >= 800.0) { unlockDateHint.putIfAbsent("SWIM_800M", wDate); unlockWorkoutHint.putIfAbsent("SWIM_800M", s.getId()); }
                 if (meters >= 1500.0) { unlockDateHint.putIfAbsent("SWIM_1500M", wDate); unlockWorkoutHint.putIfAbsent("SWIM_1500M", s.getId()); }
+                if (meters >= 2000.0) { unlockDateHint.putIfAbsent("SWIM_2000M", wDate); unlockWorkoutHint.putIfAbsent("SWIM_2000M", s.getId()); }
                 if (meters >= 3000.0) { unlockDateHint.putIfAbsent("SWIM_3000M", wDate); unlockWorkoutHint.putIfAbsent("SWIM_3000M", s.getId()); }
+                if (meters >= 5000.0) { unlockDateHint.putIfAbsent("SWIM_5000M", wDate); unlockWorkoutHint.putIfAbsent("SWIM_5000M", s.getId()); }
             } else if ("GYM_STRENGTH".equals(grp)) {
+                corePillars.add("GYM_STRENGTH");
                 gymSessionsCount++;
+                if (modUpper.equals("YOGA") || modUpper.equals("PILATES") || modUpper.equals("MOBILIDADE")) mobilityZenCount++;
+                if (modUpper.equals("HIIT") || modUpper.equals("CARDIO")) hiitCardioCount++;
             } else if ("MULTISPORT".equals(grp)) {
+                corePillars.add("CYCLING");
+                corePillars.add("RUN_WALK");
                 multiSessionsCount++;
                 unlockDateHint.putIfAbsent("TRI_BRICK", wDate);
                 unlockWorkoutHint.putIfAbsent("TRI_BRICK", s.getId());
@@ -275,8 +581,10 @@ public class BadgeService {
 
             if (realizedCount == 1) { unlockDateHint.putIfAbsent("FIRST_WORKOUT", wDate); unlockWorkoutHint.putIfAbsent("FIRST_WORKOUT", s.getId()); }
             if (realizedCount == 10) { unlockDateHint.putIfAbsent("TEN_SESSIONS", wDate); unlockWorkoutHint.putIfAbsent("TEN_SESSIONS", s.getId()); }
+            if (realizedCount == 25) { unlockDateHint.putIfAbsent("TWENTY_FIVE_SESSIONS", wDate); unlockWorkoutHint.putIfAbsent("TWENTY_FIVE_SESSIONS", s.getId()); }
             if (realizedCount == 50) { unlockDateHint.putIfAbsent("FIFTY_SESSIONS", wDate); unlockWorkoutHint.putIfAbsent("FIFTY_SESSIONS", s.getId()); }
             if (realizedCount == 100) { unlockDateHint.putIfAbsent("CENTURY_SESSIONS", wDate); unlockWorkoutHint.putIfAbsent("CENTURY_SESSIONS", s.getId()); }
+            if (realizedCount == 200) { unlockDateHint.putIfAbsent("TWO_HUNDRED_SESSIONS", wDate); unlockWorkoutHint.putIfAbsent("TWO_HUNDRED_SESSIONS", s.getId()); }
         }
 
         double maxRunMonthKm = runMonthKm.values().stream().mapToDouble(Double::doubleValue).max().orElse(0.0);
@@ -299,6 +607,17 @@ public class BadgeService {
             prev = d;
         }
 
+        int weekendDoubles = 0;
+        Set<LocalDate> checkedWeekendMondays = new HashSet<>();
+        for (LocalDate d : trainedDays) {
+            LocalDate mon = d.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+            if (checkedWeekendMondays.add(mon)) {
+                if (trainedDays.contains(mon.plusDays(5)) && trainedDays.contains(mon.plusDays(6))) {
+                    weekendDoubles++;
+                }
+            }
+        }
+        double totalHours = totalActualMinutes / 60.0;
         int eventsCount = goals.size();
 
         List<Map<String, Object>> badgeDtos = new ArrayList<>();
@@ -311,20 +630,62 @@ public class BadgeService {
             boolean prHasValue = pr != null && pr.getNumericValue() != null;
 
             double currentVal = switch (def.key()) {
-                case "FIRST_WORKOUT", "TEN_SESSIONS", "FIFTY_SESSIONS", "CENTURY_SESSIONS" -> realizedCount;
+                case "FIRST_WORKOUT", "TEN_SESSIONS", "TWENTY_FIVE_SESSIONS", "FIFTY_SESSIONS",
+                        "CENTURY_SESSIONS", "TWO_HUNDRED_SESSIONS" -> realizedCount;
                 case "EVENT_PLANNER" -> eventsCount > 0 ? 1 : 0;
+                case "TRIPLE_THREAT", "ALL_ROUNDER_4" -> corePillars.size();
+                case "VOICE_OF_ATHLETE" -> feedbackSessionsCount;
                 case "RUN_3K", "RUN_5K", "RUN_10K", "RUN_15K", "RUN_21K", "RUN_42K" ->
                         prHasValue ? def.targetValue() : maxRunDist;
-                case "RUN_100K_MONTH" -> maxRunMonthKm;
-                case "BIKE_40K", "BIKE_100K" -> maxBikeDist;
+                case "RUN_LONG_STRONG", "RUN_ULTRA_35K" -> maxRunDist;
+                case "RUN_100K_MONTH", "RUN_200K_MONTH" -> maxRunMonthKm;
+                case "RUN_TOTAL_100K", "RUN_TOTAL_500K", "RUN_TOTAL_1000K", "RUN_TOTAL_2000K" -> totalRunKm;
+                case "RUN_TRAIL_BLAZER" -> trailRunCount;
+                case "RUN_TRAIL_50K" -> totalTrailKm;
+                case "RUN_TREADMILL_MASTER" -> treadmillRunCount;
+                case "RUN_CLIMBER_1000M" -> totalRunElevM;
+                case "RUN_MOUNTAIN_KING" -> maxRunSingleElev;
+                case "RUN_SPEEDSTER_10" -> runSpeedSessionsCount;
+                case "RUN_TEMPO_MASTER" -> runTempoSessionsCount;
+                case "RUN_Z2_MASTER" -> runZ2SessionsCount;
+                case "RUN_Z5_HUNTER" -> runZ5SecondsTotal / 60.0;
+                case "RUN_Z4_ENGINE" -> runZ4SecondsTotal / 60.0;
+                case "RUN_SUB6_PACE" -> runSub6Hit;
+                case "RUN_SUB5_PACE" -> runSub5Hit;
+                case "RUN_SUB430_PACE" -> runSub430Hit;
+                case "RUN_SUB4_PACE" -> runSub4Hit;
+                case "RUN_SUB45_10K" -> runSub45_10kHit;
+                case "RUN_KM_FLASH_330" -> runBestKm330Hit;
+                case "RUN_CADENCE_180" -> runCadence180Count;
+                case "RUN_CADENCE_ELITE" -> runCadenceEliteHit;
+                case "RUN_LOW_HR_HERO" -> runLowHrHeroHit;
+                case "RUN_PACE_SNIPER" -> runPaceSniperCount;
+                case "RUN_FIVE_LONGS" -> runFiveLongsCount;
+                case "RUN_SESSIONS_25", "RUN_SESSIONS_75" -> runSessionsCount;
+                case "RUN_SUNDAY_CLUB" -> runSundayCount;
+                case "RUN_ZERO_STOP" -> runMaxRatingCount;
+                case "BIKE_40K", "BIKE_60K", "BIKE_100K", "BIKE_160K" -> maxBikeDist;
+                case "BIKE_TOTAL_500K", "BIKE_TOTAL_2000K", "BIKE_TOTAL_5000K" -> totalBikeKm;
+                case "BIKE_ELEV_5000M" -> totalBikeElevM;
+                case "BIKE_VIRTUAL_10" -> virtualBikeCount;
+                case "BIKE_MTB_GRAVEL_5" -> mtbGravelCount;
                 case "SWIM_400M", "SWIM_800M", "SWIM_1500M" ->
                         prHasValue ? def.targetValue() : maxSwimMeters;
-                case "SWIM_3000M" -> maxSwimMeters;
-                case "GYM_5_SESSIONS" -> gymSessionsCount;
-                case "TRI_BRICK" -> multiSessionsCount;
+                case "SWIM_2000M", "SWIM_3000M", "SWIM_5000M" -> maxSwimMeters;
+                case "SWIM_TOTAL_10K", "SWIM_TOTAL_50K", "SWIM_TOTAL_100K" -> totalSwimKm;
+                case "SWIM_OPEN_WATER" -> openWaterSwimCount;
+                case "GYM_5_SESSIONS", "GYM_20_SESSIONS", "GYM_50_SESSIONS" -> gymSessionsCount;
+                case "MOBILITY_ZEN_5" -> mobilityZenCount;
+                case "HIIT_WARRIOR_5" -> hiitCardioCount;
+                case "TRI_BRICK", "TRI_BRICK_5", "TRI_BRICK_15" -> multiSessionsCount;
+                case "FINISH_RACE_GOAL" -> raceFinishCount;
                 case "WEEK_WARRIOR" -> prHasValue ? Math.max(greenWeeks, pr.getNumericValue()) : greenWeeks;
+                case "WEEK_WARRIOR_4", "WEEK_WARRIOR_12" -> greenWeeks;
                 case "CONSISTENCY_DAY_STREAK" -> prHasValue ? Math.max(maxDayStreak, pr.getNumericValue()) : maxDayStreak;
-                case "STREAK_7D", "STREAK_30D" -> maxDayStreak;
+                case "STREAK_7D", "STREAK_14D", "STREAK_30D" -> maxDayStreak;
+                case "WEEKEND_WARRIOR_5" -> weekendDoubles;
+                case "TOTAL_HOURS_25", "TOTAL_HOURS_100" -> totalHours;
+                case "TOTAL_TSS_2000", "TOTAL_TSS_10000" -> totalActualTss;
                 default -> prHasValue ? 1.0 : 0.0;
             };
 
@@ -400,7 +761,14 @@ public class BadgeService {
         }
 
         int level = Math.max(1, (xpTotal / 500) + 1);
-        String levelName = level >= 6 ? "Lenda EFRA" : level >= 4 ? "Atleta Elite" : level >= 2 ? "Competidor" : "Iniciante";
+        String levelName = level >= 60 ? "Imortal EFRA"
+                : level >= 44 ? "Lenda EFRA"
+                : level >= 32 ? "Mestre Endurance"
+                : level >= 22 ? "Atleta Elite"
+                : level >= 14 ? "Performance"
+                : level >= 8 ? "Competidor"
+                : level >= 4 ? "Praticante"
+                : "Iniciante";
         int nextLevelXp = level * 500;
 
         Map<String, Object> result = new LinkedHashMap<>();
@@ -462,6 +830,15 @@ public class BadgeService {
                     || (w.getActualPowerWatts() != null && w.getActualPowerWatts() > 0);
         }
         return "COMPLETED".equalsIgnoreCase(w.getStatus()) || "PARTIAL".equalsIgnoreCase(w.getStatus());
+    }
+
+    private Double parsePaceSeconds(String pace) {
+        if (pace == null || pace.isBlank()) return null;
+        Matcher m = Pattern.compile("(\\d{1,2}):(\\d{2})").matcher(pace);
+        if (m.find()) {
+            return Integer.parseInt(m.group(1)) * 60.0 + Integer.parseInt(m.group(2));
+        }
+        return null;
     }
 
     private String resolveGroup(String modality) {

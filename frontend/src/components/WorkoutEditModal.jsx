@@ -184,12 +184,20 @@ export default function WorkoutEditModal({ workout, athleteName, onClose, onSave
     };
   }, [workout?.id]);
 
-  const handlePlannedChange = (field, val) => {
-    setPlannedValues(prev => ({ ...prev, [field]: val }));
+  const handlePlannedChange = (fieldOrPatch, val) => {
+    setPlannedValues(prev =>
+      typeof fieldOrPatch === 'object' && fieldOrPatch !== null
+        ? { ...prev, ...fieldOrPatch }
+        : { ...prev, [fieldOrPatch]: val }
+    );
   };
 
-  const handleActualChange = (field, val) => {
-    setActualValues(prev => ({ ...prev, [field]: val }));
+  const handleActualChange = (fieldOrPatch, val) => {
+    setActualValues(prev =>
+      typeof fieldOrPatch === 'object' && fieldOrPatch !== null
+        ? { ...prev, ...fieldOrPatch }
+        : { ...prev, [fieldOrPatch]: val }
+    );
   };
 
   // Salvar alterações no banco (PUT /api/workouts/{id})

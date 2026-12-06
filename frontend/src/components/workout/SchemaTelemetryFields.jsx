@@ -1,6 +1,94 @@
-import React from 'react';
+import React, { useRef, useEffect } from 'react';
 import { Plus, Trash2, Dumbbell, MapPinOff, Mountain, Waves, Gauge, Zap } from '../GoogleIcon';
 import { createDefaultStrengthBlock } from '../../schemas/modalitySchema';
+
+const parsePositiveFloat = (raw) => {
+  if (raw === '' || raw == null) return null;
+  const n = parseFloat(String(raw).replace(',', '.'));
+  return Number.isFinite(n) && n > 0 ? n : null;
+};
+
+const parseStrictPaceMinutes = (raw) => {
+  if (!raw || typeof raw !== 'string') return null;
+  const m = raw.trim().match(/^(\d{1,2}):([0-5]\d)(?:\s*\/(?:km|100m))?$/i);
+  if (!m) return null;
+  const mins = parseInt(m[1], 10);
+  const secs = parseInt(m[2], 10);
+  const totalMin = mins + secs / 60;
+  return totalMin > 0 ? totalMin : null;
+};
+
+const formatMinutesToPaceLabel = (totalMin, suffix = '/km') => {
+  if (!Number.isFinite(totalMin) || totalMin <= 0) return '';
+  const totalSec = Math.round(totalMin * 60);
+  const m = Math.floor(totalSec / 60);
+  const s = totalSec % 60;
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')} ${suffix}`;
+};
+
+const computeSyncedPatch = (prev, field, val, group, anchor) => {
+  const patch = { [field]: val };
+  const merged = { ...prev, ...patch };
+
+  if (group !== 'RUN_WALK' && group !== 'SWIMMING' && group !== 'CYCLING') {
+    return { patch, nextAnchor: anchor };
+  }
+
+  const distKm = parsePositiveFloat(merged.distanceKm);
+  const durMin = parsePositiveFloat(merged.durationMinutes);
+
+  if (group === 'CYCLING') {
+    const spd = parsePositiveFloat(merged.avgSpeedKmh);
+    if (field === 'durationMinutes') {
+      if (distKm && durMin) patch.avgSpeedKmh = (distKm / (durMin / 60)).toFixed(1);
+      return { patch, nextAnchor: 'duration' };
+    }
+    if (field === 'avgSpeedKmh') {
+      if (distKm && spd) patch.durationMinutes = String(Math.max(1, Math.round((distKm / spd) * 60)));
+      return { patch, nextAnchor: 'pace' };
+    }
+    if (field === 'distanceKm') {
+      if (anchor === 'pace' && distKm && spd) {
+        patch.durationMinutes = String(Math.max(1, Math.round((distKm / spd) * 60)));
+      } else if (distKm && durMin) {
+        patch.avgSpeedKmh = (distKm / (durMin / 60)).toFixed(1);
+      } else if (distKm && spd) {
+        patch.durationMinutes = String(Math.max(1, Math.round((distKm / spd) * 60)));
+      }
+      return { patch, nextAnchor: anchor };
+    }
+    return { patch, nextAnchor: anchor };
+  }
+
+  const suffix = group === 'SWIMMING' ? '/100m' : '/km';
+  const units = distKm ? (group === 'SWIMMING' ? distKm * 10 : distKm) : null;
+  const paceMin = parseStrictPaceMinutes(merged.pace);
+
+  if (field === 'durationMinutes') {
+    if (units && durMin) {
+      patch.pace = formatMinutesToPaceLabel(durMin / units, suffix);
+    }
+    return { patch, nextAnchor: 'duration' };
+  }
+  if (field === 'pace') {
+    if (units && paceMin) {
+      patch.durationMinutes = String(Math.max(1, Math.round(units * paceMin)));
+    }
+    return { patch, nextAnchor: 'pace' };
+  }
+  if (field === 'distanceKm') {
+    if (anchor === 'pace' && units && paceMin) {
+      patch.durationMinutes = String(Math.max(1, Math.round(units * paceMin)));
+    } else if (units && durMin) {
+      patch.pace = formatMinutesToPaceLabel(durMin / units, suffix);
+    } else if (units && paceMin) {
+      patch.durationMinutes = String(Math.max(1, Math.round(units * paceMin)));
+    }
+    return { patch, nextAnchor: anchor };
+  }
+
+  return { patch, nextAnchor: anchor };
+};
 
 /**
  * Schema-driven telemetry inputs for Planned or Actual workout panels.
@@ -14,8 +102,37 @@ export function SchemaTelemetryFields({
 }) {
   const isPlanned = mode === 'planned';
   const group = schema.id;
+  const anchorRef = useRef((values?.pace || values?.avgSpeedKmh) ? 'pace' : 'duration');
 
-  const setField = (key, val) => onChange(key, val);
+  useEffect(() => {
+    const hasRate = Boolean(parseStrictPaceMinutes(values?.pace) || parsePositiveFloat(values?.avgSpeedKmh));
+    const hasDur = Boolean(parsePositiveFloat(values?.durationMinutes));
+    if (!hasRate && hasDur) {
+      anchorRef.current = 'duration';
+    } else if (hasRate && !hasDur) {
+      anchorRef.current = 'pace';
+    }
+  }, [group, values?.pace, values?.avgSpeedKmh, values?.durationMinutes]);
+
+  const setField = (key, val) => {
+    if (key === 'distanceKm' || key === 'durationMinutes' || key === 'pace' || key === 'avgSpeedKmh') {
+      const { patch, nextAnchor } = computeSyncedPatch(values, key, val, group, anchorRef.current);
+      anchorRef.current = nextAnchor;
+      onChange(patch);
+      return;
+    }
+    onChange(key, val);
+  };
+
+  const handlePaceBlur = () => {
+    const paceMin = parseStrictPaceMinutes(values.pace);
+    if (!paceMin) return;
+    const suffix = group === 'SWIMMING' ? '/100m' : '/km';
+    const formatted = formatMinutesToPaceLabel(paceMin, suffix);
+    if (formatted && formatted !== values.pace) {
+      setField('pace', formatted);
+    }
+  };
 
   // Convert km <-> m for Swimming view
   const swimDistanceMeters = values.distanceKm !== '' && values.distanceKm != null
@@ -72,13 +189,15 @@ export function SchemaTelemetryFields({
           </div>
 
           <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
-            <div className="text-[10px] text-slate-500 font-bold uppercase">
-              {isPlanned ? 'Pace Alvo (min/km)' : 'Pace Real (min/km)'}
+            <div className="text-[10px] text-slate-500 font-bold uppercase flex items-center justify-between gap-1">
+              <span>{isPlanned ? 'Pace Alvo (min/km)' : 'Pace Real (min/km)'}</span>
+              <span className="text-[9px] text-cyan-600 font-bold">AUTO ⇄</span>
             </div>
             <input
               type="text"
               value={values.pace}
               onChange={(e) => setField('pace', e.target.value)}
+              onBlur={handlePaceBlur}
               placeholder="04:30 /km"
               className="w-full mt-1 text-sm font-bold text-[#06B6D4] bg-white px-2 py-1.5 border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-[#F97316]"
             />
@@ -216,9 +335,12 @@ export function SchemaTelemetryFields({
           </div>
 
           <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
-            <div className="text-[10px] text-slate-500 font-bold uppercase flex items-center gap-1">
-              <Gauge className="w-3 h-3 text-cyan-600" />
-              Velocidade Média
+            <div className="text-[10px] text-slate-500 font-bold uppercase flex items-center justify-between gap-1">
+              <span className="flex items-center gap-1">
+                <Gauge className="w-3 h-3 text-cyan-600" />
+                Velocidade Média
+              </span>
+              <span className="text-[9px] text-cyan-600 font-bold">AUTO ⇄</span>
             </div>
             <div className="flex items-center gap-1 mt-1">
               <input
@@ -429,13 +551,15 @@ export function SchemaTelemetryFields({
           )}
 
           <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
-            <div className="text-[10px] text-slate-500 font-bold uppercase">
-              {isPlanned ? 'Pace / 100m' : 'Pace Real / 100m'}
+            <div className="text-[10px] text-slate-500 font-bold uppercase flex items-center justify-between gap-1">
+              <span>{isPlanned ? 'Pace / 100m' : 'Pace Real / 100m'}</span>
+              <span className="text-[9px] text-cyan-600 font-bold">AUTO ⇄</span>
             </div>
             <input
               type="text"
               value={values.pace}
               onChange={(e) => setField('pace', e.target.value)}
+              onBlur={handlePaceBlur}
               placeholder="01:45 /100m"
               className="w-full mt-1 text-sm font-bold text-[#06B6D4] bg-white px-2 py-1.5 border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-[#F97316]"
             />
