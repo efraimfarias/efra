@@ -25,19 +25,28 @@ echarts.use([
 
 const TILE_LAYERS = {
   positron: {
-    url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-    attribution: '&copy; OpenStreetMap &copy; CARTO',
-    subdomains: 'abcd'
+    url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+    attribution: '&copy; OpenStreetMap',
+    subdomains: 'abc',
+    className: 'efra-tiles-clean'
   },
   bright: {
     url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
     attribution: '&copy; OpenStreetMap',
-    subdomains: 'abc'
+    subdomains: 'abc',
+    className: ''
   },
   dark: {
-    url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-    attribution: '&copy; OpenStreetMap &copy; CARTO',
-    subdomains: 'abcd'
+    url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+    attribution: '&copy; OpenStreetMap',
+    subdomains: 'abc',
+    className: 'efra-tiles-dark'
+  },
+  satellite: {
+    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    attribution: 'Tiles &copy; Esri',
+    subdomains: 'abc',
+    className: ''
   }
 };
 
@@ -161,6 +170,7 @@ export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource
     L.tileLayer(tileCfg.url, {
       attribution: tileCfg.attribution,
       subdomains: tileCfg.subdomains || 'abc',
+      className: tileCfg.className || '',
       maxZoom: 19
     }).addTo(map);
 
@@ -646,7 +656,8 @@ export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource
                   {[
                     { id: 'positron', label: 'Claro' },
                     { id: 'bright', label: 'Mapa' },
-                    { id: 'dark', label: 'Escuro' }
+                    { id: 'dark', label: 'Escuro' },
+                    { id: 'satellite', label: 'Satélite' }
                   ].map((st) => (
                     <button
                       key={st.id}

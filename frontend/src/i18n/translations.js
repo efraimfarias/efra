@@ -188,22 +188,22 @@ export const translations = {
         trackS3V: 'PT • EN • ES',
         garminBadge: 'GARMIN CONNECT • FIT + MAPAS + ECHARTS',
         garminTitle: 'Sincronize seu Garmin com mapa GPS e gráficos segundo a segundo',
-        garminDesc: 'Conecte sua Personal API Key da Garmin e baixe os arquivos .FIT originais: rota GPS interativa no OpenFreeMap (100% grátis), curvas ECharts com zoom (FC, pace, altimetria, cadência e watts), voltas e zonas Z1–Z5.',
+        garminDesc: 'Conecte sua Personal API Key da Garmin e baixe os arquivos .FIT originais: rota GPS interativa no OpenStreetMap (100% grátis), curvas ECharts com zoom (FC, pace, altimetria, cadência e watts), voltas e zonas Z1–Z5.',
         garminHiTitle: 'Telemetria .FIT + Pareamento Auto',
-        garminHiSub: 'OpenFreeMap Vetorial • Apache ECharts • Laps',
+        garminHiSub: 'OpenStreetMap Vetorial • Apache ECharts • Laps',
         garminHiTag: 'Sync Garmin Ativo',
         garminS1L: 'Arquivo .FIT',
         garminS1V: 'GPS + Curvas 1s',
         garminS2L: 'Gráficos',
         garminS2V: 'ECharts com Zoom',
         garminS3L: 'Mapas',
-        garminS3V: 'OpenFreeMap Free'
+        garminS3V: 'OpenStreetMap Free'
       },
       telemetrySection: {
         eyebrow: 'TELEMETRIA GARMIN INTEGRADA',
         title: 'Do relógio no pulso ao mapa interativo e análise por volta.',
         desc: 'Sem assinaturas caras ou APIs pagas: conecte sua Garmin Personal API Key em Configurações e explore cada treino executado no detalhe.',
-        cardMapLabel: 'Percurso GPS (OpenFreeMap)',
+        cardMapLabel: 'Percurso GPS (OpenStreetMap)',
         cardChartLabel: 'ECharts Sincronizado (FC • Pace • Elevação)',
         cardLapsLabel: 'Parciais (.FIT Laps) & Zonas Z1–Z5',
         cardPoint1: 'Pareamento automático com o treino planejado do dia',
@@ -221,7 +221,7 @@ export const translations = {
         {
           icon: 'explore',
           title: 'Mapas & Gráficos ECharts',
-          desc: 'Visualize percursos vetoriais no OpenFreeMap e curvas sincronizadas com zoom sem custo extra.'
+          desc: 'Visualize percursos vetoriais no OpenStreetMap e curvas sincronizadas com zoom sem custo extra.'
         },
         {
           icon: 'timeline',
@@ -313,7 +313,7 @@ export const translations = {
         },
         {
           q: 'Como funciona a integração com Garmin Connect, mapas e gráficos?',
-          a: 'Em Configurações → Dispositivos, você cola sua Personal API Key da Garmin. A plataforma baixa suas atividades e o arquivo .FIT original para exibir o trajeto no mapa gratuito (OpenFreeMap), curvas interativas no ECharts com zoom, parciais por volta e zonas reais de FC.'
+          a: 'Em Configurações → Dispositivos, você cola sua Personal API Key da Garmin. A plataforma baixa suas atividades e o arquivo .FIT original para exibir o trajeto no mapa gratuito (OpenStreetMap), curvas interativas no ECharts com zoom, parciais por volta e zonas reais de FC.'
         },
         {
           q: 'Posso usar tanto no celular quanto no computador?',
@@ -687,22 +687,22 @@ export const translations = {
         trackS3V: 'PT • EN • ES',
         garminBadge: 'GARMIN CONNECT • FIT + MAPS + ECHARTS',
         garminTitle: 'Sync your Garmin with GPS maps and second-by-second charts',
-        garminDesc: 'Connect your Garmin Personal API Key to decode native .FIT files: interactive OpenFreeMap GPS routes (100% free), zoomable ECharts curves (HR, pace, elevation, cadence, power), laps, and real Z1–Z5 zones.',
+        garminDesc: 'Connect your Garmin Personal API Key to decode native .FIT files: interactive OpenStreetMap GPS routes (100% free), zoomable ECharts curves (HR, pace, elevation, cadence, power), laps, and real Z1–Z5 zones.',
         garminHiTitle: '.FIT Telemetry + Auto Matching',
-        garminHiSub: 'Vector OpenFreeMap • Apache ECharts • Laps',
+        garminHiSub: 'Vector OpenStreetMap • Apache ECharts • Laps',
         garminHiTag: 'Garmin Sync Active',
         garminS1L: '.FIT File',
         garminS1V: 'GPS + 1s Streams',
         garminS2L: 'Charts',
         garminS2V: 'Zoomable ECharts',
         garminS3L: 'Maps',
-        garminS3V: 'OpenFreeMap Free'
+        garminS3V: 'OpenStreetMap Free'
       },
       telemetrySection: {
         eyebrow: 'BUILT-IN GARMIN TELEMETRY',
         title: 'From your watch straight to interactive GPS maps and lap splits.',
         desc: 'No paid map keys or paywalls: connect your Garmin Personal API Key in Settings and inspect every session in full detail.',
-        cardMapLabel: 'GPS Route (OpenFreeMap)',
+        cardMapLabel: 'GPS Route (OpenStreetMap)',
         cardChartLabel: 'Synchronized ECharts (HR • Pace • Elevation)',
         cardLapsLabel: 'Watch Splits (.FIT Laps) & Z1–Z5 Zones',
         cardPoint1: 'Automatically pairs with your planned workout of the day',
@@ -720,7 +720,7 @@ export const translations = {
         {
           icon: 'explore',
           title: 'Maps & ECharts Curves',
-          desc: 'Inspect vector OpenFreeMap routes and zoomable synchronized curves with zero API costs.'
+          desc: 'Inspect vector OpenStreetMap routes and zoomable synchronized curves with zero API costs.'
         },
         {
           icon: 'timeline',
@@ -812,7 +812,7 @@ export const translations = {
         },
         {
           q: 'How do Garmin Connect sync, maps, and charts work?',
-          a: 'In Settings → Devices, paste your Garmin Personal API Key. The platform imports workouts and decodes native .FIT files to render free OpenFreeMap GPS routes, zoomable ECharts telemetry curves, lap splits, and real Z1–Z5 HR zones.'
+          a: 'In Settings → Devices, paste your Garmin Personal API Key. The platform imports workouts and decodes native .FIT files to render free OpenStreetMap GPS routes, zoomable ECharts telemetry curves, lap splits, and real Z1–Z5 HR zones.'
         },
         {
           q: 'Does it work on both mobile and desktop?',
@@ -1186,22 +1186,22 @@ export const translations = {
         trackS3V: 'PT • EN • ES',
         garminBadge: 'GARMIN CONNECT • FIT + MAPAS + ECHARTS',
         garminTitle: 'Sincroniza tu Garmin con mapa GPS y gráficos segundo a segundo',
-        garminDesc: 'Conecta tu Personal API Key de Garmin para decodificar los archivos .FIT originales: ruta GPS en OpenFreeMap (100% gratis), curvas ECharts con zoom (FC, ritmo, elevación, cadencia y vatios), vueltas y zonas Z1–Z5.',
+        garminDesc: 'Conecta tu Personal API Key de Garmin para decodificar los archivos .FIT originales: ruta GPS en OpenStreetMap (100% gratis), curvas ECharts con zoom (FC, ritmo, elevación, cadencia y vatios), vueltas y zonas Z1–Z5.',
         garminHiTitle: 'Telemetría .FIT + Emparejamiento Auto',
-        garminHiSub: 'OpenFreeMap Vectorial • Apache ECharts • Laps',
+        garminHiSub: 'OpenStreetMap Vectorial • Apache ECharts • Laps',
         garminHiTag: 'Sync Garmin Activo',
         garminS1L: 'Archivo .FIT',
         garminS1V: 'GPS + Curvas 1s',
         garminS2L: 'Gráficos',
         garminS2V: 'ECharts con Zoom',
         garminS3L: 'Mapas',
-        garminS3V: 'OpenFreeMap Free'
+        garminS3V: 'OpenStreetMap Free'
       },
       telemetrySection: {
         eyebrow: 'TELEMETRÍA GARMIN INTEGRADA',
         title: 'Del reloj en tu muñeca al mapa interactivo y parciales por vuelta.',
         desc: 'Sin claves de pago ni cuotas: conecta tu Personal API Key de Garmin en Configuración y explora cada sesión al detalle.',
-        cardMapLabel: 'Ruta GPS (OpenFreeMap)',
+        cardMapLabel: 'Ruta GPS (OpenStreetMap)',
         cardChartLabel: 'ECharts Sincronizado (FC • Ritmo • Elevación)',
         cardLapsLabel: 'Parciales (.FIT Laps) & Zonas Z1–Z5',
         cardPoint1: 'Emparejamiento automático con la sesión planificada del día',
@@ -1219,7 +1219,7 @@ export const translations = {
         {
           icon: 'explore',
           title: 'Mapas & Gráficos ECharts',
-          desc: 'Explora rutas vectoriales en OpenFreeMap y curvas sincronizadas con zoom sin costo alguno.'
+          desc: 'Explora rutas vectoriales en OpenStreetMap y curvas sincronizadas con zoom sin costo alguno.'
         },
         {
           icon: 'timeline',
@@ -1311,7 +1311,7 @@ export const translations = {
         },
         {
           q: '¿Cómo funciona la integración con Garmin Connect, mapas y gráficos?',
-          a: 'En Configuración → Dispositivos pegas tu Personal API Key de Garmin. La plataforma importa tus actividades y decodifica los archivos .FIT originales para mostrar rutas GPS gratuitas (OpenFreeMap), curvas interactivas ECharts con zoom, parciales y zonas reales de FC.'
+          a: 'En Configuración → Dispositivos pegas tu Personal API Key de Garmin. La plataforma importa tus actividades y decodifica los archivos .FIT originales para mostrar rutas GPS gratuitas (OpenStreetMap), curvas interactivas ECharts con zoom, parciales y zonas reales de FC.'
         },
         {
           q: '¿Funciona tanto en el móvil como en la computadora?',

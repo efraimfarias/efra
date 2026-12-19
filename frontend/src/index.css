@@ -304,3 +304,11 @@ h1, h2, h3, h4, h5, h6 {
   max-width: none !important;
   max-height: none !important;
 }
+
+.efra-tiles-clean {
+  filter: grayscale(42%) contrast(94%) brightness(104%);
+}
+
+.efra-tiles-dark {
+  filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(92%);
+}
