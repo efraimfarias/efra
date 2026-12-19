@@ -1332,19 +1332,24 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
 
                           {/* Destaque Principal (Hero Metrics): Distância & Duração */}
                           {(() => {
+                            const heroRealizedColor =
+                              card.cardState === 'COMPLETED'
+                                ? 'text-emerald-600'
+                                : card.cardState === 'PARTIAL'
+                                  ? 'text-amber-600'
+                                  : card.cardState === 'OVER_ALERT'
+                                    ? 'text-orange-600'
+                                    : card.cardState === 'MISSED'
+                                      ? 'text-rose-600'
+                                      : 'text-emerald-600';
+
                             const hasActDist = card.hasRealized && card.actDist !== '--';
                             const heroDist = hasActDist ? card.actDist : card.planDist;
-                            const heroDistColor = hasActDist ? actualPrimaryColor : 'text-[#111827]';
-                            const showPlanDistSub = hasActDist
-                              ? card.actDist !== card.planDist
-                              : true;
+                            const heroDistColor = hasActDist ? heroRealizedColor : 'text-slate-800';
 
                             const hasActDur = card.hasRealized && card.actDur !== '--:--:--';
                             const heroDur = hasActDur ? card.actDur : card.planDur;
-                            const heroDurColor = hasActDur ? actualPrimaryColor : 'text-[#111827]';
-                            const showPlanDurSub = hasActDur
-                              ? card.actDur !== card.planDur
-                              : true;
+                            const heroDurColor = hasActDur ? heroRealizedColor : 'text-slate-800';
 
                             const secPaceLabel =
                               card.schema.id === 'CYCLING'
@@ -1354,12 +1359,10 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                                   : 'Ritmo';
                             const hasActPace = card.hasRealized && card.actPace && !card.actPace.startsWith('--');
                             const heroPace = hasActPace ? card.actPace : card.planPace;
-                            const showPlanPaceSub = hasActPace && card.actPace !== card.planPace;
 
                             const hasActHr = card.hasRealized && card.actHr && !card.actHr.startsWith('--');
                             const heroHr = hasActHr ? card.actHr : card.planIntensity;
-                            const hrLabel = hasActHr ? 'FC Média' : 'Zona / Alvo';
-                            const showPlanHrSub = hasActHr && card.planIntensity;
+                            const hrLabel = hasActHr ? 'FC Média' : 'Zona / FC';
 
                             return (
                               <div className="space-y-2.5">
@@ -1371,9 +1374,13 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                                     <span className={`text-xl font-extrabold tabular-nums leading-tight truncate max-w-full ${heroDistColor}`}>
                                       {heroDist}
                                     </span>
-                                    {showPlanDistSub && (
-                                      <span className="text-xs text-slate-500 tabular-nums mt-0.5 truncate max-w-full">
-                                        {hasActDist ? `Plan: ${card.planDist}` : 'Planejado'}
+                                    {hasActDist ? (
+                                      <span className="text-xs font-medium text-slate-500 tabular-nums mt-0.5 truncate max-w-full">
+                                        Plan: {card.planDist}
+                                      </span>
+                                    ) : (
+                                      <span className="text-xs text-slate-400 tabular-nums mt-0.5 truncate max-w-full">
+                                        Realizado: --
                                       </span>
                                     )}
                                   </div>
@@ -1385,9 +1392,13 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                                     <span className={`text-xl font-extrabold tabular-nums leading-tight truncate max-w-full ${heroDurColor}`}>
                                       {heroDur}
                                     </span>
-                                    {showPlanDurSub && (
-                                      <span className="text-xs text-slate-500 tabular-nums mt-0.5 truncate max-w-full">
-                                        {hasActDur ? `Plan: ${card.planDur}` : 'Planejado'}
+                                    {hasActDur ? (
+                                      <span className="text-xs font-medium text-slate-500 tabular-nums mt-0.5 truncate max-w-full">
+                                        Plan: {card.planDur}
+                                      </span>
+                                    ) : (
+                                      <span className="text-xs text-slate-400 tabular-nums mt-0.5 truncate max-w-full">
+                                        Realizado: --
                                       </span>
                                     )}
                                   </div>
@@ -1400,13 +1411,17 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                                       <GoogleIcon name="bolt" filled className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                                       <span className="truncate">{secPaceLabel}</span>
                                     </div>
-                                    <div className="mt-0.5 flex flex-wrap items-baseline gap-x-1.5">
-                                      <span className="text-base font-bold tabular-nums text-[#111827] leading-tight truncate">
+                                    <div className="mt-1 flex flex-col min-w-0">
+                                      <span className="text-base font-bold tabular-nums text-slate-800 leading-tight truncate">
                                         {heroPace}
                                       </span>
-                                      {showPlanPaceSub && (
-                                        <span className="text-[11px] text-slate-500 tabular-nums truncate">
-                                          ({card.planPace})
+                                      {hasActPace ? (
+                                        <span className="text-xs text-slate-500 tabular-nums mt-0.5 truncate">
+                                          Plan: {card.planPace}
+                                        </span>
+                                      ) : (
+                                        <span className="text-xs text-slate-400 tabular-nums mt-0.5 truncate">
+                                          Realizado: --
                                         </span>
                                       )}
                                     </div>
@@ -1417,13 +1432,17 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                                       <GoogleIcon name="favorite" filled className="w-3.5 h-3.5 text-rose-500 shrink-0" />
                                       <span className="truncate">{hrLabel}</span>
                                     </div>
-                                    <div className="mt-0.5 flex flex-wrap items-baseline gap-x-1.5">
-                                      <span className="text-base font-bold tabular-nums text-[#111827] leading-tight truncate">
+                                    <div className="mt-1 flex flex-col min-w-0">
+                                      <span className="text-base font-bold tabular-nums text-slate-800 leading-tight truncate">
                                         {heroHr}
                                       </span>
-                                      {showPlanHrSub && (
-                                        <span className="text-[11px] text-slate-500 tabular-nums truncate">
-                                          ({card.planIntensity})
+                                      {hasActHr ? (
+                                        <span className="text-xs text-slate-500 tabular-nums mt-0.5 truncate">
+                                          Alvo: {card.planIntensity}
+                                        </span>
+                                      ) : (
+                                        <span className="text-xs text-slate-400 tabular-nums mt-0.5 truncate">
+                                          Realizado: --
                                         </span>
                                       )}
                                     </div>
