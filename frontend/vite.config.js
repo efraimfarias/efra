@@ -14,7 +14,7 @@ export default defineConfig({
         manualChunks: {
           'vendor-react': ['react', 'react-dom', 'axios'],
           'vendor-echarts': ['echarts/core', 'echarts/charts', 'echarts/components', 'echarts/renderers'],
-          'vendor-maplibre': ['maplibre-gl']
+          'vendor-map': ['leaflet']
         }
       }
     }

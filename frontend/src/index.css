@@ -292,3 +292,15 @@ h1, h2, h3, h4, h5, h6 {
 .animate-soft-aura {
   animation: gentlePulseSoft 8s ease-in-out infinite;
 }
+
+/* Garante que o Tailwind v4 Preflight não quebre tiles do Leaflet */
+.leaflet-container {
+  z-index: 1;
+  font-family: inherit;
+}
+
+.leaflet-container img,
+.leaflet-tile {
+  max-width: none !important;
+  max-height: none !important;
+}
