@@ -618,7 +618,7 @@ export default function NewWorkoutModal({ isOpen, onClose, onWorkoutCreated, ath
   const borgNum = Math.min(10, Math.max(1, parseInt(plannedValues.borgScale, 10) || 6));
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/80 backdrop-blur-xs flex items-end md:items-center justify-center p-0 md:p-5 animate-fade-in">
+    <div className="fixed inset-0 z-50 overflow-hidden bg-slate-900/80 backdrop-blur-xs flex items-end md:items-center justify-center p-0 md:p-5 animate-fade-in">
       <div className="bg-[#F4F6F9] border border-slate-300 w-full max-w-6xl rounded-t-3xl md:rounded-2xl shadow-2xl overflow-hidden flex flex-col mt-auto md:my-auto max-h-[92dvh] md:max-h-[94dvh] efra-bottom-sheet pb-[env(safe-area-inset-bottom)] md:pb-0">
         {/* Mobile Sheet Drag Handle */}
         <div className="md:hidden bg-[#111827] pt-2.5 pb-1 flex justify-center shrink-0">
@@ -672,7 +672,7 @@ export default function NewWorkoutModal({ isOpen, onClose, onWorkoutCreated, ath
 
         {/* Form wrapper with scrollable body + sticky bottom footer */}
         <form onSubmit={handleSubmit} className="flex-1 flex flex-col min-h-0">
-          <div className="flex-1 overflow-y-auto p-3.5 sm:p-5 space-y-4">
+          <div className="flex-1 overflow-y-auto overscroll-contain p-3.5 sm:p-5 space-y-4">
             {error && (
               <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs font-semibold flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />

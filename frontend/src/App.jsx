@@ -165,7 +165,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-[100dvh] bg-[#F4F6F9] flex flex-col font-['Inter'] text-[#111827] overflow-x-hidden">
+    <div className="min-h-[100dvh] bg-[#F4F6F9] flex flex-col font-['Inter'] text-[#111827] overflow-x-clip">
       {/* Top Navigation */}
       <Navbar
         activeTab={activeTab}

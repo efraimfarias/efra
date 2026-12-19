@@ -364,14 +364,14 @@ export default function WorkoutEditModal({ workout, athleteName, onClose, onSave
   ];
 
   return (
-    <div className="fixed inset-0 z-[60] overflow-y-auto bg-slate-900/80 backdrop-blur-xs flex items-end md:items-center justify-center p-0 md:p-6 animate-fade-in">
+    <div className="fixed inset-0 z-[60] overflow-hidden bg-slate-900/80 backdrop-blur-xs flex items-end md:items-center justify-center p-0 md:p-6 animate-fade-in">
       <div className="bg-[#F4F6F9] border border-slate-300 w-full max-w-[1400px] rounded-t-3xl md:rounded-2xl shadow-2xl overflow-hidden flex flex-col mt-auto md:my-auto max-h-[92dvh] md:max-h-[95dvh] efra-bottom-sheet pb-[env(safe-area-inset-bottom)] md:pb-0">
         {/* Mobile Sheet Drag Handle */}
         <div className="md:hidden bg-[#111827] pt-2.5 pb-1 flex justify-center shrink-0">
           <span className="w-10 h-1 rounded-full bg-slate-600" />
         </div>
         {/* Modal Top Bar */}
-        <div className="bg-[#111827] text-white px-4 sm:px-6 py-3.5 sm:py-4 flex flex-wrap items-center justify-between gap-3 sm:gap-4 border-b border-[#1F2937]">
+        <div className="bg-[#111827] text-white px-4 sm:px-6 py-3.5 sm:py-4 flex flex-wrap items-center justify-between gap-3 sm:gap-4 border-b border-[#1F2937] shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-lg bg-[#F97316]/20 border border-[#F97316] flex items-center justify-center font-bold font-['Outfit'] text-[#F97316]">
               <GoogleIcon name={schema.modality.icon} className="w-6 h-6" />
@@ -486,7 +486,7 @@ export default function WorkoutEditModal({ workout, athleteName, onClose, onSave
         </div>
 
         {/* Scrollable Body */}
-        <div className="p-4 sm:p-6 overflow-y-auto space-y-5 sm:space-y-6">
+        <div className="flex-1 min-h-0 p-4 sm:p-6 overflow-y-auto overscroll-contain space-y-5 sm:space-y-6">
           {error && (
             <div className="p-3.5 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs font-semibold flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />

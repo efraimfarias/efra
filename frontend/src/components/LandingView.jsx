@@ -271,7 +271,7 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
   const heroCardParallaxY = Math.max(-34, -scrollY * 0.07);
 
   return (
-    <div className="min-h-[100dvh] bg-white text-[#111827] font-['Inter'] overflow-x-hidden selection:bg-orange-100 selection:text-[#EA580C]">
+    <div className="min-h-[100dvh] bg-white text-[#111827] font-['Inter'] overflow-x-clip selection:bg-orange-100 selection:text-[#EA580C]">
       {/* 1. Floating Header */}
       <header
         className={`fixed top-0 left-0 right-0 z-50 pt-[env(safe-area-inset-top)] transition-all duration-300 ${
