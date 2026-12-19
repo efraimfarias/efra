@@ -8,8 +8,9 @@ import {
   DataZoomComponent
 } from 'echarts/components';
 import { CanvasRenderer } from 'echarts/renderers';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
+import { Map as MapLibreMap, Marker, NavigationControl, setWorkerUrl } from 'maplibre-gl';
+import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
+import 'maplibre-gl/dist/maplibre-gl.css';
 import { Activity, Compass, HeartPulse, Layers, TrendingUp, Zap } from '../GoogleIcon';
 import { api } from '../../services/api';
 
@@ -23,31 +24,55 @@ echarts.use([
   CanvasRenderer
 ]);
 
-const TILE_LAYERS = {
-  positron: {
-    url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-    attribution: '&copy; OpenStreetMap',
-    subdomains: 'abc',
-    className: 'efra-tiles-clean'
+setWorkerUrl(maplibreWorkerUrl);
+
+const OSM_FALLBACK_STYLE = {
+  version: 8,
+  sources: {
+    osm: {
+      type: 'raster',
+      tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+      tileSize: 256,
+      attribution: '&copy; OpenStreetMap'
+    }
   },
-  bright: {
-    url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-    attribution: '&copy; OpenStreetMap',
-    subdomains: 'abc',
-    className: ''
+  layers: [
+    {
+      id: 'osm-tiles',
+      type: 'raster',
+      source: 'osm',
+      minzoom: 0,
+      maxzoom: 19
+    }
+  ]
+};
+
+const SATELLITE_STYLE = {
+  version: 8,
+  sources: {
+    esri: {
+      type: 'raster',
+      tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
+      tileSize: 256,
+      attribution: 'Tiles &copy; Esri'
+    }
   },
-  dark: {
-    url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-    attribution: '&copy; OpenStreetMap',
-    subdomains: 'abc',
-    className: 'efra-tiles-dark'
-  },
-  satellite: {
-    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-    attribution: 'Tiles &copy; Esri',
-    subdomains: 'abc',
-    className: ''
-  }
+  layers: [
+    {
+      id: 'esri-sat',
+      type: 'raster',
+      source: 'esri',
+      minzoom: 0,
+      maxzoom: 19
+    }
+  ]
+};
+
+const MAP_STYLES = {
+  positron: 'https://tiles.openfreemap.org/styles/positron',
+  bright: 'https://tiles.openfreemap.org/styles/bright',
+  dark: 'https://tiles.openfreemap.org/styles/dark',
+  satellite: SATELLITE_STYLE
 };
 
 function formatDurationSec(sec) {
@@ -147,11 +172,17 @@ export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource
     [series]
   );
 
-  // Initialize & update Leaflet map (no WebGL / no external worker needed)
+  // Initialize & update MapLibre GL JS (OpenFreeMap + OSM fallback + Satellite)
   useEffect(() => {
     if (!telemetry?.available || gpsCoords.length < 2 || !mapContainerRef.current) return;
 
-    const latLngs = gpsCoords.map((p) => [p.lat, p.lng]);
+    const coordinates = gpsCoords.map((p) => [p.lng, p.lat]);
+    const lngs = coordinates.map((c) => c[0]);
+    const lats = coordinates.map((c) => c[1]);
+    const bounds = [
+      [Math.min(...lngs), Math.min(...lats)],
+      [Math.max(...lngs), Math.max(...lats)]
+    ];
 
     if (mapInstance.current) {
       mapInstance.current.remove();
@@ -159,75 +190,105 @@ export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource
       hoverMarkerRef.current = null;
     }
 
-    const map = L.map(mapContainerRef.current, {
-      center: latLngs[0],
-      zoom: 14,
-      zoomControl: true,
+    let fallbackApplied = false;
+    const map = new MapLibreMap({
+      container: mapContainerRef.current,
+      style: MAP_STYLES[mapTheme] || MAP_STYLES.positron,
+      center: coordinates[0],
+      zoom: 13,
       attributionControl: true
     });
 
-    const tileCfg = TILE_LAYERS[mapTheme] || TILE_LAYERS.positron;
-    L.tileLayer(tileCfg.url, {
-      attribution: tileCfg.attribution,
-      subdomains: tileCfg.subdomains || 'abc',
-      className: tileCfg.className || '',
-      maxZoom: 19
-    }).addTo(map);
+    map.addControl(new NavigationControl({ showCompass: false }), 'top-right');
 
-    // Glow + crisp orange route polyline (drawn immediately in SVG)
-    L.polyline(latLngs, {
-      color: '#F97316',
-      weight: 8,
-      opacity: 0.25,
-      lineCap: 'round',
-      lineJoin: 'round'
-    }).addTo(map);
+    const renderRoute = () => {
+      if (!map.isStyleLoaded() && !fallbackApplied) return;
+      if (!map.getSource('efra-route')) {
+        map.addSource('efra-route', {
+          type: 'geojson',
+          data: {
+            type: 'Feature',
+            geometry: {
+              type: 'LineString',
+              coordinates
+            }
+          }
+        });
 
-    const routeLine = L.polyline(latLngs, {
-      color: '#F97316',
-      weight: 3.5,
-      opacity: 0.96,
-      lineCap: 'round',
-      lineJoin: 'round'
-    }).addTo(map);
+        map.addLayer({
+          id: 'efra-route-glow',
+          type: 'line',
+          source: 'efra-route',
+          layout: { 'line-join': 'round', 'line-cap': 'round' },
+          paint: {
+            'line-color': '#F97316',
+            'line-width': 8,
+            'line-opacity': 0.24
+          }
+        });
 
-    map.fitBounds(routeLine.getBounds(), { padding: [28, 28], maxZoom: 16 });
+        map.addLayer({
+          id: 'efra-route-line',
+          type: 'line',
+          source: 'efra-route',
+          layout: { 'line-join': 'round', 'line-cap': 'round' },
+          paint: {
+            'line-color': '#F97316',
+            'line-width': 3.5,
+            'line-opacity': 0.96
+          }
+        });
+      }
 
-    const startIcon = L.divIcon({
-      className: '',
-      html: '<div class="w-5 h-5 rounded-full bg-emerald-500 border-2 border-white shadow-md flex items-center justify-center text-[9px] font-bold text-white">I</div>',
-      iconSize: [20, 20],
-      iconAnchor: [10, 10]
+      map.fitBounds(bounds, { padding: 36, duration: 0, maxZoom: 16 });
+    };
+
+    map.on('style.load', renderRoute);
+    map.on('load', renderRoute);
+    map.on('error', (ev) => {
+      if (!fallbackApplied && typeof (MAP_STYLES[mapTheme] || MAP_STYLES.positron) === 'string') {
+        const msg = String(ev?.error?.message || '');
+        if (msg.includes('style') || msg.includes('Failed to fetch') || !map.getSource('efra-route')) {
+          fallbackApplied = true;
+          map.setStyle(OSM_FALLBACK_STYLE);
+        }
+      }
     });
-    L.marker(latLngs[0], { icon: startIcon }).addTo(map);
 
-    const endIcon = L.divIcon({
-      className: '',
-      html: '<div class="w-5 h-5 rounded-full bg-[#111827] border-2 border-white shadow-md flex items-center justify-center text-[9px] font-bold text-white">F</div>',
-      iconSize: [20, 20],
-      iconAnchor: [10, 10]
-    });
-    L.marker(latLngs[latLngs.length - 1], { icon: endIcon }).addTo(map);
+    const styleTimeout = setTimeout(() => {
+      if (!fallbackApplied && !map.getSource('efra-route') && typeof (MAP_STYLES[mapTheme] || MAP_STYLES.positron) === 'string') {
+        fallbackApplied = true;
+        map.setStyle(OSM_FALLBACK_STYLE);
+      }
+    }, 4500);
 
-    // Live cursor marker synchronized with ECharts crosshair
-    hoverMarkerRef.current = L.circleMarker(latLngs[0], {
-      radius: 7,
-      color: '#ffffff',
-      weight: 2.5,
-      fillColor: '#06B6D4',
-      fillOpacity: 0,
-      opacity: 0
-    }).addTo(map);
+    const startEl = document.createElement('div');
+    startEl.className = 'w-5 h-5 rounded-full bg-emerald-500 border-2 border-white shadow-md flex items-center justify-center text-[9px] font-bold text-white';
+    startEl.textContent = 'I';
+    new Marker({ element: startEl }).setLngLat(coordinates[0]).addTo(map);
+
+    const endEl = document.createElement('div');
+    endEl.className = 'w-5 h-5 rounded-full bg-[#111827] border-2 border-white shadow-md flex items-center justify-center text-[9px] font-bold text-white';
+    endEl.textContent = 'F';
+    new Marker({ element: endEl }).setLngLat(coordinates[coordinates.length - 1]).addTo(map);
+
+    const hoverEl = document.createElement('div');
+    hoverEl.className = 'w-4 h-4 rounded-full bg-[#06B6D4] border-2 border-white shadow-lg ring-4 ring-cyan-400/35 pointer-events-none';
+    hoverEl.style.display = 'none';
+    hoverMarkerRef.current = new Marker({ element: hoverEl })
+      .setLngLat(coordinates[0])
+      .addTo(map);
 
     mapInstance.current = map;
 
-    const resizeTimer = setTimeout(() => {
-      map.invalidateSize();
-      map.fitBounds(routeLine.getBounds(), { padding: [28, 28], maxZoom: 16 });
-    }, 150);
+    const ro = new ResizeObserver(() => {
+      map.resize();
+    });
+    ro.observe(mapContainerRef.current);
 
     return () => {
-      clearTimeout(resizeTimer);
+      clearTimeout(styleTimeout);
+      ro.disconnect();
       map.remove();
       mapInstance.current = null;
       hoverMarkerRef.current = null;
@@ -431,12 +492,12 @@ export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource
       const idx = event?.axesInfo?.[0]?.value;
       if (idx == null || !hoverMarkerRef.current) return;
       const pt = series[idx];
+      const markerEl = hoverMarkerRef.current.getElement();
       if (pt && typeof pt.lat === 'number' && typeof pt.lng === 'number') {
-        hoverMarkerRef.current.setLatLng([pt.lat, pt.lng]);
-        hoverMarkerRef.current.setStyle({ opacity: 1, fillOpacity: 1 });
-        hoverMarkerRef.current.bringToFront();
-      } else {
-        hoverMarkerRef.current.setStyle({ opacity: 0, fillOpacity: 0 });
+        hoverMarkerRef.current.setLngLat([pt.lng, pt.lat]);
+        if (markerEl) markerEl.style.display = 'block';
+      } else if (markerEl) {
+        markerEl.style.display = 'none';
       }
     });
 
@@ -650,7 +711,7 @@ export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource
               <div className="flex items-center justify-between text-[11px] font-['IBM_Plex_Mono'] text-slate-500">
                 <span className="font-bold flex items-center gap-1.5">
                   <Compass className="w-3.5 h-3.5 text-[#F97316]" />
-                  Percurso GPS (OpenStreetMap)
+                  Percurso GPS (MapLibre)
                 </span>
                 <div className="flex items-center gap-1">
                   {[
