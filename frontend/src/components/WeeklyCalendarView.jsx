@@ -417,6 +417,10 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
   const [moveToast, setMoveToast] = useState('');
   const [openFeedbackWorkoutId, setOpenFeedbackWorkoutId] = useState(null);
   const [openStatusWorkoutId, setOpenStatusWorkoutId] = useState(null);
+  const [mobileDayView, setMobileDayView] = useState(() => {
+    const jsDay = new Date().getDay();
+    return jsDay === 0 ? 6 : jsDay - 1;
+  });
 
   useEffect(() => {
     if (openFeedbackWorkoutId == null && openStatusWorkoutId == null) return undefined;
@@ -961,6 +965,48 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
 
         {/* 7 Columns Grid + Integrated Legend/Status Filter Footer */}
         <div className="lg:col-span-9 flex flex-col rounded-xl border border-slate-200 overflow-hidden bg-white shadow-xs">
+          {/* Mobile Native Day Switcher (< 768px) — elimina rolagem excessiva de 7 cards empilhados */}
+          <div className="md:hidden bg-[#111827] px-2 py-2 border-b border-slate-800 flex items-center gap-1.5 overflow-x-auto select-none">
+            {activeDays.map((d, idx) => {
+              const isSelected = mobileDayView === idx;
+              const shortLabel = (weekdaysFull[idx] || d.dayName || '').slice(0, 3).toUpperCase();
+              const hasWorkouts = Array.isArray(d.workouts) && d.workouts.length > 0;
+              return (
+                <button
+                  key={d.id || idx}
+                  type="button"
+                  onClick={() => setMobileDayView(idx)}
+                  className={`min-w-[46px] min-h-[48px] flex-1 px-1.5 py-1 rounded-xl flex flex-col items-center justify-center transition cursor-pointer relative ${
+                    isSelected
+                      ? 'bg-[#F97316] text-white shadow-sm'
+                      : d.isToday
+                        ? 'bg-slate-800 text-[#FDBA74] border border-[#F97316]/50'
+                        : 'bg-slate-800/60 text-slate-300'
+                  }`}
+                >
+                  <span className="text-[9px] font-['IBM_Plex_Mono'] font-bold leading-none">{shortLabel}</span>
+                  <span className="text-sm font-extrabold font-['Outfit'] leading-tight mt-0.5">{d.dateNum}</span>
+                  <span className={`w-1.5 h-1.5 rounded-full mt-0.5 ${
+                    hasWorkouts
+                      ? (isSelected ? 'bg-white' : 'bg-[#F97316]')
+                      : 'bg-transparent'
+                  }`} />
+                </button>
+              );
+            })}
+            <button
+              type="button"
+              onClick={() => setMobileDayView('ALL')}
+              className={`min-w-[46px] min-h-[48px] px-2 py-1 rounded-xl flex flex-col items-center justify-center text-[10px] font-['IBM_Plex_Mono'] font-bold transition cursor-pointer shrink-0 ${
+                mobileDayView === 'ALL'
+                  ? 'bg-white text-[#111827] shadow-sm'
+                  : 'bg-slate-800/60 text-slate-300'
+              }`}
+            >
+              7d
+            </button>
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-7 gap-0 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 flex-1">
           {activeDays.map((day, dayIdx) => {
             const dayDateObj = addDays(weekStartDate, dayIdx);
@@ -985,7 +1031,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                 e.preventDefault();
                 handleDropOnDay(dayIdx, exactDayDate);
               }}
-              className={`flex flex-col transition-all ${
+              className={`${mobileDayView !== 'ALL' && mobileDayView !== dayIdx ? 'hidden md:flex' : 'flex'} flex-col transition-all ${
                 isDropTarget
                   ? 'bg-orange-100/70 ring-2 ring-inset ring-[#F97316]'
                   : day.isToday

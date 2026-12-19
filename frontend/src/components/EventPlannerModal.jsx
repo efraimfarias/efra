@@ -450,8 +450,12 @@ export default function EventPlannerModal({ isOpen, onClose, onPlanSaved, athlet
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 animate-fade-in">
-      <div className="bg-[#F4F6F9] border border-slate-300 w-full max-w-5xl rounded-2xl shadow-2xl overflow-hidden flex flex-col my-auto max-h-[94vh]">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/80 backdrop-blur-xs flex items-end md:items-center justify-center p-0 md:p-6 animate-fade-in">
+      <div className="bg-[#F4F6F9] border border-slate-300 w-full max-w-5xl rounded-t-3xl md:rounded-2xl shadow-2xl overflow-hidden flex flex-col mt-auto md:my-auto max-h-[92dvh] md:max-h-[94dvh] efra-bottom-sheet pb-[env(safe-area-inset-bottom)] md:pb-0">
+        {/* Mobile Sheet Drag Handle */}
+        <div className="md:hidden bg-[#111827] pt-2.5 pb-1 flex justify-center shrink-0">
+          <span className="w-10 h-1 rounded-full bg-slate-600" />
+        </div>
         {/* Header */}
         <div className="bg-[#111827] text-white px-4 sm:px-6 py-3.5 sm:py-4 flex items-center justify-between gap-3 border-b border-[#1F2937]">
           <div className="flex items-center gap-3 min-w-0">
@@ -1366,13 +1370,13 @@ export default function EventPlannerModal({ isOpen, onClose, onPlanSaved, athlet
                     <label className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1">
                       Frequência semanal daqui pra frente
                     </label>
-                    <div className="grid grid-cols-7 gap-1.5">
+                    <div className="grid grid-cols-4 sm:grid-cols-7 gap-1.5">
                       {[1, 2, 3, 4, 5, 6, 7].map((d) => (
                         <button
                           type="button"
                           key={d}
                           onClick={() => setReplanFrequency(d)}
-                          className={`py-2 rounded-lg text-xs font-['IBM_Plex_Mono'] font-bold border transition cursor-pointer ${
+                          className={`min-h-[44px] py-2 rounded-xl text-xs font-['IBM_Plex_Mono'] font-bold border transition cursor-pointer ${
                             replanFrequency === d
                               ? 'bg-[#111827] text-[#F97316] border-slate-800 ring-2 ring-[#F97316]'
                               : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'

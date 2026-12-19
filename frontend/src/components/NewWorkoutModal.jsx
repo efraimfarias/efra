@@ -618,8 +618,12 @@ export default function NewWorkoutModal({ isOpen, onClose, onWorkoutCreated, ath
   const borgNum = Math.min(10, Math.max(1, parseInt(plannedValues.borgScale, 10) || 6));
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/80 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-5 animate-fade-in">
-      <div className="bg-[#F4F6F9] border border-slate-300 w-full max-w-6xl rounded-2xl shadow-2xl overflow-hidden flex flex-col my-auto max-h-[94vh]">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/80 backdrop-blur-xs flex items-end md:items-center justify-center p-0 md:p-5 animate-fade-in">
+      <div className="bg-[#F4F6F9] border border-slate-300 w-full max-w-6xl rounded-t-3xl md:rounded-2xl shadow-2xl overflow-hidden flex flex-col mt-auto md:my-auto max-h-[92dvh] md:max-h-[94dvh] efra-bottom-sheet pb-[env(safe-area-inset-bottom)] md:pb-0">
+        {/* Mobile Sheet Drag Handle */}
+        <div className="md:hidden bg-[#111827] pt-2.5 pb-1 flex justify-center shrink-0">
+          <span className="w-10 h-1 rounded-full bg-slate-600" />
+        </div>
         {/* Top Header */}
         <div className="bg-[#111827] text-white px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3 border-b border-[#1F2937] shrink-0">
           <div className="flex items-center gap-3 min-w-0">

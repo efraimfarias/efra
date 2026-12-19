@@ -27,7 +27,7 @@ export default function AuthShell({
   const { t } = useI18n();
 
   return (
-    <div className="min-h-screen bg-[#F6F5F1] text-[#111827] font-['Inter'] flex flex-col justify-between px-4 py-4 sm:px-8 sm:py-6 selection:bg-orange-100 selection:text-[#EA580C]">
+    <div className="min-h-[100dvh] bg-[#F6F5F1] text-[#111827] font-['Inter'] flex flex-col justify-between px-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))] sm:px-8 sm:py-6 selection:bg-orange-100 selection:text-[#EA580C]">
       {/* Top Bar */}
       <header className="max-w-5xl mx-auto w-full flex items-center justify-between gap-3 py-2">
         <button

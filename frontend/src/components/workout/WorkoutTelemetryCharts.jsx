@@ -778,43 +778,83 @@ export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource
               <div ref={lapsChartRef} className="w-full h-[230px]" />
             </div>
 
-            <div className="lg:col-span-6 max-h-[230px] overflow-y-auto border border-slate-200 rounded-xl">
-              <table className="w-full text-left text-[11px] font-['IBM_Plex_Mono']">
-                <thead className="bg-slate-50 text-slate-500 uppercase sticky top-0 border-b border-slate-200">
-                  <tr>
-                    <th className="py-2 px-2.5">Volta</th>
-                    <th className="py-2 px-2.5">Dist</th>
-                    <th className="py-2 px-2.5">Tempo</th>
-                    <th className="py-2 px-2.5">{isCycling ? 'Vel' : 'Pace'}</th>
-                    <th className="py-2 px-2.5">FC</th>
-                    <th className="py-2 px-2.5">Elev+</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {laps.map((l) => {
-                    const paceOrSpd = l.avgSpeedMps
-                      ? (isCycling ? `${(l.avgSpeedMps * 3.6).toFixed(1)} km/h` : `${formatPaceMinPerKm(l.avgSpeedMps)} /km`)
-                      : '—';
-                    return (
-                      <tr key={l.lap} className="hover:bg-slate-50/70">
-                        <td className="py-1.5 px-2.5 font-bold text-slate-700">#{l.lap}</td>
-                        <td className="py-1.5 px-2.5 text-slate-700">{l.distanceKm} km</td>
-                        <td className="py-1.5 px-2.5 text-slate-600">{formatDurationSec(l.durationSec)}</td>
-                        <td className="py-1.5 px-2.5 font-bold text-[#0891B2]">{paceOrSpd}</td>
-                        <td className="py-1.5 px-2.5 text-rose-600 font-bold">
-                          {l.avgHr ? (
-                            <span className="inline-flex items-center gap-1">
+            <div className="lg:col-span-6">
+              {/* Mobile Stacked Laps Cards (< 640px, sem tabela horizontal) */}
+              <div className="sm:hidden space-y-2 max-h-[260px] overflow-y-auto pr-0.5">
+                {laps.map((l) => {
+                  const paceOrSpd = l.avgSpeedMps
+                    ? (isCycling ? `${(l.avgSpeedMps * 3.6).toFixed(1)} km/h` : `${formatPaceMinPerKm(l.avgSpeedMps)} /km`)
+                    : '—';
+                  return (
+                    <div
+                      key={l.lap}
+                      className="p-3 rounded-xl border border-slate-200 bg-slate-50/70 flex items-center justify-between gap-3 text-xs font-['IBM_Plex_Mono']"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span className="w-7 h-7 rounded-lg bg-[#111827] text-white font-bold flex items-center justify-center shrink-0">
+                          #{l.lap}
+                        </span>
+                        <div>
+                          <div className="font-bold text-slate-800">{l.distanceKm} km</div>
+                          <div className="text-[11px] text-slate-500">{formatDurationSec(l.durationSec)}</div>
+                        </div>
+                      </div>
+                      <div className="text-right space-y-0.5 shrink-0">
+                        <div className="font-bold text-[#0891B2]">{paceOrSpd}</div>
+                        <div className="flex items-center justify-end gap-2 text-[11px]">
+                          {l.avgHr && (
+                            <span className="inline-flex items-center gap-0.5 text-rose-600 font-bold">
                               <HeartPulse className="w-3 h-3" />
                               {l.avgHr}
                             </span>
-                          ) : '—'}
-                        </td>
-                        <td className="py-1.5 px-2.5 text-emerald-700">{l.ascentM != null ? `+${l.ascentM}m` : '—'}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+                          )}
+                          {l.ascentM != null && <span className="text-emerald-700 font-semibold">+{l.ascentM}m</span>}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Desktop / Tablet Laps Table */}
+              <div className="hidden sm:block max-h-[230px] overflow-y-auto border border-slate-200 rounded-xl">
+                <table className="w-full text-left text-[11px] font-['IBM_Plex_Mono']">
+                  <thead className="bg-slate-50 text-slate-500 uppercase sticky top-0 border-b border-slate-200">
+                    <tr>
+                      <th className="py-2 px-2.5">Volta</th>
+                      <th className="py-2 px-2.5">Dist</th>
+                      <th className="py-2 px-2.5">Tempo</th>
+                      <th className="py-2 px-2.5">{isCycling ? 'Vel' : 'Pace'}</th>
+                      <th className="py-2 px-2.5">FC</th>
+                      <th className="py-2 px-2.5">Elev+</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {laps.map((l) => {
+                      const paceOrSpd = l.avgSpeedMps
+                        ? (isCycling ? `${(l.avgSpeedMps * 3.6).toFixed(1)} km/h` : `${formatPaceMinPerKm(l.avgSpeedMps)} /km`)
+                        : '—';
+                      return (
+                        <tr key={l.lap} className="hover:bg-slate-50/70">
+                          <td className="py-1.5 px-2.5 font-bold text-slate-700">#{l.lap}</td>
+                          <td className="py-1.5 px-2.5 text-slate-700">{l.distanceKm} km</td>
+                          <td className="py-1.5 px-2.5 text-slate-600">{formatDurationSec(l.durationSec)}</td>
+                          <td className="py-1.5 px-2.5 font-bold text-[#0891B2]">{paceOrSpd}</td>
+                          <td className="py-1.5 px-2.5 text-rose-600 font-bold">
+                            {l.avgHr ? (
+                              <span className="inline-flex items-center gap-1">
+                                <HeartPulse className="w-3 h-3" />
+                                {l.avgHr}
+                              </span>
+                            ) : '—'}
+                          </td>
+                          <td className="py-1.5 px-2.5 text-emerald-700">{l.ascentM != null ? `+${l.ascentM}m` : '—'}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>

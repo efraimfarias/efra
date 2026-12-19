@@ -27,6 +27,7 @@ body {
   font-optical-sizing: auto;
   text-rendering: optimizeLegibility;
   overflow-x: hidden;
+  overscroll-behavior-y: none;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-tap-highlight-color: transparent;
@@ -271,6 +272,39 @@ h1, h2, h3, h4, h5, h6 {
   }
   .scroll-reveal-left.is-visible,
   .scroll-reveal-right.is-visible {
+    transform: translateY(0);
+  }
+
+  /* Regra crítica iOS: evita zoom automático ao focar em campos de formulário */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  /* Comportamento nativo iOS/Android: sem menu de toque longo nem seleção acidental em botões/navegação */
+  button,
+  a,
+  [role="button"],
+  nav,
+  header {
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  .efra-bottom-sheet {
+    animation: efraSheetUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+}
+
+@keyframes efraSheetUp {
+  from {
+    opacity: 0.7;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
     transform: translateY(0);
   }
 }

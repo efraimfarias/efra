@@ -28,7 +28,26 @@ export default function App() {
   // Controle inteligente das telas públicas ('landing' | 'login' | 'register') quando não autenticado
   const [authScreen, setAuthScreen] = useState('landing');
 
-  const [activeTab, setActiveTab] = useState(initialTab); // 'weekly' | 'monthly' | 'settings'
+  const [activeTab, setActiveTabState] = useState(initialTab); // 'weekly' | 'monthly' | 'settings'
+  const [tabHistory, setTabHistory] = useState([]);
+
+  const setActiveTab = (nextTab) => {
+    setActiveTabState((prev) => {
+      if (prev === nextTab) return prev;
+      setTabHistory((hist) => [...hist.slice(-8), prev]);
+      return nextTab;
+    });
+  };
+
+  const handleNavigateBack = () => {
+    if (tabHistory.length > 0) {
+      const prevTab = tabHistory[tabHistory.length - 1];
+      setTabHistory((hist) => hist.slice(0, -1));
+      setActiveTabState(prevTab);
+    } else if (activeTab !== 'weekly') {
+      setActiveTabState('weekly');
+    }
+  };
   const [selectedWorkout, setSelectedWorkout] = useState(initialModal ? { id: 5 } : null);
   const [athleteData, setAthleteData] = useState(null);
   const [loadingSession, setLoadingSession] = useState(false);
@@ -127,7 +146,7 @@ export default function App() {
 
   if (!currentAthleteId) {
     return (
-      <div className="min-h-screen bg-[#F4F6F9] flex flex-col items-center justify-center p-6 text-center">
+      <div className="min-h-[100dvh] bg-[#F4F6F9] flex flex-col items-center justify-center p-6 text-center">
         <div className="w-12 h-12 rounded-xl bg-[#111827] border border-[#1F2937] flex items-center justify-center font-bold font-['Outfit'] text-[#F97316] text-2xl mb-4 animate-pulse">
           E
         </div>
@@ -146,11 +165,13 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F4F6F9] flex flex-col font-['Inter'] text-[#111827] overflow-x-hidden">
+    <div className="min-h-[100dvh] bg-[#F4F6F9] flex flex-col font-['Inter'] text-[#111827] overflow-x-hidden">
       {/* Top Navigation */}
       <Navbar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
+        canGoBack={tabHistory.length > 0 || activeTab !== 'weekly'}
+        onBack={handleNavigateBack}
         onLogout={handleLogout} // Passando a função com limpeza de cache ativa
         user={athleteData?.athlete}
         onOpenNewWorkout={() => handleOpenNewWorkout(null)}
@@ -161,7 +182,7 @@ export default function App() {
       />
 
       {/* Main Content View Switcher */}
-      <main className="flex-1 pb-24 md:pb-12">
+      <main className="flex-1 pb-[calc(5.25rem+env(safe-area-inset-bottom))] md:pb-12">
         {activeTab === 'dashboard' && (
           <DashboardView
             refreshTrigger={calendarRefreshKey}

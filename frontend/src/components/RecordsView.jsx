@@ -441,8 +441,11 @@ export default function RecordsView({ athleteId = 1, refreshTrigger = 0, embedde
 
       {/* Manual Record Modal */}
       {editingRecord && (
-        <div className="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
-          <div className="bg-white border border-slate-200 w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
+        <div className="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-xs flex items-end md:items-center justify-center p-0 md:p-4 animate-fade-in">
+          <div className="bg-white border border-slate-200 w-full max-w-md rounded-t-3xl md:rounded-2xl shadow-2xl overflow-hidden efra-bottom-sheet pb-[env(safe-area-inset-bottom)] md:pb-0">
+            <div className="md:hidden bg-[#111827] pt-2.5 pb-1 flex justify-center">
+              <span className="w-10 h-1 rounded-full bg-slate-600" />
+            </div>
             <div className="bg-[#111827] text-white px-5 py-4 flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <Trophy className="w-5 h-5 text-[#F97316]" />

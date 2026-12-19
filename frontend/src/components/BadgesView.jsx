@@ -468,8 +468,11 @@ export default function BadgesView({ athleteId = 1, refreshTrigger = 0, onRecord
 
       {/* Modal para registrar / editar marca pessoal diretamente em uma Badge */}
       {editingBadge && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full p-5 space-y-4">
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end md:items-center justify-center p-0 md:p-4">
+          <div className="bg-white rounded-t-3xl md:rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] md:pb-5 space-y-4 efra-bottom-sheet">
+            <div className="md:hidden flex justify-center -mt-2 pb-1">
+              <span className="w-10 h-1 rounded-full bg-slate-300" />
+            </div>
             <div className="flex items-start justify-between gap-3">
               <div>
                 <div className="text-[10px] font-['IBM_Plex_Mono'] font-bold uppercase text-[#F97316]">

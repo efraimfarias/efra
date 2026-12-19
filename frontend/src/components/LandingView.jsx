@@ -271,10 +271,10 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
   const heroCardParallaxY = Math.max(-34, -scrollY * 0.07);
 
   return (
-    <div className="min-h-screen bg-white text-[#111827] font-['Inter'] overflow-x-hidden selection:bg-orange-100 selection:text-[#EA580C]">
+    <div className="min-h-[100dvh] bg-white text-[#111827] font-['Inter'] overflow-x-hidden selection:bg-orange-100 selection:text-[#EA580C]">
       {/* 1. Floating Header */}
       <header
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        className={`fixed top-0 left-0 right-0 z-50 pt-[env(safe-area-inset-top)] transition-all duration-300 ${
           scrolledHeader
             ? 'bg-white/88 backdrop-blur-xl border-b border-slate-200/75 shadow-xs text-[#111827]'
             : 'bg-gradient-to-b from-black/50 via-black/20 to-transparent border-b border-transparent text-white'
@@ -371,7 +371,7 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
               <span>{t('landing.heroPill')}</span>
             </div>
 
-            <h1 className="text-[31px] sm:text-5xl lg:text-[58px] font-extrabold font-['Outfit'] tracking-[-0.025em] text-white leading-[1.09] text-balance">
+            <h1 className="text-2xl sm:text-5xl lg:text-[58px] font-extrabold font-['Outfit'] tracking-[-0.025em] text-white leading-[1.12] text-balance">
               {t('landing.heroTitlePrefix')}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#F97316] via-amber-300 to-[#FDBA74]">
                 {t('landing.heroTitleAccent')}
