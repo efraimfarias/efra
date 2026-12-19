@@ -37,57 +37,45 @@ export default function Navbar({
   return (
     <>
       <header className="sticky top-0 z-50 bg-[#111827]/95 backdrop-blur-md border-b border-[#1F2937] text-white select-none pt-[env(safe-area-inset-top)]">
-        {/* Mobile Native Top App Bar (< 768px) */}
-        <div className="md:hidden h-14 px-2 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1 min-w-0">
+        {/* Mobile Native Top App Bar (< 768px) — limpo: apenas Voltar/Título à esquerda e ação principal Evento à direita */}
+        <div className="md:hidden h-14 px-3 flex items-center justify-between gap-2 select-none">
+          <div className="flex items-center gap-2 min-w-0">
             {canGoBack ? (
               <button
                 type="button"
                 onClick={onBack}
                 aria-label="Voltar"
-                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-slate-200 hover:text-white active:bg-slate-800 transition cursor-pointer shrink-0"
+                style={{ WebkitTapHighlightColor: 'transparent' }}
+                className="min-w-[44px] min-h-[44px] -ml-2 flex items-center justify-center rounded-xl text-slate-200 hover:text-white active:bg-slate-800 transition cursor-pointer shrink-0 select-none"
               >
                 <ChevronLeft className="w-6 h-6" />
               </button>
             ) : (
               <div
                 onClick={() => setActiveTab('weekly')}
-                className="min-w-[44px] min-h-[44px] flex items-center justify-center shrink-0"
+                className="w-8 h-8 rounded-lg bg-[#1F2937] border border-[#334155] flex items-center justify-center font-bold font-['Outfit'] text-[#F97316] text-base shadow-inner shrink-0"
               >
-                <div className="w-8 h-8 rounded-lg bg-[#1F2937] border border-[#334155] flex items-center justify-center font-bold font-['Outfit'] text-[#F97316] text-base shadow-inner">
-                  E
-                </div>
+                E
               </div>
             )}
-            <h1 className="text-base font-extrabold font-['Outfit'] text-white truncate tracking-tight">
+            <h1 className="text-base font-bold font-['Outfit'] text-white truncate tracking-tight">
               {resolveMobileTitle()}
             </h1>
           </div>
 
-          <div className="flex items-center gap-1 shrink-0">
+          <div className="flex items-center shrink-0">
             {onOpenEventPlanner && (
               <button
                 type="button"
                 onClick={onOpenEventPlanner}
                 title={t('nav.eventAiTitle')}
-                className="min-h-[44px] px-3 bg-[#F97316] active:bg-[#EA580C] text-white text-xs font-bold font-['Outfit'] rounded-xl transition flex items-center gap-1.5 shadow-sm cursor-pointer"
+                style={{ WebkitTapHighlightColor: 'transparent' }}
+                className="min-h-[40px] px-3.5 bg-[#F97316] active:bg-[#EA580C] text-white text-xs font-bold font-['Outfit'] rounded-xl transition flex items-center gap-1.5 shadow-sm cursor-pointer select-none"
               >
                 <Trophy className="w-4 h-4 shrink-0" />
                 <span>{t('nav.eventAi')}</span>
               </button>
             )}
-
-            <LanguageSelector variant="dark" />
-
-            <button
-              type="button"
-              onClick={onLogout}
-              title={t('nav.logout')}
-              aria-label={t('nav.logout')}
-              className="min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-300 active:text-red-400 active:bg-slate-800 rounded-xl transition-colors cursor-pointer"
-            >
-              <LogOut className="w-5 h-5" />
-            </button>
           </div>
         </div>
 
@@ -251,7 +239,8 @@ export default function Navbar({
       {/* Mobile Native Bottom Navigation Bar (5 ações principais, >= 44x44px touch targets) */}
       <nav
         aria-label="Navegação Mobile"
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#111827]/95 backdrop-blur-lg border-t border-[#1F2937] grid grid-cols-5 items-center px-1.5 pt-1.5 pb-[calc(0.4rem+env(safe-area-inset-bottom))] text-white select-none shadow-2xl"
+        style={{ WebkitTapHighlightColor: 'transparent' }}
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#111827]/95 backdrop-blur-lg border-t border-[#1F2937] grid grid-cols-5 items-center px-1.5 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] text-white select-none shadow-2xl"
       >
         {[
           { id: 'dashboard', label: t('nav.mobile.dash'), Icon: BarChart2 },

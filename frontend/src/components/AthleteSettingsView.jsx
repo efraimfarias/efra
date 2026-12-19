@@ -10,11 +10,13 @@ import {
   User,
   Ruler,
   Award,
-  Check
+  Check,
+  LogOut
 } from './GoogleIcon';
 import AnamnesisView from './AnamnesisView';
 import YesNoToggle, { parseTags, joinTags } from './YesNoToggle';
 import GarminConnectPanel from './GarminConnectPanel';
+import LanguageSelector from './LanguageSelector';
 import { useI18n } from '../i18n/I18nContext';
 
 const RUN_TERRAINS = ['Rua / Asfalto', 'Esteira', 'Trilha / Trail', 'Pista de Atletismo'];
@@ -65,7 +67,7 @@ const computeBmi = (weight, height) => {
   return { value: bmi.toFixed(1), label };
 };
 
-export default function AthleteSettingsView({ athleteId = 1, athleteData = null, onAthleteUpdated, onWorkoutsSynced, initialTab = 'profile' }) {
+export default function AthleteSettingsView({ athleteId = 1, athleteData = null, onAthleteUpdated, onWorkoutsSynced, onLogout, initialTab = 'profile' }) {
   const { t } = useI18n();
   const [activeTab, setActiveTab] = useState(initialTab);
   const [saving, setSaving] = useState(false);
@@ -516,7 +518,25 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
           </div>
         </div>
 
-        <div className="flex items-center gap-3 w-full lg:w-auto">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 w-full lg:w-auto">
+          {/* Preferência de Idioma & Sair da Conta (acessíveis na aba Perfil no mobile) */}
+          <div className="flex items-center justify-between sm:justify-start gap-2 md:hidden bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5">
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-semibold text-slate-600">Idioma</span>
+              <LanguageSelector variant="light" />
+            </div>
+            {onLogout && (
+              <button
+                type="button"
+                onClick={onLogout}
+                className="min-h-[40px] px-3 rounded-lg text-xs font-bold text-rose-600 hover:bg-rose-50 active:bg-rose-100 flex items-center gap-1.5 transition cursor-pointer"
+              >
+                <LogOut className="w-4 h-4" />
+                <span>{t('nav.logout')}</span>
+              </button>
+            )}
+          </div>
+
           {activeTab !== 'medical' && activeTab !== 'sensors' && (
             <button
               type="button"

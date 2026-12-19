@@ -100,7 +100,7 @@ export default function CalendarControlBar({
       {/* Esquerda: Alternância Semanal/Mensal + Navegador de Data + Filtros de Modalidade */}
       <div className="flex-1 min-w-0 space-y-2.5">
         <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
-          <div className="flex bg-slate-100 p-0.5 rounded-lg font-['IBM_Plex_Mono'] text-xs font-semibold">
+          <div className="flex bg-slate-100 p-0.5 rounded-lg font-sans text-xs font-semibold">
             <button
               type="button"
               onClick={isWeekly ? undefined : onSelectWeekly}
@@ -135,7 +135,7 @@ export default function CalendarControlBar({
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
-            <span className="font-['IBM_Plex_Mono'] text-xs font-bold text-slate-800 px-1.5 flex items-center gap-1.5 whitespace-nowrap">
+            <span className="font-sans tabular-nums text-xs font-bold text-slate-800 px-1.5 flex items-center gap-1.5 whitespace-nowrap">
               <CalendarIcon className="w-3.5 h-3.5 text-[#F97316]" />
               {dateLabel}
             </span>
@@ -153,7 +153,7 @@ export default function CalendarControlBar({
           <button
             type="button"
             onClick={onToday}
-            className={`font-['IBM_Plex_Mono'] font-bold text-xs px-2.5 py-1.5 rounded-md border transition cursor-pointer ${
+            className={`font-sans font-bold text-xs px-2.5 py-1.5 rounded-md border transition cursor-pointer ${
               isCurrentPeriod
                 ? 'bg-orange-50 text-[#EA580C] border-orange-200'
                 : 'bg-slate-100 hover:bg-orange-50 text-slate-700 hover:text-[#EA580C] border-slate-200 hover:border-orange-200'
@@ -165,7 +165,7 @@ export default function CalendarControlBar({
 
         {/* Modality Filter Chips */}
         <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 lg:pb-0 text-xs font-medium pt-2 border-t border-slate-100">
-          <span className="text-slate-400 font-['IBM_Plex_Mono'] text-[11px] font-bold shrink-0">
+          <span className="text-slate-400 font-sans text-[11px] font-bold shrink-0">
             {t('weekly.filterLabel')}
           </span>
           {FILTER_MODALITY_KEYS.map((mod) => (
@@ -235,13 +235,13 @@ export default function CalendarControlBar({
               <div className="flex items-center justify-between gap-2 mb-1.5">
                 <div className="flex items-center gap-1.5 min-w-0">
                   <Trophy className="w-3.5 h-3.5 text-[#F97316] shrink-0" />
-                  <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold uppercase tracking-wider text-slate-400 shrink-0 hidden sm:inline">
+                  <span className="text-[10px] font-sans font-bold uppercase tracking-wider text-slate-400 shrink-0 hidden sm:inline">
                     {t('weekly.eventLabel')}
                   </span>
                   <span className="text-xs font-['Outfit'] font-extrabold text-[#111827] truncate group-hover:text-[#EA580C] transition">
                     {activeEvent.title}
                   </span>
-                  <span className={`text-[10px] font-['IBM_Plex_Mono'] font-bold px-1.5 py-0.5 rounded-md shrink-0 ${
+                  <span className={`text-[10px] font-sans tabular-nums font-bold px-1.5 py-0.5 rounded-md shrink-0 ${
                     isPast
                       ? 'bg-slate-200 text-slate-600'
                       : daysLeft <= 7
@@ -264,7 +264,7 @@ export default function CalendarControlBar({
                       >
                         <ChevronLeft className="w-3 h-3" />
                       </button>
-                      <span className="px-1 text-[9px] font-['IBM_Plex_Mono'] font-bold text-slate-500">
+                      <span className="px-1 text-[10px] font-sans tabular-nums font-bold text-slate-500">
                         {safeEventIdx + 1}/{orderedEvents.length}
                       </span>
                       <button
@@ -279,7 +279,7 @@ export default function CalendarControlBar({
                     </div>
                   )}
 
-                  <span className={`font-['IBM_Plex_Mono'] text-xs font-black tabular-nums ${
+                  <span className={`font-sans text-xs font-extrabold tabular-nums ${
                     pct >= 100 ? 'text-[#15803D]' : 'text-[#EA580C]'
                   }`}>
                     {pct}%
@@ -302,13 +302,13 @@ export default function CalendarControlBar({
                 <div className="pointer-events-none absolute inset-y-0 left-3/4 w-px bg-white/60" />
               </div>
 
-              <div className="mt-1 flex items-center justify-between gap-2 text-[10px] font-['IBM_Plex_Mono'] text-slate-500">
+              <div className="mt-1 flex items-center justify-between gap-2 text-xs font-sans tabular-nums text-slate-500">
                 <span className="truncate">
-                  <strong className="text-slate-700">{completedW}/{totalW}</strong> {t('weekly.workoutsUnit')}
+                  <strong className="text-slate-700 font-semibold">{completedW}/{totalW}</strong> {t('weekly.workoutsUnit')}
                   {partialW > 0 ? ` • ${partialW} ${t('weekly.partialShort')}` : ''}
                   {missedW > 0 ? ` • ${missedW} ${t('weekly.missedShort')}` : ''}
                 </span>
-                <span className="shrink-0 font-semibold text-slate-600">
+                <span className="shrink-0 font-semibold text-slate-700">
                   {plannedKm > 0
                     ? `${formatKm(executedKm)} / ${formatKm(plannedKm)} km`
                     : `${formatMinutesToHours(executedMin)} / ${formatMinutesToHours(plannedMin)}`}

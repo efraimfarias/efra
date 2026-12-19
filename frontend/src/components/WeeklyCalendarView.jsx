@@ -966,7 +966,10 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
         {/* 7 Columns Grid + Integrated Legend/Status Filter Footer */}
         <div className="lg:col-span-9 flex flex-col rounded-xl border border-slate-200 overflow-hidden bg-white shadow-xs">
           {/* Mobile Native Day Switcher (< 768px) — elimina rolagem excessiva de 7 cards empilhados */}
-          <div className="md:hidden bg-[#111827] px-2 py-2 border-b border-slate-800 flex items-center gap-1.5 overflow-x-auto select-none">
+          <div
+            className="md:hidden bg-[#111827] px-1.5 py-2 border-b border-slate-800 flex items-center gap-1 select-none"
+            style={{ WebkitTapHighlightColor: 'transparent' }}
+          >
             {activeDays.map((d, idx) => {
               const isSelected = mobileDayView === idx;
               const shortLabel = (weekdaysFull[idx] || d.dayName || '').slice(0, 3).toUpperCase();
@@ -976,7 +979,8 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                   key={d.id || idx}
                   type="button"
                   onClick={() => setMobileDayView(idx)}
-                  className={`min-w-[46px] min-h-[48px] flex-1 px-1.5 py-1 rounded-xl flex flex-col items-center justify-center transition cursor-pointer relative ${
+                  style={{ WebkitTapHighlightColor: 'transparent' }}
+                  className={`min-w-0 flex-1 min-h-[46px] px-0.5 py-1 rounded-xl flex flex-col items-center justify-center transition cursor-pointer relative select-none ${
                     isSelected
                       ? 'bg-[#F97316] text-white shadow-sm'
                       : d.isToday
@@ -984,8 +988,8 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                         : 'bg-slate-800/60 text-slate-300'
                   }`}
                 >
-                  <span className="text-[9px] font-['IBM_Plex_Mono'] font-bold leading-none">{shortLabel}</span>
-                  <span className="text-sm font-extrabold font-['Outfit'] leading-tight mt-0.5">{d.dateNum}</span>
+                  <span className="text-[9px] font-sans font-bold tracking-wide leading-none">{shortLabel}</span>
+                  <span className="text-sm font-bold font-sans tabular-nums leading-tight mt-0.5">{d.dateNum}</span>
                   <span className={`w-1.5 h-1.5 rounded-full mt-0.5 ${
                     hasWorkouts
                       ? (isSelected ? 'bg-white' : 'bg-[#F97316]')
@@ -997,7 +1001,8 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
             <button
               type="button"
               onClick={() => setMobileDayView('ALL')}
-              className={`min-w-[46px] min-h-[48px] px-2 py-1 rounded-xl flex flex-col items-center justify-center text-[10px] font-['IBM_Plex_Mono'] font-bold transition cursor-pointer shrink-0 ${
+              style={{ WebkitTapHighlightColor: 'transparent' }}
+              className={`w-9 shrink-0 min-h-[46px] px-1 py-1 rounded-xl flex flex-col items-center justify-center text-[11px] font-sans font-bold tabular-nums transition cursor-pointer select-none ${
                 mobileDayView === 'ALL'
                   ? 'bg-white text-[#111827] shadow-sm'
                   : 'bg-slate-800/60 text-slate-300'
@@ -1040,16 +1045,16 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
               }`}
             >
               {/* Day Header Cell */}
-              <div className={`px-2 py-2 border-b flex items-center justify-between ${day.isToday ? 'bg-[#111827] text-white border-slate-800' : 'bg-white border-slate-200'
+              <div className={`px-3 sm:px-2 py-2 border-b flex items-center justify-between ${day.isToday ? 'bg-[#111827] text-white border-slate-800' : 'bg-white border-slate-200'
                 }`}>
                 <div>
-                  <div className={`text-[10px] font-['IBM_Plex_Mono'] font-bold uppercase tracking-wider ${day.isToday ? 'text-[#F97316]' : 'text-slate-500'
+                  <div className={`text-[10px] font-sans font-bold uppercase tracking-wider ${day.isToday ? 'text-[#F97316]' : 'text-slate-500'
                     }`}>
                     {localizedDayName}
                   </div>
-                  <div className={`text-base font-extrabold font-['Outfit'] leading-none ${day.isToday ? 'text-white' : 'text-[#111827]'
+                  <div className={`text-base font-bold font-sans tabular-nums leading-tight ${day.isToday ? 'text-white' : 'text-[#111827]'
                     }`}>
-                    {day.dateNum} <span className="text-xs font-normal text-slate-400">{localizedMonthShort}</span>
+                    {day.dateNum} <span className="text-xs font-medium text-slate-400">{localizedMonthShort}</span>
                   </div>
                 </div>
 
@@ -1057,17 +1062,17 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                   <button
                     onClick={() => onOpenNewWorkout?.(exactDayDate)}
                     title={t('weekly.addWorkoutOn', { day: localizedDayName })}
-                    className={`p-1 rounded transition ${
+                    className={`p-1.5 sm:p-1 rounded-lg transition cursor-pointer ${
                       day.isToday 
                         ? 'hover:bg-slate-800 text-slate-400 hover:text-white' 
                         : 'hover:bg-slate-100 text-slate-400 hover:text-slate-800'
                     }`}
                   >
-                    <Plus className="w-3.5 h-3.5" />
+                    <Plus className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                   </button>
                   {day.isToday && <span className="w-2.5 h-2.5 rounded-full bg-[#F97316] animate-pulse"></span>}
                   {day.badge && !day.isToday && (
-                    <span className="text-[9px] font-['IBM_Plex_Mono'] font-bold bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded">
+                    <span className="text-[10px] font-sans font-semibold bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded">
                       {day.badge === 'HOJE' ? t('weekly.todayBadge') : day.badge}
                     </span>
                   )}
@@ -1093,9 +1098,159 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                             ? 'text-[#EA580C] font-bold'
                             : card.cardState === 'MISSED' && card.hasRealized
                               ? 'text-[#DC2626] font-bold'
-                              : 'text-slate-400';
+                              : 'text-slate-400 font-medium';
 
                     const isBeingDragged = draggingWorkout?.workout?.id === w.id;
+
+                    const isCompleted = card.cardState === 'COMPLETED';
+                    const isPartial = card.cardState === 'PARTIAL';
+                    const isOver = card.cardState === 'OVER_ALERT';
+                    const isMissed = card.cardState === 'MISSED';
+
+                    const statusTitle = isCompleted
+                      ? 'Realizado (clique para alterar)'
+                      : isMissed
+                        ? 'Não realizado (clique para alterar)'
+                        : 'A Fazer / Parcial (clique para marcar Realizado ou Não realizado)';
+
+                    const statusGlyph = isCompleted
+                      ? 'done_all'
+                      : isPartial
+                        ? 'check'
+                        : isOver
+                          ? 'bolt'
+                          : isMissed
+                            ? 'event_busy'
+                            : 'schedule';
+
+                    const statusControl = (
+                      <div className="relative flex items-center" data-card-popover onClick={(e) => e.stopPropagation()}>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setOpenFeedbackWorkoutId(null);
+                            setOpenStatusWorkoutId((prev) => (prev === w.id ? null : w.id));
+                          }}
+                          title={statusTitle}
+                          aria-label={statusTitle}
+                          className={`p-1.5 sm:p-1 rounded-lg hover:scale-105 active:scale-95 transition cursor-pointer flex items-center justify-center ${cardTheme.cornerBtn}`}
+                        >
+                          <GoogleIcon name={statusGlyph} className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
+                        </button>
+
+                        {openStatusWorkoutId === w.id && (
+                          <div
+                            className="absolute right-0 sm:right-auto sm:left-0 top-full mt-2 z-50 bg-white border border-slate-200 rounded-2xl shadow-2xl p-2 flex items-center gap-1.5 animate-fade-in"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setOpenStatusWorkoutId(null);
+                                handleCompleteAsPlanned(w);
+                              }}
+                              title="Realizei como planejado"
+                              aria-label="Realizei como planejado"
+                              className={`p-1.5 rounded-xl flex items-center justify-center transition cursor-pointer hover:scale-110 ${
+                                card.cardState === 'COMPLETED'
+                                  ? 'text-[#15803D] bg-emerald-100 ring-2 ring-emerald-400 scale-105'
+                                  : 'text-[#15803D] bg-emerald-50 hover:bg-emerald-100'
+                              }`}
+                            >
+                              <GoogleIcon name="check_circle" filled className="w-8 h-8" />
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setOpenStatusWorkoutId(null);
+                                handleMarkMissed(w);
+                              }}
+                              title="Não realizado"
+                              aria-label="Não realizado"
+                              className={`p-1.5 rounded-xl flex items-center justify-center transition cursor-pointer hover:scale-110 ${
+                                card.cardState === 'MISSED'
+                                  ? 'text-[#DC2626] bg-rose-100 ring-2 ring-rose-400 scale-105'
+                                  : 'text-[#DC2626] bg-rose-50 hover:bg-rose-100'
+                              }`}
+                            >
+                              <GoogleIcon name="cancel" filled className="w-8 h-8" />
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    );
+
+                    const ratedFace = FEEDBACK_FACES.find((f) => f.value === w.feedbackRating);
+                    const canRate =
+                      card.cardState === 'COMPLETED' ||
+                      card.cardState === 'PARTIAL' ||
+                      card.cardState === 'OVER_ALERT';
+                    const currentFaceIcon = ratedFace
+                      ? ratedFace.icon
+                      : card.cardState === 'OVER_ALERT'
+                        ? 'local_fire_department'
+                        : card.cardState === 'PARTIAL'
+                          ? 'sentiment_neutral'
+                          : 'add_reaction';
+                    const currentLabel = ratedFace
+                      ? `Feedback: ${ratedFace.label} (${ratedFace.value}/5 — clique para alterar)`
+                      : 'Clique para avaliar o treino (1 a 5)';
+
+                    const feedbackControl = canRate ? (
+                      <div className="relative flex items-center" data-card-popover onClick={(e) => e.stopPropagation()}>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setOpenStatusWorkoutId(null);
+                            setOpenFeedbackWorkoutId((prev) => (prev === w.id ? null : w.id));
+                          }}
+                          title={currentLabel}
+                          aria-label={currentLabel}
+                          className={`p-1.5 sm:p-1 rounded-lg hover:scale-105 active:scale-95 transition cursor-pointer flex items-center justify-center ${
+                            ratedFace
+                              ? ratedFace.cornerClass
+                              : cardTheme.unratedFeedbackBtn
+                          }`}
+                        >
+                          <GoogleIcon name={currentFaceIcon} className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
+                        </button>
+
+                        {openFeedbackWorkoutId === w.id && (
+                          <div
+                            className="absolute right-0 top-full mt-2 z-50 bg-white border border-slate-200 rounded-2xl shadow-2xl p-2 flex items-center gap-1.5 animate-fade-in"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            {FEEDBACK_FACES.map((face) => {
+                              const isSelected = w.feedbackRating === face.value;
+                              return (
+                                <button
+                                  key={face.value}
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleFeedbackRating(w, face.value);
+                                  }}
+                                  title={face.label}
+                                  aria-label={`Feedback: ${face.label}`}
+                                  className={`p-1.5 rounded-xl flex items-center justify-center transition cursor-pointer hover:scale-110 ${
+                                    isSelected
+                                      ? `${face.colorClass} ring-2 ring-current/35 scale-105`
+                                      : 'text-slate-400 hover:text-slate-700 hover:bg-slate-100'
+                                  }`}
+                                >
+                                  <GoogleIcon name={face.icon} filled={isSelected} className="w-8 h-8" />
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    ) : null;
 
                     return (
                       <div
@@ -1122,194 +1277,60 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                               : 'border-slate-200 hover:border-slate-300'
                         }`}
                       >
-                        {/* 1. Banner Superior por Status + Medalhão Central da Modalidade + Seletor de Feedback */}
-                        <div className={`${cardTheme.headerBg} rounded-t-[11px] px-2 pt-2 pb-1.5 grid grid-cols-3 items-center`}>
-                          <div className="relative flex items-center justify-start self-start" data-card-popover onClick={(e) => e.stopPropagation()}>
-                            {(() => {
-                              const isCompleted = card.cardState === 'COMPLETED';
-                              const isPartial = card.cardState === 'PARTIAL';
-                              const isOver = card.cardState === 'OVER_ALERT';
-                              const isMissed = card.cardState === 'MISSED';
-
-                              const statusTitle = isCompleted
-                                ? 'Realizado (clique para alterar)'
-                                : isMissed
-                                  ? 'Não realizado (clique para alterar)'
-                                  : 'A Fazer / Parcial (clique para marcar Realizado ou Não realizado)';
-
-                              const statusGlyph = isCompleted
-                                ? 'done_all'
-                                : isPartial
-                                  ? 'check'
-                                  : isOver
-                                    ? 'bolt'
-                                    : isMissed
-                                      ? 'event_busy'
-                                      : 'schedule';
-
-                              return (
-                                <>
-                                  <button
-                                    type="button"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      setOpenFeedbackWorkoutId(null);
-                                      setOpenStatusWorkoutId((prev) => (prev === w.id ? null : w.id));
-                                    }}
-                                    title={statusTitle}
-                                    aria-label={statusTitle}
-                                    className={`p-1 rounded-lg hover:scale-105 active:scale-95 transition cursor-pointer flex items-center justify-center ${cardTheme.cornerBtn}`}
-                                  >
-                                    <GoogleIcon name={statusGlyph} className="w-3.5 h-3.5" />
-                                  </button>
-
-                                  {openStatusWorkoutId === w.id && (
-                                    <div
-                                      className="absolute left-0 top-full mt-2 z-50 bg-white border border-slate-200 rounded-2xl shadow-2xl p-2 flex items-center gap-1.5 animate-fade-in"
-                                      onClick={(e) => e.stopPropagation()}
-                                    >
-                                      <button
-                                        type="button"
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          setOpenStatusWorkoutId(null);
-                                          handleCompleteAsPlanned(w);
-                                        }}
-                                        title="Realizei como planejado"
-                                        aria-label="Realizei como planejado"
-                                        className={`p-1.5 rounded-xl flex items-center justify-center transition cursor-pointer hover:scale-110 ${
-                                          card.cardState === 'COMPLETED'
-                                            ? 'text-[#15803D] bg-emerald-100 ring-2 ring-emerald-400 scale-105'
-                                            : 'text-[#15803D] bg-emerald-50 hover:bg-emerald-100'
-                                        }`}
-                                      >
-                                        <GoogleIcon name="check_circle" filled className="w-8 h-8" />
-                                      </button>
-
-                                      <button
-                                        type="button"
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          setOpenStatusWorkoutId(null);
-                                          handleMarkMissed(w);
-                                        }}
-                                        title="Não realizado"
-                                        aria-label="Não realizado"
-                                        className={`p-1.5 rounded-xl flex items-center justify-center transition cursor-pointer hover:scale-110 ${
-                                          card.cardState === 'MISSED'
-                                            ? 'text-[#DC2626] bg-rose-100 ring-2 ring-rose-400 scale-105'
-                                            : 'text-[#DC2626] bg-rose-50 hover:bg-rose-100'
-                                        }`}
-                                      >
-                                        <GoogleIcon name="cancel" filled className="w-8 h-8" />
-                                      </button>
-                                    </div>
-                                  )}
-                                </>
-                              );
-                            })()}
+                        {/* 1A. Cabeçalho Mobile Compacto (< 640px): Ícone à esquerda + Título alinhado + Status/Feedback à direita */}
+                        <div className={`sm:hidden ${cardTheme.headerBg} rounded-t-[11px] px-3 py-2.5 border-b border-slate-100 flex items-center gap-2.5`}>
+                          <div className={`w-9 h-9 rounded-full bg-white shadow-xs ring-2 ${cardTheme.medallionRing} flex items-center justify-center shrink-0`}>
+                            <GoogleIcon
+                              name={card.schema.modality.icon}
+                              className={`w-5 h-5 flex items-center justify-center ${cardTheme.medallionIcon}`}
+                              style={{ fontSize: '20px', lineHeight: 1 }}
+                            />
                           </div>
-
-                          <div className="flex items-center justify-center">
-                            <div
-                              className={`w-10 h-10 rounded-full bg-white shadow-md ring-2 ${cardTheme.medallionRing} flex items-center justify-center transition-transform duration-200 group-hover:scale-105`}
-                            >
-                              <GoogleIcon
-                                name={card.schema.modality.icon}
-                                className={`w-6 h-6 flex items-center justify-center ${cardTheme.medallionIcon}`}
-                                style={{ fontSize: '25px', lineHeight: 1 }}
-                              />
+                          <div className="min-w-0 flex-1">
+                            <div className="text-base font-semibold font-sans text-[#111827] leading-snug line-clamp-2">
+                              {w.title}
                             </div>
                           </div>
-
-                          <div className="relative flex items-center justify-end self-start" data-card-popover onClick={(e) => e.stopPropagation()}>
-                            {(() => {
-                              const ratedFace = FEEDBACK_FACES.find((f) => f.value === w.feedbackRating);
-                              const canRate =
-                                card.cardState === 'COMPLETED' ||
-                                card.cardState === 'PARTIAL' ||
-                                card.cardState === 'OVER_ALERT';
-                              if (!canRate) {
-                                return <span className="w-6" />;
-                              }
-
-                              const currentFaceIcon = ratedFace
-                                ? ratedFace.icon
-                                : card.cardState === 'OVER_ALERT'
-                                  ? 'local_fire_department'
-                                  : card.cardState === 'PARTIAL'
-                                    ? 'sentiment_neutral'
-                                    : 'add_reaction';
-
-                              const currentLabel = ratedFace
-                                ? `Feedback: ${ratedFace.label} (${ratedFace.value}/5 — clique para alterar)`
-                                : 'Clique para avaliar o treino (1 a 5)';
-
-                              return (
-                                <>
-                                  <button
-                                    type="button"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      setOpenStatusWorkoutId(null);
-                                      setOpenFeedbackWorkoutId((prev) => (prev === w.id ? null : w.id));
-                                    }}
-                                    title={currentLabel}
-                                    aria-label={currentLabel}
-                                    className={`p-1 rounded-lg hover:scale-105 active:scale-95 transition cursor-pointer flex items-center justify-center ${
-                                      ratedFace
-                                        ? ratedFace.cornerClass
-                                        : cardTheme.unratedFeedbackBtn
-                                    }`}
-                                  >
-                                    <GoogleIcon name={currentFaceIcon} className="w-3.5 h-3.5" />
-                                  </button>
-
-                                  {openFeedbackWorkoutId === w.id && (
-                                    <div
-                                      className="absolute right-0 top-full mt-2 z-50 bg-white border border-slate-200 rounded-2xl shadow-2xl p-2 flex items-center gap-1.5 animate-fade-in"
-                                      onClick={(e) => e.stopPropagation()}
-                                    >
-                                      {FEEDBACK_FACES.map((face) => {
-                                        const isSelected = w.feedbackRating === face.value;
-                                        return (
-                                          <button
-                                            key={face.value}
-                                            type="button"
-                                            onClick={(e) => {
-                                              e.stopPropagation();
-                                              handleFeedbackRating(w, face.value);
-                                            }}
-                                            title={face.label}
-                                            aria-label={`Feedback: ${face.label}`}
-                                            className={`p-1.5 rounded-xl flex items-center justify-center transition cursor-pointer hover:scale-110 ${
-                                              isSelected
-                                                ? `${face.colorClass} ring-2 ring-current/35 scale-105`
-                                                : 'text-slate-400 hover:text-slate-700 hover:bg-slate-100'
-                                            }`}
-                                          >
-                                            <GoogleIcon name={face.icon} filled={isSelected} className="w-8 h-8" />
-                                          </button>
-                                        );
-                                      })}
-                                    </div>
-                                  )}
-                                </>
-                              );
-                            })()}
+                          <div className="flex items-center gap-1 shrink-0">
+                            {feedbackControl}
+                            {statusControl}
                           </div>
                         </div>
 
-                        {/* Título compacto do treino (maior no mobile) */}
-                        <div className="px-3 sm:px-2 pt-2 sm:pt-1.5 pb-1.5 sm:pb-1 border-b border-slate-100 text-sm sm:text-[11px] font-bold font-['Outfit'] text-[#111827] truncate text-center">
-                          {w.title}
+                        {/* 1B. Cabeçalho Desktop (>= 640px): Banner Superior + Medalhão Central + Título */}
+                        <div className="hidden sm:block">
+                          <div className={`${cardTheme.headerBg} rounded-t-[11px] px-2 pt-2 pb-1.5 grid grid-cols-3 items-center`}>
+                            <div className="flex items-center justify-start self-start">
+                              {statusControl}
+                            </div>
+
+                            <div className="flex items-center justify-center">
+                              <div
+                                className={`w-10 h-10 rounded-full bg-white shadow-md ring-2 ${cardTheme.medallionRing} flex items-center justify-center transition-transform duration-200 group-hover:scale-105`}
+                              >
+                                <GoogleIcon
+                                  name={card.schema.modality.icon}
+                                  className={`w-6 h-6 flex items-center justify-center ${cardTheme.medallionIcon}`}
+                                  style={{ fontSize: '25px', lineHeight: 1 }}
+                                />
+                              </div>
+                            </div>
+
+                            <div className="flex items-center justify-end self-start">
+                              {feedbackControl || <span className="w-6" />}
+                            </div>
+                          </div>
+
+                          <div className="px-2 pt-1.5 pb-1 border-b border-slate-100 text-[11px] font-bold font-['Outfit'] text-[#111827] truncate text-center">
+                            {w.title}
+                          </div>
                         </div>
 
                         {/* Selo Visual: Novo Recorde Pessoal (RP) */}
                         {brokenPrs.length > 0 && (
                           <div
                             title={brokenPrs.map(p => `${p.title}: ${p.displayValue}`).join(' • ')}
-                            className="bg-gradient-to-r from-amber-300 via-amber-400 to-[#F97316] text-[#111827] px-2 py-1 sm:py-0.5 text-[11px] sm:text-[9px] font-['IBM_Plex_Mono'] font-black tracking-wide flex items-center justify-center gap-1 border-b border-amber-500/40"
+                            className="bg-gradient-to-r from-amber-300 via-amber-400 to-[#F97316] text-[#111827] px-2 py-1 sm:py-0.5 text-[11px] sm:text-[9px] font-sans tabular-nums font-bold tracking-wide flex items-center justify-center gap-1 border-b border-amber-500/40"
                           >
                             <Trophy className="w-3.5 h-3.5 sm:w-3 sm:h-3 text-[#111827]" />
                             <span className="truncate">
@@ -1320,42 +1341,53 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                           </div>
                         )}
 
-                        {/* 2. Grade Comparativa Compacta (mesma estrutura no Mobile e Desktop, fontes mais legíveis no Mobile) */}
-                        <div className="px-4 sm:px-2 pt-2.5 sm:pt-2 pb-2 sm:pb-1.5 space-y-2 sm:space-y-1.5 font-['IBM_Plex_Mono'] text-[13px] sm:text-[11px] tabular-nums">
-                          {/* Linha 1: Distância / Volume */}
-                          <div className="grid grid-cols-[1fr_40px_1fr] sm:grid-cols-[1fr_20px_1fr] items-center gap-1">
-                            <span className="text-center text-[#111827] font-semibold truncate">{card.planDist}</span>
-                            <span className="flex items-center justify-center text-[#111827]">
-                              <GoogleIcon name="add_road" filled className="w-8 h-8 sm:w-3.5 sm:h-3.5 text-[28px]! sm:text-[14px]!" />
+                        {/* 2. Grade Comparativa Compacta (Sans-Serif tabular-nums + rótulos Planejado vs Realizado no Mobile) */}
+                        <div className="px-3 sm:px-2 pt-2 pb-2 sm:pb-1.5 space-y-1.5 font-sans tabular-nums">
+                          {/* Rótulos sutis no mobile para contexto imediato */}
+                          <div className="sm:hidden grid grid-cols-[1fr_28px_1fr] items-center gap-1 pb-0.5 border-b border-slate-100/80">
+                            <span className="text-center text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                              Planejado
                             </span>
-                            <span className={`text-center truncate ${actualPrimaryColor}`}>{card.actDist}</span>
+                            <span />
+                            <span className="text-center text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                              Realizado
+                            </span>
+                          </div>
+
+                          {/* Linha 1: Distância / Volume */}
+                          <div className="grid grid-cols-[1fr_28px_1fr] sm:grid-cols-[1fr_20px_1fr] items-center gap-1">
+                            <span className="text-center text-sm sm:text-[11px] text-[#111827] font-bold truncate">{card.planDist}</span>
+                            <span className="flex items-center justify-center text-slate-500 sm:text-[#111827]">
+                              <GoogleIcon name="add_road" filled className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[17px]! sm:text-[14px]!" />
+                            </span>
+                            <span className={`text-center text-sm sm:text-[11px] truncate ${actualPrimaryColor}`}>{card.actDist}</span>
                           </div>
 
                           {/* Linha 2: Duração */}
-                          <div className="grid grid-cols-[1fr_40px_1fr] sm:grid-cols-[1fr_20px_1fr] items-center gap-1">
-                            <span className="text-center text-[#111827] font-medium truncate">{card.planDur}</span>
-                            <span className="flex items-center justify-center text-[#111827]">
-                              <GoogleIcon name="timer" className="w-8 h-8 sm:w-3.5 sm:h-3.5 text-[28px]! sm:text-[14px]!" />
+                          <div className="grid grid-cols-[1fr_28px_1fr] sm:grid-cols-[1fr_20px_1fr] items-center gap-1">
+                            <span className="text-center text-sm sm:text-[11px] text-[#111827] font-bold truncate">{card.planDur}</span>
+                            <span className="flex items-center justify-center text-slate-500 sm:text-[#111827]">
+                              <GoogleIcon name="timer" className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[17px]! sm:text-[14px]!" />
                             </span>
-                            <span className={`text-center truncate ${actualPrimaryColor}`}>{card.actDur}</span>
+                            <span className={`text-center text-sm sm:text-[11px] truncate ${actualPrimaryColor}`}>{card.actDur}</span>
                           </div>
 
                           {/* Linha 3: Pace / Velocidade / RPE */}
-                          <div className="grid grid-cols-[1fr_40px_1fr] sm:grid-cols-[1fr_20px_1fr] items-center gap-1">
-                            <span className="text-center text-[#111827] font-medium truncate">{card.planPace}</span>
+                          <div className="grid grid-cols-[1fr_28px_1fr] sm:grid-cols-[1fr_20px_1fr] items-center gap-1">
+                            <span className="text-center text-sm sm:text-[11px] text-[#111827] font-bold truncate">{card.planPace}</span>
                             <span className="flex items-center justify-center text-yellow-500">
-                              <GoogleIcon name="bolt" filled className="w-8 h-8 sm:w-3.5 sm:h-3.5 text-[28px]! sm:text-[14px]!" />
+                              <GoogleIcon name="bolt" filled className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[17px]! sm:text-[14px]!" />
                             </span>
-                            <span className={`text-center truncate ${actualPrimaryColor}`}>{card.actPace}</span>
+                            <span className={`text-center text-sm sm:text-[11px] truncate ${actualPrimaryColor}`}>{card.actPace}</span>
                           </div>
 
                           {/* Linha 4: Zona/Intensidade e Frequência Cardíaca */}
-                          <div className="grid grid-cols-[1fr_40px_1fr] sm:grid-cols-[1fr_20px_1fr] items-center gap-1">
-                            <span className="text-center text-[#111827] font-semibold truncate">{card.planIntensity}</span>
+                          <div className="grid grid-cols-[1fr_28px_1fr] sm:grid-cols-[1fr_20px_1fr] items-center gap-1">
+                            <span className="text-center text-sm sm:text-[11px] text-[#111827] font-bold truncate">{card.planIntensity}</span>
                             <span className="flex items-center justify-center text-red-500">
-                              <GoogleIcon name="favorite" filled className="w-8 h-8 sm:w-3.5 sm:h-3.5 text-[28px]! sm:text-[14px]!" />
+                              <GoogleIcon name="favorite" filled className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[17px]! sm:text-[14px]!" />
                             </span>
-                            <span className={`text-center truncate ${card.hasRealized ? 'text-[#111827] font-semibold' : 'text-slate-400'}`}>
+                            <span className={`text-center text-sm sm:text-[11px] truncate ${card.hasRealized ? 'text-[#111827] font-semibold' : 'text-slate-400 font-medium'}`}>
                               {card.actHr}
                             </span>
                           </div>
@@ -1407,7 +1439,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                               </div>
 
                               {/* Linha de carga e micro-sinais */}
-                              <div className="flex items-center justify-between gap-1.5 font-['IBM_Plex_Mono'] text-[10px] sm:text-[9px] text-slate-600 tabular-nums leading-none">
+                              <div className="flex items-center justify-between gap-1.5 font-sans text-[11px] sm:text-[10px] text-slate-600 tabular-nums leading-none">
                                 <div className="flex items-center gap-1 min-w-0 truncate">
                                   {card.tssValue != null && card.tssValue > 0 ? (
                                     <span className="inline-flex items-center gap-0.5 font-bold text-[#111827] shrink-0">
@@ -1512,7 +1544,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
           </div>
 
           {/* Rodapé Integrado do Calendário: Legenda + Filtro Clicável por Status */}
-          <div className="bg-slate-50/90 border-t border-slate-200 px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[10px] font-['IBM_Plex_Mono']">
+          <div className="bg-slate-50/90 border-t border-slate-200 px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-sans tabular-nums">
             <div className="flex items-center gap-1.5 flex-wrap">
               <span className="text-slate-400 font-bold uppercase tracking-wider mr-1">{t('weekly.statusLabel')}</span>
               {[
@@ -1569,20 +1601,20 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
           <div className="bg-white p-5 border border-slate-200 rounded-2xl space-y-5 shadow-sm">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
-                <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500 uppercase tracking-wider">
+                <span className="text-[11px] font-sans font-semibold text-slate-500 uppercase tracking-wider">
                   {t('weekly.summaryTag', { week: isoWeekNumber })}
                 </span>
                 <h3 className="text-lg font-bold font-['Outfit'] text-[#111827] leading-tight">
                   {t('weekly.summaryTitle')}
                 </h3>
               </div>
-              <span className="bg-[#F97316] text-white font-['IBM_Plex_Mono'] text-xs font-black px-2 py-1 rounded">
+              <span className="bg-[#F97316] text-white font-sans tabular-nums text-xs font-bold px-2.5 py-1 rounded-md">
                 {weekSummary.completedCount}/{weekSummary.totalWorkouts}
               </span>
             </div>
 
             {/* Real Volume (Tempo & Distância Separados) & TSS Totals */}
-            <div className="space-y-2.5 font-['IBM_Plex_Mono']">
+            <div className="space-y-2.5 font-sans tabular-nums">
               {(weekSummary.totalPlannedMin > 0 || weekSummary.totalActualMin > 0) && (
                 <div className="bg-slate-50 border border-slate-200 rounded-lg p-2.5 space-y-1.5">
                   <div className="flex items-center justify-between gap-2 text-[10px]">
@@ -1663,7 +1695,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                     />
                   </div>
 
-                  <div className="flex-1 min-w-0 space-y-1.5 font-['IBM_Plex_Mono']">
+                  <div className="flex-1 min-w-0 space-y-1.5 font-sans tabular-nums">
                     {grp.hasDistance && (
                       <div className="space-y-0.5">
                         <div className="flex items-center justify-between text-[10px] gap-1.5">
@@ -1726,7 +1758,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
 
             {/* Circular Gauge Cumprimento Semanal */}
             <div className="bg-[#F4F6F9] border border-slate-200 rounded-xl p-4 text-center">
-              <div className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500 uppercase tracking-wider mb-2">
+              <div className="text-[11px] font-sans font-semibold text-slate-500 uppercase tracking-wider mb-2">
                 {t('weekly.weeklyCompliance')}
               </div>
               <div className="relative inline-flex items-center justify-center my-1">
@@ -1740,11 +1772,11 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                   />
                 </svg>
                 <div className="absolute text-center">
-                  <span className="text-2xl font-black font-['Outfit'] text-[#111827]">{weekSummary.compliancePct}%</span>
+                  <span className="text-2xl font-black font-sans tabular-nums text-[#111827]">{weekSummary.compliancePct}%</span>
                 </div>
               </div>
 
-              <div className="text-[10px] font-['IBM_Plex_Mono'] text-slate-500 mt-1">
+              <div className="text-[11px] font-sans tabular-nums text-slate-500 mt-1">
                 {weekSummary.totalWorkouts === 0
                   ? t('weekly.noSessionsWeek')
                   : t('weekly.completedPartialSummary', { done: weekSummary.completedCount, partial: weekSummary.partialCount })}

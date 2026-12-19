@@ -242,6 +242,7 @@ export default function App() {
             athleteData={athleteData}
             onAthleteUpdated={loadInitialData}
             onWorkoutsSynced={() => setCalendarRefreshKey(prev => prev + 1)}
+            onLogout={handleLogout}
             initialTab={activeTab === 'anamnesis' ? 'medical' : 'profile'}
           />
         )}
