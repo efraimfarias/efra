@@ -812,18 +812,27 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
           : (st.actualMin > 0 ? 100 : 0);
 
         let distLabel = '';
+        let actualDistText = '';
+        let plannedDistText = '';
         if (hasDistance) {
           if (g.unit === 'm') {
             const actM = Math.round(st.actualKm * 1000);
             const planM = Math.round(st.plannedKm * 1000);
+            actualDistText = `${actM}m`;
+            plannedDistText = planM > 0 ? `${planM}m` : '';
             distLabel = planM > 0 ? `${actM}m / ${planM}m` : `${actM}m`;
           } else {
-            distLabel = st.plannedKm > 0
+            const hasPlanDist = st.plannedKm > 0;
+            actualDistText = hasPlanDist ? formatKm(st.actualKm) : `${formatKm(st.actualKm)} km`;
+            plannedDistText = hasPlanDist ? `${formatKm(st.plannedKm)} km` : '';
+            distLabel = hasPlanDist
               ? `${formatKm(st.actualKm)} / ${formatKm(st.plannedKm)} km`
               : `${formatKm(st.actualKm)} km`;
           }
         }
 
+        const actualTimeText = hasTime ? formatMinutesToHours(st.actualMin) : '';
+        const plannedTimeText = hasTime && st.plannedMin > 0 ? formatMinutesToHours(st.plannedMin) : '';
         const timeLabel = hasTime
           ? (st.plannedMin > 0
               ? `${formatMinutesToHours(st.actualMin)} / ${formatMinutesToHours(st.plannedMin)}`
@@ -841,10 +850,16 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
           timePct,
           distLabel,
           timeLabel,
+          actualDistText,
+          plannedDistText,
+          actualTimeText,
+          plannedTimeText,
           sessPct
         };
       })
       .filter(g => g.id !== 'MULTISPORT' || g.count > 0);
+
+    const totalTssPct = totalPlannedTss > 0 ? Math.round((totalActualTss / totalPlannedTss) * 100) : 0;
 
     return {
       totalWorkouts: allWorkouts.length,
@@ -858,6 +873,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
       totalDistPct,
       totalPlannedTss,
       totalActualTss,
+      totalTssPct,
       compliancePct,
       groups
     };
@@ -1739,114 +1755,146 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
 
         {/* Right Sidebar: Resumo da Semana */}
         <div className="lg:col-span-3 space-y-4">
-          <div className="bg-white p-5 border border-slate-200 rounded-2xl space-y-5 shadow-sm">
+          <div className="bg-white p-4 sm:p-5 border border-slate-200 rounded-2xl space-y-4 shadow-sm font-sans">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
-                <span className="text-[11px] font-sans font-semibold text-slate-500 uppercase tracking-wider">
+                <span className="text-[11px] font-sans font-semibold text-slate-400 uppercase tracking-wider">
                   {t('weekly.summaryTag', { week: isoWeekNumber })}
                 </span>
-                <h3 className="text-lg font-bold font-['Outfit'] text-[#111827] leading-tight">
+                <h3 className="text-lg font-bold font-sans text-slate-900 leading-tight">
                   {t('weekly.summaryTitle')}
                 </h3>
               </div>
-              <span className="bg-[#F97316] text-white font-sans tabular-nums text-xs font-bold px-2.5 py-1 rounded-md">
+              <span className="bg-[#F97316] text-white font-sans tabular-nums text-xs font-semibold px-2.5 py-1 rounded-lg">
                 {weekSummary.completedCount}/{weekSummary.totalWorkouts}
               </span>
             </div>
 
-            {/* Real Volume (Tempo & Distância Separados) & TSS Totals */}
-            <div className="space-y-2.5 font-sans tabular-nums">
-              {(weekSummary.totalPlannedMin > 0 || weekSummary.totalActualMin > 0) && (
-                <div className="bg-slate-50 border border-slate-200 rounded-lg p-2.5 space-y-1.5">
-                  <div className="flex items-center justify-between gap-2 text-[10px]">
-                    <span className="text-slate-500 font-bold uppercase flex items-center gap-1">
-                      <Clock className="w-3 h-3 text-[#111827]" />
-                      {t('weekly.weeklyTime')}
-                    </span>
-                    <span className="font-extrabold text-[#111827]">
-                      {formatMinutesToHours(weekSummary.totalActualMin)}
-                      {weekSummary.totalPlannedMin > 0 && (
-                        <span className="text-slate-400 font-normal"> / {formatMinutesToHours(weekSummary.totalPlannedMin)}</span>
+            {/* Grid Compacto 2 Colunas (Tempo & Distância) + Barra Horizontal TSS */}
+            {(() => {
+              const showWeeklyTime = weekSummary.totalPlannedMin > 0 || weekSummary.totalActualMin > 0;
+              const showWeeklyDist = weekSummary.totalPlannedKm > 0 || weekSummary.totalActualKm > 0;
+              return (
+                <div className="space-y-2.5 font-sans tabular-nums">
+                  {(showWeeklyTime || showWeeklyDist) && (
+                    <div className="grid grid-cols-2 gap-2.5">
+                      {showWeeklyTime && (
+                        <div className={`bg-slate-50 rounded-xl p-3 flex flex-col justify-between min-w-0 ${!showWeeklyDist ? 'col-span-2' : ''}`}>
+                          <div className="flex items-center justify-between gap-1.5">
+                            <span className="text-[11px] font-semibold text-slate-500 flex items-center gap-1 min-w-0 truncate">
+                              <Clock className="w-3.5 h-3.5 text-slate-800 shrink-0" />
+                              <span className="truncate">{t('weekly.weeklyTime')}</span>
+                            </span>
+                            <span className="text-[11px] font-semibold text-[#F97316] tabular-nums shrink-0">
+                              {weekSummary.totalTimePct}%
+                            </span>
+                          </div>
+                          <div className="mt-1.5 min-w-0">
+                            <div className="text-lg font-bold text-slate-900 tabular-nums leading-tight truncate">
+                              {formatMinutesToHours(weekSummary.totalActualMin)}
+                            </div>
+                            {weekSummary.totalPlannedMin > 0 && (
+                              <div className="text-xs font-normal text-slate-400 tabular-nums mt-0.5 truncate">
+                                / {formatMinutesToHours(weekSummary.totalPlannedMin)}
+                              </div>
+                            )}
+                          </div>
+                          <div className="mt-2 w-full h-1.5 bg-slate-200/80 rounded-full overflow-hidden">
+                            <div
+                              className="h-full rounded-full bg-slate-900 transition-all duration-300"
+                              style={{ width: `${Math.min(100, weekSummary.totalTimePct)}%` }}
+                            />
+                          </div>
+                        </div>
                       )}
-                      <span className="ml-1.5 text-[#F97316]">{weekSummary.totalTimePct}%</span>
+
+                      {showWeeklyDist && (
+                        <div className={`bg-slate-50 rounded-xl p-3 flex flex-col justify-between min-w-0 ${!showWeeklyTime ? 'col-span-2' : ''}`}>
+                          <div className="flex items-center justify-between gap-1.5">
+                            <span className="text-[11px] font-semibold text-slate-500 flex items-center gap-1 min-w-0 truncate">
+                              <Ruler className="w-3.5 h-3.5 text-[#06B6D4] shrink-0" />
+                              <span className="truncate">{t('weekly.weeklyDistance')}</span>
+                            </span>
+                            <span className="text-[11px] font-semibold text-[#06B6D4] tabular-nums shrink-0">
+                              {weekSummary.totalDistPct}%
+                            </span>
+                          </div>
+                          <div className="mt-1.5 min-w-0">
+                            <div className="text-lg font-bold text-slate-900 tabular-nums leading-tight truncate">
+                              {formatKm(weekSummary.totalActualKm)} km
+                            </div>
+                            {weekSummary.totalPlannedKm > 0 && (
+                              <div className="text-xs font-normal text-slate-400 tabular-nums mt-0.5 truncate">
+                                / {formatKm(weekSummary.totalPlannedKm)} km
+                              </div>
+                            )}
+                          </div>
+                          <div className="mt-2 w-full h-1.5 bg-slate-200/80 rounded-full overflow-hidden">
+                            <div
+                              className="h-full rounded-full bg-[#06B6D4] transition-all duration-300"
+                              style={{ width: `${Math.min(100, weekSummary.totalDistPct)}%` }}
+                            />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  <div className="bg-slate-50 rounded-lg p-2.5 flex items-center justify-between gap-2 text-xs">
+                    <span className="text-slate-500 font-semibold truncate">{t('weekly.tssExecPlan')}</span>
+                    <span className="tabular-nums shrink-0">
+                      <span className="font-bold text-slate-900">{weekSummary.totalActualTss}</span>
+                      <span className="font-normal text-slate-400"> / {weekSummary.totalPlannedTss} pts</span>
+                      <span className="ml-1.5 font-semibold text-[#F97316]">{weekSummary.totalTssPct}%</span>
                     </span>
-                  </div>
-                  <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-[#111827] transition-all duration-300"
-                      style={{ width: `${Math.min(100, weekSummary.totalTimePct)}%` }}
-                    />
                   </div>
                 </div>
-              )}
-
-              {(weekSummary.totalPlannedKm > 0 || weekSummary.totalActualKm > 0) && (
-                <div className="bg-slate-50 border border-slate-200 rounded-lg p-2.5 space-y-1.5">
-                  <div className="flex items-center justify-between gap-2 text-[10px]">
-                    <span className="text-slate-500 font-bold uppercase flex items-center gap-1">
-                      <Ruler className="w-3 h-3 text-[#06B6D4]" />
-                      {t('weekly.weeklyDistance')}
-                    </span>
-                    <span className="font-extrabold text-[#111827]">
-                      {formatKm(weekSummary.totalActualKm)}
-                      {weekSummary.totalPlannedKm > 0 && (
-                        <span className="text-slate-400 font-normal"> / {formatKm(weekSummary.totalPlannedKm)}</span>
-                      )} km
-                      <span className="ml-1.5 text-[#06B6D4]">{weekSummary.totalDistPct}%</span>
-                    </span>
-                  </div>
-                  <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-[#06B6D4] transition-all duration-300"
-                      style={{ width: `${Math.min(100, weekSummary.totalDistPct)}%` }}
-                    />
-                  </div>
-                </div>
-              )}
-
-              <div className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 flex items-center justify-between text-[10px]">
-                <span className="text-slate-500 font-bold uppercase">{t('weekly.tssExecPlan')}</span>
-                <span className="font-extrabold text-[#111827]">
-                  {weekSummary.totalActualTss}
-                  <span className="text-slate-400 font-normal"> / {weekSummary.totalPlannedTss} pts</span>
-                </span>
-              </div>
-            </div>
+              );
+            })()}
 
             {/* Dynamic Progress Bars by Modality Group */}
             {weekSummary.groups.some((grp) => grp.count > 0) && (
-              <div className="space-y-3">
+              <div className="divide-y divide-slate-100">
                 {weekSummary.groups
                   .filter((grp) => grp.count > 0)
                   .map((grp) => (
                 <div
                   key={grp.id}
                   title={`${grp.label} • ${grp.completedCount}/${grp.count} ${t('weekly.sessions')}`}
-                  className="flex items-center gap-3 pb-2.5 border-b border-slate-100 last:border-b-0 last:pb-0"
+                  className="flex items-center gap-3 py-2.5 first:pt-0.5 last:pb-0.5"
                 >
                   <div
-                    className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border ${
-                      grp.count > 0 ? 'bg-slate-50 border-slate-200' : 'bg-slate-50/50 border-slate-100 opacity-50'
-                    }`}
+                    className="w-9 h-9 rounded-full flex items-center justify-center shrink-0"
+                    style={{
+                      backgroundColor: grp.count > 0 ? `${grp.color}15` : '#F8FAFC',
+                      color: grp.count > 0 ? grp.color : '#94A3B8'
+                    }}
                   >
                     <GoogleIcon
                       name={grp.icon}
-                      className="w-6 h-6"
+                      className="w-5 h-5"
                       style={{ color: grp.count > 0 ? grp.color : '#94A3B8' }}
                     />
                   </div>
 
-                  <div className="flex-1 min-w-0 space-y-1.5 font-sans tabular-nums">
+                  <div className="flex-1 min-w-0 space-y-2 font-sans tabular-nums">
                     {grp.hasDistance && (
-                      <div className="space-y-0.5">
-                        <div className="flex items-center justify-between text-[10px] gap-1.5">
-                          <span className="text-slate-500 font-semibold">{t('weekly.distance')}</span>
-                          <span className="font-bold text-[#B45309] ml-auto truncate">{grp.distLabel}</span>
-                          <span className="font-bold text-[#B45309] min-w-[30px] text-right">
-                            {grp.distPct}%
-                          </span>
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between gap-2 text-xs leading-tight">
+                          <span className="text-slate-600 font-medium shrink-0">{t('weekly.distance')}</span>
+                          <div className="flex items-baseline justify-end gap-1.5 min-w-0">
+                            <span className="truncate">
+                              <span className="font-bold text-slate-900">{grp.actualDistText}</span>
+                              {grp.plannedDistText && (
+                                <span className="font-normal text-slate-400"> / {grp.plannedDistText}</span>
+                              )}
+                            </span>
+                            <span className="font-semibold text-[#B45309] min-w-[32px] text-right shrink-0">
+                              {grp.distPct}%
+                            </span>
+                          </div>
                         </div>
-                        <div className="w-full h-1.5 bg-slate-200/80 rounded-full overflow-hidden">
+                        <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
                           <div
                             className="h-full rounded-full transition-all duration-300 bg-[#B45309]"
                             style={{ width: `${Math.min(100, grp.distPct)}%` }}
@@ -1856,15 +1904,22 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                     )}
 
                     {grp.hasTime && (
-                      <div className="space-y-0.5">
-                        <div className="flex items-center justify-between text-[10px] gap-1.5">
-                          <span className="text-slate-500 font-semibold">{t('weekly.duration')}</span>
-                          <span className="font-bold text-[#0284C7] ml-auto truncate">{grp.timeLabel}</span>
-                          <span className="font-bold text-[#0284C7] min-w-[30px] text-right">
-                            {grp.timePct}%
-                          </span>
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between gap-2 text-xs leading-tight">
+                          <span className="text-slate-600 font-medium shrink-0">{t('weekly.duration')}</span>
+                          <div className="flex items-baseline justify-end gap-1.5 min-w-0">
+                            <span className="truncate">
+                              <span className="font-bold text-slate-900">{grp.actualTimeText}</span>
+                              {grp.plannedTimeText && (
+                                <span className="font-normal text-slate-400"> / {grp.plannedTimeText}</span>
+                              )}
+                            </span>
+                            <span className="font-semibold text-[#0284C7] min-w-[32px] text-right shrink-0">
+                              {grp.timePct}%
+                            </span>
+                          </div>
                         </div>
-                        <div className="w-full h-1.5 bg-slate-200/80 rounded-full overflow-hidden">
+                        <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
                           <div
                             className="h-full rounded-full transition-all duration-300 bg-[#0284C7]"
                             style={{ width: `${Math.min(100, grp.timePct)}%` }}
@@ -1874,16 +1929,23 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                     )}
 
                     {!grp.hasDistance && !grp.hasTime && (
-                      <div className="space-y-0.5">
-                        <div className="flex items-center justify-between text-[10px] gap-1.5">
-                          <span className="text-slate-400 font-semibold">
-                            {grp.count > 0 ? `${grp.completedCount}/${grp.count} ${t('weekly.sessions')}` : t('weekly.noWorkouts')}
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between gap-2 text-xs leading-tight">
+                          <span className="truncate">
+                            {grp.count > 0 ? (
+                              <>
+                                <span className="font-bold text-slate-900">{grp.completedCount}</span>
+                                <span className="font-normal text-slate-400">/{grp.count} {t('weekly.sessions')}</span>
+                              </>
+                            ) : (
+                              <span className="font-normal text-slate-400">{t('weekly.noWorkouts')}</span>
+                            )}
                           </span>
-                          <span className="font-bold text-slate-400">
+                          <span className="font-semibold text-slate-600 shrink-0">
                             {grp.count > 0 ? `${grp.sessPct}%` : '0%'}
                           </span>
                         </div>
-                        <div className="w-full h-1.5 bg-slate-200/80 rounded-full overflow-hidden">
+                        <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
                           <div
                             className="h-full rounded-full transition-all duration-300"
                             style={{ width: `${Math.min(100, grp.sessPct)}%`, backgroundColor: grp.color }}
@@ -1898,8 +1960,8 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
             )}
 
             {/* Circular Gauge Cumprimento Semanal */}
-            <div className="bg-[#F4F6F9] border border-slate-200 rounded-xl p-4 text-center">
-              <div className="text-[11px] font-sans font-semibold text-slate-500 uppercase tracking-wider mb-2">
+            <div className="bg-[#F4F6F9] border border-slate-200 rounded-xl p-4 text-center font-sans">
+              <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-2">
                 {t('weekly.weeklyCompliance')}
               </div>
               <div className="relative inline-flex items-center justify-center my-1">
@@ -1913,11 +1975,11 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                   />
                 </svg>
                 <div className="absolute text-center">
-                  <span className="text-2xl font-black font-sans tabular-nums text-[#111827]">{weekSummary.compliancePct}%</span>
+                  <span className="text-2xl font-black font-sans tabular-nums text-slate-900">{weekSummary.compliancePct}%</span>
                 </div>
               </div>
 
-              <div className="text-[11px] font-sans tabular-nums text-slate-500 mt-1">
+              <div className="text-xs font-sans tabular-nums text-slate-500 mt-1">
                 {weekSummary.totalWorkouts === 0
                   ? t('weekly.noSessionsWeek')
                   : t('weekly.completedPartialSummary', { done: weekSummary.completedCount, partial: weekSummary.partialCount })}
