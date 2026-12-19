@@ -1134,14 +1134,14 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                           }}
                           title={statusTitle}
                           aria-label={statusTitle}
-                          className={`p-1.5 sm:p-1 rounded-lg hover:scale-105 active:scale-95 transition cursor-pointer flex items-center justify-center ${cardTheme.cornerBtn}`}
+                          className={`p-1.5 md:p-1 rounded-lg hover:scale-105 active:scale-95 transition cursor-pointer flex items-center justify-center ${cardTheme.cornerBtn}`}
                         >
-                          <GoogleIcon name={statusGlyph} className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
+                          <GoogleIcon name={statusGlyph} className="w-4 h-4 md:w-3.5 md:h-3.5" />
                         </button>
 
                         {openStatusWorkoutId === w.id && (
                           <div
-                            className="absolute right-0 sm:right-auto sm:left-0 top-full mt-2 z-50 bg-white border border-slate-200 rounded-2xl shadow-2xl p-2 flex items-center gap-1.5 animate-fade-in"
+                            className="absolute right-0 md:right-auto md:left-0 top-full mt-2 z-50 bg-white border border-slate-200 rounded-2xl shadow-2xl p-2 flex items-center gap-1.5 animate-fade-in"
                             onClick={(e) => e.stopPropagation()}
                           >
                             <button
@@ -1211,13 +1211,13 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                           }}
                           title={currentLabel}
                           aria-label={currentLabel}
-                          className={`p-1.5 sm:p-1 rounded-lg hover:scale-105 active:scale-95 transition cursor-pointer flex items-center justify-center ${
+                          className={`p-1.5 md:p-1 rounded-lg hover:scale-105 active:scale-95 transition cursor-pointer flex items-center justify-center ${
                             ratedFace
                               ? ratedFace.cornerClass
                               : cardTheme.unratedFeedbackBtn
                           }`}
                         >
-                          <GoogleIcon name={currentFaceIcon} className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
+                          <GoogleIcon name={currentFaceIcon} className="w-4 h-4 md:w-3.5 md:h-3.5" />
                         </button>
 
                         {openFeedbackWorkoutId === w.id && (
@@ -1277,28 +1277,165 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                               : 'border-slate-200 hover:border-slate-300'
                         }`}
                       >
-                        {/* 1A. Cabeçalho Mobile Compacto (< 640px): Ícone à esquerda + Título alinhado + Status/Feedback à direita */}
-                        <div className={`sm:hidden ${cardTheme.headerBg} rounded-t-[11px] px-3 py-2.5 border-b border-slate-100 flex items-center gap-2.5`}>
-                          <div className={`w-9 h-9 rounded-full bg-white shadow-xs ring-2 ${cardTheme.medallionRing} flex items-center justify-center shrink-0`}>
-                            <GoogleIcon
-                              name={card.schema.modality.icon}
-                              className={`w-5 h-5 flex items-center justify-center ${cardTheme.medallionIcon}`}
-                              style={{ fontSize: '20px', lineHeight: 1 }}
-                            />
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <div className="text-base font-semibold font-sans text-[#111827] leading-snug line-clamp-2">
-                              {w.title}
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-1 shrink-0">
+                        {/* 1A + 2A. Card Mobile Esportivo (< 768px): Ícone centralizado + Status/Feedback no canto + Hero Metrics */}
+                        <div className="md:hidden relative p-3.5 space-y-3 font-sans">
+                          {/* Faixa de status sutil no topo atrás do medalhão */}
+                          <div
+                            className={`absolute inset-x-0 top-0 h-14 rounded-t-[11px] opacity-65 pointer-events-none border-b-0 ${cardTheme.headerBg}`}
+                            style={{
+                              maskImage: 'linear-gradient(to bottom, black 35%, transparent 100%)',
+                              WebkitMaskImage: 'linear-gradient(to bottom, black 35%, transparent 100%)'
+                            }}
+                          />
+
+                          {/* Ações absolutas no canto superior direito */}
+                          <div
+                            className="absolute top-3 right-3 z-10 flex items-center gap-1"
+                            data-card-popover
+                            onClick={(e) => e.stopPropagation()}
+                          >
                             {feedbackControl}
                             {statusControl}
                           </div>
+
+                          {/* Cabeçalho centralizado */}
+                          <div className="relative flex flex-col items-center text-center">
+                            <div
+                              className={`w-11 h-11 mx-auto rounded-full bg-white shadow-sm ring-2 ${cardTheme.medallionRing} flex items-center justify-center`}
+                            >
+                              <GoogleIcon
+                                name={card.schema.modality.icon}
+                                className={`w-6 h-6 flex items-center justify-center ${cardTheme.medallionIcon}`}
+                                style={{ fontSize: '24px', lineHeight: 1 }}
+                              />
+                            </div>
+
+                            <h4 className="mt-2 text-center font-bold text-base text-[#111827] leading-snug line-clamp-2">
+                              {w.title}
+                            </h4>
+                          </div>
+
+                          {/* Selo Visual: Novo Recorde Pessoal (RP) no Mobile */}
+                          {brokenPrs.length > 0 && (
+                            <div
+                              title={brokenPrs.map(p => `${p.title}: ${p.displayValue}`).join(' • ')}
+                              className="bg-gradient-to-r from-amber-300 via-amber-400 to-[#F97316] text-[#111827] px-2.5 py-1 rounded-lg text-[11px] font-sans tabular-nums font-bold tracking-wide flex items-center justify-center gap-1"
+                            >
+                              <Trophy className="w-3.5 h-3.5 text-[#111827]" />
+                              <span className="truncate">
+                                {brokenPrs.length === 1
+                                  ? `NOVO RP • ${brokenPrs[0].displayValue}`
+                                  : `${brokenPrs.length} NOVOS RPs`}
+                              </span>
+                            </div>
+                          )}
+
+                          {/* Destaque Principal (Hero Metrics): Distância & Duração */}
+                          {(() => {
+                            const hasActDist = card.hasRealized && card.actDist !== '--';
+                            const heroDist = hasActDist ? card.actDist : card.planDist;
+                            const heroDistColor = hasActDist ? actualPrimaryColor : 'text-[#111827]';
+                            const showPlanDistSub = hasActDist
+                              ? card.actDist !== card.planDist
+                              : true;
+
+                            const hasActDur = card.hasRealized && card.actDur !== '--:--:--';
+                            const heroDur = hasActDur ? card.actDur : card.planDur;
+                            const heroDurColor = hasActDur ? actualPrimaryColor : 'text-[#111827]';
+                            const showPlanDurSub = hasActDur
+                              ? card.actDur !== card.planDur
+                              : true;
+
+                            const secPaceLabel =
+                              card.schema.id === 'CYCLING'
+                                ? 'Velocidade'
+                                : card.schema.id === 'GYM_STRENGTH'
+                                  ? 'Esforço'
+                                  : 'Ritmo';
+                            const hasActPace = card.hasRealized && card.actPace && !card.actPace.startsWith('--');
+                            const heroPace = hasActPace ? card.actPace : card.planPace;
+                            const showPlanPaceSub = hasActPace && card.actPace !== card.planPace;
+
+                            const hasActHr = card.hasRealized && card.actHr && !card.actHr.startsWith('--');
+                            const heroHr = hasActHr ? card.actHr : card.planIntensity;
+                            const hrLabel = hasActHr ? 'FC Média' : 'Zona / Alvo';
+                            const showPlanHrSub = hasActHr && card.planIntensity;
+
+                            return (
+                              <div className="space-y-2.5">
+                                <div className="grid grid-cols-2 gap-3 text-center pt-0.5">
+                                  <div className="flex flex-col items-center justify-center min-w-0">
+                                    <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                                      Distância
+                                    </span>
+                                    <span className={`text-xl font-extrabold tabular-nums leading-tight truncate max-w-full ${heroDistColor}`}>
+                                      {heroDist}
+                                    </span>
+                                    {showPlanDistSub && (
+                                      <span className="text-xs text-slate-500 tabular-nums mt-0.5 truncate max-w-full">
+                                        {hasActDist ? `Plan: ${card.planDist}` : 'Planejado'}
+                                      </span>
+                                    )}
+                                  </div>
+
+                                  <div className="flex flex-col items-center justify-center min-w-0 border-l border-slate-100 pl-2">
+                                    <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                                      Duração
+                                    </span>
+                                    <span className={`text-xl font-extrabold tabular-nums leading-tight truncate max-w-full ${heroDurColor}`}>
+                                      {heroDur}
+                                    </span>
+                                    {showPlanDurSub && (
+                                      <span className="text-xs text-slate-500 tabular-nums mt-0.5 truncate max-w-full">
+                                        {hasActDur ? `Plan: ${card.planDur}` : 'Planejado'}
+                                      </span>
+                                    )}
+                                  </div>
+                                </div>
+
+                                {/* Métricas Secundárias em 2 colunas compactas */}
+                                <div className="grid grid-cols-2 gap-2">
+                                  <div className="bg-slate-50 rounded-lg p-2.5 min-w-0 flex flex-col justify-between">
+                                    <div className="flex items-center gap-1 text-[11px] font-semibold text-slate-500">
+                                      <GoogleIcon name="bolt" filled className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                                      <span className="truncate">{secPaceLabel}</span>
+                                    </div>
+                                    <div className="mt-0.5 flex flex-wrap items-baseline gap-x-1.5">
+                                      <span className="text-base font-bold tabular-nums text-[#111827] leading-tight truncate">
+                                        {heroPace}
+                                      </span>
+                                      {showPlanPaceSub && (
+                                        <span className="text-[11px] text-slate-500 tabular-nums truncate">
+                                          ({card.planPace})
+                                        </span>
+                                      )}
+                                    </div>
+                                  </div>
+
+                                  <div className="bg-slate-50 rounded-lg p-2.5 min-w-0 flex flex-col justify-between">
+                                    <div className="flex items-center gap-1 text-[11px] font-semibold text-slate-500">
+                                      <GoogleIcon name="favorite" filled className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+                                      <span className="truncate">{hrLabel}</span>
+                                    </div>
+                                    <div className="mt-0.5 flex flex-wrap items-baseline gap-x-1.5">
+                                      <span className="text-base font-bold tabular-nums text-[#111827] leading-tight truncate">
+                                        {heroHr}
+                                      </span>
+                                      {showPlanHrSub && (
+                                        <span className="text-[11px] text-slate-500 tabular-nums truncate">
+                                          ({card.planIntensity})
+                                        </span>
+                                      )}
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            );
+                          })()}
                         </div>
 
-                        {/* 1B. Cabeçalho Desktop (>= 640px): Banner Superior + Medalhão Central + Título */}
-                        <div className="hidden sm:block">
+                        {/* 1B + 2B. Card Desktop (>= 768px): Layout clássico compacto preservado */}
+                        <div className="hidden md:block">
                           <div className={`${cardTheme.headerBg} rounded-t-[11px] px-2 pt-2 pb-1.5 grid grid-cols-3 items-center`}>
                             <div className="flex items-center justify-start self-start">
                               {statusControl}
@@ -1324,72 +1461,57 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                           <div className="px-2 pt-1.5 pb-1 border-b border-slate-100 text-[11px] font-bold font-['Outfit'] text-[#111827] truncate text-center">
                             {w.title}
                           </div>
-                        </div>
 
-                        {/* Selo Visual: Novo Recorde Pessoal (RP) */}
-                        {brokenPrs.length > 0 && (
-                          <div
-                            title={brokenPrs.map(p => `${p.title}: ${p.displayValue}`).join(' • ')}
-                            className="bg-gradient-to-r from-amber-300 via-amber-400 to-[#F97316] text-[#111827] px-2 py-1 sm:py-0.5 text-[11px] sm:text-[9px] font-sans tabular-nums font-bold tracking-wide flex items-center justify-center gap-1 border-b border-amber-500/40"
-                          >
-                            <Trophy className="w-3.5 h-3.5 sm:w-3 sm:h-3 text-[#111827]" />
-                            <span className="truncate">
-                              {brokenPrs.length === 1
-                                ? `NOVO RP • ${brokenPrs[0].displayValue}`
-                                : `${brokenPrs.length} NOVOS RPs`}
-                            </span>
-                          </div>
-                        )}
+                          {/* Selo Visual: Novo Recorde Pessoal (RP) */}
+                          {brokenPrs.length > 0 && (
+                            <div
+                              title={brokenPrs.map(p => `${p.title}: ${p.displayValue}`).join(' • ')}
+                              className="bg-gradient-to-r from-amber-300 via-amber-400 to-[#F97316] text-[#111827] px-2 py-0.5 text-[9px] font-sans tabular-nums font-bold tracking-wide flex items-center justify-center gap-1 border-b border-amber-500/40"
+                            >
+                              <Trophy className="w-3 h-3 text-[#111827]" />
+                              <span className="truncate">
+                                {brokenPrs.length === 1
+                                  ? `NOVO RP • ${brokenPrs[0].displayValue}`
+                                  : `${brokenPrs.length} NOVOS RPs`}
+                              </span>
+                            </div>
+                          )}
 
-                        {/* 2. Grade Comparativa Compacta (Sans-Serif tabular-nums + rótulos Planejado vs Realizado no Mobile) */}
-                        <div className="px-3 sm:px-2 pt-2 pb-2 sm:pb-1.5 space-y-1.5 font-sans tabular-nums">
-                          {/* Rótulos sutis no mobile para contexto imediato */}
-                          <div className="sm:hidden grid grid-cols-[1fr_28px_1fr] items-center gap-1 pb-0.5 border-b border-slate-100/80">
-                            <span className="text-center text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                              Planejado
-                            </span>
-                            <span />
-                            <span className="text-center text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                              Realizado
-                            </span>
-                          </div>
+                          {/* Grade Comparativa Compacta Desktop */}
+                          <div className="px-2 pt-2 pb-1.5 space-y-1.5 font-sans tabular-nums">
+                            <div className="grid grid-cols-[1fr_20px_1fr] items-center gap-1">
+                              <span className="text-center text-[11px] text-[#111827] font-bold truncate">{card.planDist}</span>
+                              <span className="flex items-center justify-center text-[#111827]">
+                                <GoogleIcon name="add_road" filled className="w-3.5 h-3.5 text-[14px]!" />
+                              </span>
+                              <span className={`text-center text-[11px] truncate ${actualPrimaryColor}`}>{card.actDist}</span>
+                            </div>
 
-                          {/* Linha 1: Distância / Volume */}
-                          <div className="grid grid-cols-[1fr_28px_1fr] sm:grid-cols-[1fr_20px_1fr] items-center gap-1">
-                            <span className="text-center text-sm sm:text-[11px] text-[#111827] font-bold truncate">{card.planDist}</span>
-                            <span className="flex items-center justify-center text-slate-500 sm:text-[#111827]">
-                              <GoogleIcon name="add_road" filled className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[17px]! sm:text-[14px]!" />
-                            </span>
-                            <span className={`text-center text-sm sm:text-[11px] truncate ${actualPrimaryColor}`}>{card.actDist}</span>
-                          </div>
+                            <div className="grid grid-cols-[1fr_20px_1fr] items-center gap-1">
+                              <span className="text-center text-[11px] text-[#111827] font-bold truncate">{card.planDur}</span>
+                              <span className="flex items-center justify-center text-[#111827]">
+                                <GoogleIcon name="timer" className="w-3.5 h-3.5 text-[14px]!" />
+                              </span>
+                              <span className={`text-center text-[11px] truncate ${actualPrimaryColor}`}>{card.actDur}</span>
+                            </div>
 
-                          {/* Linha 2: Duração */}
-                          <div className="grid grid-cols-[1fr_28px_1fr] sm:grid-cols-[1fr_20px_1fr] items-center gap-1">
-                            <span className="text-center text-sm sm:text-[11px] text-[#111827] font-bold truncate">{card.planDur}</span>
-                            <span className="flex items-center justify-center text-slate-500 sm:text-[#111827]">
-                              <GoogleIcon name="timer" className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[17px]! sm:text-[14px]!" />
-                            </span>
-                            <span className={`text-center text-sm sm:text-[11px] truncate ${actualPrimaryColor}`}>{card.actDur}</span>
-                          </div>
+                            <div className="grid grid-cols-[1fr_20px_1fr] items-center gap-1">
+                              <span className="text-center text-[11px] text-[#111827] font-bold truncate">{card.planPace}</span>
+                              <span className="flex items-center justify-center text-yellow-500">
+                                <GoogleIcon name="bolt" filled className="w-3.5 h-3.5 text-[14px]!" />
+                              </span>
+                              <span className={`text-center text-[11px] truncate ${actualPrimaryColor}`}>{card.actPace}</span>
+                            </div>
 
-                          {/* Linha 3: Pace / Velocidade / RPE */}
-                          <div className="grid grid-cols-[1fr_28px_1fr] sm:grid-cols-[1fr_20px_1fr] items-center gap-1">
-                            <span className="text-center text-sm sm:text-[11px] text-[#111827] font-bold truncate">{card.planPace}</span>
-                            <span className="flex items-center justify-center text-yellow-500">
-                              <GoogleIcon name="bolt" filled className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[17px]! sm:text-[14px]!" />
-                            </span>
-                            <span className={`text-center text-sm sm:text-[11px] truncate ${actualPrimaryColor}`}>{card.actPace}</span>
-                          </div>
-
-                          {/* Linha 4: Zona/Intensidade e Frequência Cardíaca */}
-                          <div className="grid grid-cols-[1fr_28px_1fr] sm:grid-cols-[1fr_20px_1fr] items-center gap-1">
-                            <span className="text-center text-sm sm:text-[11px] text-[#111827] font-bold truncate">{card.planIntensity}</span>
-                            <span className="flex items-center justify-center text-red-500">
-                              <GoogleIcon name="favorite" filled className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[17px]! sm:text-[14px]!" />
-                            </span>
-                            <span className={`text-center text-sm sm:text-[11px] truncate ${card.hasRealized ? 'text-[#111827] font-semibold' : 'text-slate-400 font-medium'}`}>
-                              {card.actHr}
-                            </span>
+                            <div className="grid grid-cols-[1fr_20px_1fr] items-center gap-1">
+                              <span className="text-center text-[11px] text-[#111827] font-bold truncate">{card.planIntensity}</span>
+                              <span className="flex items-center justify-center text-red-500">
+                                <GoogleIcon name="favorite" filled className="w-3.5 h-3.5 text-[14px]!" />
+                              </span>
+                              <span className={`text-center text-[11px] truncate ${card.hasRealized ? 'text-[#111827] font-semibold' : 'text-slate-400 font-medium'}`}>
+                                {card.actHr}
+                              </span>
+                            </div>
                           </div>
                         </div>
 
@@ -1419,7 +1541,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                               : t('weekly.cardFooter.stagesMany', { count: card.stagesCount });
 
                           return (
-                            <div className="bg-slate-50/90 border-t border-slate-100 rounded-b-[11px] px-2.5 sm:px-2 pt-1.5 pb-1.5 space-y-1">
+                            <div className="bg-slate-50/90 border-t border-slate-100 rounded-b-[11px] px-3.5 md:px-2 py-2 md:py-1.5 space-y-1.5 md:space-y-1">
                               {/* Barra slim de execução do treino */}
                               <div
                                 title={
