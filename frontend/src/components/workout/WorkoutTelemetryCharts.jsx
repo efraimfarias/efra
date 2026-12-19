@@ -1,12 +1,30 @@
 import React, { useEffect, useRef, useState, useMemo } from 'react';
-import * as echarts from 'echarts';
+import * as echarts from 'echarts/core';
+import { LineChart, BarChart } from 'echarts/charts';
+import {
+  GridComponent,
+  TooltipComponent,
+  LegendComponent,
+  DataZoomComponent
+} from 'echarts/components';
+import { CanvasRenderer } from 'echarts/renderers';
 import { Map as MapLibreMap, Marker, NavigationControl, setWorkerUrl } from 'maplibre-gl';
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
-
-setWorkerUrl(maplibreWorkerUrl);
 import { Activity, Compass, HeartPulse, Layers, TrendingUp, Zap } from '../GoogleIcon';
 import { api } from '../../services/api';
+
+echarts.use([
+  LineChart,
+  BarChart,
+  GridComponent,
+  TooltipComponent,
+  LegendComponent,
+  DataZoomComponent,
+  CanvasRenderer
+]);
+
+setWorkerUrl(maplibreWorkerUrl);
 
 const MAP_STYLES = {
   positron: 'https://tiles.openfreemap.org/styles/positron',

@@ -17,4 +17,4 @@ COPY --from=build /app/target/training-system-1.0.0.jar app.jar
 EXPOSE 8080
 ENV JAVA_OPTS="-Xmx384m -Xms128m"
 
-ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar app.jar"]
+ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -Djava.net.preferIPv4Stack=true -jar app.jar"]

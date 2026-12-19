@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, Suspense, lazy } from 'react';
 import {
   X,
   Trash2,
@@ -13,7 +13,8 @@ import ModalitySelector from './workout/ModalitySelector';
 import GoogleIcon from './GoogleIcon';
 import { SchemaTelemetryFields, StrengthBlocksEditor } from './workout/SchemaTelemetryFields';
 import MultisportBuilder from './workout/MultisportBuilder';
-import WorkoutTelemetryCharts from './workout/WorkoutTelemetryCharts';
+
+const WorkoutTelemetryCharts = lazy(() => import('./workout/WorkoutTelemetryCharts'));
 import {
   getModalitySchema,
   getBorderIndicatorColor,
@@ -784,12 +785,14 @@ export default function WorkoutEditModal({ workout, athleteName, onClose, onSave
 
           {/* 2.5 Mapa GPS (OpenFreeMap) & Gráficos Interativos ECharts (Garmin FIT) */}
           {id && (
-            <WorkoutTelemetryCharts
-              workoutId={id}
-              modality={activeSport}
-              syncSource={syncSource}
-              onZonesLoaded={(zones) => setFitZones(zones)}
-            />
+            <Suspense fallback={<div className="h-24 rounded-xl bg-white border border-slate-200 animate-pulse" />}>
+              <WorkoutTelemetryCharts
+                workoutId={id}
+                modality={activeSport}
+                syncSource={syncSource}
+                onZonesLoaded={(zones) => setFitZones(zones)}
+              />
+            </Suspense>
           )}
 
           {/* 3. Biofeedback: Distribuição por Zonas Cardíacas (Oculto para Academia se não aplicável) */}

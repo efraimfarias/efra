@@ -7,6 +7,18 @@ export default defineConfig({
     react(),
     tailwindcss()
   ],
+  build: {
+    sourcemap: false,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'vendor-react': ['react', 'react-dom', 'axios'],
+          'vendor-echarts': ['echarts/core', 'echarts/charts', 'echarts/components', 'echarts/renderers'],
+          'vendor-maplibre': ['maplibre-gl']
+        }
+      }
+    }
+  },
   server: {
     port: 5173,
     host: true,
