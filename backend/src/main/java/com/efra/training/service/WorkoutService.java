@@ -4,6 +4,7 @@ import com.efra.training.model.Athlete;
 import com.efra.training.model.WorkoutSession;
 import com.efra.training.repository.AthleteRepository;
 import com.efra.training.repository.WorkoutSessionRepository;
+import com.efra.training.repository.WorkoutTelemetryRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,6 +16,7 @@ import java.util.List;
 public class WorkoutService {
 
     private final WorkoutSessionRepository workoutRepository;
+    private final WorkoutTelemetryRepository telemetryRepository;
     private final AthleteRepository athleteRepository;
     private final PersonalRecordService personalRecordService;
     private final BadgeService badgeService;
@@ -272,6 +274,7 @@ public class WorkoutService {
 
     @Transactional
     public void deleteWorkout(Long id) {
+        telemetryRepository.findByWorkoutId(id).ifPresent(telemetryRepository::delete);
         workoutRepository.deleteById(id);
     }
 

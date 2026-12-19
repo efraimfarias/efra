@@ -4,7 +4,6 @@ import {
   Heart,
   Activity,
   Calendar,
-  Smartphone,
   Bell,
   AlertTriangle,
   Info,
@@ -15,6 +14,7 @@ import {
 } from './GoogleIcon';
 import AnamnesisView from './AnamnesisView';
 import YesNoToggle, { parseTags, joinTags } from './YesNoToggle';
+import GarminConnectPanel from './GarminConnectPanel';
 import { useI18n } from '../i18n/I18nContext';
 
 const RUN_TERRAINS = ['Rua / Asfalto', 'Esteira', 'Trilha / Trail', 'Pista de Atletismo'];
@@ -65,7 +65,7 @@ const computeBmi = (weight, height) => {
   return { value: bmi.toFixed(1), label };
 };
 
-export default function AthleteSettingsView({ athleteId = 1, athleteData = null, onAthleteUpdated, initialTab = 'profile' }) {
+export default function AthleteSettingsView({ athleteId = 1, athleteData = null, onAthleteUpdated, onWorkoutsSynced, initialTab = 'profile' }) {
   const { t } = useI18n();
   const [activeTab, setActiveTab] = useState(initialTab);
   const [saving, setSaving] = useState(false);
@@ -517,7 +517,7 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
         </div>
 
         <div className="flex items-center gap-3 w-full lg:w-auto">
-          {activeTab !== 'medical' && (
+          {activeTab !== 'medical' && activeTab !== 'sensors' && (
             <button
               type="button"
               onClick={handleSave}
@@ -1257,49 +1257,15 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
           )}
         </div>
       ) : (
-        <div className="kinetic-card p-6 bg-white border border-slate-200 space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <h4 className="font-bold text-base text-[#111827] font-['Outfit'] flex items-center gap-2">
-              <Smartphone className="w-4 h-4 text-[#06B6D4]" />
-              Dispositivos Conectados & Telemetria
-            </h4>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs font-['IBM_Plex_Mono']">
-            <div className="bg-slate-50 p-3 rounded-lg border border-slate-200 flex justify-between items-center">
-              <div>
-                <div className="font-bold text-slate-800">Garmin Forerunner 955</div>
-                <div className="text-[10px] text-slate-400">Sincronizado</div>
-              </div>
-              <span className="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded">CONECTADO</span>
-            </div>
-            <div className="bg-slate-50 p-3 rounded-lg border border-slate-200 flex justify-between items-center">
-              <div>
-                <div className="font-bold text-slate-800">Sensor de Cadência Wahoo</div>
-                <div className="text-[10px] text-slate-400">Cadence-50812</div>
-              </div>
-              <span className="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded">ATIVO</span>
-            </div>
-            <div className="bg-slate-50 p-3 rounded-lg border border-slate-200 flex justify-between items-center">
-              <div>
-                <div className="font-bold text-slate-800">Cinta HRM-Pro Plus</div>
-                <div className="text-[10px] text-slate-400">FC & VO2</div>
-              </div>
-              <span className="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded">ATIVO</span>
-            </div>
-            <div className="bg-slate-50 p-3 rounded-lg border border-slate-200 flex justify-between items-center">
-              <div>
-                <div className="font-bold text-slate-800">Strava Pro Athlete</div>
-                <div className="text-[10px] text-slate-400">Fluxo automático</div>
-              </div>
-              <span className="bg-cyan-100 text-cyan-800 text-[10px] font-bold px-2 py-0.5 rounded">SYNC OK</span>
-            </div>
-          </div>
-        </div>
+        <GarminConnectPanel
+          athleteId={athleteId}
+          configuredDeviceBrand={routineForm.gpsDeviceBrand}
+          onWorkoutsSynced={onWorkoutsSynced}
+        />
       )}
 
       {/* 4. Bottom Footer Bar */}
-      {activeTab !== 'medical' && (
+      {activeTab !== 'medical' && activeTab !== 'sensors' && (
         <div className="kinetic-card p-4 bg-white border border-slate-200 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500">
           <div className="flex items-center gap-2">
             <Info className="w-4 h-4 text-[#F97316]" />

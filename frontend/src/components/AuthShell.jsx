@@ -42,7 +42,7 @@ export default function AuthShell({
             <div className="font-['Outfit'] font-extrabold tracking-tight text-[#111827] text-lg leading-none flex items-baseline">
               efr
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#F97316] to-[#EA580C] font-black">
-                AI
+                a
               </span>
             </div>
             <div className="text-[9px] font-['IBM_Plex_Mono'] tracking-[0.16em] text-slate-500 font-semibold">
@@ -108,7 +108,7 @@ export default function AuthShell({
               <div className="inline-flex items-center gap-1.5 bg-white/14 backdrop-blur-md border border-white/20 px-3 py-1 rounded-full text-[10px] font-['IBM_Plex_Mono'] font-semibold text-white">
                 <Sparkles className="w-3.5 h-3.5 text-[#F97316]" />
                 <span>
-                  efr<strong className="text-[#F97316]">AI</strong> • {t('auth.coachBadge')}
+                  efr<strong className="text-[#F97316]">a</strong> • {t('auth.coachBadge')}
                 </span>
               </div>
 
@@ -168,7 +168,7 @@ export default function AuthShell({
             <div className="mt-8 pt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
               <div>{footerPrompt}</div>
               <span className="text-[11px] font-['IBM_Plex_Mono'] text-slate-400">
-                efr<strong className="text-[#EA580C]">AI</strong>
+                efr<strong className="text-[#EA580C]">a</strong>
               </span>
             </div>
           </div>
@@ -178,7 +178,7 @@ export default function AuthShell({
       {/* Minimal Footer */}
       <footer className="max-w-5xl mx-auto w-full flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 py-3 border-t border-slate-200/70">
         <div className="font-['IBM_Plex_Mono']">
-          efr<strong className="text-[#EA580C]">AI</strong> • {t('auth.footerSub')}
+          efr<strong className="text-[#EA580C]">a</strong> • {t('auth.footerSub')}
         </div>
         <div className="text-[11px] text-slate-400">
           {t('auth.footerPrivacy')}

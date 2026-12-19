@@ -477,5 +477,25 @@ export const api = {
   applyAutoAdjust: async (id) => {
     const res = await apiClient.post(`/workouts/${id}/auto-adjust`);
     return res.data;
+  },
+  getWorkoutTelemetry: async (id) => {
+    const res = await apiClient.get(`/workouts/${id}/telemetry`, { timeout: 30000 });
+    return res.data;
+  },
+  getGarminStatus: async (athleteId) => {
+    const res = await apiClient.get('/garmin/status', { params: { athleteId }, timeout: 20000 });
+    return res.data;
+  },
+  connectGarmin: async (athleteId, apiKey) => {
+    const res = await apiClient.post('/garmin/connect', { athleteId, apiKey }, { timeout: 25000 });
+    return res.data;
+  },
+  syncGarminActivities: async (athleteId, daysBack = 0, limit = 30) => {
+    const res = await apiClient.post('/garmin/sync', { athleteId, daysBack, limit }, { timeout: 60000 });
+    return res.data;
+  },
+  disconnectGarmin: async (athleteId) => {
+    const res = await apiClient.delete('/garmin/disconnect', { params: { athleteId }, timeout: 15000 });
+    return res.data;
   }
 };

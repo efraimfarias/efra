@@ -1,0 +1,738 @@
+import React, { useEffect, useRef, useState, useMemo } from 'react';
+import * as echarts from 'echarts';
+import { Map as MapLibreMap, Marker, NavigationControl, setWorkerUrl } from 'maplibre-gl';
+import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
+import 'maplibre-gl/dist/maplibre-gl.css';
+
+setWorkerUrl(maplibreWorkerUrl);
+import { Activity, Compass, HeartPulse, Layers, TrendingUp, Zap } from '../GoogleIcon';
+import { api } from '../../services/api';
+
+const MAP_STYLES = {
+  positron: 'https://tiles.openfreemap.org/styles/positron',
+  bright: 'https://tiles.openfreemap.org/styles/bright',
+  dark: 'https://tiles.openfreemap.org/styles/dark'
+};
+
+function formatDurationSec(sec) {
+  if (sec == null || sec <= 0) return '0s';
+  const s = Math.round(sec);
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const rem = s % 60;
+  if (h > 0) return `${h}h ${String(m).padStart(2, '0')}m`;
+  return `${m}m ${String(rem).padStart(2, '0')}s`;
+}
+
+function formatPaceMinPerKm(speedMps) {
+  if (!speedMps || speedMps <= 0.25) return null;
+  const secPerKm = 1000 / speedMps;
+  if (secPerKm > 1800) return null;
+  const totalSec = Math.round(secPerKm);
+  const min = Math.floor(totalSec / 60);
+  const sec = totalSec % 60;
+  return `${min}:${String(sec).padStart(2, '0')}`;
+}
+
+function isCyclingModality(modality) {
+  if (!modality) return false;
+  const u = modality.toUpperCase();
+  return u.includes('RIDE') || u.includes('CICLISMO') || u.includes('BIKE');
+}
+
+function isSwimmingModality(modality) {
+  if (!modality) return false;
+  const u = modality.toUpperCase();
+  return u.includes('SWIM') || u.includes('NATACAO');
+}
+
+export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource, onZonesLoaded }) {
+  const [telemetry, setTelemetry] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState('');
+  const [mapTheme, setMapTheme] = useState('positron');
+  const [activeMetrics, setActiveMetrics] = useState({
+    hr: true,
+    paceOrSpeed: true,
+    alt: true,
+    cad: false,
+    pwr: false
+  });
+
+  const mainChartRef = useRef(null);
+  const lapsChartRef = useRef(null);
+  const mainChartInstance = useRef(null);
+  const lapsChartInstance = useRef(null);
+
+  const mapContainerRef = useRef(null);
+  const mapInstance = useRef(null);
+  const hoverMarkerRef = useRef(null);
+
+  const isCycling = useMemo(() => isCyclingModality(modality), [modality]);
+  const isSwim = useMemo(() => isSwimmingModality(modality), [modality]);
+
+  useEffect(() => {
+    if (!workoutId) return;
+    let active = true;
+    setLoading(true);
+    setLoadError('');
+
+    api.getWorkoutTelemetry(workoutId)
+      .then((data) => {
+        if (!active) return;
+        setTelemetry(data);
+        if (Array.isArray(data?.zones) && data.zones.length > 0) {
+          onZonesLoaded?.(data.zones);
+        }
+        const hasPower = Array.isArray(data?.series) && data.series.some((p) => p.pwr != null && p.pwr > 0);
+        if (hasPower) {
+          setActiveMetrics((prev) => ({ ...prev, pwr: true }));
+        }
+      })
+      .catch((err) => {
+        if (!active) return;
+        if (syncSource?.startsWith('Garmin#')) {
+          setLoadError(err?.response?.data?.message || 'Telemetria detalhada (.FIT) indisponível neste treino.');
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [workoutId, syncSource]);
+
+  const series = useMemo(() => (Array.isArray(telemetry?.series) ? telemetry.series : []), [telemetry]);
+  const laps = useMemo(() => (Array.isArray(telemetry?.laps) ? telemetry.laps : []), [telemetry]);
+  const gpsCoords = useMemo(
+    () => series.filter((p) => typeof p.lat === 'number' && typeof p.lng === 'number'),
+    [series]
+  );
+
+  // Initialize & update MapLibre GL JS with OpenFreeMap
+  useEffect(() => {
+    if (!telemetry?.available || gpsCoords.length < 2 || !mapContainerRef.current) return;
+
+    const coordinates = gpsCoords.map((p) => [p.lng, p.lat]);
+    const lngs = coordinates.map((c) => c[0]);
+    const lats = coordinates.map((c) => c[1]);
+    const bounds = [
+      [Math.min(...lngs), Math.min(...lats)],
+      [Math.max(...lngs), Math.max(...lats)]
+    ];
+
+    if (mapInstance.current) {
+      mapInstance.current.remove();
+      mapInstance.current = null;
+      hoverMarkerRef.current = null;
+    }
+
+    const map = new MapLibreMap({
+      container: mapContainerRef.current,
+      style: MAP_STYLES[mapTheme] || MAP_STYLES.positron,
+      center: coordinates[0],
+      zoom: 13,
+      attributionControl: true
+    });
+
+    map.addControl(new NavigationControl({ showCompass: false }), 'top-right');
+
+    const renderRoute = () => {
+      if (!map.getSource('efra-route')) {
+        map.addSource('efra-route', {
+          type: 'geojson',
+          data: {
+            type: 'Feature',
+            geometry: {
+              type: 'LineString',
+              coordinates
+            }
+          }
+        });
+
+        map.addLayer({
+          id: 'efra-route-glow',
+          type: 'line',
+          source: 'efra-route',
+          layout: { 'line-join': 'round', 'line-cap': 'round' },
+          paint: {
+            'line-color': '#F97316',
+            'line-width': 8,
+            'line-opacity': 0.24
+          }
+        });
+
+        map.addLayer({
+          id: 'efra-route-line',
+          type: 'line',
+          source: 'efra-route',
+          layout: { 'line-join': 'round', 'line-cap': 'round' },
+          paint: {
+            'line-color': '#F97316',
+            'line-width': 3.5,
+            'line-opacity': 0.96
+          }
+        });
+      }
+
+      map.fitBounds(bounds, { padding: 38, duration: 0, maxZoom: 16 });
+    };
+
+    map.on('load', renderRoute);
+
+    // Start & Finish badges
+    const startEl = document.createElement('div');
+    startEl.className = 'w-5 h-5 rounded-full bg-emerald-500 border-2 border-white shadow-md flex items-center justify-center text-[9px] font-bold text-white';
+    startEl.textContent = 'I';
+    new Marker({ element: startEl }).setLngLat(coordinates[0]).addTo(map);
+
+    const endEl = document.createElement('div');
+    endEl.className = 'w-5 h-5 rounded-full bg-[#111827] border-2 border-white shadow-md flex items-center justify-center text-[9px] font-bold text-white';
+    endEl.textContent = 'F';
+    new Marker({ element: endEl }).setLngLat(coordinates[coordinates.length - 1]).addTo(map);
+
+    // Live cursor marker synchronized with ECharts crosshair
+    const hoverEl = document.createElement('div');
+    hoverEl.className = 'w-4 h-4 rounded-full bg-[#06B6D4] border-2 border-white shadow-lg ring-4 ring-cyan-400/35 pointer-events-none';
+    hoverEl.style.display = 'none';
+    hoverMarkerRef.current = new Marker({ element: hoverEl })
+      .setLngLat(coordinates[0])
+      .addTo(map);
+
+    mapInstance.current = map;
+
+    return () => {
+      map.remove();
+      mapInstance.current = null;
+      hoverMarkerRef.current = null;
+    };
+  }, [telemetry?.available, gpsCoords, mapTheme]);
+
+  // Initialize & update main synchronized ECharts telemetry curve
+  useEffect(() => {
+    if (!telemetry?.available || series.length === 0 || !mainChartRef.current) return;
+
+    const chart = echarts.init(mainChartRef.current);
+    mainChartInstance.current = chart;
+
+    const hasDistance = series.some((p) => p.d != null && p.d > 0);
+    const xLabels = series.map((p) =>
+      hasDistance && p.d != null ? `${p.d.toFixed(2)} km` : formatDurationSec(p.t)
+    );
+
+    const hrData = series.map((p) => (p.hr != null ? p.hr : null));
+    const altData = series.map((p) => (p.alt != null ? p.alt : null));
+    const cadData = series.map((p) => (p.cad != null ? p.cad : null));
+    const pwrData = series.map((p) => (p.pwr != null ? p.pwr : null));
+    const paceOrSpeedData = series.map((p) => {
+      if (p.spd == null || p.spd <= 0.2) return null;
+      if (isCycling) return Number((p.spd * 3.6).toFixed(1));
+      if (isSwim) {
+        const sec100 = 100 / p.spd;
+        return sec100 <= 600 ? Number((sec100 / 60).toFixed(2)) : null;
+      }
+      const minKm = 1000 / p.spd / 60;
+      return minKm <= 20 ? Number(minKm.toFixed(2)) : null;
+    });
+
+    const hasAlt = altData.some((v) => v != null);
+    const hasCad = cadData.some((v) => v != null);
+    const hasPwr = pwrData.some((v) => v != null);
+
+    const activeSeries = [];
+    const yAxes = [
+      {
+        type: 'value',
+        name: 'FC',
+        position: 'left',
+        axisLabel: { color: '#F43F5E', fontSize: 10, formatter: '{value}' },
+        splitLine: { lineStyle: { color: '#F1F5F9' } }
+      },
+      {
+        type: 'value',
+        name: isCycling ? 'km/h' : isSwim ? 'min/100m' : 'min/km',
+        position: 'right',
+        inverse: !isCycling,
+        axisLabel: {
+          color: '#0891B2',
+          fontSize: 10,
+          formatter: (val) => {
+            if (isCycling) return `${val}`;
+            const sec = Math.round(val * 60);
+            return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+          }
+        },
+        splitLine: { show: false }
+      },
+      {
+        type: 'value',
+        name: 'Elev (m)',
+        show: false,
+        scale: true
+      },
+      {
+        type: 'value',
+        name: 'Cad/W',
+        show: false,
+        scale: true
+      }
+    ];
+
+    if (activeMetrics.alt && hasAlt) {
+      activeSeries.push({
+        name: 'Altimetria (m)',
+        type: 'line',
+        yAxisIndex: 2,
+        data: altData,
+        smooth: true,
+        showSymbol: false,
+        lineStyle: { width: 1.5, color: '#10B981' },
+        areaStyle: {
+          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+            { offset: 0, color: 'rgba(16, 185, 129, 0.28)' },
+            { offset: 1, color: 'rgba(16, 185, 129, 0.02)' }
+          ])
+        }
+      });
+    }
+
+    if (activeMetrics.paceOrSpeed) {
+      activeSeries.push({
+        name: isCycling ? 'Velocidade (km/h)' : isSwim ? 'Ritmo (/100m)' : 'Pace (min/km)',
+        type: 'line',
+        yAxisIndex: 1,
+        data: paceOrSpeedData,
+        smooth: 0.25,
+        showSymbol: false,
+        lineStyle: { width: 2, color: '#06B6D4' }
+      });
+    }
+
+    if (activeMetrics.hr) {
+      activeSeries.push({
+        name: 'FC (bpm)',
+        type: 'line',
+        yAxisIndex: 0,
+        data: hrData,
+        smooth: 0.2,
+        showSymbol: false,
+        lineStyle: { width: 2.2, color: '#F43F5E' }
+      });
+    }
+
+    if (activeMetrics.cad && hasCad) {
+      activeSeries.push({
+        name: isCycling ? 'Cadência (rpm)' : 'Cadência (spm)',
+        type: 'line',
+        yAxisIndex: 3,
+        data: cadData,
+        smooth: true,
+        showSymbol: false,
+        lineStyle: { width: 1.5, type: 'dashed', color: '#F59E0B' }
+      });
+    }
+
+    if (activeMetrics.pwr && hasPwr) {
+      activeSeries.push({
+        name: 'Potência (W)',
+        type: 'line',
+        yAxisIndex: 3,
+        data: pwrData,
+        smooth: 0.2,
+        showSymbol: false,
+        lineStyle: { width: 1.8, color: '#8B5CF6' }
+      });
+    }
+
+    chart.setOption({
+      animationDuration: 350,
+      grid: { left: 42, right: 48, top: 28, bottom: 56 },
+      tooltip: {
+        trigger: 'axis',
+        backgroundColor: 'rgba(15, 23, 42, 0.94)',
+        borderColor: '#334155',
+        textStyle: { color: '#F8FAFC', fontSize: 11, fontFamily: 'IBM Plex Mono, monospace' },
+        formatter: (params) => {
+          if (!params || params.length === 0) return '';
+          const idx = params[0].dataIndex;
+          const pt = series[idx];
+          const lines = [
+            `<div style="font-weight:700;margin-bottom:4px;color:#F97316">${xLabels[idx]} • ${formatDurationSec(pt?.t)}</div>`
+          ];
+          if (pt?.hr != null) lines.push(`FC: <b>${pt.hr} bpm</b>`);
+          if (pt?.spd != null && pt.spd > 0.2) {
+            if (isCycling) lines.push(`Vel: <b>${(pt.spd * 3.6).toFixed(1)} km/h</b>`);
+            else {
+              const pStr = formatPaceMinPerKm(pt.spd);
+              if (pStr) lines.push(`Pace: <b>${pStr} /km</b>`);
+            }
+          }
+          if (pt?.alt != null) lines.push(`Elevação: <b>${pt.alt} m</b>`);
+          if (pt?.cad != null) lines.push(`Cadência: <b>${pt.cad}</b>`);
+          if (pt?.pwr != null) lines.push(`Potência: <b>${pt.pwr} W</b>`);
+          if (pt?.temp != null) lines.push(`Temp: <b>${pt.temp} °C</b>`);
+          return lines.join('<br/>');
+        }
+      },
+      axisPointer: {
+        link: [{ xAxisIndex: 'all' }]
+      },
+      xAxis: {
+        type: 'category',
+        data: xLabels,
+        boundaryGap: false,
+        axisLabel: { color: '#64748B', fontSize: 10 },
+        axisLine: { lineStyle: { color: '#CBD5E1' } }
+      },
+      yAxis: yAxes,
+      dataZoom: [
+        { type: 'inside', xAxisIndex: 0 },
+        {
+          type: 'slider',
+          xAxisIndex: 0,
+          height: 20,
+          bottom: 10,
+          borderColor: '#E2E8F0',
+          fillerColor: 'rgba(249, 115, 22, 0.16)',
+          handleStyle: { color: '#F97316' }
+        }
+      ],
+      series: activeSeries
+    });
+
+    // Sync chart pointer with live GPS marker
+    chart.on('updateAxisPointer', (event) => {
+      const idx = event?.axesInfo?.[0]?.value;
+      if (idx == null || !hoverMarkerRef.current) return;
+      const pt = series[idx];
+      const markerEl = hoverMarkerRef.current.getElement();
+      if (pt && typeof pt.lat === 'number' && typeof pt.lng === 'number') {
+        hoverMarkerRef.current.setLngLat([pt.lng, pt.lat]);
+        if (markerEl) markerEl.style.display = 'block';
+      } else if (markerEl) {
+        markerEl.style.display = 'none';
+      }
+    });
+
+    const handleResize = () => chart.resize();
+    window.addEventListener('resize', handleResize);
+
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      chart.dispose();
+      mainChartInstance.current = null;
+    };
+  }, [telemetry?.available, series, activeMetrics, isCycling, isSwim]);
+
+  // Initialize Laps ECharts bar comparison
+  useEffect(() => {
+    if (!telemetry?.available || laps.length === 0 || !lapsChartRef.current) return;
+
+    const chart = echarts.init(lapsChartRef.current);
+    lapsChartInstance.current = chart;
+
+    const labels = laps.map((l) => `Volta ${l.lap}`);
+    const hrBars = laps.map((l) => l.avgHr ?? null);
+    const speedOrPaceBars = laps.map((l) => {
+      if (!l.avgSpeedMps || l.avgSpeedMps <= 0.2) return null;
+      return isCycling ? Number((l.avgSpeedMps * 3.6).toFixed(1)) : Number((1000 / l.avgSpeedMps / 60).toFixed(2));
+    });
+
+    chart.setOption({
+      animationDuration: 300,
+      grid: { left: 40, right: 44, top: 28, bottom: 28 },
+      tooltip: {
+        trigger: 'axis',
+        backgroundColor: 'rgba(15, 23, 42, 0.94)',
+        textStyle: { color: '#F8FAFC', fontSize: 11, fontFamily: 'IBM Plex Mono, monospace' },
+        formatter: (params) => {
+          const i = params?.[0]?.dataIndex ?? 0;
+          const l = laps[i];
+          if (!l) return '';
+          const paceStr = l.avgSpeedMps
+            ? (isCycling ? `${(l.avgSpeedMps * 3.6).toFixed(1)} km/h` : `${formatPaceMinPerKm(l.avgSpeedMps)} /km`)
+            : '—';
+          return [
+            `<b>Volta ${l.lap}</b> (${l.distanceKm} km em ${formatDurationSec(l.durationSec)})`,
+            `Ritmo/Vel: <b>${paceStr}</b>`,
+            l.avgHr ? `FC Méd/Máx: <b>${l.avgHr} / ${l.maxHr || l.avgHr} bpm</b>` : null,
+            l.ascentM != null ? `Subida: <b>+${l.ascentM} m</b>` : null
+          ].filter(Boolean).join('<br/>');
+        }
+      },
+      legend: {
+        top: 0,
+        textStyle: { fontSize: 10, color: '#475569' }
+      },
+      xAxis: {
+        type: 'category',
+        data: labels,
+        axisLabel: { fontSize: 10, color: '#64748B' }
+      },
+      yAxis: [
+        {
+          type: 'value',
+          name: isCycling ? 'km/h' : 'min/km',
+          inverse: !isCycling,
+          axisLabel: {
+            fontSize: 10,
+            color: '#0891B2',
+            formatter: (v) => {
+              if (isCycling) return `${v}`;
+              const sec = Math.round(v * 60);
+              return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+            }
+          },
+          splitLine: { lineStyle: { color: '#F1F5F9' } }
+        },
+        {
+          type: 'value',
+          name: 'FC',
+          axisLabel: { fontSize: 10, color: '#F43F5E' },
+          splitLine: { show: false }
+        }
+      ],
+      series: [
+        {
+          name: isCycling ? 'Velocidade (km/h)' : 'Pace Médio (min/km)',
+          type: 'bar',
+          yAxisIndex: 0,
+          barMaxWidth: 28,
+          itemStyle: { color: '#06B6D4', borderRadius: [5, 5, 0, 0] },
+          data: speedOrPaceBars
+        },
+        {
+          name: 'FC Média (bpm)',
+          type: 'line',
+          yAxisIndex: 1,
+          smooth: true,
+          symbolSize: 6,
+          itemStyle: { color: '#F43F5E' },
+          lineStyle: { width: 2.2, color: '#F43F5E' },
+          data: hrBars
+        }
+      ]
+    });
+
+    const handleResize = () => chart.resize();
+    window.addEventListener('resize', handleResize);
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      chart.dispose();
+      lapsChartInstance.current = null;
+    };
+  }, [telemetry?.available, laps, isCycling]);
+
+  if (loading) {
+    return (
+      <div className="kinetic-card p-5 bg-white border border-slate-200 rounded-xl space-y-3 animate-pulse">
+        <div className="h-4 w-52 bg-slate-200 rounded"></div>
+        <div className="h-56 w-full bg-slate-100 rounded-xl"></div>
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-600 font-['IBM_Plex_Mono']">
+        {loadError}
+      </div>
+    );
+  }
+
+  if (!telemetry?.available || (series.length === 0 && laps.length === 0)) {
+    return null;
+  }
+
+  const hasCad = series.some((p) => p.cad != null);
+  const hasPwr = series.some((p) => p.pwr != null);
+  const hasAlt = series.some((p) => p.alt != null);
+
+  return (
+    <div className="space-y-4">
+      <div className="kinetic-card p-5 bg-white border border-slate-200 rounded-xl space-y-4 shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div>
+            <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-[#06B6D4] uppercase flex items-center gap-1.5">
+              <Zap className="w-3.5 h-3.5" />
+              GARMIN FIT TELEMETRIA • {telemetry.rawPointCount || series.length} PONTOS GRAVADOS
+            </span>
+            <h3 className="text-base sm:text-lg font-bold font-['Outfit'] text-[#111827] mt-0.5">
+              Mapa da Rota & Gráficos Interativos (ECharts)
+            </h3>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-['IBM_Plex_Mono'] font-bold">
+            <button
+              type="button"
+              onClick={() => setActiveMetrics((m) => ({ ...m, hr: !m.hr }))}
+              className={`px-2.5 py-1 rounded-lg border transition cursor-pointer ${
+                activeMetrics.hr ? 'bg-rose-50 border-rose-300 text-rose-700' : 'bg-slate-50 border-slate-200 text-slate-400'
+              }`}
+            >
+              FC
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveMetrics((m) => ({ ...m, paceOrSpeed: !m.paceOrSpeed }))}
+              className={`px-2.5 py-1 rounded-lg border transition cursor-pointer ${
+                activeMetrics.paceOrSpeed ? 'bg-cyan-50 border-cyan-300 text-cyan-700' : 'bg-slate-50 border-slate-200 text-slate-400'
+              }`}
+            >
+              {isCycling ? 'Velocidade' : 'Pace'}
+            </button>
+            {hasAlt && (
+              <button
+                type="button"
+                onClick={() => setActiveMetrics((m) => ({ ...m, alt: !m.alt }))}
+                className={`px-2.5 py-1 rounded-lg border transition cursor-pointer ${
+                  activeMetrics.alt ? 'bg-emerald-50 border-emerald-300 text-emerald-700' : 'bg-slate-50 border-slate-200 text-slate-400'
+                }`}
+              >
+                Altimetria
+              </button>
+            )}
+            {hasCad && (
+              <button
+                type="button"
+                onClick={() => setActiveMetrics((m) => ({ ...m, cad: !m.cad }))}
+                className={`px-2.5 py-1 rounded-lg border transition cursor-pointer ${
+                  activeMetrics.cad ? 'bg-amber-50 border-amber-300 text-amber-700' : 'bg-slate-50 border-slate-200 text-slate-400'
+                }`}
+              >
+                Cadência
+              </button>
+            )}
+            {hasPwr && (
+              <button
+                type="button"
+                onClick={() => setActiveMetrics((m) => ({ ...m, pwr: !m.pwr }))}
+                className={`px-2.5 py-1 rounded-lg border transition cursor-pointer ${
+                  activeMetrics.pwr ? 'bg-violet-50 border-violet-300 text-violet-700' : 'bg-slate-50 border-slate-200 text-slate-400'
+                }`}
+              >
+                Potência
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className={`grid grid-cols-1 ${gpsCoords.length >= 2 ? 'lg:grid-cols-12' : ''} gap-4`}>
+          {/* GPS Map (OpenFreeMap + MapLibre GL) */}
+          {gpsCoords.length >= 2 && (
+            <div className="lg:col-span-5 flex flex-col gap-2">
+              <div className="flex items-center justify-between text-[11px] font-['IBM_Plex_Mono'] text-slate-500">
+                <span className="font-bold flex items-center gap-1.5">
+                  <Compass className="w-3.5 h-3.5 text-[#F97316]" />
+                  Percurso GPS (OpenFreeMap)
+                </span>
+                <div className="flex items-center gap-1">
+                  {[
+                    { id: 'positron', label: 'Claro' },
+                    { id: 'bright', label: 'Mapa' },
+                    { id: 'dark', label: 'Escuro' }
+                  ].map((st) => (
+                    <button
+                      key={st.id}
+                      type="button"
+                      onClick={() => setMapTheme(st.id)}
+                      className={`px-2 py-0.5 rounded border cursor-pointer transition ${
+                        mapTheme === st.id
+                          ? 'bg-[#111827] text-white border-[#111827]'
+                          : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                      }`}
+                    >
+                      {st.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div
+                ref={mapContainerRef}
+                className="w-full h-[270px] sm:h-[310px] rounded-xl overflow-hidden border border-slate-200 bg-slate-100 relative"
+              />
+            </div>
+          )}
+
+          {/* Main ECharts Telemetry Graph */}
+          <div className={gpsCoords.length >= 2 ? 'lg:col-span-7' : 'w-full'}>
+            <div className="flex items-center justify-between text-[11px] font-['IBM_Plex_Mono'] text-slate-500 mb-1.5">
+              <span className="font-bold flex items-center gap-1.5">
+                <TrendingUp className="w-3.5 h-3.5 text-[#06B6D4]" />
+                Curvas Sincronizadas (arraste ou dê zoom na barra abaixo)
+              </span>
+              {gpsCoords.length >= 2 && (
+                <span className="hidden sm:inline text-slate-400">Passe o mouse para rastrear no mapa</span>
+              )}
+            </div>
+            <div ref={mainChartRef} className="w-full h-[270px] sm:h-[310px]" />
+          </div>
+        </div>
+      </div>
+
+      {/* Laps / Splits Section */}
+      {laps.length > 0 && (
+        <div className="kinetic-card p-5 bg-white border border-slate-200 rounded-xl space-y-4 shadow-xs">
+          <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
+            <div>
+              <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500 uppercase flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5 text-[#F97316]" />
+                PARCIAIS DO RELÓGIO ({laps.length} VOLTAS)
+              </span>
+              <h3 className="text-base font-bold font-['Outfit'] text-[#111827]">
+                Análise Volta a Volta (Splits)
+              </h3>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <div className="lg:col-span-6">
+              <div ref={lapsChartRef} className="w-full h-[230px]" />
+            </div>
+
+            <div className="lg:col-span-6 max-h-[230px] overflow-y-auto border border-slate-200 rounded-xl">
+              <table className="w-full text-left text-[11px] font-['IBM_Plex_Mono']">
+                <thead className="bg-slate-50 text-slate-500 uppercase sticky top-0 border-b border-slate-200">
+                  <tr>
+                    <th className="py-2 px-2.5">Volta</th>
+                    <th className="py-2 px-2.5">Dist</th>
+                    <th className="py-2 px-2.5">Tempo</th>
+                    <th className="py-2 px-2.5">{isCycling ? 'Vel' : 'Pace'}</th>
+                    <th className="py-2 px-2.5">FC</th>
+                    <th className="py-2 px-2.5">Elev+</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {laps.map((l) => {
+                    const paceOrSpd = l.avgSpeedMps
+                      ? (isCycling ? `${(l.avgSpeedMps * 3.6).toFixed(1)} km/h` : `${formatPaceMinPerKm(l.avgSpeedMps)} /km`)
+                      : '—';
+                    return (
+                      <tr key={l.lap} className="hover:bg-slate-50/70">
+                        <td className="py-1.5 px-2.5 font-bold text-slate-700">#{l.lap}</td>
+                        <td className="py-1.5 px-2.5 text-slate-700">{l.distanceKm} km</td>
+                        <td className="py-1.5 px-2.5 text-slate-600">{formatDurationSec(l.durationSec)}</td>
+                        <td className="py-1.5 px-2.5 font-bold text-[#0891B2]">{paceOrSpd}</td>
+                        <td className="py-1.5 px-2.5 text-rose-600 font-bold">
+                          {l.avgHr ? (
+                            <span className="inline-flex items-center gap-1">
+                              <HeartPulse className="w-3 h-3" />
+                              {l.avgHr}
+                            </span>
+                          ) : '—'}
+                        </td>
+                        <td className="py-1.5 px-2.5 text-emerald-700">{l.ascentM != null ? `+${l.ascentM}m` : '—'}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

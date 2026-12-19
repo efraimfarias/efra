@@ -2,6 +2,7 @@ package com.efra.training.controller;
 
 import com.efra.training.model.WorkoutSession;
 import com.efra.training.service.CurrentAthleteService;
+import com.efra.training.service.GarminSyncService;
 import com.efra.training.service.WorkoutService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -21,6 +22,7 @@ public class WorkoutController {
 
     private final WorkoutService workoutService;
     private final CurrentAthleteService currentAthleteService;
+    private final GarminSyncService garminSyncService;
 
     private void verifyWorkoutOwnership(Long workoutId) {
         WorkoutSession existing = workoutService.getWorkoutById(workoutId);
@@ -155,6 +157,12 @@ public class WorkoutController {
     public ResponseEntity<WorkoutSession> getWorkoutById(@PathVariable Long id) {
         verifyWorkoutOwnership(id);
         return ResponseEntity.ok(workoutService.getWorkoutById(id));
+    }
+
+    @GetMapping("/{id}/telemetry")
+    public ResponseEntity<Map<String, Object>> getWorkoutTelemetry(@PathVariable Long id) {
+        verifyWorkoutOwnership(id);
+        return ResponseEntity.ok(garminSyncService.ensureTelemetryForWorkout(id));
     }
 
     @PostMapping

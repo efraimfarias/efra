@@ -32,7 +32,7 @@ export default function Navbar({ activeTab, setActiveTab, onLogout, user, onOpen
               <div className="font-['Outfit'] font-extrabold tracking-tight text-white text-lg sm:text-xl leading-none flex items-baseline">
                 efr
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#F97316] to-[#FDBA74] font-black">
-                  AI
+                  a
                 </span>
               </div>
               <div className="text-[9px] sm:text-[10px] font-['IBM_Plex_Mono'] tracking-[0.18em] sm:tracking-[0.2em] text-slate-400 font-semibold">

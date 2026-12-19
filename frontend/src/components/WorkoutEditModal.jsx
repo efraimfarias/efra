@@ -13,6 +13,7 @@ import ModalitySelector from './workout/ModalitySelector';
 import GoogleIcon from './GoogleIcon';
 import { SchemaTelemetryFields, StrengthBlocksEditor } from './workout/SchemaTelemetryFields';
 import MultisportBuilder from './workout/MultisportBuilder';
+import WorkoutTelemetryCharts from './workout/WorkoutTelemetryCharts';
 import {
   getModalitySchema,
   getBorderIndicatorColor,
@@ -97,6 +98,14 @@ export default function WorkoutEditModal({ workout, athleteName, onClose, onSave
   const [feedbackRating, setFeedbackRating] = useState(workout?.feedbackRating ?? null);
   const [deviceName, setDeviceName] = useState(workout?.deviceName || 'Garmin Forerunner 955');
   const [syncSource, setSyncSource] = useState(workout?.syncSource || 'Garmin Connect');
+  const [fitZones, setFitZones] = useState([]);
+  const [sessionZoneSeconds, setSessionZoneSeconds] = useState([
+    workout?.z5SecondsActual || 0,
+    workout?.z4SecondsActual || 0,
+    workout?.z3SecondsActual || 0,
+    workout?.z2SecondsActual || 0,
+    workout?.z1SecondsActual || 0
+  ]);
 
   const schema = useMemo(() => getModalitySchema(activeSport), [activeSport]);
 
@@ -169,6 +178,13 @@ export default function WorkoutEditModal({ workout, athleteName, onClose, onSave
           if (data.feedbackRating != null) setFeedbackRating(data.feedbackRating);
           if (data.deviceName) setDeviceName(data.deviceName);
           if (data.syncSource) setSyncSource(data.syncSource);
+          setSessionZoneSeconds([
+            data.z5SecondsActual || 0,
+            data.z4SecondsActual || 0,
+            data.z3SecondsActual || 0,
+            data.z2SecondsActual || 0,
+            data.z1SecondsActual || 0
+          ]);
         }
       } catch (err) {
         console.warn('Não foi possível obter detalhes adicionais da API, usando props:', err);
@@ -766,79 +782,86 @@ export default function WorkoutEditModal({ workout, athleteName, onClose, onSave
             <StrengthBlocksEditor blocks={strengthBlocks} onChange={setStrengthBlocks} />
           )}
 
-          {/* 3. Biofeedback: Distribuição por Zonas Cardíacas (Oculto para Academia se não aplicável) */}
-          {schema.id !== 'GYM_STRENGTH' && (
-            <div className="kinetic-card p-5 bg-white border border-slate-200 rounded-xl space-y-4 shadow-xs">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
-                <div>
-                  <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500 uppercase">BIOFEEDBACK & FISIOLOGIA</span>
-                  <h3 className="text-base font-bold font-['Outfit'] text-[#111827]">
-                    Distribuição por Zonas Cardíacas (Z1 a Z5)
-                  </h3>
-                </div>
-                <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-xs font-['IBM_Plex_Mono']">
-                  <span className="flex items-center gap-1.5 text-slate-600">
-                    <span className="w-3 h-2 rounded bg-indigo-300"></span> Tempo Planejado
-                  </span>
-                  <span className="flex items-center gap-1.5 text-slate-600">
-                    <span className="w-3 h-2 rounded bg-emerald-500"></span> Tempo Executado Real
-                  </span>
-                </div>
-              </div>
-
-              <div className="space-y-3 font-['IBM_Plex_Mono'] text-xs">
-                <div>
-                  <div className="flex justify-between mb-1">
-                    <span className="font-bold text-rose-600">Z5 - VO2 Máximo / Limiar Anaeróbio (&gt; 172 bpm)</span>
-                    <span className="text-slate-600">Plan: 14m 00s • <strong>Real: 17m 30s</strong></span>
-                  </div>
-                  <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden flex">
-                    <div className="bg-rose-500 h-full rounded-full" style={{ width: '45%' }}></div>
-                  </div>
-                </div>
-
-                <div>
-                  <div className="flex justify-between mb-1">
-                    <span className="font-bold text-amber-600">Z4 - Limiar de Lactato (160 - 171 bpm)</span>
-                    <span className="text-slate-600">Plan: 12m 00s • <strong>Real: 13m 45s</strong></span>
-                  </div>
-                  <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden flex">
-                    <div className="bg-amber-500 h-full rounded-full" style={{ width: '38%' }}></div>
-                  </div>
-                </div>
-
-                <div>
-                  <div className="flex justify-between mb-1">
-                    <span className="font-bold text-blue-600">Z3 - Ritmo Tempo / Aeróbio Médio (145 - 159 bpm)</span>
-                    <span className="text-slate-600">Plan: 04m 00s • <strong>Real: 05m 12s</strong></span>
-                  </div>
-                  <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden flex">
-                    <div className="bg-blue-500 h-full rounded-full" style={{ width: '15%' }}></div>
-                  </div>
-                </div>
-
-                <div>
-                  <div className="flex justify-between mb-1">
-                    <span className="font-bold text-emerald-600">Z2 - Base Aeróbia / Fat Burn (130 - 144 bpm)</span>
-                    <span className="text-slate-600">Plan: 18m 00s • <strong>Real: 08m 10s</strong></span>
-                  </div>
-                  <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden flex">
-                    <div className="bg-emerald-500 h-full rounded-full" style={{ width: '22%' }}></div>
-                  </div>
-                </div>
-
-                <div>
-                  <div className="flex justify-between mb-1">
-                    <span className="font-bold text-slate-500">Z1 - Recuperação Ativa (&lt; 130 bpm)</span>
-                    <span className="text-slate-600">Plan: 10m 00s • <strong>Real: 04m 00s</strong></span>
-                  </div>
-                  <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden flex">
-                    <div className="bg-slate-400 h-full rounded-full" style={{ width: '10%' }}></div>
-                  </div>
-                </div>
-              </div>
-            </div>
+          {/* 2.5 Mapa GPS (OpenFreeMap) & Gráficos Interativos ECharts (Garmin FIT) */}
+          {id && (
+            <WorkoutTelemetryCharts
+              workoutId={id}
+              modality={activeSport}
+              syncSource={syncSource}
+              onZonesLoaded={(zones) => setFitZones(zones)}
+            />
           )}
+
+          {/* 3. Biofeedback: Distribuição por Zonas Cardíacas (Oculto para Academia se não aplicável) */}
+          {schema.id !== 'GYM_STRENGTH' && (() => {
+            const hasFitZones = Array.isArray(fitZones) && fitZones.some((z) => (z.seconds || 0) > 0);
+            const totalSessionSec = sessionZoneSeconds.reduce((a, b) => a + (b || 0), 0);
+            const fallbackZones = [
+              { zone: 'Z1', label: 'Z1 - Recuperação Ativa', seconds: sessionZoneSeconds[4] || 0 },
+              { zone: 'Z2', label: 'Z2 - Base Aeróbia', seconds: sessionZoneSeconds[3] || 0 },
+              { zone: 'Z3', label: 'Z3 - Ritmo Tempo', seconds: sessionZoneSeconds[2] || 0 },
+              { zone: 'Z4', label: 'Z4 - Limiar de Lactato', seconds: sessionZoneSeconds[1] || 0 },
+              { zone: 'Z5', label: 'Z5 - VO2 Máximo', seconds: sessionZoneSeconds[0] || 0 }
+            ];
+            const rawList = hasFitZones ? fitZones : fallbackZones;
+            const orderedList = [...rawList].sort((a, b) => {
+              const order = { Z5: 0, Z4: 1, Z3: 2, Z2: 3, Z1: 4 };
+              return (order[a.zone] ?? 9) - (order[b.zone] ?? 9);
+            });
+            const totalZSec = Math.max(1, orderedList.reduce((acc, z) => acc + (z.seconds || 0), 0));
+            const hasAnyZoneData = hasFitZones || totalSessionSec > 0;
+            const zoneStyles = {
+              Z5: { text: 'text-rose-600', bar: 'bg-rose-500' },
+              Z4: { text: 'text-amber-600', bar: 'bg-amber-500' },
+              Z3: { text: 'text-blue-600', bar: 'bg-blue-500' },
+              Z2: { text: 'text-emerald-600', bar: 'bg-emerald-500' },
+              Z1: { text: 'text-slate-500', bar: 'bg-slate-400' }
+            };
+            const fmtZoneTime = (sec) => {
+              const m = Math.floor((sec || 0) / 60);
+              const s = Math.round((sec || 0) % 60);
+              return `${String(m).padStart(2, '0')}m ${String(s).padStart(2, '0')}s`;
+            };
+
+            return (
+              <div className="kinetic-card p-5 bg-white border border-slate-200 rounded-xl space-y-4 shadow-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                  <div>
+                    <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500 uppercase">BIOFEEDBACK & FISIOLOGIA</span>
+                    <h3 className="text-base font-bold font-['Outfit'] text-[#111827]">
+                      Distribuição por Zonas Cardíacas (Z1 a Z5)
+                    </h3>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-3 text-xs font-['IBM_Plex_Mono']">
+                    <span className="flex items-center gap-1.5 text-slate-600">
+                      <span className="w-3 h-2 rounded bg-emerald-500"></span>
+                      {hasAnyZoneData ? 'Tempo Executado Real (FIT / FC)' : 'Aguardando leitura de FC'}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="space-y-3 font-['IBM_Plex_Mono'] text-xs">
+                  {orderedList.map((z) => {
+                    const st = zoneStyles[z.zone] || zoneStyles.Z1;
+                    const pct = hasAnyZoneData ? Math.round(((z.seconds || 0) * 100) / totalZSec) : 0;
+                    return (
+                      <div key={z.zone}>
+                        <div className="flex justify-between mb-1 gap-2">
+                          <span className={`font-bold ${st.text}`}>{z.label}</span>
+                          <span className="text-slate-600 shrink-0">
+                            <strong>{fmtZoneTime(z.seconds)}</strong> ({pct}%)
+                          </span>
+                        </div>
+                        <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden flex">
+                          <div className={`${st.bar} h-full rounded-full transition-all duration-300`} style={{ width: `${pct}%` }}></div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })()}
 
           {/* 4. Bottom Actions Bar */}
           <div className="pt-3 border-t border-slate-200 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">

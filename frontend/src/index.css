@@ -24,6 +24,8 @@ body {
   background-color: var(--color-canvas);
   color: #111827;
   font-family: var(--font-body);
+  font-optical-sizing: auto;
+  text-rendering: optimizeLegibility;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
