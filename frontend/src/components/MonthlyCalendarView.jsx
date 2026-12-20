@@ -8,7 +8,7 @@ import {
   Activity,
   RefreshCw
 } from './GoogleIcon';
-import CalendarControlBar from './CalendarControlBar';
+import CalendarControlBar, { CalendarPeriodBar } from './CalendarControlBar';
 import { api } from '../services/api';
 import { getModalitySchema, matchesModalityFilter } from '../schemas/modalitySchema';
 import { useI18n } from '../i18n/I18nContext';
@@ -276,21 +276,10 @@ export default function MonthlyCalendarView({ athleteId = 1, refreshTrigger = 0,
   const strTarget = primaryGoal.isEmpty ? Math.max(1, monthlyStats.strengthCount || 1) : (primaryGoal.strengthTargetSessions || 8);
 
   return (
-    <div className="max-w-[1720px] mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-6">
+    <div className="max-w-[1720px] mx-auto px-3 sm:px-6 py-3 sm:py-5 space-y-2.5 sm:space-y-4">
 
-      {/* 1. Controls, Filters & Event Loading Bar (same layout/positions as Weekly) */}
+      {/* 1. Event Loading Bar */}
       <CalendarControlBar
-        mode="monthly"
-        onSelectWeekly={onViewWeekly}
-        dateLabel={monthTitle}
-        onPrev={handlePrevMonth}
-        onNext={handleNextMonth}
-        prevTitle={t('monthly.prevMonth')}
-        nextTitle={t('monthly.nextMonth')}
-        isCurrentPeriod={isCurrentMonth}
-        onToday={handleGoToToday}
-        filterModality={activeFilter}
-        onChangeFilterModality={setActiveFilter}
         athleteId={athleteId}
         refreshTrigger={refreshTrigger}
         onOpenEventPlanner={onOpenEventPlanner}
@@ -433,9 +422,22 @@ export default function MonthlyCalendarView({ athleteId = 1, refreshTrigger = 0,
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
 
         {/* Monthly Calendar Matrix (Cols 1 to 9) */}
-        <div className="lg:col-span-9 space-y-3">
+        <div className="lg:col-span-9 flex flex-col rounded-xl border border-slate-200 overflow-hidden bg-white shadow-xs">
+          <CalendarPeriodBar
+            mode="monthly"
+            onSelectWeekly={onViewWeekly}
+            dateLabel={monthTitle}
+            onPrev={handlePrevMonth}
+            onNext={handleNextMonth}
+            prevTitle={t('monthly.prevMonth')}
+            nextTitle={t('monthly.nextMonth')}
+            isCurrentPeriod={isCurrentMonth}
+            onToday={handleGoToToday}
+            filterModality={activeFilter}
+            onChangeFilterModality={setActiveFilter}
+          />
           {/* Mobile Native Weekly Agenda Cards (zero horizontal scroll) */}
-          <div className="md:hidden space-y-3">
+          <div className="md:hidden p-2.5 space-y-3 bg-slate-50/40">
             {loading ? (
               <div className="p-8 bg-white rounded-xl border border-slate-200 text-center text-xs text-slate-500 font-['IBM_Plex_Mono']">
                 {t('monthly.loadingMonth', { month: monthTitle })}
@@ -511,7 +513,7 @@ export default function MonthlyCalendarView({ athleteId = 1, refreshTrigger = 0,
           </div>
 
           {/* Desktop 7-column Grid */}
-          <div className="hidden md:block overflow-x-auto pb-1">
+          <div className="hidden md:block overflow-x-auto p-2.5 pb-2 bg-slate-50/40">
             <div className="min-w-[680px] space-y-4">
               {/* Days of week header */}
               <div className="bg-[#111827] text-white rounded-t-xl grid grid-cols-7 text-center font-['IBM_Plex_Mono'] text-xs font-bold py-2.5">

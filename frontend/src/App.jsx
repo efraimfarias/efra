@@ -40,6 +40,8 @@ export default function App() {
   };
 
   const handleNavigateBack = () => {
+    setSelectedDateForNew(null);
+    setReplanTargetEvent(null);
     if (tabHistory.length > 0) {
       const prevTab = tabHistory[tabHistory.length - 1];
       setTabHistory((hist) => hist.slice(0, -1));
@@ -52,14 +54,21 @@ export default function App() {
   const [athleteData, setAthleteData] = useState(null);
   const [loadingSession, setLoadingSession] = useState(false);
   const [calendarRefreshKey, setCalendarRefreshKey] = useState(0);
-  const [isEventModalOpen, setIsEventModalOpen] = useState(false);
   const [replanTargetEvent, setReplanTargetEvent] = useState(null);
-  const [isNewWorkoutOpen, setIsNewWorkoutOpen] = useState(false);
   const [selectedDateForNew, setSelectedDateForNew] = useState(null);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [activeTab]);
 
   const handleOpenNewWorkout = (defaultDate = null) => {
     setSelectedDateForNew(defaultDate);
-    setIsNewWorkoutOpen(true);
+    setActiveTab('new-workout');
+  };
+
+  const handleOpenEventPlanner = (goal = null) => {
+    setReplanTargetEvent(goal);
+    setActiveTab('event-planner');
   };
 
   const loadInitialData = async () => {
@@ -175,10 +184,7 @@ export default function App() {
         onLogout={handleLogout} // Passando a função com limpeza de cache ativa
         user={athleteData?.athlete}
         onOpenNewWorkout={() => handleOpenNewWorkout(null)}
-        onOpenEventPlanner={() => {
-          setReplanTargetEvent(null);
-          setIsEventModalOpen(true);
-        }}
+        onOpenEventPlanner={() => handleOpenEventPlanner(null)}
       />
 
       {/* Main Content View Switcher */}
@@ -200,14 +206,8 @@ export default function App() {
             onViewMonthly={() => setActiveTab('monthly')}
             onOpenAnamnesis={() => setActiveTab('anamnesis')}
             onOpenNewWorkout={handleOpenNewWorkout}
-            onOpenEventPlanner={() => {
-              setReplanTargetEvent(null);
-              setIsEventModalOpen(true);
-            }}
-            onOpenEventReplan={(goal) => {
-              setReplanTargetEvent(goal);
-              setIsEventModalOpen(true);
-            }}
+            onOpenEventPlanner={() => handleOpenEventPlanner(null)}
+            onOpenEventReplan={(goal) => handleOpenEventPlanner(goal)}
           />
         )}
 
@@ -217,13 +217,33 @@ export default function App() {
             athleteId={currentAthleteId}
             onViewWeekly={() => setActiveTab('weekly')}
             onSelectWorkout={(w) => setSelectedWorkout(w)}
-            onOpenEventPlanner={() => {
-              setReplanTargetEvent(null);
-              setIsEventModalOpen(true);
+            onOpenEventPlanner={() => handleOpenEventPlanner(null)}
+            onOpenEventReplan={(goal) => handleOpenEventPlanner(goal)}
+          />
+        )}
+
+        {activeTab === 'new-workout' && (
+          <NewWorkoutModal
+            isOpen={true}
+            onClose={handleNavigateBack}
+            onWorkoutCreated={() => {
+              setCalendarRefreshKey(prev => prev + 1);
             }}
-            onOpenEventReplan={(goal) => {
-              setReplanTargetEvent(goal);
-              setIsEventModalOpen(true);
+            athleteId={currentAthleteId}
+            defaultDate={selectedDateForNew}
+          />
+        )}
+
+        {activeTab === 'event-planner' && (
+          <EventPlannerModal
+            isOpen={true}
+            initialReplanEvent={replanTargetEvent}
+            refreshTrigger={calendarRefreshKey}
+            onSelectWorkout={(w) => setSelectedWorkout(w)}
+            onClose={handleNavigateBack}
+            athleteId={currentAthleteId}
+            onPlanSaved={() => {
+              setCalendarRefreshKey(prev => prev + 1);
             }}
           />
         )}
@@ -260,36 +280,6 @@ export default function App() {
           }}
         />
       )}
-
-      {/* Sports Event + AI Coach Planner Modal */}
-      <EventPlannerModal
-        isOpen={isEventModalOpen}
-        initialReplanEvent={replanTargetEvent}
-        refreshTrigger={calendarRefreshKey}
-        onSelectWorkout={(w) => setSelectedWorkout(w)}
-        onClose={() => {
-          setIsEventModalOpen(false);
-          setReplanTargetEvent(null);
-        }}
-        athleteId={currentAthleteId}
-        onPlanSaved={() => {
-          setCalendarRefreshKey(prev => prev + 1);
-        }}
-      />
-
-      {/* Modal de Cadastro de Novo Treino com Persistência no Postgres */}
-      <NewWorkoutModal
-        isOpen={isNewWorkoutOpen}
-        onClose={() => {
-          setIsNewWorkoutOpen(false);
-          setSelectedDateForNew(null);
-        }}
-        onWorkoutCreated={() => {
-          setCalendarRefreshKey(prev => prev + 1);
-        }}
-        athleteId={currentAthleteId}
-        defaultDate={selectedDateForNew}
-      />
     </div>
   );
 }

@@ -28,6 +28,8 @@ export default function Navbar({
   const resolveMobileTitle = () => {
     if (activeTab === 'dashboard') return t('nav.dashboard');
     if (activeTab === 'monthly') return t('nav.mobile.monthly') !== 'nav.mobile.monthly' ? t('nav.mobile.monthly') : 'Mensal';
+    if (activeTab === 'new-workout') return t('nav.newWorkout');
+    if (activeTab === 'event-planner') return t('nav.eventAi');
     if (activeTab === 'badges' || activeTab === 'achievements' || activeTab === 'records') return t('nav.badges');
     if (activeTab === 'anamnesis') return 'PAR-Q+';
     if (activeTab === 'settings') return t('nav.settings');
@@ -64,7 +66,7 @@ export default function Navbar({
           </div>
 
           <div className="flex items-center shrink-0">
-            {onOpenEventPlanner && (
+            {onOpenEventPlanner && activeTab !== 'event-planner' && (
               <button
                 type="button"
                 onClick={onOpenEventPlanner}
@@ -161,7 +163,11 @@ export default function Navbar({
               <button
                 type="button"
                 onClick={onOpenNewWorkout}
-                className="bg-[#1F2937] hover:bg-slate-800 border border-slate-600/80 hover:border-[#F97316] text-white text-xs font-bold font-['Outfit'] px-3.5 py-2 rounded-lg transition flex items-center gap-1.5 shadow-sm cursor-pointer"
+                className={`border text-white text-xs font-bold font-['Outfit'] px-3.5 py-2 rounded-lg transition flex items-center gap-1.5 shadow-sm cursor-pointer ${
+                  activeTab === 'new-workout'
+                    ? 'bg-slate-800 border-[#F97316] ring-1 ring-[#F97316]/60'
+                    : 'bg-[#1F2937] hover:bg-slate-800 border-slate-600/80 hover:border-[#F97316]'
+                }`}
                 title={t('nav.newWorkoutTitle')}
               >
                 <Plus className="w-3.5 h-3.5 text-[#F97316] shrink-0" />
@@ -172,7 +178,9 @@ export default function Navbar({
               <button
                 type="button"
                 onClick={onOpenEventPlanner}
-                className="bg-[#F97316] hover:bg-[#EA580C] text-white text-xs font-bold font-['Outfit'] px-3.5 py-2 rounded-lg transition flex items-center gap-1.5 shadow-sm cursor-pointer"
+                className={`bg-[#F97316] hover:bg-[#EA580C] text-white text-xs font-bold font-['Outfit'] px-3.5 py-2 rounded-lg transition flex items-center gap-1.5 shadow-sm cursor-pointer ${
+                  activeTab === 'event-planner' ? 'ring-2 ring-orange-300/80' : ''
+                }`}
                 title={t('nav.eventAiTitle')}
               >
                 <Trophy className="w-3.5 h-3.5 shrink-0" />

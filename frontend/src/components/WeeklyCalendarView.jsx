@@ -29,7 +29,7 @@ import {
 } from './GoogleIcon';
 
 import GoogleIcon from './GoogleIcon';
-import CalendarControlBar from './CalendarControlBar';
+import CalendarControlBar, { CalendarPeriodBar } from './CalendarControlBar';
 import {
   getModalitySchema,
   matchesModalityFilter,
@@ -417,10 +417,6 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
   const [moveToast, setMoveToast] = useState('');
   const [openFeedbackWorkoutId, setOpenFeedbackWorkoutId] = useState(null);
   const [openStatusWorkoutId, setOpenStatusWorkoutId] = useState(null);
-  const [mobileDayView, setMobileDayView] = useState(() => {
-    const jsDay = new Date().getDay();
-    return jsDay === 0 ? 6 : jsDay - 1;
-  });
 
   useEffect(() => {
     if (openFeedbackWorkoutId == null && openStatusWorkoutId == null) return undefined;
@@ -923,21 +919,10 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
   }
 
   return (
-    <div className="max-w-[1720px] mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-6">
+    <div className="max-w-[1720px] mx-auto px-3 sm:px-6 py-3 sm:py-5 space-y-2.5 sm:space-y-4">
 
-      {/* 1. Controls, Filters & Event Loading Bar */}
+      {/* 1. Event Loading Bar */}
       <CalendarControlBar
-        mode="weekly"
-        onSelectMonthly={onViewMonthly}
-        dateLabel={`${t('weekly.weekPrefix')} ${isoWeekNumber} • ${weekRangeLabel}`}
-        onPrev={handlePrevWeek}
-        onNext={handleNextWeek}
-        prevTitle={t('weekly.prevWeek')}
-        nextTitle={t('weekly.nextWeek')}
-        isCurrentPeriod={isCurrentWeek}
-        onToday={handleGoToCurrentWeek}
-        filterModality={filterModality}
-        onChangeFilterModality={setFilterModality}
         athleteId={athleteId}
         refreshTrigger={refreshTrigger + eventRefreshKey}
         onOpenEventPlanner={onOpenEventPlanner}
@@ -979,55 +964,21 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
       {/* 3. 7-Day Columns Grid & Right Sidebar */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
 
-        {/* 7 Columns Grid + Integrated Legend/Status Filter Footer */}
+        {/* 7 Columns Grid + Docked Period Header + Integrated Legend/Status Filter Footer */}
         <div className="lg:col-span-9 flex flex-col rounded-xl border border-slate-200 overflow-hidden bg-white shadow-xs">
-          {/* Mobile Native Day Switcher (< 768px) — elimina rolagem excessiva de 7 cards empilhados */}
-          <div
-            className="md:hidden bg-[#111827] px-1.5 py-2 border-b border-slate-800 flex items-center gap-1 select-none"
-            style={{ WebkitTapHighlightColor: 'transparent' }}
-          >
-            {activeDays.map((d, idx) => {
-              const isSelected = mobileDayView === idx;
-              const shortLabel = (weekdaysFull[idx] || d.dayName || '').slice(0, 3).toUpperCase();
-              const hasWorkouts = Array.isArray(d.workouts) && d.workouts.length > 0;
-              return (
-                <button
-                  key={d.id || idx}
-                  type="button"
-                  onClick={() => setMobileDayView(idx)}
-                  style={{ WebkitTapHighlightColor: 'transparent' }}
-                  className={`min-w-0 flex-1 min-h-[46px] px-0.5 py-1 rounded-xl flex flex-col items-center justify-center transition cursor-pointer relative select-none ${
-                    isSelected
-                      ? 'bg-[#F97316] text-white shadow-sm'
-                      : d.isToday
-                        ? 'bg-slate-800 text-[#FDBA74] border border-[#F97316]/50'
-                        : 'bg-slate-800/60 text-slate-300'
-                  }`}
-                >
-                  <span className="text-[9px] font-sans font-bold tracking-wide leading-none">{shortLabel}</span>
-                  <span className="text-sm font-bold font-sans tabular-nums leading-tight mt-0.5">{d.dateNum}</span>
-                  <span className={`w-1.5 h-1.5 rounded-full mt-0.5 ${
-                    hasWorkouts
-                      ? (isSelected ? 'bg-white' : 'bg-[#F97316]')
-                      : 'bg-transparent'
-                  }`} />
-                </button>
-              );
-            })}
-            <button
-              type="button"
-              onClick={() => setMobileDayView('ALL')}
-              style={{ WebkitTapHighlightColor: 'transparent' }}
-              className={`w-9 shrink-0 min-h-[46px] px-1 py-1 rounded-xl flex flex-col items-center justify-center text-[11px] font-sans font-bold tabular-nums transition cursor-pointer select-none ${
-                mobileDayView === 'ALL'
-                  ? 'bg-white text-[#111827] shadow-sm'
-                  : 'bg-slate-800/60 text-slate-300'
-              }`}
-            >
-              7d
-            </button>
-          </div>
-
+          <CalendarPeriodBar
+            mode="weekly"
+            onSelectMonthly={onViewMonthly}
+            dateLabel={`${t('weekly.weekPrefix')} ${isoWeekNumber} • ${weekRangeLabel}`}
+            onPrev={handlePrevWeek}
+            onNext={handleNextWeek}
+            prevTitle={t('weekly.prevWeek')}
+            nextTitle={t('weekly.nextWeek')}
+            isCurrentPeriod={isCurrentWeek}
+            onToday={handleGoToCurrentWeek}
+            filterModality={filterModality}
+            onChangeFilterModality={setFilterModality}
+          />
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-7 gap-0 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 flex-1">
           {activeDays.map((day, dayIdx) => {
             const dayDateObj = addDays(weekStartDate, dayIdx);
@@ -1052,7 +1003,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                 e.preventDefault();
                 handleDropOnDay(dayIdx, exactDayDate);
               }}
-              className={`${mobileDayView !== 'ALL' && mobileDayView !== dayIdx ? 'hidden md:flex' : 'flex'} flex-col transition-all ${
+              className={`flex flex-col transition-all ${
                 isDropTarget
                   ? 'bg-orange-100/70 ring-2 ring-inset ring-[#F97316]'
                   : day.isToday
@@ -1107,14 +1058,14 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
 
                     const actualPrimaryColor =
                       card.cardState === 'COMPLETED'
-                        ? 'text-[#15803D] font-bold'
+                        ? 'text-[#15803D] font-semibold md:font-bold'
                         : card.cardState === 'PARTIAL'
-                          ? 'text-[#B45309] font-bold'
+                          ? 'text-[#B45309] font-semibold md:font-bold'
                           : card.cardState === 'OVER_ALERT'
-                            ? 'text-[#EA580C] font-bold'
+                            ? 'text-[#EA580C] font-semibold md:font-bold'
                             : card.cardState === 'MISSED' && card.hasRealized
-                              ? 'text-[#DC2626] font-bold'
-                              : 'text-slate-400 font-medium';
+                              ? 'text-[#DC2626] font-semibold md:font-bold'
+                              : 'text-slate-400 font-normal md:font-medium';
 
                     const isBeingDragged = draggingWorkout?.workout?.id === w.id;
 
@@ -1157,7 +1108,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
 
                         {openStatusWorkoutId === w.id && (
                           <div
-                            className="absolute right-0 md:right-auto md:left-0 top-full mt-2 z-50 bg-white border border-slate-200 rounded-2xl shadow-2xl p-2 flex items-center gap-1.5 animate-fade-in"
+                            className="absolute left-0 top-full mt-2 z-50 bg-white border border-slate-200 rounded-2xl shadow-2xl p-2 flex items-center gap-1.5 animate-fade-in"
                             onClick={(e) => e.stopPropagation()}
                           >
                             <button
@@ -1293,260 +1244,87 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                               : 'border-slate-200 hover:border-slate-300'
                         }`}
                       >
-                        {/* 1A + 2A. Card Mobile Esportivo (< 768px): Ícone centralizado + Status/Feedback no canto + Hero Metrics */}
-                        <div className="md:hidden relative p-3.5 space-y-3 font-sans">
-                          {/* Faixa de status sutil no topo atrás do medalhão */}
-                          <div
-                            className={`absolute inset-x-0 top-0 h-14 rounded-t-[11px] opacity-65 pointer-events-none border-b-0 ${cardTheme.headerBg}`}
-                            style={{
-                              maskImage: 'linear-gradient(to bottom, black 35%, transparent 100%)',
-                              WebkitMaskImage: 'linear-gradient(to bottom, black 35%, transparent 100%)'
-                            }}
-                          />
-
-                          {/* Ações absolutas no canto superior direito */}
-                          <div
-                            className="absolute top-3 right-3 z-10 flex items-center gap-1"
-                            data-card-popover
-                            onClick={(e) => e.stopPropagation()}
-                          >
-                            {feedbackControl}
+                        {/* 1. Banner Superior por Status + Medalhão Central da Modalidade + Seletor de Feedback */}
+                        <div className={`${cardTheme.headerBg} rounded-t-[11px] px-3 md:px-2 pt-2.5 md:pt-2 pb-2 md:pb-1.5 grid grid-cols-3 items-center`}>
+                          <div className="flex items-center justify-start self-start">
                             {statusControl}
                           </div>
 
-                          {/* Cabeçalho centralizado */}
-                          <div className="relative flex flex-col items-center text-center">
+                          <div className="flex items-center justify-center">
                             <div
-                              className={`w-11 h-11 mx-auto rounded-full bg-white shadow-sm ring-2 ${cardTheme.medallionRing} flex items-center justify-center`}
+                              className={`w-10 h-10 rounded-full bg-white shadow-md ring-2 ${cardTheme.medallionRing} flex items-center justify-center transition-transform duration-200 group-hover:scale-105`}
                             >
                               <GoogleIcon
                                 name={card.schema.modality.icon}
                                 className={`w-6 h-6 flex items-center justify-center ${cardTheme.medallionIcon}`}
-                                style={{ fontSize: '24px', lineHeight: 1 }}
+                                style={{ fontSize: '25px', lineHeight: 1 }}
                               />
                             </div>
-
-                            <h4 className="mt-2 text-center font-bold text-base text-[#111827] leading-snug line-clamp-2">
-                              {w.title}
-                            </h4>
                           </div>
 
-                          {/* Selo Visual: Novo Recorde Pessoal (RP) no Mobile */}
-                          {brokenPrs.length > 0 && (
-                            <div
-                              title={brokenPrs.map(p => `${p.title}: ${p.displayValue}`).join(' • ')}
-                              className="bg-gradient-to-r from-amber-300 via-amber-400 to-[#F97316] text-[#111827] px-2.5 py-1 rounded-lg text-[11px] font-sans tabular-nums font-bold tracking-wide flex items-center justify-center gap-1"
-                            >
-                              <Trophy className="w-3.5 h-3.5 text-[#111827]" />
-                              <span className="truncate">
-                                {brokenPrs.length === 1
-                                  ? `NOVO RP • ${brokenPrs[0].displayValue}`
-                                  : `${brokenPrs.length} NOVOS RPs`}
-                              </span>
-                            </div>
-                          )}
-
-                          {/* Destaque Principal (Hero Metrics): Distância & Duração */}
-                          {(() => {
-                            const heroRealizedColor =
-                              card.cardState === 'COMPLETED'
-                                ? 'text-emerald-600'
-                                : card.cardState === 'PARTIAL'
-                                  ? 'text-amber-600'
-                                  : card.cardState === 'OVER_ALERT'
-                                    ? 'text-orange-600'
-                                    : card.cardState === 'MISSED'
-                                      ? 'text-rose-600'
-                                      : 'text-emerald-600';
-
-                            const hasActDist = card.hasRealized && card.actDist !== '--';
-                            const heroDist = hasActDist ? card.actDist : card.planDist;
-                            const heroDistColor = hasActDist ? heroRealizedColor : 'text-slate-800';
-
-                            const hasActDur = card.hasRealized && card.actDur !== '--:--:--';
-                            const heroDur = hasActDur ? card.actDur : card.planDur;
-                            const heroDurColor = hasActDur ? heroRealizedColor : 'text-slate-800';
-
-                            const secPaceLabel =
-                              card.schema.id === 'CYCLING'
-                                ? 'Velocidade'
-                                : card.schema.id === 'GYM_STRENGTH'
-                                  ? 'Esforço'
-                                  : 'Ritmo';
-                            const hasActPace = card.hasRealized && card.actPace && !card.actPace.startsWith('--');
-                            const heroPace = hasActPace ? card.actPace : card.planPace;
-
-                            const hasActHr = card.hasRealized && card.actHr && !card.actHr.startsWith('--');
-                            const heroHr = hasActHr ? card.actHr : card.planIntensity;
-                            const hrLabel = hasActHr ? 'FC Média' : 'Zona / FC';
-
-                            return (
-                              <div className="space-y-2.5">
-                                <div className="grid grid-cols-2 gap-3 text-center pt-0.5">
-                                  <div className="flex flex-col items-center justify-center min-w-0">
-                                    <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                                      Distância
-                                    </span>
-                                    <span className={`text-xl font-extrabold tabular-nums leading-tight truncate max-w-full ${heroDistColor}`}>
-                                      {heroDist}
-                                    </span>
-                                    {hasActDist ? (
-                                      <span className="text-xs font-medium text-slate-500 tabular-nums mt-0.5 truncate max-w-full">
-                                        Plan: {card.planDist}
-                                      </span>
-                                    ) : (
-                                      <span className="text-xs text-slate-400 tabular-nums mt-0.5 truncate max-w-full">
-                                        Realizado: --
-                                      </span>
-                                    )}
-                                  </div>
-
-                                  <div className="flex flex-col items-center justify-center min-w-0 border-l border-slate-100 pl-2">
-                                    <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                                      Duração
-                                    </span>
-                                    <span className={`text-xl font-extrabold tabular-nums leading-tight truncate max-w-full ${heroDurColor}`}>
-                                      {heroDur}
-                                    </span>
-                                    {hasActDur ? (
-                                      <span className="text-xs font-medium text-slate-500 tabular-nums mt-0.5 truncate max-w-full">
-                                        Plan: {card.planDur}
-                                      </span>
-                                    ) : (
-                                      <span className="text-xs text-slate-400 tabular-nums mt-0.5 truncate max-w-full">
-                                        Realizado: --
-                                      </span>
-                                    )}
-                                  </div>
-                                </div>
-
-                                {/* Métricas Secundárias em 2 colunas compactas */}
-                                <div className="grid grid-cols-2 gap-2">
-                                  <div className="bg-slate-50 rounded-lg p-2.5 min-w-0 flex flex-col justify-between">
-                                    <div className="flex items-center gap-1 text-[11px] font-semibold text-slate-500">
-                                      <GoogleIcon name="bolt" filled className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                                      <span className="truncate">{secPaceLabel}</span>
-                                    </div>
-                                    <div className="mt-1 flex flex-col min-w-0">
-                                      <span className="text-base font-bold tabular-nums text-slate-800 leading-tight truncate">
-                                        {heroPace}
-                                      </span>
-                                      {hasActPace ? (
-                                        <span className="text-xs text-slate-500 tabular-nums mt-0.5 truncate">
-                                          Plan: {card.planPace}
-                                        </span>
-                                      ) : (
-                                        <span className="text-xs text-slate-400 tabular-nums mt-0.5 truncate">
-                                          Realizado: --
-                                        </span>
-                                      )}
-                                    </div>
-                                  </div>
-
-                                  <div className="bg-slate-50 rounded-lg p-2.5 min-w-0 flex flex-col justify-between">
-                                    <div className="flex items-center gap-1 text-[11px] font-semibold text-slate-500">
-                                      <GoogleIcon name="favorite" filled className="w-3.5 h-3.5 text-rose-500 shrink-0" />
-                                      <span className="truncate">{hrLabel}</span>
-                                    </div>
-                                    <div className="mt-1 flex flex-col min-w-0">
-                                      <span className="text-base font-bold tabular-nums text-slate-800 leading-tight truncate">
-                                        {heroHr}
-                                      </span>
-                                      {hasActHr ? (
-                                        <span className="text-xs text-slate-500 tabular-nums mt-0.5 truncate">
-                                          Alvo: {card.planIntensity}
-                                        </span>
-                                      ) : (
-                                        <span className="text-xs text-slate-400 tabular-nums mt-0.5 truncate">
-                                          Realizado: --
-                                        </span>
-                                      )}
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                            );
-                          })()}
+                          <div className="flex items-center justify-end self-start">
+                            {feedbackControl || <span className="w-6" />}
+                          </div>
                         </div>
 
-                        {/* 1B + 2B. Card Desktop (>= 768px): Layout clássico compacto preservado */}
-                        <div className="hidden md:block">
-                          <div className={`${cardTheme.headerBg} rounded-t-[11px] px-2 pt-2 pb-1.5 grid grid-cols-3 items-center`}>
-                            <div className="flex items-center justify-start self-start">
-                              {statusControl}
-                            </div>
+                        {/* Título centralizado (tipografia App limpa, sem negrito forçado) */}
+                        <div className="px-3.5 md:px-2 pt-2.5 md:pt-1.5 pb-2 md:pb-1 border-b border-slate-100 text-[17px] md:text-[11px] font-semibold md:font-bold font-sans tracking-tight text-[#111827] truncate text-center">
+                          {w.title}
+                        </div>
 
-                            <div className="flex items-center justify-center">
-                              <div
-                                className={`w-10 h-10 rounded-full bg-white shadow-md ring-2 ${cardTheme.medallionRing} flex items-center justify-center transition-transform duration-200 group-hover:scale-105`}
-                              >
-                                <GoogleIcon
-                                  name={card.schema.modality.icon}
-                                  className={`w-6 h-6 flex items-center justify-center ${cardTheme.medallionIcon}`}
-                                  style={{ fontSize: '25px', lineHeight: 1 }}
-                                />
-                              </div>
-                            </div>
+                        {/* Selo Visual: Novo Recorde Pessoal (RP) */}
+                        {brokenPrs.length > 0 && (
+                          <div
+                            title={brokenPrs.map(p => `${p.title}: ${p.displayValue}`).join(' • ')}
+                            className="bg-gradient-to-r from-amber-300 via-amber-400 to-[#F97316] text-[#111827] px-2 py-1 md:py-0.5 text-xs md:text-[9px] font-sans tabular-nums font-semibold md:font-bold tracking-wide flex items-center justify-center gap-1 border-b border-amber-500/40"
+                          >
+                            <Trophy className="w-3.5 h-3.5 md:w-3 md:h-3 text-[#111827]" />
+                            <span className="truncate">
+                              {brokenPrs.length === 1
+                                ? `NOVO RP • ${brokenPrs[0].displayValue}`
+                                : `${brokenPrs.length} NOVOS RPs`}
+                            </span>
+                          </div>
+                        )}
 
-                            <div className="flex items-center justify-end self-start">
-                              {feedbackControl || <span className="w-6" />}
-                            </div>
+                        {/* 2. Grade Comparativa Clássica (tamanho App legível com pesos suaves: semibold/medium) */}
+                        <div className="px-4 md:px-2 py-3 md:pt-2 md:pb-1.5 space-y-2.5 md:space-y-1.5 font-sans tabular-nums tracking-tight">
+                          {/* Linha 1: Distância / Volume */}
+                          <div className="grid grid-cols-[1fr_36px_1fr] md:grid-cols-[1fr_20px_1fr] items-center gap-1">
+                            <span className="text-center text-lg md:text-[11px] text-[#111827] font-semibold md:font-bold leading-tight truncate">{card.planDist}</span>
+                            <span className="flex items-center justify-center text-slate-700 md:text-[#111827]">
+                              <GoogleIcon name="add_road" filled className="w-6 h-6 md:w-3.5 md:h-3.5 text-[22px]! md:text-[14px]!" />
+                            </span>
+                            <span className={`text-center text-lg md:text-[11px] leading-tight truncate ${actualPrimaryColor}`}>{card.actDist}</span>
                           </div>
 
-                          <div className="px-2 pt-1.5 pb-1 border-b border-slate-100 text-[11px] font-bold font-['Outfit'] text-[#111827] truncate text-center">
-                            {w.title}
+                          {/* Linha 2: Duração */}
+                          <div className="grid grid-cols-[1fr_36px_1fr] md:grid-cols-[1fr_20px_1fr] items-center gap-1">
+                            <span className="text-center text-lg md:text-[11px] text-[#111827] font-medium md:font-bold leading-tight truncate">{card.planDur}</span>
+                            <span className="flex items-center justify-center text-slate-700 md:text-[#111827]">
+                              <GoogleIcon name="timer" className="w-6 h-6 md:w-3.5 md:h-3.5 text-[22px]! md:text-[14px]!" />
+                            </span>
+                            <span className={`text-center text-lg md:text-[11px] leading-tight truncate ${actualPrimaryColor}`}>{card.actDur}</span>
                           </div>
 
-                          {/* Selo Visual: Novo Recorde Pessoal (RP) */}
-                          {brokenPrs.length > 0 && (
-                            <div
-                              title={brokenPrs.map(p => `${p.title}: ${p.displayValue}`).join(' • ')}
-                              className="bg-gradient-to-r from-amber-300 via-amber-400 to-[#F97316] text-[#111827] px-2 py-0.5 text-[9px] font-sans tabular-nums font-bold tracking-wide flex items-center justify-center gap-1 border-b border-amber-500/40"
-                            >
-                              <Trophy className="w-3 h-3 text-[#111827]" />
-                              <span className="truncate">
-                                {brokenPrs.length === 1
-                                  ? `NOVO RP • ${brokenPrs[0].displayValue}`
-                                  : `${brokenPrs.length} NOVOS RPs`}
-                              </span>
-                            </div>
-                          )}
+                          {/* Linha 3: Pace / Velocidade / RPE */}
+                          <div className="grid grid-cols-[1fr_36px_1fr] md:grid-cols-[1fr_20px_1fr] items-center gap-1">
+                            <span className="text-center text-[17px] md:text-[11px] text-[#111827] font-medium md:font-bold leading-tight truncate">{card.planPace}</span>
+                            <span className="flex items-center justify-center text-yellow-500">
+                              <GoogleIcon name="bolt" filled className="w-6 h-6 md:w-3.5 md:h-3.5 text-[22px]! md:text-[14px]!" />
+                            </span>
+                            <span className={`text-center text-[17px] md:text-[11px] leading-tight truncate ${actualPrimaryColor}`}>{card.actPace}</span>
+                          </div>
 
-                          {/* Grade Comparativa Compacta Desktop */}
-                          <div className="px-2 pt-2 pb-1.5 space-y-1.5 font-sans tabular-nums">
-                            <div className="grid grid-cols-[1fr_20px_1fr] items-center gap-1">
-                              <span className="text-center text-[11px] text-[#111827] font-bold truncate">{card.planDist}</span>
-                              <span className="flex items-center justify-center text-[#111827]">
-                                <GoogleIcon name="add_road" filled className="w-3.5 h-3.5 text-[14px]!" />
-                              </span>
-                              <span className={`text-center text-[11px] truncate ${actualPrimaryColor}`}>{card.actDist}</span>
-                            </div>
-
-                            <div className="grid grid-cols-[1fr_20px_1fr] items-center gap-1">
-                              <span className="text-center text-[11px] text-[#111827] font-bold truncate">{card.planDur}</span>
-                              <span className="flex items-center justify-center text-[#111827]">
-                                <GoogleIcon name="timer" className="w-3.5 h-3.5 text-[14px]!" />
-                              </span>
-                              <span className={`text-center text-[11px] truncate ${actualPrimaryColor}`}>{card.actDur}</span>
-                            </div>
-
-                            <div className="grid grid-cols-[1fr_20px_1fr] items-center gap-1">
-                              <span className="text-center text-[11px] text-[#111827] font-bold truncate">{card.planPace}</span>
-                              <span className="flex items-center justify-center text-yellow-500">
-                                <GoogleIcon name="bolt" filled className="w-3.5 h-3.5 text-[14px]!" />
-                              </span>
-                              <span className={`text-center text-[11px] truncate ${actualPrimaryColor}`}>{card.actPace}</span>
-                            </div>
-
-                            <div className="grid grid-cols-[1fr_20px_1fr] items-center gap-1">
-                              <span className="text-center text-[11px] text-[#111827] font-bold truncate">{card.planIntensity}</span>
-                              <span className="flex items-center justify-center text-red-500">
-                                <GoogleIcon name="favorite" filled className="w-3.5 h-3.5 text-[14px]!" />
-                              </span>
-                              <span className={`text-center text-[11px] truncate ${card.hasRealized ? 'text-[#111827] font-semibold' : 'text-slate-400 font-medium'}`}>
-                                {card.actHr}
-                              </span>
-                            </div>
+                          {/* Linha 4: Zona/Intensidade e Frequência Cardíaca */}
+                          <div className="grid grid-cols-[1fr_36px_1fr] md:grid-cols-[1fr_20px_1fr] items-center gap-1">
+                            <span className="text-center text-[17px] md:text-[11px] text-[#111827] font-medium md:font-bold leading-tight truncate">{card.planIntensity}</span>
+                            <span className="flex items-center justify-center text-red-500">
+                              <GoogleIcon name="favorite" filled className="w-6 h-6 md:w-3.5 md:h-3.5 text-[22px]! md:text-[14px]!" />
+                            </span>
+                            <span className={`text-center text-[17px] md:text-[11px] leading-tight truncate ${card.hasRealized ? 'text-[#111827] font-medium md:font-semibold' : 'text-slate-400 font-normal md:font-medium'}`}>
+                              {card.actHr}
+                            </span>
                           </div>
                         </div>
 
@@ -1576,7 +1354,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                               : t('weekly.cardFooter.stagesMany', { count: card.stagesCount });
 
                           return (
-                            <div className="bg-slate-50/90 border-t border-slate-100 rounded-b-[11px] px-3.5 md:px-2 py-2 md:py-1.5 space-y-1.5 md:space-y-1">
+                            <div className="bg-slate-50/90 border-t border-slate-100 rounded-b-[11px] px-3.5 md:px-2 py-2.5 md:py-1.5 space-y-1.5 md:space-y-1">
                               {/* Barra slim de execução do treino */}
                               <div
                                 title={
@@ -1584,7 +1362,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                                     ? t('weekly.cardFooter.plannedHint')
                                     : t('weekly.cardFooter.adherenceTooltip', { pct: card.completionPct ?? card.adherencePct })
                                 }
-                                className="w-full h-1 bg-slate-200/80 rounded-full overflow-hidden"
+                                className="w-full h-1.5 md:h-1 bg-slate-200/80 rounded-full overflow-hidden"
                               >
                                 <div
                                   className={`h-full rounded-full transition-all duration-300 ${barColor}`}
@@ -1596,7 +1374,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                               </div>
 
                               {/* Linha de carga e micro-sinais */}
-                              <div className="flex items-center justify-between gap-1.5 font-sans text-[11px] sm:text-[10px] text-slate-600 tabular-nums leading-none">
+                              <div className="flex items-center justify-between gap-1.5 font-sans text-xs md:text-[10px] text-slate-600 tabular-nums leading-none">
                                 <div className="flex items-center gap-1 min-w-0 truncate">
                                   {card.tssValue != null && card.tssValue > 0 ? (
                                     <span className="inline-flex items-center gap-0.5 font-bold text-[#111827] shrink-0">

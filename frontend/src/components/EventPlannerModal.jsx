@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
-  X,
   Trophy,
   Calendar,
   Sparkles,
@@ -62,7 +61,7 @@ const DISTANCE_PRESETS_BY_GROUP = {
   ]
 };
 
-export default function EventPlannerModal({ isOpen, onClose, onPlanSaved, athleteId = 1, initialReplanEvent = null, refreshTrigger = 0, onSelectWorkout }) {
+export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved, athleteId = 1, initialReplanEvent = null, refreshTrigger = 0, onSelectWorkout }) {
   const [step, setStep] = useState('form'); // 'form' | 'event-workouts' | 'replan' | 'preview'
   const [eventName, setEventName] = useState('');
   const [targetDate, setTargetDate] = useState(() => {
@@ -450,65 +449,60 @@ export default function EventPlannerModal({ isOpen, onClose, onPlanSaved, athlet
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden bg-slate-900/80 backdrop-blur-xs flex items-end md:items-center justify-center p-0 md:p-6 animate-fade-in">
-      <div className="bg-[#F4F6F9] border border-slate-300 w-full max-w-5xl rounded-t-3xl md:rounded-2xl shadow-2xl overflow-hidden flex flex-col mt-auto md:my-auto max-h-[92dvh] md:max-h-[94dvh] efra-bottom-sheet pb-[env(safe-area-inset-bottom)] md:pb-0">
-        {/* Mobile Sheet Drag Handle */}
-        <div className="md:hidden bg-[#111827] pt-2.5 pb-1 flex justify-center shrink-0">
-          <span className="w-10 h-1 rounded-full bg-slate-600" />
-        </div>
-        {/* Header */}
-        <div className="bg-[#111827] text-white px-4 sm:px-6 py-3.5 sm:py-4 flex items-center justify-between gap-3 border-b border-[#1F2937] shrink-0">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-[#F97316]/20 border border-[#F97316] flex items-center justify-center text-[#F97316] shrink-0">
-              <Trophy className="w-5 h-5" />
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-lg sm:text-xl font-bold font-['Outfit'] text-white">
-                  {step === 'form'
-                    ? 'Cadastrar Evento Esportivo & Treinador IA'
-                    : step === 'event-workouts'
-                      ? 'Treinos & Progresso do Evento'
-                      : step === 'replan'
-                        ? 'Redefinir Próximos Treinos do Evento'
-                        : previewPlan?.isReplan
-                          ? 'Replanejamento Inteligente (Revisão)'
-                          : 'Resumo do Planejamento IA (Revisão)'}
-                </h2>
-                <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold bg-[#F97316] text-white px-2 py-0.5 rounded uppercase">
-                  {step === 'form'
-                    ? 'EFRA IA'
-                    : step === 'event-workouts'
-                      ? 'HISTÓRICO & AGENDA'
-                      : step === 'replan'
-                        ? 'ANÁLISE DE HISTÓRICO'
-                        : 'AGUARDANDO CONFIRMAÇÃO'}
-                </span>
-              </div>
-              <p className="text-xs text-slate-400 font-['IBM_Plex_Mono']">
-                {step === 'form'
-                  ? 'Informe o evento, data, dias/semana e modalidade para o Treinador IA montar a planilha'
-                  : step === 'event-workouts'
-                    ? 'Acompanhe todos os treinos passados, executados e futuros deste ciclo antes de redefinir'
-                    : step === 'replan'
-                      ? 'Preserva treinos feitos/parciais e recalcula apenas os próximos treinos com base no realizado'
-                      : 'Revise todo o planejamento gerado antes de atualizar a planilha ou voltar'}
-              </p>
-            </div>
-          </div>
-
+    <div className="max-w-[1720px] mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5 animate-fade-in">
+      {/* Top Page Header (padrão Dashboard / Badges — sem aparência de modal) */}
+      <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-white rounded-lg transition cursor-pointer"
-            title="Fechar"
+            className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs font-semibold text-slate-700 hover:text-slate-900 transition cursor-pointer shrink-0"
+            title="Voltar"
           >
-            <X className="w-5 h-5" />
+            <ArrowLeft className="w-4 h-4" />
+            <span>Voltar</span>
           </button>
+          <div className="w-11 h-11 rounded-2xl bg-[#111827] border-2 border-[#F97316] flex items-center justify-center text-[#F97316] shrink-0">
+            <Trophy className="w-5 h-5" />
+          </div>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h1 className="text-lg sm:text-2xl font-bold font-['Outfit'] text-[#111827]">
+                {step === 'form'
+                  ? 'Cadastrar Evento Esportivo & Treinador IA'
+                  : step === 'event-workouts'
+                    ? 'Treinos & Progresso do Evento'
+                    : step === 'replan'
+                      ? 'Redefinir Próximos Treinos do Evento'
+                      : previewPlan?.isReplan
+                        ? 'Replanejamento Inteligente (Revisão)'
+                        : 'Resumo do Planejamento IA (Revisão)'}
+              </h1>
+              <span className="text-[10px] font-sans font-bold bg-[#F97316] text-white px-2 py-0.5 rounded uppercase">
+                {step === 'form'
+                  ? 'EFRA IA'
+                  : step === 'event-workouts'
+                    ? 'HISTÓRICO & AGENDA'
+                    : step === 'replan'
+                      ? 'ANÁLISE DE HISTÓRICO'
+                      : 'AGUARDANDO CONFIRMAÇÃO'}
+              </span>
+            </div>
+            <p className="text-xs text-slate-500 font-sans mt-0.5">
+              {step === 'form'
+                ? 'Informe o evento, data, dias/semana e modalidade para o Treinador IA montar a planilha'
+                : step === 'event-workouts'
+                  ? 'Acompanhe todos os treinos passados, executados e futuros deste ciclo antes de redefinir'
+                  : step === 'replan'
+                    ? 'Preserva treinos feitos/parciais e recalcula apenas os próximos treinos com base no realizado'
+                    : 'Revise todo o planejamento gerado antes de atualizar a planilha ou voltar'}
+            </p>
+          </div>
         </div>
+      </div>
 
-        {/* Body */}
-        <div className="flex-1 min-h-0 p-4 sm:p-6 overflow-y-auto overscroll-contain space-y-4 sm:space-y-5">
+      {/* Body (natural full-page scroll) */}
+      <div className="space-y-4 sm:space-y-5">
           {error && (
             <div className="p-3.5 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs font-semibold flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
@@ -1690,7 +1684,7 @@ export default function EventPlannerModal({ isOpen, onClose, onPlanSaved, athlet
               </div>
 
               {/* Explicit SALVAR or CANCELAR Confirmation Bar */}
-              <div className="sticky bottom-0 bg-white border-t border-slate-200 p-3.5 sm:p-4 -mx-4 sm:-mx-6 -mb-4 sm:-mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 shadow-lg">
+              <div className="bg-white border border-slate-200 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 shadow-sm md:sticky md:bottom-4 md:z-20">
                 <button
                   type="button"
                   onClick={handleCancelPreview}
@@ -1737,7 +1731,6 @@ export default function EventPlannerModal({ isOpen, onClose, onPlanSaved, athlet
               </div>
             </div>
           )}
-        </div>
       </div>
     </div>
   );
