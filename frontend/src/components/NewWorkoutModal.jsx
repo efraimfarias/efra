@@ -64,23 +64,6 @@ const formatMinToPace = (minPerUnit, suffix) => {
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')} ${suffix}`;
 };
 
-const formatClockPreview = (minutes) => {
-  const mTotal = parseInt(minutes, 10);
-  if (Number.isNaN(mTotal) || mTotal <= 0) return '0:00:00';
-  const h = Math.floor(mTotal / 60);
-  const m = mTotal % 60;
-  return `${h}:${String(m).padStart(2, '0')}:00`;
-};
-
-const getZoneShortLabel = (hrZone) => {
-  const z = String(hrZone || '').toUpperCase();
-  if (z.includes('1')) return 'Leve';
-  if (z.includes('2')) return 'Base';
-  if (z.includes('3')) return 'Mod.';
-  if (z.includes('4') || z.includes('5')) return 'Forte';
-  return 'Base';
-};
-
 const SESSION_TYPES = [
   { id: 'INTERVALADO_Z5', label: 'Intervalado Z5' },
   { id: 'FARTLEK', label: 'Fartlek Aeróbio' },
@@ -348,21 +331,6 @@ export default function NewWorkoutModal({ isOpen = true, onClose, onWorkoutCreat
     return plannedValues.durationMinutes;
   }, [schema.id, multisportSummary, plannedValues.durationMinutes]);
 
-  const previewPaceText = useMemo(() => {
-    if (schema.id === 'GYM_STRENGTH') {
-      return plannedValues.borgScale ? `RPE ${plannedValues.borgScale}` : '--';
-    }
-    if (schema.id === 'CYCLING') {
-      if (plannedValues.avgSpeedKmh) return `${plannedValues.avgSpeedKmh}km/h`;
-      if (plannedValues.powerWatts) return `${plannedValues.powerWatts}W`;
-      return '0 km/h';
-    }
-    if (schema.id === 'SWIMMING') {
-      return plannedValues.pace ? plannedValues.pace.replace(/\s+\//g, '/') : '0/100m';
-    }
-    return plannedValues.pace ? plannedValues.pace.replace(/\s+\//g, '/') : '0/km';
-  }, [schema.id, plannedValues]);
-
   if (!isOpen) return null;
 
   const handlePlannedChange = (fieldOrPatch, val) => {
@@ -616,17 +584,16 @@ export default function NewWorkoutModal({ isOpen = true, onClose, onWorkoutCreat
   const todayIso = toLocalIsoDate();
   const tomorrowIso = shiftIsoDate(1);
   const plus2Iso = shiftIsoDate(2);
-  const borgNum = Math.min(10, Math.max(1, parseInt(plannedValues.borgScale, 10) || 6));
 
   return (
-    <div className="max-w-[1720px] mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5 animate-fade-in">
-      {/* Top Page Header (padrão Dashboard / Badges — sem aparência de modal) */}
-      <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between gap-3">
+    <div className="max-w-[1720px] mx-auto px-3 sm:px-6 py-3 sm:py-5 space-y-3.5 sm:space-y-5 font-sans animate-fade-in">
+      {/* Top Page Header (Desktop — no mobile o Top App Bar já exibe Novo Treino e Voltar) */}
+      <div className="hidden md:flex bg-white p-5 rounded-2xl border border-slate-200 shadow-xs items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
             onClick={onClose}
-            className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs font-semibold text-slate-700 hover:text-slate-900 transition cursor-pointer shrink-0"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs font-semibold text-slate-700 hover:text-slate-900 transition cursor-pointer shrink-0"
             title="Voltar"
           >
             <ArrowLeft className="w-4 h-4" />
@@ -637,39 +604,37 @@ export default function NewWorkoutModal({ isOpen = true, onClose, onWorkoutCreat
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-lg sm:text-2xl font-bold font-['Outfit'] text-[#111827]">
+              <h1 className="text-2xl font-bold font-['Outfit'] text-[#111827]">
                 Criar Novo Treino
               </h1>
-              <span className="text-[10px] font-sans font-bold bg-[#F97316] text-white px-2 py-0.5 rounded uppercase">
+              <span className="text-[11px] font-sans font-semibold bg-[#F97316] text-white px-2.5 py-0.5 rounded-md">
                 {schema.modality.label}
               </span>
-              <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-sans tabular-nums font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded border border-slate-200">
-                <Calendar className="w-3 h-3 text-[#F97316]" />
+              <span className="inline-flex items-center gap-1 text-[11px] font-sans tabular-nums font-semibold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-md border border-slate-200">
+                <Calendar className="w-3.5 h-3.5 text-[#F97316]" />
                 {formatDateShort(date)}
               </span>
             </div>
-            <p className="text-xs text-slate-500 font-sans truncate mt-0.5">
+            <p className="text-xs text-slate-500 font-sans mt-0.5">
               Use um modelo rápido ou personalize métricas, zonas e etapas
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={handleResetForm}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-sans font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition cursor-pointer"
-            title="Limpar campos"
-          >
-            <Repeat className="w-3.5 h-3.5" />
-            <span>Limpar</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={handleResetForm}
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-sans font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition cursor-pointer shrink-0"
+          title="Limpar campos"
+        >
+          <Repeat className="w-3.5 h-3.5" />
+          <span>Limpar</span>
+        </button>
       </div>
 
       {/* Form with natural page flow */}
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-3.5 sm:space-y-4">
+        <div className="space-y-3.5 sm:space-y-4">
             {error && (
               <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs font-semibold flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
@@ -684,30 +649,39 @@ export default function NewWorkoutModal({ isOpen = true, onClose, onWorkoutCreat
               </div>
             )}
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
-              {/* LEFT / MAIN BUILDER COLUMN */}
-              <div className="lg:col-span-8 space-y-4">
+            <div className="space-y-3.5 sm:space-y-4">
+              {/* MAIN BUILDER COLUMN */}
+              <div className="space-y-3.5 sm:space-y-4">
                 {/* 1. Modalidade & Modelos Rápidos */}
-                <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-3.5 shadow-xs">
-                  <div className="flex items-center justify-between flex-wrap gap-2">
-                    <div className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
-                      <Activity className="w-3.5 h-3.5 text-[#F97316]" />
-                      1. ESCOLHA A MODALIDADE
+                <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 space-y-3 shadow-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="text-xs font-sans font-semibold text-slate-700 flex items-center gap-1.5">
+                      <Activity className="w-4 h-4 text-[#F97316]" />
+                      <span>1. Modalidade</span>
                     </div>
-                    <span className="text-[11px] font-['Outfit'] font-bold text-slate-700 bg-orange-50 border border-orange-200/80 px-2.5 py-0.5 rounded-full">
-                      Selecionada: <span className="text-[#EA580C]">{schema.modality.label}</span>
-                    </span>
+                    <button
+                      type="button"
+                      onClick={handleResetForm}
+                      className="md:hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-sans font-semibold text-slate-500 hover:text-slate-900 bg-slate-100 active:bg-slate-200 transition cursor-pointer"
+                      title="Limpar campos"
+                    >
+                      <Repeat className="w-3 h-3" />
+                      <span>Limpar</span>
+                    </button>
                   </div>
 
                   <ModalitySelector value={modality} onChange={handleModalityChange} />
 
                   {presets.length > 0 && (
-                    <div className="pt-2.5 border-t border-slate-100">
-                      <div className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-400 uppercase mb-2 flex items-center gap-1.5">
+                    <div className="pt-3 border-t border-slate-100 space-y-2">
+                      <div className="text-[11px] font-sans font-semibold text-slate-500 flex items-center gap-1.5">
                         <Sparkles className="w-3.5 h-3.5 text-[#F97316]" />
-                        Preenchimento Rápido (1 clique)
+                        <span>Modelos rápidos (1 clique)</span>
                       </div>
-                      <div className="flex flex-wrap gap-2">
+                      <div
+                        className="flex items-stretch gap-2 overflow-x-auto sm:flex-wrap pb-1 sm:pb-0 select-none"
+                        style={{ WebkitTapHighlightColor: 'transparent' }}
+                      >
                         {presets.map((p) => {
                           const isSelected = activePresetId === p.id;
                           return (
@@ -715,16 +689,16 @@ export default function NewWorkoutModal({ isOpen = true, onClose, onWorkoutCreat
                               type="button"
                               key={p.id}
                               onClick={() => applyPreset(p)}
-                              className={`px-3 py-1.5 rounded-xl border text-left transition flex items-center gap-2 cursor-pointer ${
+                              className={`shrink-0 sm:shrink px-3 py-2 rounded-xl border text-left transition flex flex-col justify-center gap-0.5 min-w-[144px] sm:min-w-0 cursor-pointer ${
                                 isSelected
                                   ? 'bg-[#F97316] text-white border-[#EA580C] shadow-xs'
                                   : 'bg-slate-50 hover:bg-orange-50/60 text-slate-800 border-slate-200 hover:border-[#F97316]/50'
                               }`}
                             >
-                              <span className="font-['Outfit'] font-bold text-xs">{p.label}</span>
+                              <span className="font-sans font-semibold text-xs leading-tight">{p.label}</span>
                               <span
-                                className={`text-[9px] font-['IBM_Plex_Mono'] px-1.5 py-0.5 rounded font-bold ${
-                                  isSelected ? 'bg-white/20 text-white' : 'bg-white text-slate-500 border border-slate-200'
+                                className={`text-[11px] font-sans tabular-nums leading-tight ${
+                                  isSelected ? 'text-orange-100' : 'text-slate-500'
                                 }`}
                               >
                                 {p.tag}
@@ -738,15 +712,15 @@ export default function NewWorkoutModal({ isOpen = true, onClose, onWorkoutCreat
                 </div>
 
                 {/* 2. Identificação, Data & Status */}
-                <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-4 shadow-xs">
-                  <div className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
-                    <FileText className="w-3.5 h-3.5 text-[#06B6D4]" />
-                    2. IDENTIFICAÇÃO, DATA & STATUS
+                <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 space-y-3.5 shadow-xs">
+                  <div className="text-xs font-sans font-semibold text-slate-700 flex items-center gap-1.5">
+                    <FileText className="w-4 h-4 text-[#06B6D4]" />
+                    <span>2. Identificação, Data & Status</span>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
                     <div className="sm:col-span-7">
-                      <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wide mb-1">
+                      <label className="block text-xs font-semibold text-slate-600 mb-1.5">
                         Título do Treino *
                       </label>
                       <div className="relative">
@@ -755,14 +729,14 @@ export default function NewWorkoutModal({ isOpen = true, onClose, onWorkoutCreat
                           value={title}
                           onChange={(e) => setTitle(e.target.value)}
                           placeholder={`ex: ${schema.modality.label} — Série Principal`}
-                          className="w-full px-3.5 py-2.5 pr-8 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]"
+                          className="w-full min-h-[44px] px-3.5 py-2.5 pr-9 bg-slate-50 border border-slate-300 rounded-xl text-base sm:text-sm font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]"
                           required
                         />
                         {title && (
                           <button
                             type="button"
                             onClick={() => setTitle('')}
-                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
                             title="Limpar título"
                           >
                             <X className="w-4 h-4" />
@@ -772,11 +746,11 @@ export default function NewWorkoutModal({ isOpen = true, onClose, onWorkoutCreat
                     </div>
 
                     <div className="sm:col-span-5">
-                      <div className="flex items-center justify-between mb-1">
-                        <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wide">
+                      <div className="flex items-center justify-between mb-1.5">
+                        <label className="text-xs font-semibold text-slate-600">
                           Data *
                         </label>
-                        <div className="flex items-center gap-1 font-['IBM_Plex_Mono'] text-[10px]">
+                        <div className="flex items-center gap-1 font-sans tabular-nums text-[11px]">
                           {[
                             { label: 'Hoje', val: todayIso },
                             { label: 'Amanhã', val: tomorrowIso },
@@ -786,9 +760,9 @@ export default function NewWorkoutModal({ isOpen = true, onClose, onWorkoutCreat
                               type="button"
                               key={shortcut.label}
                               onClick={() => setDate(shortcut.val)}
-                              className={`px-1.5 py-0.5 rounded font-bold transition cursor-pointer ${
+                              className={`px-2 py-0.5 rounded-md font-semibold transition cursor-pointer ${
                                 date === shortcut.val
-                                  ? 'bg-[#111827] text-[#F97316]'
+                                  ? 'bg-[#111827] text-white'
                                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                               }`}
                             >
@@ -801,7 +775,7 @@ export default function NewWorkoutModal({ isOpen = true, onClose, onWorkoutCreat
                         type="date"
                         value={date}
                         onChange={(e) => setDate(e.target.value)}
-                        className="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]"
+                        className="w-full min-h-[44px] px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-base sm:text-sm font-semibold text-slate-900 tabular-nums focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]"
                         required
                       />
                     </div>
@@ -810,10 +784,13 @@ export default function NewWorkoutModal({ isOpen = true, onClose, onWorkoutCreat
                   {/* Status + Session Type */}
                   <div className="grid grid-cols-1 sm:grid-cols-12 gap-3.5 pt-1">
                     <div className="sm:col-span-5">
-                      <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+                      <label className="block text-xs font-semibold text-slate-600 mb-1.5">
                         Situação do Treino
                       </label>
-                      <div className="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl font-['IBM_Plex_Mono'] text-[11px] font-bold">
+                      <div
+                        className="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl font-sans text-xs font-semibold select-none"
+                        style={{ WebkitTapHighlightColor: 'transparent' }}
+                      >
                         {[
                           { id: 'PLANNED', label: 'Planejado' },
                           { id: 'COMPLETED', label: 'Realizado' },
@@ -823,7 +800,7 @@ export default function NewWorkoutModal({ isOpen = true, onClose, onWorkoutCreat
                             type="button"
                             key={st.id}
                             onClick={() => setStatus(st.id)}
-                            className={`py-1.5 px-2 rounded-lg transition cursor-pointer text-center ${
+                            className={`py-2 sm:py-1.5 px-2 rounded-lg transition cursor-pointer text-center ${
                               status === st.id
                                 ? 'bg-[#111827] text-white shadow-xs'
                                 : 'text-slate-600 hover:text-slate-900'
@@ -836,16 +813,19 @@ export default function NewWorkoutModal({ isOpen = true, onClose, onWorkoutCreat
                     </div>
 
                     <div className="sm:col-span-7">
-                      <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+                      <label className="block text-xs font-semibold text-slate-600 mb-1.5">
                         Foco / Tipo de Sessão
                       </label>
-                      <div className="flex flex-wrap gap-1.5">
+                      <div
+                        className="flex items-center gap-1.5 overflow-x-auto sm:flex-wrap pb-1 sm:pb-0 select-none"
+                        style={{ WebkitTapHighlightColor: 'transparent' }}
+                      >
                         {SESSION_TYPES.map((type) => (
                           <button
                             type="button"
                             key={type.id}
                             onClick={() => setSessionType(type.id)}
-                            className={`px-2.5 py-1.5 rounded-lg font-['IBM_Plex_Mono'] text-[11px] font-bold transition cursor-pointer ${
+                            className={`px-3 py-2 sm:py-1.5 rounded-full font-sans text-xs font-semibold whitespace-nowrap shrink-0 transition cursor-pointer ${
                               sessionType === type.id
                                 ? 'bg-[#F97316] text-white shadow-xs'
                                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -867,30 +847,30 @@ export default function NewWorkoutModal({ isOpen = true, onClose, onWorkoutCreat
                     showActual={status === 'COMPLETED' || status === 'PARTIAL'}
                   />
                 ) : (
-                  <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-4 shadow-xs">
+                  <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 space-y-3.5 shadow-xs">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
-                        <Sliders className="w-3.5 h-3.5 text-[#F97316]" />
-                        3. METAS & TELEMETRIA ({schema.label.toUpperCase()})
+                      <span className="text-xs font-sans font-semibold text-slate-700 flex items-center gap-1.5">
+                        <Sliders className="w-4 h-4 text-[#F97316]" />
+                        <span>3. Metas & Telemetria ({schema.label})</span>
                       </span>
 
                       {/* Smart Auto-Calculation Helpers */}
-                      <div className="flex flex-wrap items-center gap-1.5 font-['IBM_Plex_Mono'] text-[10px]">
+                      <div className="flex flex-wrap items-center gap-1.5 font-sans text-[11px]">
                         {schema.id !== 'GYM_STRENGTH' && (
                           <>
                             <button
                               type="button"
                               onClick={handleAutoCalcDuration}
-                              className="px-2 py-1 rounded-lg bg-slate-100 hover:bg-orange-50 text-slate-700 hover:text-[#EA580C] border border-slate-200 font-bold transition cursor-pointer flex items-center gap-1"
+                              className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-orange-50 text-slate-700 hover:text-[#EA580C] border border-slate-200 font-semibold transition cursor-pointer flex items-center gap-1"
                               title="Calcula Duração a partir de Distância + Pace/Velocidade"
                             >
-                              <Clock className="w-3 h-3" />
+                              <Clock className="w-3.5 h-3.5" />
                               Calc. Duração
                             </button>
                             <button
                               type="button"
                               onClick={handleAutoCalcPace}
-                              className="px-2 py-1 rounded-lg bg-slate-100 hover:bg-orange-50 text-slate-700 hover:text-[#EA580C] border border-slate-200 font-bold transition cursor-pointer"
+                              className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-orange-50 text-slate-700 hover:text-[#EA580C] border border-slate-200 font-semibold transition cursor-pointer"
                               title="Calcula Pace/Velocidade a partir de Distância + Duração"
                             >
                               Calc. {schema.id === 'CYCLING' ? 'Vel.' : 'Pace'}
@@ -900,10 +880,10 @@ export default function NewWorkoutModal({ isOpen = true, onClose, onWorkoutCreat
                         <button
                           type="button"
                           onClick={handleEstimateTss}
-                          className="px-2 py-1 rounded-lg bg-slate-100 hover:bg-orange-50 text-slate-700 hover:text-[#EA580C] border border-slate-200 font-bold transition cursor-pointer flex items-center gap-1"
+                          className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-orange-50 text-slate-700 hover:text-[#EA580C] border border-slate-200 font-semibold transition cursor-pointer flex items-center gap-1"
                           title="Estima carga TSS com base em Duração e Zona de FC"
                         >
-                          <Flame className="w-3 h-3 text-[#F97316]" />
+                          <Flame className="w-3.5 h-3.5 text-[#F97316]" />
                           Estimar TSS
                         </button>
                       </div>
@@ -920,14 +900,14 @@ export default function NewWorkoutModal({ isOpen = true, onClose, onWorkoutCreat
                     {(status === 'COMPLETED' || status === 'PARTIAL') && (
                       <div className="pt-4 mt-2 border-t border-emerald-200 space-y-3">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="text-[10px] font-['IBM_Plex_Mono'] font-extrabold text-emerald-700 uppercase tracking-wider flex items-center gap-1.5">
-                            <Check className="w-3.5 h-3.5" />
-                            REGISTRO EXECUTADO ({status === 'COMPLETED' ? 'REALIZADO' : 'PARCIAL'})
+                          <span className="text-xs font-sans font-semibold text-emerald-700 flex items-center gap-1.5">
+                            <Check className="w-4 h-4" />
+                            <span>Registro Executado ({status === 'COMPLETED' ? 'Realizado' : 'Parcial'})</span>
                           </span>
                           <button
                             type="button"
                             onClick={copyPlannedToActual}
-                            className="text-[10px] font-['IBM_Plex_Mono'] font-bold px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition cursor-pointer"
+                            className="text-xs font-sans font-semibold px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition cursor-pointer"
                           >
                             Copiar valores do planejado
                           </button>
@@ -948,72 +928,72 @@ export default function NewWorkoutModal({ isOpen = true, onClose, onWorkoutCreat
                 {schema.id === 'GYM_STRENGTH' ? (
                   <StrengthBlocksEditor blocks={strengthBlocks} onChange={setStrengthBlocks} />
                 ) : schema.id !== 'MULTISPORT' ? (
-                  <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-3 shadow-xs">
+                  <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 space-y-3 shadow-xs">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
-                        <Layers className="w-3.5 h-3.5 text-[#F97316]" />
-                        4. ETAPAS DA SESSÃO (OPCIONAL)
+                      <span className="text-xs font-sans font-semibold text-slate-700 flex items-center gap-1.5">
+                        <Layers className="w-4 h-4 text-[#F97316]" />
+                        <span>4. Etapas da Sessão (opcional)</span>
                       </span>
                       <button
                         type="button"
                         onClick={() => setShowStages(prev => !prev)}
-                        className="text-xs font-['IBM_Plex_Mono'] font-bold text-[#EA580C] hover:underline flex items-center gap-1 cursor-pointer"
+                        className="text-xs font-sans font-semibold text-[#EA580C] hover:underline flex items-center gap-1 cursor-pointer"
                       >
                         <GoogleIcon name={showStages ? 'expand_less' : 'expand_more'} className="w-4 h-4" />
-                        {showStages ? 'Recolher etapas' : 'Detalhar Aquecimento / Principal / Volta à calma'}
+                        {showStages ? 'Recolher' : 'Detalhar etapas'}
                       </button>
                     </div>
 
                     {showStages && (
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
                         <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1.5">
-                          <div className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500 uppercase">Aquecimento</div>
+                          <div className="text-xs font-sans font-semibold text-slate-500">Aquecimento</div>
                           <input
                             type="text"
                             value={stage1Title}
                             onChange={(e) => setStage1Title(e.target.value)}
-                            className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-bold text-slate-900"
+                            className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-base sm:text-xs font-semibold text-slate-900"
                           />
                           <textarea
                             value={stage1Desc}
                             onChange={(e) => setStage1Desc(e.target.value)}
                             rows="3"
                             placeholder="Ex: 10 min trote leve Z1 + mobilidade..."
-                            className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-700"
+                            className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-base sm:text-xs text-slate-700"
                           />
                         </div>
 
                         <div className="bg-orange-50/60 p-3 rounded-xl border border-orange-200 space-y-1.5">
-                          <div className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-[#EA580C] uppercase">Bloco Principal</div>
+                          <div className="text-xs font-sans font-semibold text-[#EA580C]">Bloco Principal</div>
                           <input
                             type="text"
                             value={stage2Title}
                             onChange={(e) => setStage2Title(e.target.value)}
-                            className="w-full px-2.5 py-1.5 bg-white border border-orange-300 rounded-lg text-xs font-bold text-orange-950"
+                            className="w-full px-3 py-2 bg-white border border-orange-300 rounded-lg text-base sm:text-xs font-semibold text-orange-950"
                           />
                           <textarea
                             value={stage2Desc}
                             onChange={(e) => setStage2Desc(e.target.value)}
                             rows="3"
                             placeholder="Ex: 8x400m Z5 com 1min recuperação..."
-                            className="w-full px-2.5 py-1.5 bg-white border border-orange-300 rounded-lg text-xs text-slate-700"
+                            className="w-full px-3 py-2 bg-white border border-orange-300 rounded-lg text-base sm:text-xs text-slate-700"
                           />
                         </div>
 
                         <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1.5">
-                          <div className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500 uppercase">Desaquecimento</div>
+                          <div className="text-xs font-sans font-semibold text-slate-500">Desaquecimento</div>
                           <input
                             type="text"
                             value={stage3Title}
                             onChange={(e) => setStage3Title(e.target.value)}
-                            className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-bold text-slate-900"
+                            className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-base sm:text-xs font-semibold text-slate-900"
                           />
                           <textarea
                             value={stage3Desc}
                             onChange={(e) => setStage3Desc(e.target.value)}
                             rows="3"
                             placeholder="Ex: 5 min solto + hidratação..."
-                            className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-700"
+                            className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-base sm:text-xs text-slate-700"
                           />
                         </div>
                       </div>
@@ -1022,8 +1002,8 @@ export default function NewWorkoutModal({ isOpen = true, onClose, onWorkoutCreat
                 ) : null}
 
                 {/* Observações */}
-                <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
-                  <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+                <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-xs">
+                  <label className="block text-xs font-sans font-semibold text-slate-600 mb-1.5">
                     Orientações / Observações do Treinador
                   </label>
                   <textarea
@@ -1031,172 +1011,17 @@ export default function NewWorkoutModal({ isOpen = true, onClose, onWorkoutCreat
                     onChange={(e) => setNotes(e.target.value)}
                     rows="2"
                     placeholder="Hidratação, foco técnico, terreno ou observações clínicas..."
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-base sm:text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]"
                   />
-                </div>
-              </div>
-
-              {/* RIGHT SIDEBAR: LIVE CALENDAR CARD PREVIEW & INTENSITY SUMMARY */}
-              <div className="lg:col-span-4 lg:sticky lg:top-0 space-y-4">
-                <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500 uppercase tracking-wider">
-                      PRÉVIA NO CALENDÁRIO
-                    </span>
-                    <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-[#F97316]">
-                      {formatDateShort(date)}
-                    </span>
-                  </div>
-
-                  {/* Mini Live Card matching WeeklyCalendarView */}
-                  <div className="bg-white rounded-xl overflow-hidden shadow-sm border border-slate-200 max-w-[230px] mx-auto">
-                    <div
-                      className={`px-2.5 py-1.5 grid grid-cols-3 items-center ${
-                        status === 'COMPLETED'
-                          ? 'bg-[#86EFAC] text-[#064E3B]'
-                          : status === 'PARTIAL'
-                            ? 'bg-[#FDE047] text-[#713F12]'
-                            : 'bg-slate-200 text-[#111827]'
-                      }`}
-                    >
-                      <div className="flex items-center justify-start">
-                        {status === 'PLANNED' ? (
-                          <GoogleIcon name="schedule" className="w-3.5 h-3.5 text-slate-500" />
-                        ) : (
-                          <GoogleIcon name="check" className="w-4 h-4 font-bold" />
-                        )}
-                      </div>
-                      <div className="flex items-center justify-center">
-                        <GoogleIcon name={schema.modality.icon} className="w-5 h-5 text-[#111827]" />
-                      </div>
-                      <div className="flex items-center justify-end">
-                        {status === 'COMPLETED' ? (
-                          <GoogleIcon name="sentiment_satisfied" className="w-4 h-4" />
-                        ) : status === 'PARTIAL' ? (
-                          <GoogleIcon name="sentiment_neutral" className="w-4 h-4" />
-                        ) : (
-                          <span className="w-4" />
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="px-2 pt-1.5 pb-1 border-b border-slate-100 text-[11px] font-bold font-['Outfit'] text-[#111827] truncate text-center">
-                      {title.trim() || `${schema.modality.label} Estruturado`}
-                    </div>
-
-                    <div className="px-2.5 py-2 space-y-1.5 font-['IBM_Plex_Mono'] text-[11px] tabular-nums">
-                      <div className="grid grid-cols-[1fr_20px_1fr] items-center gap-1">
-                        <span className="text-center text-[#111827] font-semibold truncate">{previewDistText}</span>
-                        <span className="flex items-center justify-center text-[#111827]">
-                          <GoogleIcon name="add_road" filled className="w-3.5 h-3.5" />
-                        </span>
-                        <span className={`text-center truncate ${
-                          status !== 'PLANNED' && actualValues.distanceKm
-                            ? (status === 'COMPLETED' ? 'text-[#15803D] font-bold' : 'text-[#B45309] font-bold')
-                            : 'text-slate-400'
-                        }`}>
-                          {status !== 'PLANNED' && actualValues.distanceKm ? `${actualValues.distanceKm} km` : '--'}
-                        </span>
-                      </div>
-
-                      <div className="grid grid-cols-[1fr_20px_1fr] items-center gap-1">
-                        <span className="text-center text-[#111827] font-medium truncate">
-                          {formatClockPreview(previewDurationMinutes)}
-                        </span>
-                        <span className="flex items-center justify-center text-[#111827]">
-                          <GoogleIcon name="timer" className="w-3.5 h-3.5" />
-                        </span>
-                        <span className={`text-center truncate ${
-                          status !== 'PLANNED' && actualValues.durationMinutes
-                            ? (status === 'COMPLETED' ? 'text-[#15803D] font-bold' : 'text-[#B45309] font-bold')
-                            : 'text-slate-400'
-                        }`}>
-                          {status !== 'PLANNED' && actualValues.durationMinutes ? formatClockPreview(actualValues.durationMinutes) : '--:--:--'}
-                        </span>
-                      </div>
-
-                      <div className="grid grid-cols-[1fr_20px_1fr] items-center gap-1">
-                        <span className="text-center text-[#111827] font-medium truncate">{previewPaceText}</span>
-                        <span className="flex items-center justify-center text-[#111827]">
-                          <GoogleIcon name="bolt" filled className="w-3.5 h-3.5" />
-                        </span>
-                        <span className={`text-center truncate ${
-                          status !== 'PLANNED' && actualValues.pace
-                            ? (status === 'COMPLETED' ? 'text-[#15803D] font-bold' : 'text-[#B45309] font-bold')
-                            : 'text-slate-400'
-                        }`}>
-                          {status !== 'PLANNED' && actualValues.pace ? actualValues.pace.replace(/\s+\//g, '/') : '--'}
-                        </span>
-                      </div>
-
-                      <div className="grid grid-cols-[1fr_20px_1fr] items-center gap-1">
-                        <span className="text-center text-[#111827] font-semibold truncate">
-                          {getZoneShortLabel(plannedValues.heartRateZone)}
-                        </span>
-                        <span className="flex items-center justify-center text-[#111827]">
-                          <GoogleIcon name="favorite" filled className="w-3.5 h-3.5" />
-                        </span>
-                        <span className={`text-center truncate ${status !== 'PLANNED' && actualValues.heartRateBpm ? 'text-[#111827] font-semibold' : 'text-slate-400'}`}>
-                          {status !== 'PLANNED' && actualValues.heartRateBpm ? `${actualValues.heartRateBpm} bpm` : '-- bpm'}
-                        </span>
-                      </div>
-
-                      <div className="flex justify-end pt-0.5">
-                        {status === 'COMPLETED' ? (
-                          <span className="text-[8px] font-extrabold px-2 py-0.5 rounded-full bg-[#15803D] text-white">CUMPRIDO</span>
-                        ) : status === 'PARTIAL' ? (
-                          <span className="text-[8px] font-extrabold px-2 py-0.5 rounded-full bg-[#CA8A04] text-white">INCOMPLETO</span>
-                        ) : (
-                          <span className="text-[8px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">PLANEJADO</span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Resumo Fisiológico / Carga */}
-                <div className="bg-[#111827] text-white p-4 rounded-xl space-y-3 shadow-xs">
-                  <div className="flex items-center justify-between text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-400 uppercase">
-                    <span>CARGA & INTENSIDADE</span>
-                    <span className="text-[#F97316]">{plannedValues.heartRateZone || 'ZONA 3'}</span>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2 font-['IBM_Plex_Mono']">
-                    <div className="bg-slate-800/80 border border-slate-700 rounded-lg p-2.5">
-                      <div className="text-[9px] text-slate-400 uppercase">CARGA TSS</div>
-                      <div className="text-base font-extrabold text-white mt-0.5">
-                        {plannedValues.tss || '--'} <span className="text-[10px] text-[#F97316]">pts</span>
-                      </div>
-                    </div>
-                    <div className="bg-slate-800/80 border border-slate-700 rounded-lg p-2.5">
-                      <div className="text-[9px] text-slate-400 uppercase">DURAÇÃO</div>
-                      <div className="text-base font-extrabold text-white mt-0.5">
-                        {previewDurationMinutes || '0'} <span className="text-[10px] text-cyan-400">min</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="flex justify-between text-[10px] font-['IBM_Plex_Mono'] mb-1">
-                      <span className="text-slate-400">PERCEPÇÃO DE ESFORÇO (BORG)</span>
-                      <span className="font-bold text-[#F97316]">{borgNum} / 10</span>
-                    </div>
-                    <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-[#F97316] transition-all duration-300"
-                        style={{ width: `${borgNum * 10}%` }}
-                      />
-                    </div>
-                  </div>
                 </div>
               </div>
             </div>
           </div>
 
           {/* Form Actions Footer */}
-          <div className="bg-white border border-slate-200 rounded-xl sm:rounded-2xl px-4 sm:px-6 py-3.5 shadow-sm flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 md:sticky md:bottom-4 md:z-20">
-            <div className="hidden md:flex items-center gap-2 text-xs font-['IBM_Plex_Mono'] text-slate-500">
-              <span className="font-bold text-[#111827]">{schema.modality.label}</span>
+          <div className="bg-white border border-slate-200 rounded-2xl p-3.5 sm:px-6 sm:py-3.5 shadow-sm flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 md:sticky md:bottom-4 md:z-20">
+            <div className="hidden md:flex items-center gap-2 text-xs font-sans tabular-nums text-slate-500">
+              <span className="font-semibold text-[#111827]">{schema.modality.label}</span>
               <span>•</span>
               <span>{formatDateShort(date)}</span>
               <span>•</span>
@@ -1210,7 +1035,7 @@ export default function NewWorkoutModal({ isOpen = true, onClose, onWorkoutCreat
                 type="button"
                 onClick={onClose}
                 disabled={loading}
-                className="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-bold text-xs transition cursor-pointer text-center"
+                className="w-full sm:w-auto px-5 py-3 sm:py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-semibold text-sm sm:text-xs transition cursor-pointer text-center"
               >
                 Cancelar
               </button>
@@ -1218,7 +1043,7 @@ export default function NewWorkoutModal({ isOpen = true, onClose, onWorkoutCreat
               <button
                 type="submit"
                 disabled={loading || success}
-                className="w-full sm:w-auto justify-center bg-[#F97316] hover:bg-[#EA580C] text-white font-extrabold font-['Outfit'] py-2.5 px-6 rounded-xl transition flex items-center gap-2 shadow-md hover:shadow-lg disabled:opacity-50 cursor-pointer"
+                className="w-full sm:w-auto justify-center bg-[#F97316] hover:bg-[#EA580C] text-white font-bold font-['Outfit'] py-3.5 sm:py-2.5 px-6 rounded-xl transition flex items-center gap-2 shadow-md hover:shadow-lg disabled:opacity-50 cursor-pointer text-sm"
               >
                 {loading ? (
                   <>

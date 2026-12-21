@@ -141,7 +141,7 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
       badge: t('landing.tabs.plannerBadge'),
       title: t('landing.tabs.plannerTitle'),
       desc: t('landing.tabs.plannerDesc'),
-      image: '/images/art-coach-cycling.jpg',
+      image: '/images/coach-cycling.jpg',
       imageAlt: t('landing.tabs.plannerTitle'),
       highlightTitle: t('landing.tabs.plannerHiTitle'),
       highlightSub: t('landing.tabs.plannerHiSub'),
@@ -158,7 +158,7 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
       badge: t('landing.tabs.replanBadge'),
       title: t('landing.tabs.replanTitle'),
       desc: t('landing.tabs.replanDesc'),
-      image: '/images/art-recovery-wellness.jpg',
+      image: '/images/recovery-wellness.jpg',
       imageAlt: t('landing.tabs.replanTitle'),
       highlightTitle: t('landing.tabs.replanHiTitle'),
       highlightSub: t('landing.tabs.replanHiSub'),
@@ -175,7 +175,7 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
       badge: t('landing.tabs.loadBadge'),
       title: t('landing.tabs.loadTitle'),
       desc: t('landing.tabs.loadDesc'),
-      image: '/images/art-hero-runner.jpg',
+      image: '/images/hero-runner.jpg',
       imageAlt: t('landing.tabs.loadTitle'),
       highlightTitle: t('landing.tabs.loadHiTitle'),
       highlightSub: t('landing.tabs.loadHiSub'),
@@ -192,7 +192,7 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
       badge: t('landing.tabs.trackBadge'),
       title: t('landing.tabs.trackTitle'),
       desc: t('landing.tabs.trackDesc'),
-      image: '/images/art-swim-endurance.jpg',
+      image: '/images/swim-endurance.jpg',
       imageAlt: t('landing.tabs.trackTitle'),
       highlightTitle: t('landing.tabs.trackHiTitle'),
       highlightSub: t('landing.tabs.trackHiSub'),
@@ -209,7 +209,7 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
       badge: t('landing.tabs.garminBadge'),
       title: t('landing.tabs.garminTitle'),
       desc: t('landing.tabs.garminDesc'),
-      image: '/images/art-coach-cycling.jpg',
+      image: '/images/coach-cycling.jpg',
       imageAlt: t('landing.tabs.garminTitle'),
       highlightTitle: t('landing.tabs.garminHiTitle'),
       highlightSub: t('landing.tabs.garminHiSub'),
@@ -224,11 +224,11 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
   ];
 
   const modalityShowcase = [
-    { id: 'RUN_WALK', icon: 'directions_run', image: '/images/art-hero-runner.jpg', pillTone: 'text-rose-700 bg-rose-50 border-rose-200/80' },
-    { id: 'CYCLING', icon: 'directions_bike', image: '/images/art-coach-cycling.jpg', pillTone: 'text-emerald-700 bg-emerald-50 border-emerald-200/80' },
-    { id: 'SWIMMING', icon: 'pool', image: '/images/art-swim-endurance.jpg', pillTone: 'text-cyan-700 bg-cyan-50 border-cyan-200/80' },
-    { id: 'GYM_STRENGTH', icon: 'fitness_center', image: '/images/art-recovery-wellness.jpg', pillTone: 'text-amber-700 bg-amber-50 border-amber-200/80' },
-    { id: 'MULTISPORT', icon: 'emoji_events', image: '/images/art-coach-cycling.jpg', pillTone: 'text-[#EA580C] bg-orange-50 border-orange-200/80' }
+    { id: 'RUN_WALK', icon: 'directions_run', image: '/images/hero-runner.jpg', pillTone: 'text-rose-700 bg-rose-50 border-rose-200/80' },
+    { id: 'CYCLING', icon: 'directions_bike', image: '/images/coach-cycling.jpg', pillTone: 'text-emerald-700 bg-emerald-50 border-emerald-200/80' },
+    { id: 'SWIMMING', icon: 'pool', image: '/images/swim-endurance.jpg', pillTone: 'text-cyan-700 bg-cyan-50 border-cyan-200/80' },
+    { id: 'GYM_STRENGTH', icon: 'fitness_center', image: '/images/recovery-wellness.jpg', pillTone: 'text-amber-700 bg-amber-50 border-amber-200/80' },
+    { id: 'MULTISPORT', icon: 'emoji_events', image: '/images/coach-cycling.jpg', pillTone: 'text-[#EA580C] bg-orange-50 border-orange-200/80' }
   ].map((item) => ({
     ...item,
     label: t(`landing.sports.${item.id}.label`),
@@ -316,13 +316,13 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
             <a href="#duvidas" className={scrolledHeader ? 'hover:text-[#111827] transition' : 'hover:text-white transition'}>{t('landing.navFaq')}</a>
           </nav>
 
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 select-none [-webkit-tap-highlight-color:transparent]">
             <LanguageSelector variant={scrolledHeader ? 'light' : 'transparent'} />
 
             <button
               type="button"
               onClick={onNavigateToRegister}
-              className={`px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full text-[13px] sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap ${
+              className={`min-h-[38px] px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full text-[13px] sm:text-sm font-medium sm:font-semibold transition active:scale-[0.98] cursor-pointer whitespace-nowrap ${
                 scrolledHeader
                   ? 'text-slate-700 hover:bg-slate-100'
                   : 'text-white/95 hover:bg-white/15'
@@ -333,7 +333,7 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
             <button
               type="button"
               onClick={onNavigateToLogin}
-              className={`text-[13px] sm:text-sm font-semibold font-['Outfit'] px-3.5 sm:px-5 py-2 rounded-full transition-all duration-200 flex items-center gap-1.5 shadow-xs cursor-pointer whitespace-nowrap ${
+              className={`min-h-[38px] text-[13px] sm:text-sm font-semibold font-['Outfit'] px-3.5 sm:px-5 py-2 rounded-full transition-all duration-200 active:scale-[0.98] flex items-center gap-1.5 shadow-xs cursor-pointer whitespace-nowrap ${
                 scrolledHeader
                   ? 'bg-[#111827] hover:bg-[#F97316] text-white'
                   : 'bg-[#F97316] hover:bg-[#EA580C] text-white'
@@ -347,7 +347,7 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
       </header>
 
       {/* 2. Full-Bleed Hero */}
-      <section className="relative min-h-[640px] sm:min-h-[88vh] pt-24 pb-12 sm:pt-32 sm:pb-24 px-4 sm:px-6 flex items-center overflow-hidden bg-[#0F172A]">
+      <section className="relative min-h-[600px] sm:min-h-[88vh] pt-[calc(5.25rem+env(safe-area-inset-top))] pb-10 sm:pt-32 sm:pb-24 px-4 sm:px-6 flex items-center overflow-hidden bg-[#0F172A]">
         <div
           className="pointer-events-none absolute -top-12 -bottom-24 inset-x-0 will-change-transform"
           style={{
@@ -355,7 +355,7 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
           }}
         >
           <img
-            src="/images/art-hero-runner.jpg"
+            src="/images/hero-runner.jpg"
             alt={t('landing.heroTitleAccent')}
             className="w-full h-full object-cover object-center"
           />
@@ -371,22 +371,22 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
               <span>{t('landing.heroPill')}</span>
             </div>
 
-            <h1 className="text-2xl sm:text-5xl lg:text-[58px] font-extrabold font-['Outfit'] tracking-[-0.025em] text-white leading-[1.12] text-balance">
+            <h1 className="text-[28px] sm:text-5xl lg:text-[58px] font-bold sm:font-extrabold font-['Outfit'] tracking-[-0.025em] text-white leading-[1.12] text-balance">
               {t('landing.heroTitlePrefix')}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#F97316] via-amber-300 to-[#FDBA74]">
                 {t('landing.heroTitleAccent')}
               </span>
             </h1>
 
-            <p className="text-[15px] sm:text-lg text-slate-200 leading-[1.6] max-w-xl mx-auto lg:mx-0 text-pretty">
+            <p className="text-sm sm:text-lg text-slate-200 leading-[1.58] max-w-xl mx-auto lg:mx-0 text-pretty">
               {t('landing.heroDesc')}
             </p>
 
-            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-1">
+            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-2.5 sm:gap-3 pt-1 select-none [-webkit-tap-highlight-color:transparent]">
               <button
                 type="button"
                 onClick={onNavigateToLogin}
-                className="w-full sm:w-auto justify-center bg-[#F97316] hover:bg-[#EA580C] text-white font-bold font-['Outfit'] text-[15px] sm:text-base px-7 py-3.5 rounded-full transition-all duration-200 flex items-center gap-2 shadow-xl shadow-orange-950/30 hover:-translate-y-0.5 cursor-pointer"
+                className="w-full sm:w-auto min-h-[48px] justify-center bg-[#F97316] hover:bg-[#EA580C] text-white font-semibold font-['Outfit'] text-[15px] sm:text-base px-7 py-3 rounded-2xl sm:rounded-full transition-all duration-200 active:scale-[0.99] flex items-center gap-2 shadow-xl shadow-orange-950/30 hover:-translate-y-0.5 cursor-pointer"
               >
                 <span>{t('landing.ctaPrimary')}</span>
                 <ArrowRight className="w-4 h-4" />
@@ -395,7 +395,7 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
               <button
                 type="button"
                 onClick={onNavigateToRegister}
-                className="w-full sm:w-auto justify-center bg-white/15 hover:bg-white/25 backdrop-blur-md text-white font-semibold font-['Outfit'] text-[15px] sm:text-base px-7 py-3.5 rounded-full border border-white/30 transition cursor-pointer"
+                className="w-full sm:w-auto min-h-[48px] justify-center bg-white/14 hover:bg-white/24 backdrop-blur-md text-white font-medium sm:font-semibold font-['Outfit'] text-[15px] sm:text-base px-7 py-3 rounded-2xl sm:rounded-full border border-white/25 transition active:scale-[0.99] cursor-pointer"
               >
                 {t('landing.ctaSecondary')}
               </button>
@@ -418,18 +418,18 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
           </div>
 
           <div
-            className="lg:col-span-5 flex flex-col gap-3.5 items-stretch sm:items-end transition-transform duration-150 max-sm:!transform-none"
+            className="lg:col-span-5 flex flex-col gap-3 items-stretch sm:items-end transition-transform duration-150 max-sm:!transform-none max-w-md mx-auto w-full lg:max-w-none"
             style={{ transform: `translate3d(0, ${heroCardParallaxY.toFixed(1)}px, 0)` }}
           >
-            <div className="sm:animate-float-slow w-full sm:max-w-[310px] bg-white/95 backdrop-blur-xl rounded-2xl p-4 border border-white/80 shadow-2xl">
+            <div className="sm:animate-float-slow w-full sm:max-w-[310px] bg-white/95 backdrop-blur-xl rounded-2xl p-3.5 sm:p-4 border border-white/80 shadow-2xl">
               <div className="flex items-center justify-between gap-2 mb-2">
-                <span className="inline-flex items-center gap-1.5 text-[13px] font-['Outfit'] font-bold text-[#111827] truncate">
+                <span className="inline-flex items-center gap-1.5 text-[13px] font-['Outfit'] font-semibold text-[#111827] truncate">
                   <Trophy className="w-4 h-4 text-[#F97316] shrink-0" />
                   {t('landing.demoEvent')}
                 </span>
-                <span className="font-['IBM_Plex_Mono'] tabular-nums text-xs font-black text-[#EA580C]">68%</span>
+                <span className="font-sans tabular-nums text-xs font-bold text-[#EA580C]">68%</span>
               </div>
-              <div className="relative h-2.5 w-full bg-slate-200/80 rounded-full overflow-hidden">
+              <div className="relative h-2 w-full bg-slate-200/80 rounded-full overflow-hidden">
                 <div
                   className="h-full rounded-full bg-gradient-to-r from-[#F97316] via-amber-500 to-emerald-500 relative overflow-hidden"
                   style={{ width: '68%' }}
@@ -439,7 +439,7 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
               </div>
               <div className="mt-2 flex items-center justify-between text-xs font-medium text-slate-600 tabular-nums">
                 <span>{t('landing.demoEventWorkouts')}</span>
-                <span className="font-['IBM_Plex_Mono'] font-semibold">84 / 120 km</span>
+                <span className="font-sans font-semibold text-slate-800">84 / 120 km</span>
               </div>
             </div>
 
@@ -455,22 +455,22 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
                   <GoogleIcon name="sentiment_satisfied" filled className="w-4 h-4 text-[#047857]" />
                 </div>
               </div>
-              <div className="px-3 py-2 border-b border-slate-100 text-[13px] font-bold font-['Outfit'] text-center text-[#111827]">
+              <div className="px-3 py-2 border-b border-slate-100 text-[13px] font-semibold font-['Outfit'] text-center text-[#111827]">
                 {t('landing.demoCardTitle')}
               </div>
-              <div className="p-3.5 space-y-1.5 font-['IBM_Plex_Mono'] text-xs tabular-nums">
+              <div className="p-3.5 space-y-1.5 font-sans text-[13px] tabular-nums">
                 <div className="grid grid-cols-[1fr_24px_1fr] items-center text-center">
-                  <span className="font-semibold text-[#111827]">8.0 km</span>
-                  <GoogleIcon name="add_road" filled className="w-4 h-4 mx-auto text-slate-500" />
-                  <span className="text-[#15803D] font-bold">8.2 km</span>
+                  <span className="font-medium text-slate-700">8.0 km</span>
+                  <GoogleIcon name="add_road" filled className="w-4 h-4 mx-auto text-slate-400" />
+                  <span className="text-[#15803D] font-semibold">8.2 km</span>
                 </div>
                 <div className="grid grid-cols-[1fr_24px_1fr] items-center text-center">
-                  <span className="text-[#111827]">04:15/km</span>
+                  <span className="font-medium text-slate-700">04:15/km</span>
                   <GoogleIcon name="bolt" filled className="w-4 h-4 mx-auto text-amber-500" />
-                  <span className="text-[#15803D] font-bold">04:08/km</span>
+                  <span className="text-[#15803D] font-semibold">04:08/km</span>
                 </div>
                 <div className="grid grid-cols-[1fr_24px_1fr] items-center text-center">
-                  <span className="font-semibold font-['Inter'] text-[#111827]">{t('landing.demoIntensity')}</span>
+                  <span className="font-medium text-slate-700">{t('landing.demoIntensity')}</span>
                   <GoogleIcon name="favorite" filled className="w-4 h-4 mx-auto text-rose-500" />
                   <span className="font-semibold text-[#111827]">168 bpm</span>
                 </div>
@@ -494,7 +494,7 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
 
           {/* Mobile compact tab selector (avoids long scrolling stack on phones) */}
           <div className="lg:hidden space-y-3">
-            <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+            <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1 select-none [-webkit-tap-highlight-color:transparent]">
               {coachTabs.map((tab) => {
                 const isActive = tab.id === activeCoachTab;
                 return (
@@ -502,7 +502,7 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveCoachTab(tab.id)}
-                    className={`shrink-0 px-3.5 py-2 rounded-full text-xs font-bold font-['Outfit'] border transition cursor-pointer ${
+                    className={`shrink-0 min-h-[38px] px-3.5 py-2 rounded-full text-xs font-semibold font-['Outfit'] border transition cursor-pointer ${
                       isActive
                         ? 'bg-[#111827] text-white border-[#111827] shadow-xs'
                         : 'bg-[#F6F5F1] text-slate-700 border-slate-200'
@@ -695,9 +695,9 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
                 {/* Visual Map Card Preview */}
                 <div className="sm:col-span-5 rounded-2xl border border-slate-200 bg-slate-50 p-3 space-y-2 flex flex-col justify-between">
-                  <div className="flex items-center justify-between text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500">
+                  <div className="flex items-center justify-between text-[11px] font-sans font-semibold text-slate-500">
                     <span>{t('landing.telemetrySection.cardMapLabel')}</span>
-                    <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">FREE</span>
+                    <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-bold text-[10px]">FREE</span>
                   </div>
                   <svg viewBox="0 0 220 140" className="w-full h-32 rounded-xl bg-[#EEF2F6] border border-slate-200/80">
                     <path d="M0 32 H220 M0 74 H220 M0 112 H220 M45 0 V140 M112 0 V140 M176 0 V140" stroke="#DCE3EC" strokeWidth="1.2" />
@@ -720,17 +720,17 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
                     <circle cx="142" cy="52" r="6" fill="#06B6D4" stroke="#FFFFFF" strokeWidth="2.5" />
                     <circle cx="62" cy="114" r="6" fill="#111827" stroke="#FFFFFF" strokeWidth="2" />
                   </svg>
-                  <div className="flex items-center justify-between text-[11px] font-['IBM_Plex_Mono'] text-slate-600">
+                  <div className="flex items-center justify-between text-[11px] font-sans tabular-nums text-slate-600">
                     <span>GPS 1s (.FIT)</span>
-                    <span className="font-bold text-[#111827]">534 pts</span>
+                    <span className="font-semibold text-[#111827]">534 pts</span>
                   </div>
                 </div>
 
                 {/* Visual ECharts Curve Preview */}
                 <div className="sm:col-span-7 rounded-2xl border border-slate-200 bg-slate-50 p-3 space-y-2 flex flex-col justify-between">
-                  <div className="flex items-center justify-between text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500">
+                  <div className="flex items-center justify-between text-[11px] font-sans font-semibold text-slate-500">
                     <span>{t('landing.telemetrySection.cardChartLabel')}</span>
-                    <span className="px-1.5 py-0.5 rounded bg-cyan-100 text-cyan-700">ZOOM</span>
+                    <span className="px-1.5 py-0.5 rounded bg-cyan-100 text-cyan-700 font-bold text-[10px]">ZOOM</span>
                   </div>
                   <svg viewBox="0 0 300 140" className="w-full h-32 rounded-xl bg-white border border-slate-200/80 p-1">
                     <path d="M12 115 L52 96 L98 84 L145 98 L196 64 L245 78 L288 106 L288 128 L12 128 Z" fill="rgba(16,185,129,0.16)" />
@@ -741,22 +741,22 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
                     <circle cx="196" cy="30" r="4" fill="#F43F5E" />
                     <circle cx="196" cy="42" r="4" fill="#06B6D4" />
                   </svg>
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-['IBM_Plex_Mono']">
-                    <span className="text-rose-600 font-bold">FC 152 bpm</span>
-                    <span className="text-[#0891B2] font-bold">Pace 04:08 /km</span>
-                    <span className="text-emerald-700 font-bold">+84 m</span>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-sans tabular-nums">
+                    <span className="text-rose-600 font-semibold">FC 152 bpm</span>
+                    <span className="text-[#0891B2] font-semibold">Pace 04:08 /km</span>
+                    <span className="text-emerald-700 font-semibold">+84 m</span>
                   </div>
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 bg-[#F6F5F1] rounded-2xl px-4 py-2.5 text-xs font-['IBM_Plex_Mono'] text-slate-700">
-                <span className="font-bold">{t('landing.telemetrySection.cardLapsLabel')}</span>
+              <div className="flex flex-wrap items-center justify-between gap-2 bg-[#F6F5F1] rounded-2xl px-4 py-2.5 text-xs font-sans tabular-nums text-slate-700">
+                <span className="font-semibold">{t('landing.telemetrySection.cardLapsLabel')}</span>
                 <div className="flex items-center gap-1.5">
-                  <span className="px-2 py-0.5 rounded bg-slate-200/80 text-slate-700 font-bold">Z1</span>
-                  <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 font-bold">Z2</span>
-                  <span className="px-2 py-0.5 rounded bg-blue-100 text-blue-700 font-bold">Z3</span>
-                  <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-700 font-bold">Z4</span>
-                  <span className="px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-bold">Z5</span>
+                  <span className="px-2 py-0.5 rounded bg-slate-200/80 text-slate-700 font-semibold">Z1</span>
+                  <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 font-semibold">Z2</span>
+                  <span className="px-2 py-0.5 rounded bg-blue-100 text-blue-700 font-semibold">Z3</span>
+                  <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-700 font-semibold">Z4</span>
+                  <span className="px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-semibold">Z5</span>
                 </div>
               </div>
             </div>
@@ -767,7 +767,7 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
       {/* 4. Full-Bleed Story Band */}
       <ParallaxPhotoBand
         id="saude-banner"
-        imageSrc="/images/art-recovery-wellness.jpg"
+        imageSrc="/images/recovery-wellness.jpg"
         imageAlt={t('landing.healthBannerTitle')}
         minHeightClass="min-h-[440px] sm:min-h-[560px]"
         overlayClass="bg-gradient-to-r from-[#0B1120]/88 via-[#0B1120]/60 to-[#0B1120]/30"
@@ -830,7 +830,7 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
             </p>
           </Reveal>
 
-          <Reveal delayMs={60} className="flex flex-wrap justify-center gap-2">
+          <Reveal delayMs={60} className="flex sm:flex-wrap sm:justify-center gap-2 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1 select-none [-webkit-tap-highlight-color:transparent]">
             {modalityShowcase.map((m) => {
               const active = m.id === selectedSport;
               return (
@@ -838,9 +838,9 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
                   key={m.id}
                   type="button"
                   onClick={() => setSelectedSport(m.id)}
-                  className={`px-4 py-2 rounded-full text-[13px] sm:text-sm font-semibold font-['Outfit'] flex items-center gap-2 border transition-all duration-200 cursor-pointer ${
+                  className={`shrink-0 min-h-[40px] px-4 py-2 rounded-full text-[13px] sm:text-sm font-semibold font-['Outfit'] flex items-center gap-2 border transition-all duration-200 active:scale-[0.98] cursor-pointer ${
                     active
-                      ? 'bg-[#111827] text-white border-[#111827] shadow-sm scale-[1.02]'
+                      ? 'bg-[#111827] text-white border-[#111827] shadow-sm sm:scale-[1.02]'
                       : 'bg-white text-slate-700 border-slate-200/90 hover:border-slate-300'
                   }`}
                 >
@@ -949,7 +949,7 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
 
       {/* 7. Full-Bleed Closing Photo CTA */}
       <ParallaxPhotoBand
-        imageSrc="/images/art-coach-cycling.jpg"
+        imageSrc="/images/coach-cycling.jpg"
         imageAlt={t('landing.finalTitle')}
         minHeightClass="min-h-[420px] sm:min-h-[500px]"
         overlayClass="bg-gradient-to-t from-[#0B1120]/88 via-[#0B1120]/60 to-[#0B1120]/45"
@@ -978,11 +978,11 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
             </p>
           </Reveal>
 
-          <Reveal delayMs={200} className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+          <Reveal delayMs={200} className="flex flex-col sm:flex-row items-center justify-center gap-2.5 sm:gap-3 pt-2 select-none [-webkit-tap-highlight-color:transparent]">
             <button
               type="button"
               onClick={onNavigateToLogin}
-              className="w-full sm:w-auto justify-center bg-[#F97316] hover:bg-[#EA580C] text-white font-bold font-['Outfit'] text-[15px] sm:text-base px-8 py-3.5 rounded-full transition flex items-center gap-2 shadow-xl shadow-orange-950/30 hover:-translate-y-0.5 cursor-pointer"
+              className="w-full sm:w-auto min-h-[48px] justify-center bg-[#F97316] hover:bg-[#EA580C] text-white font-semibold font-['Outfit'] text-[15px] sm:text-base px-8 py-3 rounded-2xl sm:rounded-full transition active:scale-[0.99] flex items-center gap-2 shadow-xl shadow-orange-950/30 hover:-translate-y-0.5 cursor-pointer"
             >
               <span>{t('landing.finalCta1')}</span>
               <ArrowRight className="w-4 h-4" />
@@ -990,7 +990,7 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
             <button
               type="button"
               onClick={onNavigateToRegister}
-              className="w-full sm:w-auto justify-center bg-white/15 hover:bg-white/25 backdrop-blur-md text-white font-semibold font-['Outfit'] text-[15px] sm:text-base px-8 py-3.5 rounded-full border border-white/30 transition cursor-pointer"
+              className="w-full sm:w-auto min-h-[48px] justify-center bg-white/15 hover:bg-white/25 backdrop-blur-md text-white font-medium sm:font-semibold font-['Outfit'] text-[15px] sm:text-base px-8 py-3 rounded-2xl sm:rounded-full border border-white/30 transition active:scale-[0.99] cursor-pointer"
             >
               {t('landing.finalCta2')}
             </button>

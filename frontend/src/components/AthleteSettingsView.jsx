@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import {
+import GoogleIcon, {
   Save,
   Heart,
+  HeartPulse,
+  Stethoscope,
   Activity,
   Calendar,
   Bell,
@@ -468,7 +470,7 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
     ));
 
   return (
-    <div className="max-w-[1720px] mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-6">
+    <div className="max-w-[1720px] mx-auto px-3 sm:px-6 py-3 sm:py-5 space-y-3.5 sm:space-y-5 font-sans">
 
       {/* 1. Athlete Header Banner */}
       <div className="kinetic-card p-4 sm:p-6 bg-white border border-slate-200 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 sm:gap-6">
@@ -488,30 +490,30 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
                 {athleteForm.name || 'Atleta EFRA'}
               </h1>
               {athleteForm.category && (
-                <span className="bg-[#F97316] text-white font-extrabold text-xs font-['IBM_Plex_Mono'] px-2 py-0.5 rounded">
+                <span className="bg-[#F97316] text-white font-semibold text-xs font-sans px-2 py-0.5 rounded-md">
                   {athleteForm.category}
                 </span>
               )}
               {athleteForm.licenseNumber && (
-                <span className="bg-slate-100 text-slate-700 text-xs font-['IBM_Plex_Mono'] font-bold px-2 py-0.5 rounded">
+                <span className="bg-slate-100 text-slate-700 text-xs font-sans tabular-nums font-semibold px-2 py-0.5 rounded-md">
                   ID: {athleteForm.licenseNumber}
                 </span>
               )}
               {athleteForm.qualificationTag && (
-                <span className="bg-cyan-100 text-cyan-800 text-xs font-['IBM_Plex_Mono'] font-bold px-2 py-0.5 rounded">
+                <span className="bg-cyan-100 text-cyan-800 text-xs font-sans font-semibold px-2 py-0.5 rounded-md">
                   {athleteForm.qualificationTag}
                 </span>
               )}
             </div>
 
             {primaryHeaderItems.length > 0 && (
-              <div className="text-xs text-slate-500 font-['IBM_Plex_Mono'] mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+              <div className="text-xs text-slate-500 font-sans tabular-nums mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
                 {renderDotSeparated(primaryHeaderItems)}
               </div>
             )}
 
             {secondaryHeaderItems.length > 0 && (
-              <div className="text-xs text-slate-600 mt-1 flex flex-wrap items-center gap-2">
+              <div className="text-xs text-slate-600 font-sans tabular-nums mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
                 {renderDotSeparated(secondaryHeaderItems)}
               </div>
             )}
@@ -572,67 +574,135 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
         </div>
       )}
 
-      {/* 2. Sub-tab Navigation */}
-      <div className="flex items-center gap-2 border-b border-slate-200 overflow-x-auto pb-2 text-xs font-['IBM_Plex_Mono'] font-bold">
-        {[
-          { id: 'profile', label: t('settings.tabProfile') },
-          { id: 'biometrics', label: t('settings.tabBiometrics') },
-          { id: 'medical', label: t('settings.tabMedical') },
-          { id: 'availability', label: t('settings.tabAvailability') },
-          { id: 'sensors', label: t('settings.tabDevices') }
-        ].map((tab) => (
-          <button
-            key={tab.id}
-            onClick={() => setActiveTab(tab.id)}
-            className={`px-4 py-2.5 rounded-lg transition whitespace-nowrap cursor-pointer ${
-              activeTab === tab.id
-                ? 'bg-[#111827] text-[#F97316] shadow-sm'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
+      {/* 2. Sub-tab Navigation (Mobile: 5 abas visíveis com ícone + rótulo curto; Desktop: barra horizontal completa) */}
+      {(() => {
+        const tabs = [
+          {
+            id: 'profile',
+            label: t('settings.tabProfile'),
+            shortLabel: 'Perfil',
+            icon: <User className="w-4 h-4 shrink-0" />
+          },
+          {
+            id: 'biometrics',
+            label: t('settings.tabBiometrics'),
+            shortLabel: 'Zonas',
+            icon: <HeartPulse className="w-4 h-4 shrink-0" />
+          },
+          {
+            id: 'medical',
+            label: t('settings.tabMedical'),
+            shortLabel: 'Saúde',
+            icon: <Stethoscope className="w-4 h-4 shrink-0" />
+          },
+          {
+            id: 'availability',
+            label: t('settings.tabAvailability'),
+            shortLabel: 'Agenda',
+            icon: <Calendar className="w-4 h-4 shrink-0" />
+          },
+          {
+            id: 'sensors',
+            label: t('settings.tabDevices'),
+            shortLabel: 'Garmin',
+            icon: <GoogleIcon name="watch" className="w-4 h-4 shrink-0" />
+          }
+        ];
+
+        return (
+          <>
+            {/* Mobile (< 768px): 5 abas distribuídas igualmente, 100% visíveis sem corte */}
+            <div
+              className="md:hidden grid grid-cols-5 gap-1 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-xs select-none"
+              style={{ WebkitTapHighlightColor: 'transparent' }}
+            >
+              {tabs.map((tab) => {
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`min-h-[52px] px-1 py-1.5 rounded-xl flex flex-col items-center justify-center gap-1 transition cursor-pointer ${
+                      isActive
+                        ? 'bg-[#111827] text-white shadow-xs'
+                        : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
+                    }`}
+                  >
+                    <span className={isActive ? 'text-[#F97316]' : 'text-slate-400'}>
+                      {tab.icon}
+                    </span>
+                    <span className="text-[11px] font-sans font-semibold leading-none truncate max-w-full">
+                      {tab.shortLabel}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Desktop (>= 768px) */}
+            <div className="hidden md:flex items-center gap-2 border-b border-slate-200 pb-2 text-xs font-sans font-semibold">
+              {tabs.map((tab) => {
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`px-4 py-2.5 rounded-xl transition whitespace-nowrap flex items-center gap-2 cursor-pointer ${
+                      isActive
+                        ? 'bg-[#111827] text-[#F97316] shadow-sm'
+                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                    }`}
+                  >
+                    {tab.icon}
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        );
+      })()}
 
       {/* 3. Tab Contents */}
       {activeTab === 'medical' ? (
         <AnamnesisView athleteId={athleteId} athleteData={athleteData} onSaved={onAthleteUpdated} embedded={true} />
       ) : activeTab === 'profile' ? (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
           {/* Left Column (Cols 1-8): Personal, Anthropometry & Sport Identity */}
-          <div className="lg:col-span-8 space-y-6">
+          <div className="lg:col-span-8 space-y-4 sm:space-y-6">
             {/* Card A: Dados Pessoais & Contato */}
-            <div className="kinetic-card p-6 bg-white border border-slate-200 space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                <div className="flex items-center gap-2">
-                  <User className="w-5 h-5 text-[#F97316]" />
-                  <h3 className="font-bold text-base font-['Outfit'] text-[#111827]">
-                    Dados Pessoais & Contato
+            <div className="kinetic-card p-4 sm:p-6 bg-white border border-slate-200 space-y-4">
+              <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                <div className="flex items-center gap-2 min-w-0">
+                  <User className="w-5 h-5 text-[#F97316] shrink-0" />
+                  <h3 className="font-bold text-base font-['Outfit'] text-[#111827] truncate">
+                    Dados Pessoais &amp; Contato
                   </h3>
                 </div>
-                <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500">
-                  IDENTIFICAÇÃO CIVIL
+                <span className="hidden sm:inline text-[11px] font-sans font-semibold text-slate-400 shrink-0">
+                  Identificação Civil
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 font-['IBM_Plex_Mono']">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 font-sans">
                 <div className="sm:col-span-2">
-                  <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Nome Completo *</label>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1">Nome Completo *</label>
                   <input
                     type="text"
                     value={athleteForm.name}
                     onChange={(e) => setField('name', e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs font-bold text-[#111827] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]"
+                    className="w-full min-h-[44px] px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-base sm:text-sm font-semibold text-[#111827] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Sexo / Gênero</label>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1">Sexo / Gênero</label>
                   <select
                     value={athleteForm.gender}
                     onChange={(e) => setField('gender', e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs font-bold text-[#111827] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]"
+                    className="w-full min-h-[44px] px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-base sm:text-sm font-semibold text-[#111827] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]"
                   >
                     <option value="Masculino">Masculino</option>
                     <option value="Feminino">Feminino</option>

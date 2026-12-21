@@ -66,7 +66,7 @@ export default function Navbar({
           </div>
 
           <div className="flex items-center shrink-0">
-            {onOpenEventPlanner && activeTab !== 'event-planner' && (
+            {onOpenEventPlanner && activeTab !== 'event-planner' && activeTab !== 'new-workout' && (
               <button
                 type="button"
                 onClick={onOpenEventPlanner}

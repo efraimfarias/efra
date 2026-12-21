@@ -100,7 +100,7 @@ export default function RegisterView({ onNavigateToLogin, onNavigateToLanding })
             onChange={(e) => setName(e.target.value)}
             placeholder={t('auth.registerView.namePlaceholder')}
             autoComplete="name"
-            className="w-full px-4 py-3 bg-[#F8FAFC] border border-slate-200 rounded-2xl text-[#111827] text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316] focus:border-transparent transition"
+            className="w-full min-h-[48px] px-4 py-3 bg-[#F8FAFC] border border-slate-200 rounded-xl sm:rounded-2xl text-[#111827] text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316] focus:border-transparent transition"
             required
           />
         </div>
@@ -115,7 +115,7 @@ export default function RegisterView({ onNavigateToLogin, onNavigateToLanding })
             onChange={(e) => setEmail(e.target.value)}
             placeholder={t('auth.emailPlaceholder')}
             autoComplete="email"
-            className="w-full px-4 py-3 bg-[#F8FAFC] border border-slate-200 rounded-2xl text-[#111827] text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316] focus:border-transparent transition"
+            className="w-full min-h-[48px] px-4 py-3 bg-[#F8FAFC] border border-slate-200 rounded-xl sm:rounded-2xl text-[#111827] text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316] focus:border-transparent transition"
             required
           />
         </div>
@@ -131,14 +131,14 @@ export default function RegisterView({ onNavigateToLogin, onNavigateToLanding })
               onChange={(e) => setPassword(e.target.value)}
               placeholder={t('auth.registerView.passwordPlaceholder')}
               autoComplete="new-password"
-              className="w-full px-4 py-3 pr-11 bg-[#F8FAFC] border border-slate-200 rounded-2xl text-[#111827] text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316] focus:border-transparent transition"
+              className="w-full min-h-[48px] px-4 py-3 pr-12 bg-[#F8FAFC] border border-slate-200 rounded-xl sm:rounded-2xl text-[#111827] text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316] focus:border-transparent transition"
               required
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
               aria-label={showPassword ? t('auth.passwordHide') : t('auth.passwordShow')}
-              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-600 active:bg-slate-200/60 cursor-pointer [-webkit-tap-highlight-color:transparent]"
             >
               {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
@@ -148,7 +148,7 @@ export default function RegisterView({ onNavigateToLogin, onNavigateToLanding })
         <button
           type="submit"
           disabled={loading || success}
-          className="w-full bg-[#F97316] hover:bg-[#EA580C] disabled:opacity-60 text-white font-bold font-['Outfit'] py-3.5 px-6 rounded-full transition-all duration-150 flex items-center justify-center gap-2 shadow-md shadow-orange-500/20 hover:-translate-y-0.5 cursor-pointer mt-2"
+          className="w-full min-h-[48px] bg-[#F97316] hover:bg-[#EA580C] disabled:opacity-60 text-white font-semibold sm:font-bold font-['Outfit'] py-3 px-6 rounded-2xl sm:rounded-full transition-all duration-150 active:scale-[0.99] flex items-center justify-center gap-2 shadow-md shadow-orange-500/20 hover:-translate-y-0.5 cursor-pointer mt-2 select-none [-webkit-tap-highlight-color:transparent]"
         >
           {loading ? (
             <span className="inline-block animate-spin">⟳</span>

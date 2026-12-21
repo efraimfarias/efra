@@ -136,7 +136,7 @@ function DonutChart({ segments, centerTop, centerBottom, hoveredIdx, onHover }) 
 
   if (total <= 0) {
     return (
-      <div className="h-[190px] flex flex-col items-center justify-center text-slate-400 font-['IBM_Plex_Mono'] text-xs">
+      <div className="h-[190px] flex flex-col items-center justify-center text-slate-400 font-sans text-xs">
         <GoogleIcon name="pie_chart" className="w-8 h-8 mb-1 opacity-40" />
         <span>Sem dados no filtro</span>
       </div>
@@ -179,18 +179,19 @@ function DonutChart({ segments, centerTop, centerBottom, hoveredIdx, onHover }) 
               className="transition-all duration-300 cursor-pointer"
               onMouseEnter={() => onHover(idx)}
               onMouseLeave={() => onHover(null)}
+              onClick={() => onHover(isHovered ? null : idx)}
             />
           );
         })}
       </svg>
 
       <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center px-4">
-        <span className="text-2xl font-black font-['Outfit'] text-[#111827] leading-none">
+        <span className="text-2xl font-bold font-sans tabular-nums text-[#111827] leading-none">
           {hoveredIdx !== null && segments[hoveredIdx]
             ? `${Math.round((segments[hoveredIdx].value / total) * 100)}%`
             : centerTop}
         </span>
-        <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500 uppercase mt-1 truncate max-w-[110px]">
+        <span className="text-[11px] font-sans font-semibold text-slate-500 uppercase mt-1 truncate max-w-[110px]">
           {hoveredIdx !== null && segments[hoveredIdx]
             ? segments[hoveredIdx].label
             : centerBottom}
@@ -206,7 +207,7 @@ function EvolutionChart({ series, metricKey, unitLabel }) {
 
   if (!series || series.length === 0) {
     return (
-      <div className="h-[230px] flex flex-col items-center justify-center text-slate-400 font-['IBM_Plex_Mono'] text-xs">
+      <div className="h-[210px] sm:h-[230px] flex flex-col items-center justify-center text-slate-400 font-sans text-xs">
         <TrendingUp className="w-8 h-8 mb-1 opacity-40" />
         <span>Nenhum treino encontrado para gerar evolução</span>
       </div>
@@ -256,8 +257,8 @@ function EvolutionChart({ series, metricKey, unitLabel }) {
   return (
     <div className="relative">
       {activePt && (
-        <div className="mb-2 px-3 py-1.5 bg-[#111827] text-white rounded-lg text-[11px] font-['IBM_Plex_Mono'] flex flex-wrap items-center justify-between gap-2 shadow-sm">
-          <span className="font-bold text-[#F97316]">{activePt.fullLabel || activePt.label}</span>
+        <div className="mb-2 px-3 py-2 bg-[#111827] text-white rounded-xl text-xs font-sans tabular-nums flex flex-wrap items-center justify-between gap-2 shadow-sm">
+          <span className="font-semibold text-[#F97316]">{activePt.fullLabel || activePt.label}</span>
           <div className="flex items-center gap-3">
             <span>
               Plan: <strong>{Math.round((activePt[plannedKey] || 0) * 10) / 10} {unitLabel}</strong>
@@ -270,8 +271,8 @@ function EvolutionChart({ series, metricKey, unitLabel }) {
         </div>
       )}
 
-      <div className="w-full overflow-x-auto">
-        <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-[195px] sm:h-[230px] min-w-[330px] sm:min-w-[420px]">
+      <div className="w-full">
+        <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-[185px] sm:h-[230px] select-none">
           <defs>
             <linearGradient id="efraOrangeArea" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#F97316" stopOpacity="0.32" />
@@ -294,7 +295,7 @@ function EvolutionChart({ series, metricKey, unitLabel }) {
                 x={padL - 6}
                 y={t.y + 3}
                 textAnchor="end"
-                className="fill-slate-400 text-[10px] font-['IBM_Plex_Mono']"
+                className="fill-slate-400 text-[10px] font-sans tabular-nums"
               >
                 {t.val}
               </text>
@@ -338,6 +339,7 @@ function EvolutionChart({ series, metricKey, unitLabel }) {
                 className="cursor-pointer"
                 onMouseEnter={() => setHoverIdx(i)}
                 onMouseLeave={() => setHoverIdx(null)}
+                onClick={() => setHoverIdx(isHovered ? null : i)}
               >
                 {/* Invisible wider hit target */}
                 <rect x={cx - 14} y={padT} width="28" height={innerH} fill="transparent" />
@@ -366,8 +368,8 @@ function EvolutionChart({ series, metricKey, unitLabel }) {
                     x={cx}
                     y={height - 8}
                     textAnchor="middle"
-                    className={`text-[10px] font-['IBM_Plex_Mono'] ${
-                      isHovered ? 'fill-[#F97316] font-bold' : 'fill-slate-500'
+                    className={`text-[10px] font-sans tabular-nums ${
+                      isHovered ? 'fill-[#F97316] font-semibold' : 'fill-slate-500'
                     }`}
                   >
                     {pt.label}
@@ -404,6 +406,7 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
   const [donutMode, setDonutMode] = useState('status'); // 'status' | 'modality'
   const [hoveredDonutIdx, setHoveredDonutIdx] = useState(null);
   const [barMetric, setBarMetric] = useState('distance'); // 'distance' | 'duration' | 'count'
+  const [showAllSessions, setShowAllSessions] = useState(false);
 
   const todayIso = useMemo(() => toLocalIsoDate(), []);
 
@@ -692,7 +695,7 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
 
   if (loading) {
     return (
-      <div className="p-10 text-center text-slate-500 font-['IBM_Plex_Mono'] text-sm">
+      <div className="p-10 text-center text-slate-500 font-sans text-sm">
         ⟳ Carregando indicadores e gráficos de performance...
       </div>
     );
@@ -702,10 +705,10 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
     evolutionMetric === 'distance' ? 'km' : evolutionMetric === 'duration' ? 'min' : evolutionMetric === 'tss' ? 'TSS' : '%';
 
   return (
-    <div className="max-w-[1720px] mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
+    <div className="max-w-[1720px] mx-auto px-3 sm:px-6 py-3 sm:py-5 space-y-3.5 sm:space-y-5 font-sans">
       {/* 1. Header Banner & Period Switcher */}
-      <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
+      <div className="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-3 lg:gap-4">
+        <div className="hidden md:flex items-center gap-3.5">
           <div className="w-11 h-11 rounded-2xl bg-[#111827] border-2 border-[#F97316] flex items-center justify-center text-[#F97316] shrink-0">
             <BarChart2 className="w-6 h-6" />
           </div>
@@ -714,19 +717,22 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
               <h1 className="text-xl sm:text-2xl font-bold font-['Outfit'] text-[#111827]">
                 {t('dashboard.title')}
               </h1>
-              <span className="bg-[#F97316] text-white text-[10px] font-['IBM_Plex_Mono'] font-extrabold px-2 py-0.5 rounded uppercase">
+              <span className="bg-[#F97316] text-white text-[11px] font-sans tabular-nums font-semibold px-2.5 py-0.5 rounded-md">
                 {periodRange.label}
               </span>
             </div>
-            <p className="text-xs text-slate-500 font-['IBM_Plex_Mono'] mt-0.5">
+            <p className="text-xs text-slate-500 font-sans mt-0.5">
               {t('dashboard.subtitle')}
             </p>
           </div>
         </div>
 
-        {/* Period Granularity & Date Picker */}
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="flex bg-slate-100 p-1 rounded-xl font-['IBM_Plex_Mono'] text-xs font-bold">
+        {/* Period Granularity & Date Picker (Full-width touch friendly on mobile) */}
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full lg:w-auto">
+          <div
+            className="grid grid-cols-4 sm:flex bg-slate-100 p-1 rounded-xl font-sans text-xs font-semibold select-none"
+            style={{ WebkitTapHighlightColor: 'transparent' }}
+          >
             {[
               { id: 'day', label: t('dashboard.periods.day') },
               { id: 'week', label: t('dashboard.periods.week') },
@@ -737,9 +743,9 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
                 key={p.id}
                 type="button"
                 onClick={() => setPeriodMode(p.id)}
-                className={`px-3 py-1.5 rounded-lg transition cursor-pointer ${
+                className={`px-3 py-2 sm:py-1.5 rounded-lg transition cursor-pointer text-center ${
                   periodMode === p.id
-                    ? 'bg-[#111827] text-[#F97316] shadow-xs'
+                    ? 'bg-[#111827] text-white shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -749,11 +755,11 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
           </div>
 
           {periodMode === 'month' && (
-            <div className="flex items-center gap-1 bg-slate-50 border border-slate-200 px-2 py-1 rounded-xl">
+            <div className="flex items-center justify-between sm:justify-start gap-1 bg-slate-50 border border-slate-200 px-2 py-1 rounded-xl min-h-[42px] sm:min-h-0">
               <button
                 type="button"
                 onClick={() => shiftMonth(-1)}
-                className="p-1 hover:bg-slate-200 rounded-lg text-slate-600 cursor-pointer"
+                className="p-2 sm:p-1 hover:bg-slate-200 rounded-lg text-slate-600 cursor-pointer"
                 title="Mês anterior"
               >
                 <ChevronLeft className="w-4 h-4" />
@@ -762,12 +768,12 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
                 type="month"
                 value={selectedMonth}
                 onChange={(e) => e.target.value && setSelectedMonth(e.target.value)}
-                className="bg-transparent text-xs font-['IBM_Plex_Mono'] font-bold text-[#111827] px-1 focus:outline-none cursor-pointer"
+                className="bg-transparent text-base sm:text-xs font-sans tabular-nums font-semibold text-[#111827] px-1 focus:outline-none cursor-pointer text-center"
               />
               <button
                 type="button"
                 onClick={() => shiftMonth(1)}
-                className="p-1 hover:bg-slate-200 rounded-lg text-slate-600 cursor-pointer"
+                className="p-2 sm:p-1 hover:bg-slate-200 rounded-lg text-slate-600 cursor-pointer"
                 title="Próximo mês"
               >
                 <ChevronRight className="w-4 h-4" />
@@ -776,22 +782,22 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
           )}
 
           {periodMode === 'week' && (
-            <div className="flex items-center gap-1 bg-slate-50 border border-slate-200 px-2 py-1 rounded-xl">
+            <div className="flex items-center justify-between sm:justify-start gap-1 bg-slate-50 border border-slate-200 px-2 py-1 rounded-xl min-h-[42px] sm:min-h-0">
               <button
                 type="button"
                 onClick={() => setWeekMonday(prev => addDays(prev, -7))}
-                className="p-1 hover:bg-slate-200 rounded-lg text-slate-600 cursor-pointer"
+                className="p-2 sm:p-1 hover:bg-slate-200 rounded-lg text-slate-600 cursor-pointer"
                 title="Semana anterior"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
-              <span className="text-xs font-['IBM_Plex_Mono'] font-bold text-[#111827] px-2 whitespace-nowrap">
+              <span className="text-sm sm:text-xs font-sans tabular-nums font-semibold text-[#111827] px-2 whitespace-nowrap">
                 {periodRange.label}
               </span>
               <button
                 type="button"
                 onClick={() => setWeekMonday(prev => addDays(prev, 7))}
-                className="p-1 hover:bg-slate-200 rounded-lg text-slate-600 cursor-pointer"
+                className="p-2 sm:p-1 hover:bg-slate-200 rounded-lg text-slate-600 cursor-pointer"
                 title="Próxima semana"
               >
                 <ChevronRight className="w-4 h-4" />
@@ -800,11 +806,11 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
           )}
 
           {periodMode === 'day' && (
-            <div className="flex items-center gap-1 bg-slate-50 border border-slate-200 px-2 py-1 rounded-xl">
+            <div className="flex items-center justify-between sm:justify-start gap-1 bg-slate-50 border border-slate-200 px-2 py-1 rounded-xl min-h-[42px] sm:min-h-0">
               <button
                 type="button"
                 onClick={() => shiftDay(-1)}
-                className="p-1 hover:bg-slate-200 rounded-lg text-slate-600 cursor-pointer"
+                className="p-2 sm:p-1 hover:bg-slate-200 rounded-lg text-slate-600 cursor-pointer"
                 title="Dia anterior"
               >
                 <ChevronLeft className="w-4 h-4" />
@@ -813,26 +819,35 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
                 type="date"
                 value={selectedDay}
                 onChange={(e) => e.target.value && setSelectedDay(e.target.value)}
-                className="bg-transparent text-xs font-['IBM_Plex_Mono'] font-bold text-[#111827] px-1 focus:outline-none cursor-pointer"
+                className="bg-transparent text-base sm:text-xs font-sans tabular-nums font-semibold text-[#111827] px-1 focus:outline-none cursor-pointer text-center"
               />
               <button
                 type="button"
                 onClick={() => shiftDay(1)}
-                className="p-1 hover:bg-slate-200 rounded-lg text-slate-600 cursor-pointer"
+                className="p-2 sm:p-1 hover:bg-slate-200 rounded-lg text-slate-600 cursor-pointer"
                 title="Próximo dia"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>
           )}
+
+          {periodMode === 'all' && (
+            <div className="md:hidden text-center text-xs font-semibold text-slate-500 py-1">
+              {periodRange.label}
+            </div>
+          )}
         </div>
       </div>
 
-      {/* 2. Multi-Filter Bar: Modalidade + Treinado x Não Realizado */}
-      <div className="bg-white p-3.5 rounded-xl border border-slate-200 shadow-xs flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+      {/* 2. Multi-Filter Bar: single-line scroll on mobile, wraps cleanly on desktop */}
+      <div
+        className="bg-white p-3 sm:p-3.5 rounded-2xl border border-slate-200 shadow-xs flex flex-col xl:flex-row xl:items-center justify-between gap-2.5 select-none"
+        style={{ WebkitTapHighlightColor: 'transparent' }}
+      >
         {/* Modality Filter Pills */}
-        <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-400 uppercase mr-1">
+        <div className="flex items-center gap-1.5 overflow-x-auto md:flex-wrap pb-0.5 md:pb-0">
+          <span className="text-[11px] font-sans font-semibold text-slate-400 mr-0.5 shrink-0">
             {t('dashboard.modalityLabel')}
           </span>
           {MODALITY_FILTER_OPTIONS.map((m) => {
@@ -842,9 +857,9 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
                 key={m.id}
                 type="button"
                 onClick={() => setFilterModality(m.id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-['IBM_Plex_Mono'] font-bold transition flex items-center gap-1.5 cursor-pointer ${
+                className={`px-3 py-1.5 rounded-full text-xs font-sans font-semibold whitespace-nowrap transition flex items-center gap-1.5 shrink-0 cursor-pointer ${
                   active
-                    ? 'bg-[#111827] text-white shadow-xs'
+                    ? 'bg-[#111827] text-white shadow-2xs'
                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                 }`}
               >
@@ -856,8 +871,8 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
         </div>
 
         {/* Status Filter Pills */}
-        <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-400 uppercase mr-1">
+        <div className="flex items-center gap-1.5 overflow-x-auto md:flex-wrap pt-2 xl:pt-0 border-t xl:border-t-0 border-slate-100">
+          <span className="text-[11px] font-sans font-semibold text-slate-400 mr-0.5 shrink-0">
             {t('dashboard.statusLabel')}
           </span>
           {STATUS_FILTER_OPTIONS.map((st) => {
@@ -876,15 +891,15 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
                 key={st.id}
                 type="button"
                 onClick={() => setFilterStatus(st.id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-['IBM_Plex_Mono'] font-bold transition flex items-center gap-1.5 cursor-pointer ${
+                className={`px-3 py-1.5 rounded-full text-xs font-sans tabular-nums font-semibold whitespace-nowrap transition flex items-center gap-1.5 shrink-0 cursor-pointer ${
                   active
-                    ? 'bg-[#F97316] text-white shadow-xs'
+                    ? 'bg-[#F97316] text-white shadow-2xs'
                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                 }`}
               >
                 <span>{t(`dashboard.statuses.${st.id}`)}</span>
                 <span
-                  className={`text-[10px] px-1.5 py-0.2 rounded-full ${
+                  className={`text-[11px] px-1.5 py-0.2 rounded-full ${
                     active ? 'bg-white/20 text-white' : 'bg-white text-slate-700'
                   }`}
                 >
@@ -898,7 +913,7 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
             <button
               type="button"
               onClick={clearFilters}
-              className="p-1.5 text-slate-400 hover:text-[#EA580C] rounded-lg transition cursor-pointer"
+              className="p-1.5 text-slate-400 hover:text-[#EA580C] rounded-lg transition shrink-0 cursor-pointer"
               title="Limpar filtros"
             >
               <X className="w-4 h-4" />
@@ -908,43 +923,40 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
       </div>
 
       {/* 3. Top KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 font-sans tabular-nums">
         {/* Card 1: Treinado x Não Realizado */}
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs space-y-2">
-          <div className="flex items-center justify-between text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500 uppercase">
-            <span>ADESÃO / TREINOS</span>
-            <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+        <div className="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-xs space-y-2 min-w-0">
+          <div className="flex items-center justify-between gap-1 text-[11px] font-semibold text-slate-500 uppercase tracking-wide">
+            <span className="truncate">Adesão</span>
+            <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
           </div>
-          <div className="flex items-baseline justify-between gap-2">
-            <div className="text-2xl sm:text-3xl font-black font-['Outfit'] text-[#111827]">
+          <div className="flex flex-wrap items-baseline justify-between gap-1">
+            <div className="text-xl sm:text-3xl font-bold text-[#111827] leading-tight">
               {kpis.trainedTotal}
-              <span className="text-sm font-bold text-slate-400"> / {kpis.total}</span>
+              <span className="text-xs sm:text-sm font-medium text-slate-400"> / {kpis.total}</span>
             </div>
-            <span className="text-xs font-['IBM_Plex_Mono'] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
+            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
               {kpis.adherencePct}%
             </span>
           </div>
           <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
             <div className="h-full bg-[#10B981] rounded-full transition-all duration-300" style={{ width: `${Math.min(100, kpis.adherencePct)}%` }} />
           </div>
-          <div className="text-[10px] font-['IBM_Plex_Mono'] text-slate-500 flex items-center justify-between">
-            <span>{kpis.missedCount} não realizado(s)</span>
-            {kpis.overAlertCount > 0 && <span className="text-[#EA580C] font-bold">{kpis.overAlertCount} alerta(s)</span>}
+          <div className="text-[11px] text-slate-500 flex items-center justify-between gap-1">
+            <span className="truncate">{kpis.missedCount} não realizado(s)</span>
+            {kpis.overAlertCount > 0 && <span className="text-[#EA580C] font-semibold shrink-0">{kpis.overAlertCount} alerta</span>}
           </div>
         </div>
 
         {/* Card 2: Volume Total (km) */}
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs space-y-2">
-          <div className="flex items-center justify-between text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500 uppercase">
-            <span>DISTÂNCIA REALIZADA</span>
-            <Route className="w-4 h-4 text-[#06B6D4]" />
+        <div className="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-xs space-y-2 min-w-0">
+          <div className="flex items-center justify-between gap-1 text-[11px] font-semibold text-slate-500 uppercase tracking-wide">
+            <span className="truncate">Distância</span>
+            <Route className="w-4 h-4 text-[#06B6D4] shrink-0" />
           </div>
-          <div className="flex items-baseline gap-1.5">
-            <span className="text-2xl sm:text-3xl font-black font-['Outfit'] text-[#111827]">
-              {formatKm(kpis.actualKm)}
-            </span>
-            <span className="text-xs font-['IBM_Plex_Mono'] font-bold text-slate-400">
-              / {formatKm(kpis.plannedKm)} km
+          <div className="flex flex-wrap items-baseline gap-x-1">
+            <span className="text-xl sm:text-3xl font-bold text-[#111827] leading-tight">
+              {formatKm(kpis.actualKm)} <span className="text-xs sm:text-sm font-semibold text-slate-500">km</span>
             </span>
           </div>
           <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
@@ -953,18 +965,18 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
               style={{ width: `${kpis.plannedKm > 0 ? Math.min(100, (kpis.actualKm / kpis.plannedKm) * 100) : 0}%` }}
             />
           </div>
-          <div className="text-[10px] font-['IBM_Plex_Mono'] text-slate-500">
-            Planejado: <strong className="text-slate-700">{formatKm(kpis.plannedKm)} km</strong>
+          <div className="text-[11px] text-slate-500 truncate">
+            Plan: <span className="font-semibold text-slate-700">{formatKm(kpis.plannedKm)} km</span>
           </div>
         </div>
 
         {/* Card 3: Tempo Total */}
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs space-y-2">
-          <div className="flex items-center justify-between text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500 uppercase">
-            <span>TEMPO TREINADO</span>
-            <Clock className="w-4 h-4 text-[#F97316]" />
+        <div className="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-xs space-y-2 min-w-0">
+          <div className="flex items-center justify-between gap-1 text-[11px] font-semibold text-slate-500 uppercase tracking-wide">
+            <span className="truncate">Tempo</span>
+            <Clock className="w-4 h-4 text-[#F97316] shrink-0" />
           </div>
-          <div className="text-2xl sm:text-3xl font-black font-['Outfit'] text-[#111827]">
+          <div className="text-xl sm:text-3xl font-bold text-[#111827] leading-tight truncate">
             {formatMinutesToHours(kpis.actualMin)}
           </div>
           <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
@@ -973,24 +985,24 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
               style={{ width: `${kpis.plannedMin > 0 ? Math.min(100, (kpis.actualMin / kpis.plannedMin) * 100) : 0}%` }}
             />
           </div>
-          <div className="text-[10px] font-['IBM_Plex_Mono'] text-slate-500">
-            Meta: <strong className="text-slate-700">{formatMinutesToHours(kpis.plannedMin)}</strong>
+          <div className="text-[11px] text-slate-500 truncate">
+            Meta: <span className="font-semibold text-slate-700">{formatMinutesToHours(kpis.plannedMin)}</span>
           </div>
         </div>
 
         {/* Card 4: Carga TSS & FC Média */}
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs space-y-2">
-          <div className="flex items-center justify-between text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500 uppercase">
-            <span>CARGA TSS & FC MÉDIA</span>
-            <Flame className="w-4 h-4 text-[#F43F5E]" />
+        <div className="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-xs space-y-2 min-w-0">
+          <div className="flex items-center justify-between gap-1 text-[11px] font-semibold text-slate-500 uppercase tracking-wide">
+            <span className="truncate">Carga TSS</span>
+            <Flame className="w-4 h-4 text-[#F43F5E] shrink-0" />
           </div>
-          <div className="flex items-baseline justify-between gap-2">
-            <div className="text-2xl sm:text-3xl font-black font-['Outfit'] text-[#111827]">
+          <div className="flex flex-wrap items-baseline justify-between gap-1">
+            <div className="text-xl sm:text-3xl font-bold text-[#111827] leading-tight">
               {kpis.actualTss}
-              <span className="text-xs font-bold text-slate-400"> / {kpis.plannedTss} pts</span>
+              <span className="text-xs font-medium text-slate-400"> / {kpis.plannedTss}</span>
             </div>
             {kpis.avgHr && (
-              <span className="inline-flex items-center gap-1 text-[11px] font-['IBM_Plex_Mono'] font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full">
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full">
                 <HeartPulse className="w-3 h-3" />
                 {kpis.avgHr} bpm
               </span>
@@ -1002,95 +1014,105 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
               style={{ width: `${kpis.plannedTss > 0 ? Math.min(100, (kpis.actualTss / kpis.plannedTss) * 100) : 0}%` }}
             />
           </div>
-          <div className="text-[10px] font-['IBM_Plex_Mono'] text-slate-500">
-            Estresse fisiológico acumulado
+          <div className="text-[11px] text-slate-500 truncate">
+            Estresse acumulado
           </div>
         </div>
       </div>
 
       {/* 3b. Monitor de Carga Aguda vs Crônica (ACWR / ATL / CTL / TSB) */}
-      {loadMetrics && (
-        <div className="bg-white px-4 py-3 rounded-2xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <Activity className="w-4 h-4 text-[#F97316]" />
-            <span className="text-xs font-['IBM_Plex_Mono'] font-bold uppercase tracking-wider text-slate-700">
-              Monitor de Carga &amp; Risco (EWMA Real)
-            </span>
-          </div>
-          <div className="flex flex-wrap items-center gap-3 sm:gap-5 text-xs font-['IBM_Plex_Mono']">
-            <div>
-              <span className="text-slate-400">ATL (7d): </span>
-              <strong className="text-[#111827]">{loadMetrics.fatigueAtl ?? 0}</strong>
-            </div>
-            <div>
-              <span className="text-slate-400">CTL (28d): </span>
-              <strong className="text-[#111827]">{loadMetrics.fitnessCtl ?? 0}</strong>
-            </div>
-            <div>
-              <span className="text-slate-400">TSB: </span>
-              <strong className={(loadMetrics.formTsb ?? 0) < -15 ? 'text-rose-600' : ((loadMetrics.formTsb ?? 0) >= 0 ? 'text-emerald-700' : 'text-amber-700')}>
-                {(loadMetrics.formTsb ?? 0) >= 0 ? `+${loadMetrics.formTsb ?? 0}` : loadMetrics.formTsb}
-              </strong>
-            </div>
-            {(() => {
-              const st = loadMetrics.acwrStatus || 'NO_DATA';
-              const ratio = Number(loadMetrics.acwrRatio ?? 0).toFixed(2);
-              const cls = st === 'OPTIMAL'
-                ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
-                : st === 'WARNING'
-                  ? 'bg-amber-100 text-amber-800 border-amber-200'
-                  : st === 'HIGH_RISK'
-                    ? 'bg-rose-100 text-rose-800 border-rose-200'
-                    : st === 'UNDERTRAINING'
-                      ? 'bg-sky-100 text-sky-800 border-sky-200'
-                      : 'bg-slate-100 text-slate-600 border-slate-200';
-              const lbl = st === 'OPTIMAL'
-                ? 'Zona Ótima (0.8–1.3)'
-                : st === 'WARNING'
-                  ? 'Atenção (1.3–1.5)'
-                  : st === 'HIGH_RISK'
-                    ? 'Risco Alto (>1.5)'
-                    : st === 'UNDERTRAINING'
-                      ? 'Carga Baixa (<0.8)'
-                      : 'Sem histórico 28d';
-              return (
-                <span className={`px-2.5 py-1 rounded-full border font-bold text-[11px] ${cls}`}>
-                  ACWR {ratio} • {lbl}
+      {loadMetrics && (() => {
+        const st = loadMetrics.acwrStatus || 'NO_DATA';
+        const ratio = Number(loadMetrics.acwrRatio ?? 0).toFixed(2);
+        const cls = st === 'OPTIMAL'
+          ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+          : st === 'WARNING'
+            ? 'bg-amber-100 text-amber-800 border-amber-200'
+            : st === 'HIGH_RISK'
+              ? 'bg-rose-100 text-rose-800 border-rose-200'
+              : st === 'UNDERTRAINING'
+                ? 'bg-sky-100 text-sky-800 border-sky-200'
+                : 'bg-slate-100 text-slate-600 border-slate-200';
+        const lbl = st === 'OPTIMAL'
+          ? 'Zona Ótima (0.8–1.3)'
+          : st === 'WARNING'
+            ? 'Atenção (1.3–1.5)'
+            : st === 'HIGH_RISK'
+              ? 'Risco Alto (>1.5)'
+              : st === 'UNDERTRAINING'
+                ? 'Carga Baixa (<0.8)'
+                : 'Sem histórico 28d';
+
+        return (
+          <div className="bg-white p-3.5 sm:px-4 sm:py-3 rounded-2xl border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-2.5 md:gap-3 font-sans tabular-nums">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <Activity className="w-4 h-4 text-[#F97316] shrink-0" />
+                <span className="text-xs font-semibold text-slate-700 truncate">
+                  Monitor de Carga &amp; Risco (EWMA)
                 </span>
-              );
-            })()}
+              </div>
+              <span className={`md:hidden px-2 py-0.5 rounded-full border font-semibold text-[11px] shrink-0 ${cls}`}>
+                ACWR {ratio}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2 md:flex md:items-center md:gap-5 text-xs">
+              <div className="bg-slate-50 md:bg-transparent rounded-lg p-2 md:p-0 text-center md:text-left">
+                <span className="block md:inline text-[10px] md:text-xs text-slate-400">ATL (7d) </span>
+                <strong className="text-sm md:text-xs font-bold text-[#111827]">{loadMetrics.fatigueAtl ?? 0}</strong>
+              </div>
+              <div className="bg-slate-50 md:bg-transparent rounded-lg p-2 md:p-0 text-center md:text-left">
+                <span className="block md:inline text-[10px] md:text-xs text-slate-400">CTL (28d) </span>
+                <strong className="text-sm md:text-xs font-bold text-[#111827]">{loadMetrics.fitnessCtl ?? 0}</strong>
+              </div>
+              <div className="bg-slate-50 md:bg-transparent rounded-lg p-2 md:p-0 text-center md:text-left">
+                <span className="block md:inline text-[10px] md:text-xs text-slate-400">TSB </span>
+                <strong className={`text-sm md:text-xs font-bold ${(loadMetrics.formTsb ?? 0) < -15 ? 'text-rose-600' : ((loadMetrics.formTsb ?? 0) >= 0 ? 'text-emerald-700' : 'text-amber-700')}`}>
+                  {(loadMetrics.formTsb ?? 0) >= 0 ? `+${loadMetrics.formTsb ?? 0}` : loadMetrics.formTsb}
+                </strong>
+              </div>
+              <span className={`hidden md:inline-block px-2.5 py-1 rounded-full border font-semibold text-[11px] ${cls}`}>
+                ACWR {ratio} • {lbl}
+              </span>
+            </div>
+
+            <div className="md:hidden text-[11px] text-slate-500 flex items-center justify-between border-t border-slate-100 pt-2">
+              <span>Status ACWR:</span>
+              <span className="font-semibold text-slate-700">{lbl}</span>
+            </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* 4. Main Charts Grid: Evolution Line/Area + Donut Pie Chart */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
         {/* Left: Evolution Chart (Cols 1-8) */}
-        <div className="lg:col-span-8 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+        <div className="lg:col-span-8 bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3 sm:space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-100 pb-3">
             <div>
-              <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-400 uppercase tracking-wider">
-                EVOLUÇÃO TEMPORAL
+              <span className="text-[10px] font-sans font-semibold text-slate-400 uppercase tracking-wider">
+                Evolução Temporal
               </span>
-              <h2 className="text-lg font-bold font-['Outfit'] text-[#111827] flex items-center gap-2">
-                Planejado vs Realizado ao Longo do Período
+              <h2 className="text-base sm:text-lg font-bold font-['Outfit'] text-[#111827]">
+                Planejado vs Realizado
               </h2>
             </div>
 
-            <div className="flex bg-slate-100 p-1 rounded-xl font-['IBM_Plex_Mono'] text-[11px] font-bold self-start">
+            <div className="flex bg-slate-100 p-1 rounded-xl font-sans text-xs font-semibold overflow-x-auto max-w-full self-start sm:self-auto">
               {[
                 { id: 'distance', label: 'Distância' },
                 { id: 'duration', label: 'Duração' },
-                { id: 'tss', label: 'Carga TSS' },
+                { id: 'tss', label: 'TSS' },
                 { id: 'adherence', label: 'Adesão %' }
               ].map((m) => (
                 <button
                   key={m.id}
                   type="button"
                   onClick={() => setEvolutionMetric(m.id)}
-                  className={`px-2.5 py-1 rounded-lg transition cursor-pointer ${
+                  className={`px-2.5 py-1.5 rounded-lg whitespace-nowrap transition cursor-pointer ${
                     evolutionMetric === m.id
-                      ? 'bg-[#111827] text-[#F97316] shadow-2xs'
+                      ? 'bg-[#111827] text-white shadow-2xs'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -1100,15 +1122,18 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
             </div>
           </div>
 
-          <div className="flex items-center gap-5 text-[11px] font-['IBM_Plex_Mono'] text-slate-500">
-            <span className="flex items-center gap-1.5">
-              <span className="w-3 h-0.5 bg-[#F97316] inline-block" />
-              <strong className="text-[#111827]">Realizado</strong>
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="w-3 h-0.5 border-t-2 border-dashed border-slate-400 inline-block" />
-              Planejado
-            </span>
+          <div className="flex items-center justify-between gap-3 text-xs font-sans text-slate-500">
+            <div className="flex items-center gap-4">
+              <span className="flex items-center gap-1.5">
+                <span className="w-3 h-0.5 bg-[#F97316] inline-block" />
+                <strong className="text-[#111827] font-semibold">Realizado</strong>
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="w-3 h-0.5 border-t-2 border-dashed border-slate-400 inline-block" />
+                Planejado
+              </span>
+            </div>
+            <span className="md:hidden text-[11px] text-slate-400">Toque no ponto</span>
           </div>
 
           <EvolutionChart
@@ -1119,22 +1144,22 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
         </div>
 
         {/* Right: Pie / Donut Chart (Cols 9-12) */}
-        <div className="lg:col-span-4 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between space-y-4">
+        <div className="lg:col-span-4 bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between space-y-3 sm:space-y-4">
           <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
-              <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-400 uppercase">
-                PROPORÇÃO
+              <span className="text-[10px] font-sans font-semibold text-slate-400 uppercase tracking-wider">
+                Proporção
               </span>
               <h2 className="text-base font-bold font-['Outfit'] text-[#111827]">
                 {donutMode === 'status' ? 'Treinado x Não Realizado' : 'Por Modalidade'}
               </h2>
             </div>
 
-            <div className="flex bg-slate-100 p-0.5 rounded-lg font-['IBM_Plex_Mono'] text-[10px] font-bold">
+            <div className="flex bg-slate-100 p-0.5 rounded-lg font-sans text-xs font-semibold shrink-0">
               <button
                 type="button"
                 onClick={() => { setDonutMode('status'); setHoveredDonutIdx(null); }}
-                className={`px-2 py-1 rounded-md transition cursor-pointer ${
+                className={`px-2.5 py-1 rounded-md transition cursor-pointer ${
                   donutMode === 'status' ? 'bg-[#111827] text-white' : 'text-slate-600'
                 }`}
               >
@@ -1143,7 +1168,7 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
               <button
                 type="button"
                 onClick={() => { setDonutMode('modality'); setHoveredDonutIdx(null); }}
-                className={`px-2 py-1 rounded-md transition cursor-pointer ${
+                className={`px-2.5 py-1 rounded-md transition cursor-pointer ${
                   donutMode === 'modality' ? 'bg-[#111827] text-white' : 'text-slate-600'
                 }`}
               >
@@ -1160,7 +1185,7 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
             onHover={setHoveredDonutIdx}
           />
 
-          <div className="space-y-1.5 font-['IBM_Plex_Mono'] text-xs pt-2 border-t border-slate-100">
+          <div className="space-y-1 font-sans tabular-nums text-xs pt-2 border-t border-slate-100">
             {donutSegments.map((seg, idx) => {
               const total = donutSegments.reduce((s, x) => s + x.value, 0) || 1;
               const pct = Math.round((seg.value / total) * 100);
@@ -1169,15 +1194,16 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
                   key={seg.id}
                   onMouseEnter={() => setHoveredDonutIdx(idx)}
                   onMouseLeave={() => setHoveredDonutIdx(null)}
-                  className={`flex items-center justify-between px-2 py-1 rounded-lg transition cursor-pointer ${
+                  onClick={() => setHoveredDonutIdx(hoveredDonutIdx === idx ? null : idx)}
+                  className={`flex items-center justify-between px-2 py-1.5 rounded-lg transition cursor-pointer ${
                     hoveredDonutIdx === idx ? 'bg-slate-100' : ''
                   }`}
                 >
-                  <span className="flex items-center gap-2 text-slate-700 font-semibold">
+                  <span className="flex items-center gap-2 text-slate-700 font-medium">
                     <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: seg.color }} />
                     {seg.label}
                   </span>
-                  <span className="text-slate-900 font-bold">
+                  <span className="text-slate-900 font-semibold">
                     {seg.value} <span className="text-slate-400 font-normal">({pct}%)</span>
                   </span>
                 </div>
@@ -1187,21 +1213,21 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
         </div>
       </div>
 
-      {/* 5. Bottom Grid: Grouped Bar Chart by Modality + Recent Filtered Workouts Table */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      {/* 5. Bottom Grid: Grouped Bar Chart by Modality + Recent Filtered Workouts List */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
         {/* Grouped Bar Chart (Cols 1-5) */}
-        <div className="lg:col-span-5 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+        <div className="lg:col-span-5 bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
           <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
-              <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-400 uppercase">
-                COMPARATIVO POR MODALIDADE
+              <span className="text-[10px] font-sans font-semibold text-slate-400 uppercase tracking-wider">
+                Comparativo por Modalidade
               </span>
               <h2 className="text-base font-bold font-['Outfit'] text-[#111827]">
                 Planejado vs Realizado
               </h2>
             </div>
 
-            <div className="flex bg-slate-100 p-0.5 rounded-lg font-['IBM_Plex_Mono'] text-[10px] font-bold">
+            <div className="flex bg-slate-100 p-0.5 rounded-lg font-sans text-xs font-semibold shrink-0">
               {[
                 { id: 'distance', label: 'km' },
                 { id: 'duration', label: 'min' },
@@ -1211,8 +1237,8 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
                   key={m.id}
                   type="button"
                   onClick={() => setBarMetric(m.id)}
-                  className={`px-2 py-1 rounded-md transition cursor-pointer ${
-                    barMetric === m.id ? 'bg-[#111827] text-[#F97316]' : 'text-slate-600'
+                  className={`px-2.5 py-1 rounded-md transition cursor-pointer ${
+                    barMetric === m.id ? 'bg-[#111827] text-white' : 'text-slate-600'
                   }`}
                 >
                   {m.label}
@@ -1222,11 +1248,11 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
           </div>
 
           {modalityBars.length === 0 ? (
-            <div className="py-12 text-center text-slate-400 font-['IBM_Plex_Mono'] text-xs">
+            <div className="py-10 text-center text-slate-400 font-sans text-xs">
               Sem sessões para comparar no período.
             </div>
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-3.5">
               {modalityBars.map((g) => {
                 const planVal = barMetric === 'distance' ? g.plannedDist : barMetric === 'duration' ? g.plannedMin : g.plannedCount;
                 const actVal = barMetric === 'distance' ? g.actualDist : barMetric === 'duration' ? g.actualMin : g.trainedCount;
@@ -1235,27 +1261,27 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
                 const unit = barMetric === 'distance' ? 'km' : barMetric === 'duration' ? 'm' : 'x';
 
                 return (
-                  <div key={g.id} className="space-y-1.5 font-['IBM_Plex_Mono'] text-xs">
+                  <div key={g.id} className="space-y-1.5 font-sans tabular-nums text-xs">
                     <div className="flex items-center justify-between">
-                      <span className="font-bold text-[#111827] flex items-center gap-2">
+                      <span className="font-semibold text-[#111827] flex items-center gap-2">
                         <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: g.color }} />
                         {g.label}
                       </span>
-                      <span className="text-[11px] text-slate-500">
-                        <strong className="text-[#111827]">{formatKm(actVal)}{unit}</strong> / {formatKm(planVal)}{unit}
+                      <span className="text-xs text-slate-400">
+                        <strong className="text-[#111827] font-semibold">{formatKm(actVal)}{unit}</strong> / {formatKm(planVal)}{unit}
                       </span>
                     </div>
 
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <span className="text-[9px] text-slate-400 w-9 uppercase">Plan</span>
-                        <div className="flex-1 h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                        <span className="text-[10px] text-slate-400 w-9 font-medium">Plan</span>
+                        <div className="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
                           <div className="h-full bg-slate-300 rounded-full transition-all duration-300" style={{ width: `${planPct}%` }} />
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="text-[9px] text-[#F97316] font-bold w-9 uppercase">Real</span>
-                        <div className="flex-1 h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                        <span className="text-[10px] text-[#F97316] font-semibold w-9">Real</span>
+                        <div className="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
                           <div
                             className="h-full rounded-full transition-all duration-300"
                             style={{ width: `${actPct}%`, backgroundColor: g.color }}
@@ -1271,80 +1297,94 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
         </div>
 
         {/* Filtered Workouts List (Cols 6-12) */}
-        <div className="lg:col-span-7 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+        <div className="lg:col-span-7 bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
             <div>
-              <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-400 uppercase">
-                DETALHAMENTO DO FILTRO
+              <span className="text-[10px] font-sans font-semibold text-slate-400 uppercase tracking-wider">
+                Detalhamento do Filtro
               </span>
               <h2 className="text-base font-bold font-['Outfit'] text-[#111827]">
                 Sessões no Período ({filteredWorkouts.length})
               </h2>
             </div>
-            <span className="text-[10px] font-['IBM_Plex_Mono'] text-slate-400 hidden sm:inline">
+            <span className="text-xs font-sans text-slate-400 hidden sm:inline">
               Clique para abrir detalhes
             </span>
           </div>
 
           {filteredWorkouts.length === 0 ? (
-            <div className="py-12 text-center text-slate-400 font-['IBM_Plex_Mono'] text-xs">
+            <div className="py-10 text-center text-slate-400 font-sans text-xs">
               Nenhuma sessão encontrada com os filtros atuais.
             </div>
           ) : (
-            <div className="divide-y divide-slate-100 max-h-[340px] overflow-y-auto pr-1">
-              {filteredWorkouts.slice(0, 30).map((w) => {
-                const schema = getModalitySchema(w.modality);
-                const st = w._cls.state;
-                const pill =
-                  st === 'COMPLETED'
-                    ? { text: 'CUMPRIDO', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' }
-                    : st === 'PARTIAL'
-                      ? { text: 'PARCIAL', cls: 'bg-amber-50 text-amber-700 border-amber-200' }
-                      : st === 'OVER_ALERT'
-                        ? { text: 'ALERTA +20%', cls: 'bg-orange-50 text-[#EA580C] border-orange-300' }
-                        : st === 'MISSED'
-                          ? { text: 'NÃO REALIZADO', cls: 'bg-rose-50 text-rose-700 border-rose-200' }
-                          : { text: 'PLANEJADO', cls: 'bg-slate-100 text-slate-600 border-slate-200' };
+            <>
+              <div className="divide-y divide-slate-100 md:max-h-[380px] md:overflow-y-auto md:pr-1">
+                {(showAllSessions ? filteredWorkouts : filteredWorkouts.slice(0, 8)).map((w) => {
+                  const schema = getModalitySchema(w.modality);
+                  const st = w._cls.state;
+                  const pill =
+                    st === 'COMPLETED'
+                      ? { text: 'Cumprido', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' }
+                      : st === 'PARTIAL'
+                        ? { text: 'Parcial', cls: 'bg-amber-50 text-amber-700 border-amber-200' }
+                        : st === 'OVER_ALERT'
+                          ? { text: 'Alerta +20%', cls: 'bg-orange-50 text-[#EA580C] border-orange-300' }
+                          : st === 'MISSED'
+                            ? { text: 'Não realizado', cls: 'bg-rose-50 text-rose-700 border-rose-200' }
+                            : { text: 'Planejado', cls: 'bg-slate-100 text-slate-600 border-slate-200' };
 
-                return (
-                  <div
-                    key={w.id}
-                    onClick={() => onSelectWorkout?.(w)}
-                    className="py-2.5 px-2 flex items-center justify-between gap-3 hover:bg-slate-50 rounded-xl transition cursor-pointer"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className={`w-9 h-9 rounded-xl ${schema.categoryMeta.accentBg} border ${schema.categoryMeta.accentBorder} flex items-center justify-center shrink-0`}>
-                        <GoogleIcon name={schema.modality.icon} className={`w-5 h-5 ${schema.categoryMeta.accentText}`} />
+                  return (
+                    <div
+                      key={w.id}
+                      onClick={() => onSelectWorkout?.(w)}
+                      className="py-3 px-2 flex items-center justify-between gap-2.5 hover:bg-slate-50 active:bg-slate-100 rounded-xl transition cursor-pointer"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className={`w-10 h-10 rounded-xl ${schema.categoryMeta.accentBg} border ${schema.categoryMeta.accentBorder} flex items-center justify-center shrink-0`}>
+                          <GoogleIcon name={schema.modality.icon} className={`w-5 h-5 ${schema.categoryMeta.accentText}`} />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-sm font-semibold font-sans text-[#111827] truncate">
+                            {w.title}
+                          </div>
+                          <div className="text-xs font-sans tabular-nums text-slate-500 flex items-center gap-1.5 flex-wrap mt-0.5">
+                            <span>{formatDateBr(w.date)}</span>
+                            <span>•</span>
+                            <span>{schema.modality.label}</span>
+                            {w.actualDistanceKm != null || w.plannedDistanceKm != null ? (
+                              <>
+                                <span>•</span>
+                                <span>
+                                  <strong className="text-[#111827] font-semibold">{w.actualDistanceKm ?? 0}</strong> / {w.plannedDistanceKm ?? 0} km
+                                </span>
+                              </>
+                            ) : null}
+                          </div>
+                        </div>
                       </div>
-                      <div className="min-w-0">
-                        <div className="text-sm font-bold font-['Outfit'] text-[#111827] truncate">
-                          {w.title}
-                        </div>
-                        <div className="text-[11px] font-['IBM_Plex_Mono'] text-slate-500 flex items-center gap-2 flex-wrap">
-                          <span>{formatDateBr(w.date)}</span>
-                          <span>•</span>
-                          <span>{schema.modality.label}</span>
-                          {w.actualDistanceKm != null || w.plannedDistanceKm != null ? (
-                            <>
-                              <span>•</span>
-                              <span>
-                                <strong className="text-[#111827]">{w.actualDistanceKm ?? 0}</strong> / {w.plannedDistanceKm ?? 0} km
-                              </span>
-                            </>
-                          ) : null}
-                        </div>
+
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className={`text-[11px] font-sans font-semibold px-2.5 py-0.5 rounded-full border whitespace-nowrap ${pill.cls}`}>
+                          {pill.text}
+                        </span>
                       </div>
                     </div>
+                  );
+                })}
+              </div>
 
-                    <div className="flex items-center gap-2 shrink-0">
-                      <span className={`text-[9px] font-['IBM_Plex_Mono'] font-extrabold px-2 py-0.5 rounded-full border whitespace-nowrap ${pill.cls}`}>
-                        {pill.text}
-                      </span>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+              {filteredWorkouts.length > 8 && (
+                <button
+                  type="button"
+                  onClick={() => setShowAllSessions((prev) => !prev)}
+                  className="w-full py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-sans font-semibold text-slate-700 transition cursor-pointer"
+                >
+                  {showAllSessions
+                    ? 'Mostrar menos'
+                    : `Ver todas as ${filteredWorkouts.length} sessões`}
+                </button>
+              )}
+            </>
           )}
         </div>
       </div>

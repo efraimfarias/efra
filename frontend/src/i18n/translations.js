@@ -122,15 +122,15 @@ export const translations = {
       navFaq: 'Dúvidas',
       createAccount: 'Criar conta',
       signIn: 'Entrar',
-      heroPill: 'efra • Garmin Connect, Mapas GPS & Coach IA',
+      heroPill: 'efra • App Mobile, Garmin & Coach IA',
       heroTitlePrefix: 'Seu plano de treino, adaptado ao seu ',
       heroTitleAccent: 'ritmo real.',
-      heroDesc: 'Planeje corrida, ciclismo, natação, força e triatlo com 5 modelos de periodização, integração direta com Garmin Connect (.FIT), mapas GPS gratuitos, gráficos ECharts e 125 badges.',
+      heroDesc: 'Planeje corrida, bike, natação, força e triatlo com UX de App Mobile, 5 modelos de periodização, Garmin Connect (.FIT), mapas GPS gratuitos, Dashboard analítico e 125 badges.',
       ctaPrimary: 'Acessar Plataforma',
       ctaSecondary: 'Criar Conta Gratuita',
-      check1: 'Garmin Connect (.FIT) + GPS',
-      check2: 'Mapas & Gráficos ECharts',
-      check3: '5 Modelos & Carga ACWR',
+      check1: 'UX de App Mobile & Web',
+      check2: 'Garmin (.FIT) + Mapas GPS',
+      check3: 'Dashboard & Carga ACWR',
       demoEvent: 'IronMAN • Faltam 18d',
       demoEventWorkouts: '15/22 treinos',
       demoCardTitle: 'Intervalado 8x400m • Garmin FIT',
@@ -221,22 +221,22 @@ export const translations = {
         {
           icon: 'explore',
           title: 'Mapas & Gráficos ECharts',
-          desc: 'Visualize percursos vetoriais no OpenFreeMap e curvas sincronizadas com zoom sem custo extra.'
+          desc: 'Percursos vetoriais no OpenFreeMap (claro/escuro) e curvas sincronizadas com zoom sem custo extra.'
         },
         {
-          icon: 'timeline',
-          title: 'Mesociclos & Transição',
-          desc: 'Visualize Base, Específica, Polimento e semanas de Transição pós-prova direto no calendário.'
+          icon: 'smartphone',
+          title: 'Experiência App Mobile',
+          desc: 'Navegação inferior nativa, criação de treinos e eventos em tela cheia e cards leves no celular.'
         },
         {
           icon: 'monitoring',
-          title: 'Fadiga ATL / CTL / ACWR',
-          desc: 'Métricas reais calculadas pelo histórico executado para treinar forte sem entrar em sobrecarga.'
+          title: 'Dashboard & Carga ACWR',
+          desc: 'Painel analítico com fadiga ATL, base CTL, forma TSB e evolução real sem sobrecarga.'
         },
         {
           icon: 'speed',
-          title: 'Pace ⇄ Tempo Automático',
-          desc: 'Digite distância e duração para calcular o pace ou ajuste o ritmo para recalcular o tempo.'
+          title: 'Mesociclos & Pace Auto',
+          desc: 'Base, Específica, Polimento e Transição com cálculo instantâneo Distância ⇄ Tempo ⇄ Pace.'
         },
         {
           icon: 'workspace_premium',
@@ -621,15 +621,15 @@ export const translations = {
       navFaq: 'FAQ',
       createAccount: 'Create account',
       signIn: 'Sign In',
-      heroPill: 'efra • Garmin Connect, GPS Maps & AI Coach',
+      heroPill: 'efra • Mobile App, Garmin & AI Coach',
       heroTitlePrefix: 'Your training plan, adapted to your ',
       heroTitleAccent: 'real rhythm.',
-      heroDesc: 'Plan running, cycling, swimming, strength, and triathlon with 5 periodization models, direct Garmin Connect (.FIT) sync, free GPS maps, interactive ECharts telemetry, and 125 badges.',
+      heroDesc: 'Plan running, cycling, swimming, strength, and triathlon with native Mobile App ergonomics, 5 periodization models, Garmin Connect (.FIT), free GPS maps, Analytics Dashboard, and 125 badges.',
       ctaPrimary: 'Open Platform',
       ctaSecondary: 'Create Free Account',
-      check1: 'Garmin Connect (.FIT) + GPS',
-      check2: 'GPS Maps & ECharts',
-      check3: '5 Models & ACWR Load',
+      check1: 'Native Mobile App UX & Web',
+      check2: 'Garmin (.FIT) + GPS Maps',
+      check3: 'Dashboard & ACWR Load',
       demoEvent: 'IronMAN • 18d left',
       demoEventWorkouts: '15/22 workouts',
       demoCardTitle: 'Intervals 8x400m • Garmin FIT',
@@ -720,22 +720,22 @@ export const translations = {
         {
           icon: 'explore',
           title: 'Maps & ECharts Curves',
-          desc: 'Inspect vector OpenFreeMap routes and zoomable synchronized curves with zero API costs.'
+          desc: 'Vector OpenFreeMap routes (light/dark) and zoomable synchronized curves with zero API costs.'
         },
         {
-          icon: 'timeline',
-          title: 'Mesocycles & Transition',
-          desc: 'Visualize Base, Specific, Taper, and post-race Transition weeks right inside your calendar.'
+          icon: 'smartphone',
+          title: 'Native Mobile App UX',
+          desc: 'Bottom navigation bar, full-page workout and event creation flows, and crisp mobile cards.'
         },
         {
           icon: 'monitoring',
-          title: 'ATL / CTL / ACWR Load',
-          desc: 'Real load metrics computed from executed sessions so you build fitness without overtraining.'
+          title: 'Dashboard & ACWR Load',
+          desc: 'Performance analytics with ATL fatigue, CTL fitness, TSB form, and load control.'
         },
         {
           icon: 'speed',
-          title: 'Pace ⇄ Duration Sync',
-          desc: 'Enter distance and duration to compute pace, or tweak pace to auto-update workout time.'
+          title: 'Mesocycles & Auto Pace',
+          desc: 'Base, Specific, Taper, and Transition phases plus live Distance ⇄ Duration ⇄ Pace sync.'
         },
         {
           icon: 'workspace_premium',
@@ -1120,15 +1120,15 @@ export const translations = {
       navFaq: 'Preguntas',
       createAccount: 'Crear cuenta',
       signIn: 'Entrar',
-      heroPill: 'efra • Garmin Connect, Mapas GPS & Coach IA',
+      heroPill: 'efra • App Móvil, Garmin & Coach IA',
       heroTitlePrefix: 'Tu plan de entreno, adaptado a tu ',
       heroTitleAccent: 'ritmo real.',
-      heroDesc: 'Planifica carrera, ciclismo, natación, fuerza y triatlón con 5 modelos de periodización, conexión directa a Garmin Connect (.FIT), mapas GPS gratuitos, gráficos ECharts y 125 insignias.',
+      heroDesc: 'Planifica carrera, bici, natación, fuerza y triatlón con UX de App Móvil, 5 modelos de periodización, Garmin Connect (.FIT), mapas GPS gratuitos, Dashboard analítico y 125 insignias.',
       ctaPrimary: 'Abrir Plataforma',
       ctaSecondary: 'Crear Cuenta Gratis',
-      check1: 'Garmin Connect (.FIT) + GPS',
-      check2: 'Mapas & Gráficos ECharts',
-      check3: '5 Modelos & Carga ACWR',
+      check1: 'UX App Móvil Nativa & Web',
+      check2: 'Garmin (.FIT) + Mapas GPS',
+      check3: 'Dashboard & Carga ACWR',
       demoEvent: 'IronMAN • Faltan 18d',
       demoEventWorkouts: '15/22 entrenos',
       demoCardTitle: 'Intervalos 8x400m • Garmin FIT',
@@ -1219,22 +1219,22 @@ export const translations = {
         {
           icon: 'explore',
           title: 'Mapas & Gráficos ECharts',
-          desc: 'Explora rutas vectoriales en OpenFreeMap y curvas sincronizadas con zoom sin costo alguno.'
+          desc: 'Rutas vectoriales en OpenFreeMap (claro/oscuro) y curvas sincronizadas con zoom sin costo alguno.'
         },
         {
-          icon: 'timeline',
-          title: 'Mesociclos y Transición',
-          desc: 'Visualiza Base, Específica, Polimento y semanas de Transición posprueba en el calendario.'
+          icon: 'smartphone',
+          title: 'Experiencia App Móvil',
+          desc: 'Barra inferior nativa, creación de sesiones y eventos a pantalla completa y tarjetas limpias.'
         },
         {
           icon: 'monitoring',
-          title: 'Fatiga ATL / CTL / ACWR',
-          desc: 'Cargas reales calculadas desde tus entrenamientos para progresar sin sobrecarga.'
+          title: 'Dashboard & Carga ACWR',
+          desc: 'Panel analítico con fatiga ATL, base CTL, forma TSB y progresión real sin sobrecarga.'
         },
         {
           icon: 'speed',
-          title: 'Ritmo ⇄ Tiempo Automático',
-          desc: 'Ingresa distancia y duración para calcular el ritmo o ajusta el pace para recalcular el tiempo.'
+          title: 'Mesociclos & Ritmo Auto',
+          desc: 'Base, Específica, Polimento y Transición con cálculo instantáneo Distancia ⇄ Tiempo ⇄ Ritmo.'
         },
         {
           icon: 'workspace_premium',
