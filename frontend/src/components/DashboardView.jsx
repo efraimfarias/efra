@@ -1,8 +1,13 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import * as echarts from 'echarts/core';
+import { LineChart } from 'echarts/charts';
+import { GridComponent, TooltipComponent } from 'echarts/components';
+import { CanvasRenderer } from 'echarts/renderers';
 import {
   Activity,
   BarChart2,
   Calendar,
+  Check,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -16,8 +21,18 @@ import {
   X
 } from './GoogleIcon';
 import GoogleIcon from './GoogleIcon';
+import LoadMetricsInfoButton from './LoadMetricsInfoButton';
 import { getModalitySchema, matchesModalityFilter } from '../schemas/modalitySchema';
 import { useI18n } from '../i18n/I18nContext';
+
+echarts.use([LineChart, GridComponent, TooltipComponent, CanvasRenderer]);
+
+const escapeTooltipHtml = (value) =>
+  String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 
 const PT_MONTHS_FULL = [
   'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
@@ -201,186 +216,191 @@ function DonutChart({ segments, centerTop, centerBottom, hoveredIdx, onHover }) 
   );
 }
 
-// Lightweight Responsive SVG Evolution Chart (Planned vs Realized Area + Line)
+// Interactive ECharts Evolution Chart (crisp pixel typography & touch tooltips on mobile)
 function EvolutionChart({ series, metricKey, unitLabel }) {
-  const [hoverIdx, setHoverIdx] = useState(null);
+  const chartHostRef = useRef(null);
+  const chartInstanceRef = useRef(null);
+
+  useEffect(() => {
+    const el = chartHostRef.current;
+    if (!el || !series || series.length === 0) {
+      if (chartInstanceRef.current) {
+        chartInstanceRef.current.dispose();
+        chartInstanceRef.current = null;
+      }
+      return undefined;
+    }
+
+    const chart = chartInstanceRef.current || echarts.init(el, null, { renderer: 'canvas' });
+    chartInstanceRef.current = chart;
+
+    const plannedKey = `planned_${metricKey}`;
+    const actualKey = `actual_${metricKey}`;
+    const plannedValues = series.map((pt) => Math.round(Number(pt[plannedKey] || 0) * 10) / 10);
+    const actualValues = series.map((pt) => Math.round(Number(pt[actualKey] || 0) * 10) / 10);
+
+    chart.setOption({
+      animationDuration: 450,
+      grid: {
+        left: 8,
+        right: 12,
+        top: 14,
+        bottom: 6,
+        containLabel: true
+      },
+      tooltip: {
+        trigger: 'axis',
+        confine: true,
+        backgroundColor: '#111827',
+        borderColor: '#334155',
+        borderWidth: 1,
+        padding: [8, 12],
+        textStyle: {
+          color: '#F8FAFC',
+          fontSize: 12,
+          fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, sans-serif'
+        },
+        axisPointer: {
+          type: 'line',
+          lineStyle: {
+            color: '#F97316',
+            type: 'dashed',
+            width: 1.5
+          }
+        },
+        formatter: (params) => {
+          const first = Array.isArray(params) ? params[0] : params;
+          const idx = first?.dataIndex ?? 0;
+          const pt = series[idx];
+          if (!pt) return '';
+          const title = escapeTooltipHtml(pt.fullLabel || pt.label);
+          const actual = actualValues[idx];
+          const planned = plannedValues[idx];
+          const unit = escapeTooltipHtml(unitLabel);
+          const count = Number(pt.count || 0);
+          return `
+            <div style="min-width:140px;">
+              <div style="font-weight:700;color:#FB923C;margin-bottom:4px;">${title}</div>
+              <div style="display:flex;justify-content:space-between;gap:12px;">
+                <span style="color:#CBD5E1;">Realizado</span>
+                <strong style="color:#34D399;">${actual} ${unit}</strong>
+              </div>
+              <div style="display:flex;justify-content:space-between;gap:12px;">
+                <span style="color:#CBD5E1;">Planejado</span>
+                <strong>${planned} ${unit}</strong>
+              </div>
+              <div style="margin-top:4px;padding-top:4px;border-top:1px solid #1E293B;font-size:11px;color:#94A3B8;">
+                ${count} ${count === 1 ? 'sessão' : 'sessões'}
+              </div>
+            </div>
+          `;
+        }
+      },
+      xAxis: {
+        type: 'category',
+        boundaryGap: series.length <= 2,
+        data: series.map((pt) => pt.label),
+        axisLine: { lineStyle: { color: '#E2E8F0' } },
+        axisTick: { show: false },
+        axisLabel: {
+          color: '#64748B',
+          fontSize: 11,
+          fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, sans-serif',
+          hideOverlap: true,
+          margin: 10
+        }
+      },
+      yAxis: {
+        type: 'value',
+        splitNumber: 4,
+        max: metricKey === 'adherence' ? 100 : undefined,
+        axisLine: { show: false },
+        axisTick: { show: false },
+        axisLabel: {
+          color: '#64748B',
+          fontSize: 11,
+          fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, sans-serif',
+          formatter: metricKey === 'adherence' ? '{value}%' : undefined
+        },
+        splitLine: {
+          lineStyle: { color: '#E2E8F0', type: 'dashed' }
+        }
+      },
+      series: [
+        {
+          name: 'Planejado',
+          type: 'line',
+          data: plannedValues,
+          smooth: 0.25,
+          symbol: 'circle',
+          symbolSize: 5,
+          itemStyle: { color: '#94A3B8' },
+          lineStyle: {
+            color: '#94A3B8',
+            width: 2,
+            type: 'dashed'
+          }
+        },
+        {
+          name: 'Realizado',
+          type: 'line',
+          data: actualValues,
+          smooth: 0.25,
+          symbol: 'circle',
+          symbolSize: 7,
+          itemStyle: {
+            color: '#F97316',
+            borderColor: '#FFFFFF',
+            borderWidth: 1.5
+          },
+          lineStyle: {
+            color: '#F97316',
+            width: 2.8
+          },
+          areaStyle: {
+            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+              { offset: 0, color: 'rgba(249, 115, 22, 0.28)' },
+              { offset: 1, color: 'rgba(249, 115, 22, 0.02)' }
+            ])
+          }
+        }
+      ]
+    }, true);
+
+    const observer = typeof ResizeObserver !== 'undefined'
+      ? new ResizeObserver(() => chart.resize())
+      : null;
+    observer?.observe(el);
+
+    return () => {
+      observer?.disconnect();
+    };
+  }, [series, metricKey, unitLabel]);
+
+  useEffect(() => {
+    return () => {
+      if (chartInstanceRef.current) {
+        chartInstanceRef.current.dispose();
+        chartInstanceRef.current = null;
+      }
+    };
+  }, []);
 
   if (!series || series.length === 0) {
     return (
-      <div className="h-[210px] sm:h-[230px] flex flex-col items-center justify-center text-slate-400 font-sans text-xs">
+      <div className="h-[220px] sm:h-[250px] flex flex-col items-center justify-center text-slate-400 font-sans text-xs">
         <TrendingUp className="w-8 h-8 mb-1 opacity-40" />
         <span>Nenhum treino encontrado para gerar evolução</span>
       </div>
     );
   }
 
-  const width = 680;
-  const height = 220;
-  const padL = 42;
-  const padR = 16;
-  const padT = 18;
-  const padB = 30;
-  const innerW = width - padL - padR;
-  const innerH = height - padT - padB;
-
-  const plannedKey = `planned_${metricKey}`;
-  const actualKey = `actual_${metricKey}`;
-
-  const rawMax = Math.max(
-    1,
-    ...series.map(pt => Math.max(Number(pt[plannedKey] || 0), Number(pt[actualKey] || 0)))
-  );
-  const maxVal = metricKey === 'adherence' ? 100 : Math.ceil(rawMax * 1.15);
-
-  const getX = (i) => {
-    if (series.length === 1) return padL + innerW / 2;
-    return padL + (i / (series.length - 1)) * innerW;
-  };
-  const getY = (val) => padT + innerH - (Math.min(maxVal, Math.max(0, Number(val || 0))) / maxVal) * innerH;
-
-  const actualPoints = series.map((pt, i) => `${getX(i)},${getY(pt[actualKey])}`).join(' ');
-  const plannedPoints = series.map((pt, i) => `${getX(i)},${getY(pt[plannedKey])}`).join(' ');
-
-  const areaPath =
-    series.length > 1
-      ? `M ${getX(0)},${padT + innerH} L ${actualPoints.split(' ').join(' L ')} L ${getX(series.length - 1)},${padT + innerH} Z`
-      : '';
-
-  const yTicks = [0, 0.25, 0.5, 0.75, 1].map(f => ({
-    val: Math.round(maxVal * f),
-    y: padT + innerH - f * innerH
-  }));
-
-  const labelStep = series.length > 14 ? Math.ceil(series.length / 8) : series.length > 8 ? 2 : 1;
-  const activePt = hoverIdx !== null ? series[hoverIdx] : null;
-
   return (
-    <div className="relative">
-      {activePt && (
-        <div className="mb-2 px-3 py-2 bg-[#111827] text-white rounded-xl text-xs font-sans tabular-nums flex flex-wrap items-center justify-between gap-2 shadow-sm">
-          <span className="font-semibold text-[#F97316]">{activePt.fullLabel || activePt.label}</span>
-          <div className="flex items-center gap-3">
-            <span>
-              Plan: <strong>{Math.round((activePt[plannedKey] || 0) * 10) / 10} {unitLabel}</strong>
-            </span>
-            <span className="text-emerald-400">
-              Real: <strong>{Math.round((activePt[actualKey] || 0) * 10) / 10} {unitLabel}</strong>
-            </span>
-            <span className="text-slate-300">({activePt.count} sessões)</span>
-          </div>
-        </div>
-      )}
-
-      <div className="w-full">
-        <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-[185px] sm:h-[230px] select-none">
-          <defs>
-            <linearGradient id="efraOrangeArea" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#F97316" stopOpacity="0.32" />
-              <stop offset="100%" stopColor="#F97316" stopOpacity="0.02" />
-            </linearGradient>
-          </defs>
-
-          {/* Horizontal Gridlines & Y Labels */}
-          {yTicks.map((t, i) => (
-            <g key={i}>
-              <line
-                x1={padL}
-                y1={t.y}
-                x2={width - padR}
-                y2={t.y}
-                stroke="#E2E8F0"
-                strokeDasharray={i === 0 ? undefined : '3 3'}
-              />
-              <text
-                x={padL - 6}
-                y={t.y + 3}
-                textAnchor="end"
-                className="fill-slate-400 text-[10px] font-sans tabular-nums"
-              >
-                {t.val}
-              </text>
-            </g>
-          ))}
-
-          {/* Planned Dashed Line */}
-          {series.length > 1 && (
-            <polyline
-              fill="none"
-              stroke="#94A3B8"
-              strokeWidth="2"
-              strokeDasharray="5 4"
-              points={plannedPoints}
-            />
-          )}
-
-          {/* Actual Area + Solid Line */}
-          {series.length > 1 && <path d={areaPath} fill="url(#efraOrangeArea)" />}
-          {series.length > 1 && (
-            <polyline
-              fill="none"
-              stroke="#F97316"
-              strokeWidth="2.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              points={actualPoints}
-            />
-          )}
-
-          {/* Data Points & X-axis labels */}
-          {series.map((pt, i) => {
-            const cx = getX(i);
-            const cyAct = getY(pt[actualKey]);
-            const cyPlan = getY(pt[plannedKey]);
-            const isHovered = hoverIdx === i;
-
-            return (
-              <g
-                key={pt.key}
-                className="cursor-pointer"
-                onMouseEnter={() => setHoverIdx(i)}
-                onMouseLeave={() => setHoverIdx(null)}
-                onClick={() => setHoverIdx(isHovered ? null : i)}
-              >
-                {/* Invisible wider hit target */}
-                <rect x={cx - 14} y={padT} width="28" height={innerH} fill="transparent" />
-
-                {isHovered && (
-                  <line x1={cx} y1={padT} x2={cx} y2={padT + innerH} stroke="#F97316" strokeOpacity="0.35" />
-                )}
-
-                <circle
-                  cx={cx}
-                  cy={cyPlan}
-                  r={isHovered ? 4 : 2.5}
-                  fill="#94A3B8"
-                />
-                <circle
-                  cx={cx}
-                  cy={cyAct}
-                  r={isHovered ? 5.5 : 3.8}
-                  fill="#F97316"
-                  stroke="#FFFFFF"
-                  strokeWidth="1.5"
-                />
-
-                {(i % labelStep === 0 || i === series.length - 1) && (
-                  <text
-                    x={cx}
-                    y={height - 8}
-                    textAnchor="middle"
-                    className={`text-[10px] font-sans tabular-nums ${
-                      isHovered ? 'fill-[#F97316] font-semibold' : 'fill-slate-500'
-                    }`}
-                  >
-                    {pt.label}
-                  </text>
-                )}
-              </g>
-            );
-          })}
-        </svg>
-      </div>
-    </div>
+    <div
+      ref={chartHostRef}
+      className="w-full h-[230px] sm:h-[260px] select-none"
+      style={{ WebkitTapHighlightColor: 'transparent' }}
+    />
   );
 }
 
@@ -400,6 +420,19 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
   });
   const [filterModality, setFilterModality] = useState('TODOS');
   const [filterStatus, setFilterStatus] = useState('ALL');
+  const [mobileFilterOpen, setMobileFilterOpen] = useState(null); // null | 'modality' | 'status'
+  const mobileFilterRef = useRef(null);
+
+  useEffect(() => {
+    if (!mobileFilterOpen) return undefined;
+    const handleOutside = (e) => {
+      if (mobileFilterRef.current && !mobileFilterRef.current.contains(e.target)) {
+        setMobileFilterOpen(null);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, [mobileFilterOpen]);
 
   // Interactive chart toggles
   const [evolutionMetric, setEvolutionMetric] = useState('distance'); // 'distance' | 'duration' | 'tss' | 'adherence'
@@ -556,6 +589,7 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
 
     return {
       total: filteredWorkouts.length,
+      dueSessions,
       trainedTotal,
       completedCount,
       partialCount,
@@ -840,85 +874,259 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
         </div>
       </div>
 
-      {/* 2. Multi-Filter Bar: single-line scroll on mobile, wraps cleanly on desktop */}
+      {/* 2. Multi-Filter Bar: sleek 2-pill picker on mobile, inline pills on desktop */}
       <div
-        className="bg-white p-3 sm:p-3.5 rounded-2xl border border-slate-200 shadow-xs flex flex-col xl:flex-row xl:items-center justify-between gap-2.5 select-none"
+        className="bg-white p-2.5 sm:p-3.5 rounded-2xl border border-slate-200 shadow-xs select-none"
         style={{ WebkitTapHighlightColor: 'transparent' }}
       >
-        {/* Modality Filter Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto md:flex-wrap pb-0.5 md:pb-0">
-          <span className="text-[11px] font-sans font-semibold text-slate-400 mr-0.5 shrink-0">
-            {t('dashboard.modalityLabel')}
-          </span>
-          {MODALITY_FILTER_OPTIONS.map((m) => {
-            const active = filterModality === m.id;
-            return (
-              <button
-                key={m.id}
-                type="button"
-                onClick={() => setFilterModality(m.id)}
-                className={`px-3 py-1.5 rounded-full text-xs font-sans font-semibold whitespace-nowrap transition flex items-center gap-1.5 shrink-0 cursor-pointer ${
-                  active
-                    ? 'bg-[#111827] text-white shadow-2xs'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                }`}
-              >
-                <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: active ? '#F97316' : m.color }} />
-                {t(`dashboard.modalities.${m.id}`)}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Status Filter Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto md:flex-wrap pt-2 xl:pt-0 border-t xl:border-t-0 border-slate-100">
-          <span className="text-[11px] font-sans font-semibold text-slate-400 mr-0.5 shrink-0">
-            {t('dashboard.statusLabel')}
-          </span>
-          {STATUS_FILTER_OPTIONS.map((st) => {
-            const active = filterStatus === st.id;
-            const count =
-              st.id === 'ALL'
+        {/* Mobile (< md): clean 2-button picker with popover menu (zero horizontal scrollbars) */}
+        <div ref={mobileFilterRef} className="md:hidden relative">
+          {(() => {
+            const activeModObj = MODALITY_FILTER_OPTIONS.find((m) => m.id === filterModality) || MODALITY_FILTER_OPTIONS[0];
+            const activeStatusObj = STATUS_FILTER_OPTIONS.find((st) => st.id === filterStatus) || STATUS_FILTER_OPTIONS[0];
+            const activeStatusCount =
+              filterStatus === 'ALL'
                 ? statusCounts.all
-                : st.id === 'TRAINED'
+                : filterStatus === 'TRAINED'
                   ? statusCounts.trained
-                  : st.id === 'MISSED'
+                  : filterStatus === 'MISSED'
                     ? statusCounts.missed
                     : statusCounts.planned;
+            const hasActiveFilter = filterModality !== 'TODOS' || filterStatus !== 'ALL';
 
             return (
-              <button
-                key={st.id}
-                type="button"
-                onClick={() => setFilterStatus(st.id)}
-                className={`px-3 py-1.5 rounded-full text-xs font-sans tabular-nums font-semibold whitespace-nowrap transition flex items-center gap-1.5 shrink-0 cursor-pointer ${
-                  active
-                    ? 'bg-[#F97316] text-white shadow-2xs'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                }`}
-              >
-                <span>{t(`dashboard.statuses.${st.id}`)}</span>
-                <span
-                  className={`text-[11px] px-1.5 py-0.2 rounded-full ${
-                    active ? 'bg-white/20 text-white' : 'bg-white text-slate-700'
+              <>
+                <div className={`grid ${hasActiveFilter ? 'grid-cols-[1fr_1fr_auto]' : 'grid-cols-2'} gap-2 items-center`}>
+                  <button
+                    type="button"
+                    onClick={() => setMobileFilterOpen((prev) => (prev === 'modality' ? null : 'modality'))}
+                    aria-expanded={mobileFilterOpen === 'modality'}
+                    className={`min-h-[40px] px-3 py-1.5 rounded-xl border text-left flex items-center justify-between gap-1.5 transition cursor-pointer ${
+                      filterModality !== 'TODOS'
+                        ? 'bg-[#111827] border-[#111827] text-white shadow-2xs'
+                        : 'bg-slate-50 border-slate-200/90 text-slate-800 hover:bg-slate-100'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span
+                        className="w-2 h-2 rounded-full shrink-0"
+                        style={{ backgroundColor: filterModality !== 'TODOS' ? '#F97316' : activeModObj.color }}
+                      />
+                      <span className="text-xs font-sans font-semibold truncate">
+                        {t(`dashboard.modalities.${activeModObj.id}`)}
+                      </span>
+                    </div>
+                    <GoogleIcon
+                      name="expand_more"
+                      className={`w-4 h-4 shrink-0 transition-transform ${
+                        mobileFilterOpen === 'modality' ? 'rotate-180' : ''
+                      } ${filterModality !== 'TODOS' ? 'text-slate-300' : 'text-slate-400'}`}
+                    />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setMobileFilterOpen((prev) => (prev === 'status' ? null : 'status'))}
+                    aria-expanded={mobileFilterOpen === 'status'}
+                    className={`min-h-[40px] px-3 py-1.5 rounded-xl border text-left flex items-center justify-between gap-1.5 transition cursor-pointer ${
+                      filterStatus !== 'ALL'
+                        ? 'bg-orange-50 border-orange-300 text-[#EA580C] shadow-2xs'
+                        : 'bg-slate-50 border-slate-200/90 text-slate-800 hover:bg-slate-100'
+                    }`}
+                  >
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <span className="text-xs font-sans font-semibold truncate">
+                        {t(`dashboard.statuses.${activeStatusObj.id}`)}
+                      </span>
+                      <span
+                        className={`text-[11px] font-sans font-semibold tabular-nums px-1.5 py-0.2 rounded-full shrink-0 ${
+                          filterStatus !== 'ALL'
+                            ? 'bg-orange-100 text-[#EA580C]'
+                            : 'bg-white border border-slate-200 text-slate-600'
+                        }`}
+                      >
+                        {activeStatusCount}
+                      </span>
+                    </div>
+                    <GoogleIcon
+                      name="expand_more"
+                      className={`w-4 h-4 shrink-0 transition-transform ${
+                        mobileFilterOpen === 'status' ? 'rotate-180' : ''
+                      } ${filterStatus !== 'ALL' ? 'text-[#EA580C]' : 'text-slate-400'}`}
+                    />
+                  </button>
+
+                  {hasActiveFilter && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        clearFilters();
+                        setMobileFilterOpen(null);
+                      }}
+                      className="w-10 h-10 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-500 hover:text-[#EA580C] flex items-center justify-center transition shrink-0 cursor-pointer"
+                      aria-label="Limpar filtros"
+                      title="Limpar filtros"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+
+                {mobileFilterOpen === 'modality' && (
+                  <div className="mt-2 bg-white border border-slate-200 rounded-2xl shadow-lg p-1.5 space-y-0.5 animate-fade-in">
+                    <div className="px-2.5 py-1 text-[10px] font-sans font-semibold uppercase tracking-wider text-slate-400">
+                      {t('dashboard.modalityLabel')}
+                    </div>
+                    {MODALITY_FILTER_OPTIONS.map((m) => {
+                      const active = filterModality === m.id;
+                      return (
+                        <button
+                          key={m.id}
+                          type="button"
+                          onClick={() => {
+                            setFilterModality(m.id);
+                            setMobileFilterOpen(null);
+                          }}
+                          className={`w-full min-h-[40px] px-3 py-2 rounded-xl text-xs font-sans flex items-center justify-between gap-2 transition cursor-pointer ${
+                            active
+                              ? 'bg-[#111827] text-white font-semibold'
+                              : 'text-slate-700 hover:bg-slate-50 font-medium'
+                          }`}
+                        >
+                          <span className="flex items-center gap-2">
+                            <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: active ? '#F97316' : m.color }} />
+                            <span>{t(`dashboard.modalities.${m.id}`)}</span>
+                          </span>
+                          {active && <Check className="w-4 h-4 text-[#F97316] shrink-0" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {mobileFilterOpen === 'status' && (
+                  <div className="mt-2 bg-white border border-slate-200 rounded-2xl shadow-lg p-1.5 space-y-0.5 animate-fade-in">
+                    <div className="px-2.5 py-1 text-[10px] font-sans font-semibold uppercase tracking-wider text-slate-400">
+                      {t('dashboard.statusLabel')}
+                    </div>
+                    {STATUS_FILTER_OPTIONS.map((st) => {
+                      const active = filterStatus === st.id;
+                      const count =
+                        st.id === 'ALL'
+                          ? statusCounts.all
+                          : st.id === 'TRAINED'
+                            ? statusCounts.trained
+                            : st.id === 'MISSED'
+                              ? statusCounts.missed
+                              : statusCounts.planned;
+                      return (
+                        <button
+                          key={st.id}
+                          type="button"
+                          onClick={() => {
+                            setFilterStatus(st.id);
+                            setMobileFilterOpen(null);
+                          }}
+                          className={`w-full min-h-[40px] px-3 py-2 rounded-xl text-xs font-sans tabular-nums flex items-center justify-between gap-2 transition cursor-pointer ${
+                            active
+                              ? 'bg-orange-50 text-[#EA580C] font-semibold'
+                              : 'text-slate-700 hover:bg-slate-50 font-medium'
+                          }`}
+                        >
+                          <span className="flex items-center gap-2">
+                            <span>{t(`dashboard.statuses.${st.id}`)}</span>
+                            <span className={`text-[11px] px-1.5 py-0.5 rounded-full ${active ? 'bg-orange-100 text-[#EA580C]' : 'bg-slate-100 text-slate-600'}`}>
+                              {count}
+                            </span>
+                          </span>
+                          {active && <Check className="w-4 h-4 text-[#EA580C] shrink-0" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </>
+            );
+          })()}
+        </div>
+
+        {/* Desktop (>= md): full horizontal pills */}
+        <div className="hidden md:flex flex-col xl:flex-row xl:items-center justify-between gap-2.5">
+          {/* Modality Filter Pills */}
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <span className="text-[11px] font-sans font-semibold text-slate-400 mr-0.5 shrink-0">
+              {t('dashboard.modalityLabel')}
+            </span>
+            {MODALITY_FILTER_OPTIONS.map((m) => {
+              const active = filterModality === m.id;
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => setFilterModality(m.id)}
+                  className={`px-3 py-1.5 rounded-full text-xs font-sans font-semibold whitespace-nowrap transition flex items-center gap-1.5 shrink-0 cursor-pointer ${
+                    active
+                      ? 'bg-[#111827] text-white shadow-2xs'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                   }`}
                 >
-                  {count}
-                </span>
-              </button>
-            );
-          })}
+                  <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: active ? '#F97316' : m.color }} />
+                  {t(`dashboard.modalities.${m.id}`)}
+                </button>
+              );
+            })}
+          </div>
 
-          {(filterModality !== 'TODOS' || filterStatus !== 'ALL') && (
-            <button
-              type="button"
-              onClick={clearFilters}
-              className="p-1.5 text-slate-400 hover:text-[#EA580C] rounded-lg transition shrink-0 cursor-pointer"
-              title="Limpar filtros"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          )}
+          {/* Status Filter Pills */}
+          <div className="flex items-center gap-1.5 flex-wrap pt-2 xl:pt-0 border-t xl:border-t-0 border-slate-100">
+            <span className="text-[11px] font-sans font-semibold text-slate-400 mr-0.5 shrink-0">
+              {t('dashboard.statusLabel')}
+            </span>
+            {STATUS_FILTER_OPTIONS.map((st) => {
+              const active = filterStatus === st.id;
+              const count =
+                st.id === 'ALL'
+                  ? statusCounts.all
+                  : st.id === 'TRAINED'
+                    ? statusCounts.trained
+                    : st.id === 'MISSED'
+                      ? statusCounts.missed
+                      : statusCounts.planned;
+
+              return (
+                <button
+                  key={st.id}
+                  type="button"
+                  onClick={() => setFilterStatus(st.id)}
+                  className={`px-3 py-1.5 rounded-full text-xs font-sans tabular-nums font-semibold whitespace-nowrap transition flex items-center gap-1.5 shrink-0 cursor-pointer ${
+                    active
+                      ? 'bg-[#F97316] text-white shadow-2xs'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  }`}
+                >
+                  <span>{t(`dashboard.statuses.${st.id}`)}</span>
+                  <span
+                    className={`text-[11px] px-1.5 py-0.2 rounded-full ${
+                      active ? 'bg-white/20 text-white' : 'bg-white text-slate-700'
+                    }`}
+                  >
+                    {count}
+                  </span>
+                </button>
+              );
+            })}
+
+            {(filterModality !== 'TODOS' || filterStatus !== 'ALL') && (
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="p-1.5 text-slate-400 hover:text-[#EA580C] rounded-lg transition shrink-0 cursor-pointer"
+                title="Limpar filtros"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
@@ -933,7 +1141,7 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
           <div className="flex flex-wrap items-baseline justify-between gap-1">
             <div className="text-xl sm:text-3xl font-bold text-[#111827] leading-tight">
               {kpis.trainedTotal}
-              <span className="text-xs sm:text-sm font-medium text-slate-400"> / {kpis.total}</span>
+              <span className="text-xs sm:text-sm font-medium text-slate-400"> / {kpis.dueSessions}</span>
             </div>
             <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
               {kpis.adherencePct}%
@@ -942,9 +1150,16 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
           <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
             <div className="h-full bg-[#10B981] rounded-full transition-all duration-300" style={{ width: `${Math.min(100, kpis.adherencePct)}%` }} />
           </div>
-          <div className="text-[11px] text-slate-500 flex items-center justify-between gap-1">
-            <span className="truncate">{kpis.missedCount} não realizado(s)</span>
-            {kpis.overAlertCount > 0 && <span className="text-[#EA580C] font-semibold shrink-0">{kpis.overAlertCount} alerta</span>}
+          <div className="space-y-0.5">
+            <div className="text-[11px] text-slate-500 flex items-center justify-between gap-1">
+              <span className="truncate">{kpis.missedCount} não realizado(s)</span>
+              {kpis.overAlertCount > 0 && <span className="text-[#EA580C] font-semibold shrink-0">{kpis.overAlertCount} alerta</span>}
+            </div>
+            {kpis.futureCount > 0 && (
+              <div className="text-[10px] text-slate-400 truncate">
+                {kpis.total} no período ({kpis.futureCount} futuros)
+              </div>
+            )}
           </div>
         </div>
 
@@ -1032,7 +1247,9 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
               ? 'bg-rose-100 text-rose-800 border-rose-200'
               : st === 'UNDERTRAINING'
                 ? 'bg-sky-100 text-sky-800 border-sky-200'
-                : 'bg-slate-100 text-slate-600 border-slate-200';
+                : st === 'CALIBRATING'
+                  ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                  : 'bg-slate-100 text-slate-600 border-slate-200';
         const lbl = st === 'OPTIMAL'
           ? 'Zona Ótima (0.8–1.3)'
           : st === 'WARNING'
@@ -1041,19 +1258,28 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
               ? 'Risco Alto (>1.5)'
               : st === 'UNDERTRAINING'
                 ? 'Carga Baixa (<0.8)'
-                : 'Sem histórico 28d';
+                : st === 'CALIBRATING'
+                  ? 'Em calibração (<28d)'
+                  : 'Sem histórico 28d';
 
         return (
           <div className="bg-white p-3.5 sm:px-4 sm:py-3 rounded-2xl border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-2.5 md:gap-3 font-sans tabular-nums">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 min-w-0">
+              <div className="flex items-center gap-1.5 min-w-0">
                 <Activity className="w-4 h-4 text-[#F97316] shrink-0" />
                 <span className="text-xs font-semibold text-slate-700 truncate">
                   Monitor de Carga &amp; Risco (EWMA)
                 </span>
+                <LoadMetricsInfoButton
+                  atl={loadMetrics.fatigueAtl ?? 0}
+                  ctl={loadMetrics.fitnessCtl ?? 0}
+                  tsb={loadMetrics.formTsb ?? 0}
+                  acwrRatio={loadMetrics.acwrRatio ?? 0}
+                  acwrStatus={st}
+                />
               </div>
               <span className={`md:hidden px-2 py-0.5 rounded-full border font-semibold text-[11px] shrink-0 ${cls}`}>
-                ACWR {ratio}
+                {st === 'CALIBRATING' ? 'Em calibração' : st === 'NO_DATA' ? 'Sem base' : `ACWR ${ratio}`}
               </span>
             </div>
 
@@ -1073,7 +1299,7 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
                 </strong>
               </div>
               <span className={`hidden md:inline-block px-2.5 py-1 rounded-full border font-semibold text-[11px] ${cls}`}>
-                ACWR {ratio} • {lbl}
+                {st === 'CALIBRATING' || st === 'NO_DATA' ? lbl : `ACWR ${ratio} • ${lbl}`}
               </span>
             </div>
 

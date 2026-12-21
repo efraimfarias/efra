@@ -433,7 +433,7 @@ export const translations = {
       monthlyVolume: 'VOLUME TOTAL MÊS',
       targetKm: 'Meta: {km} km',
       timeTrained: 'DURAÇÃO ACUMULADA',
-      plannedTime: 'Planejado: 42h 00m',
+      plannedTime: 'Planejado: {time}',
       loadTss: 'TSS ACUMULADO (CARGA)',
       forecastTss: 'Previsão: {tss} TSS',
       optimalZone: 'Zona Ótima',
@@ -445,8 +445,9 @@ export const translations = {
       acwrLabel: 'ACWR',
       acwrStatus: {
         NO_DATA: 'Sem histórico',
+        CALIBRATING: 'Em calibração',
         UNDERTRAINING: 'Destreino',
-        OPTIMAL: 'Zona Ótima',
+        OPTIMAL: 'Zona Óptima',
         WARNING: 'Atenção',
         HIGH_RISK: 'Risco Alto'
       },
@@ -932,7 +933,7 @@ export const translations = {
       monthlyVolume: 'MONTHLY VOLUME',
       targetKm: 'Goal: {km} km',
       timeTrained: 'TIME TRAINED',
-      plannedTime: 'Planned: 42h 00m',
+      plannedTime: 'Planned: {time}',
       loadTss: 'ACCUMULATED LOAD (TSS)',
       forecastTss: 'Target: {tss} TSS',
       optimalZone: 'Optimal Zone',
@@ -944,6 +945,7 @@ export const translations = {
       acwrLabel: 'ACWR',
       acwrStatus: {
         NO_DATA: 'No data',
+        CALIBRATING: 'Calibrating',
         UNDERTRAINING: 'Low Load',
         OPTIMAL: 'Sweet Spot',
         WARNING: 'Caution',
@@ -1431,7 +1433,7 @@ export const translations = {
       monthlyVolume: 'VOLUMEN DEL MES',
       targetKm: 'Meta: {km} km',
       timeTrained: 'DURACIÓN ACUMULADA',
-      plannedTime: 'Planificado: 42h 00m',
+      plannedTime: 'Planificado: {time}',
       loadTss: 'TSS ACUMULADO (CARGA)',
       forecastTss: 'Objetivo: {tss} TSS',
       optimalZone: 'Zona Óptima',
@@ -1443,6 +1445,7 @@ export const translations = {
       acwrLabel: 'ACWR',
       acwrStatus: {
         NO_DATA: 'Sin historial',
+        CALIBRATING: 'En calibración',
         UNDERTRAINING: 'Carga Baja',
         OPTIMAL: 'Zona Óptima',
         WARNING: 'Atención',

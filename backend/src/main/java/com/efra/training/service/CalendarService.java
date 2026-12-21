@@ -129,7 +129,9 @@ public class CalendarService {
 
         Map<LocalDate, Double> dailyTssMap = new HashMap<>();
         int executedSessions28d = 0;
+        boolean hasPriorBaseline = false;
         LocalDate last28Start = ref.minusDays(27);
+        LocalDate last7Start = ref.minusDays(6);
 
         for (WorkoutSession w : history) {
             if (w.getDate() == null || !isExecutedSession(w)) continue;
@@ -138,6 +140,9 @@ public class CalendarService {
             dailyTssMap.merge(w.getDate(), sessionTss, Double::sum);
             if (!w.getDate().isBefore(last28Start)) {
                 executedSessions28d++;
+            }
+            if (w.getDate().isBefore(last7Start)) {
+                hasPriorBaseline = true;
             }
         }
 
@@ -159,13 +164,21 @@ public class CalendarService {
         String acwrStatus = "NO_DATA";
         if (ctl >= 1.0) {
             acwrRatio = Math.round((atl / ctl) * 100.0) / 100.0;
-            if (acwrRatio < 0.8) acwrStatus = "UNDERTRAINING";
-            else if (acwrRatio <= 1.3) acwrStatus = "OPTIMAL";
-            else if (acwrRatio <= 1.5) acwrStatus = "WARNING";
-            else acwrStatus = "HIGH_RISK";
-        } else if (atl > 0.0) {
-            acwrRatio = 1.5;
+        }
+        boolean hasValidBaseline = hasPriorBaseline && executedSessions28d >= 4 && ctl >= 5.0;
+        if (executedSessions28d == 0 && atl <= 0.0) {
+            acwrStatus = "NO_DATA";
+        } else if (!hasValidBaseline) {
+            // Cold-start guard: without prior-week history / CTL base, ATL/CTL spikes artificially
+            acwrStatus = "CALIBRATING";
+        } else if (acwrRatio < 0.8) {
+            acwrStatus = "UNDERTRAINING";
+        } else if (acwrRatio <= 1.3) {
+            acwrStatus = "OPTIMAL";
+        } else if (acwrRatio <= 1.5) {
             acwrStatus = "WARNING";
+        } else {
+            acwrStatus = "HIGH_RISK";
         }
 
         Map<String, Object> metrics = new LinkedHashMap<>();

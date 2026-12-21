@@ -205,6 +205,8 @@ export default function CalendarControlBar({
   const { t } = useI18n();
   const [athleteEvents, setAthleteEvents] = useState([]);
   const [eventsLoaded, setEventsLoaded] = useState(false);
+  const [activeMobileIdx, setActiveMobileIdx] = useState(0);
+  const [activeDesktopIdx, setActiveDesktopIdx] = useState(0);
 
   const fetchEventProgress = useCallback(async () => {
     if (!athleteId) return;
@@ -260,129 +262,239 @@ export default function CalendarControlBar({
     );
   }
 
-  const isSingle = orderedEvents.length === 1;
+  const totalEvents = orderedEvents.length;
+  const isSingle = totalEvents === 1;
+  const hasDesktopArrows = totalEvents > 2;
+  const safeMobileIdx = Math.min(activeMobileIdx, Math.max(0, totalEvents - 1));
+  const safeDesktopIdx = Math.min(activeDesktopIdx, Math.max(0, totalEvents - 1));
   const todayIso = formatIsoDate(new Date());
 
-  return (
-    <div className={`grid grid-cols-1 ${!isSingle ? 'md:grid-cols-2' : ''} gap-2.5 sm:gap-3`}>
-      {orderedEvents.map((ev, idx) => {
-        const pct = Math.max(0, Math.min(100, Number(ev.progressPct ?? 0)));
-        const totalW = Number(ev.totalWorkoutsCount ?? 0);
-        const completedW = Number(ev.completedWorkoutsCount ?? 0);
-        const partialW = Number(ev.partialWorkoutsCount ?? 0);
-        const missedW = Number(ev.missedWorkoutsCount ?? 0);
-        const executedKm = Number(ev.executedTotalKm ?? 0);
-        const plannedKm = Number(ev.plannedTotalKm ?? 0);
-        const executedMin = Number(ev.executedTotalMinutes ?? 0);
-        const plannedMin = Number(ev.plannedTotalMinutes ?? 0);
-        const daysLeft = ev.daysRemaining;
-        const isPast = ev.targetDate && ev.targetDate < todayIso;
-        const countdownLabel = isPast
-          ? t('weekly.eventClosed')
-          : daysLeft === 0
-            ? t('weekly.eventToday')
-            : daysLeft === 1
-              ? t('weekly.eventOneDay')
-              : t('weekly.eventDaysLeft', { count: daysLeft ?? 0 });
+  const handlePrevMobileEvent = (e) => {
+    e.stopPropagation();
+    setActiveMobileIdx((prev) => (prev - 1 + totalEvents) % totalEvents);
+  };
 
-        const barFillClass = pct >= 100
-          ? 'bg-gradient-to-r from-[#15803D] to-emerald-500'
-          : pct >= 50
-            ? 'bg-gradient-to-r from-[#F97316] via-amber-500 to-emerald-500'
-            : 'bg-gradient-to-r from-[#F97316] to-amber-400';
+  const handleNextMobileEvent = (e) => {
+    e.stopPropagation();
+    setActiveMobileIdx((prev) => (prev + 1) % totalEvents);
+  };
 
-        const isLastOddItem = !isSingle && orderedEvents.length % 2 === 1 && idx === orderedEvents.length - 1;
+  const handlePrevDesktopEvent = (e) => {
+    e.stopPropagation();
+    setActiveDesktopIdx((prev) => (prev - 1 + totalEvents) % totalEvents);
+  };
 
-        return (
-          <div
-            key={ev.id || idx}
-            onClick={() => {
-              if (onOpenEventReplan) onOpenEventReplan(ev);
-              else onOpenEventPlanner?.();
-            }}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                if (onOpenEventReplan) onOpenEventReplan(ev);
-                else onOpenEventPlanner?.();
-              }
-            }}
-            title={t('weekly.eventClickHint')}
-            className={`w-full bg-white hover:bg-orange-50/30 border border-slate-200 hover:border-orange-300 rounded-xl px-3.5 py-2.5 shadow-sm transition cursor-pointer group ${
-              isLastOddItem ? 'md:col-span-2' : ''
-            }`}
-          >
-            <div className={`flex flex-col ${isSingle ? 'md:flex-row md:items-center md:gap-4' : ''} justify-between gap-2`}>
-              <div className="flex items-center justify-between gap-2 min-w-0">
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <Trophy className="w-3.5 h-3.5 text-[#F97316] shrink-0" />
-                  <span className="text-[10px] font-sans font-bold uppercase tracking-wider text-slate-400 shrink-0 hidden sm:inline">
-                    {t('weekly.eventLabel')}
-                  </span>
-                  <span className="text-xs font-['Outfit'] font-extrabold text-[#111827] truncate group-hover:text-[#EA580C] transition">
-                    {ev.title}
-                  </span>
-                  <span className={`text-[10px] font-sans tabular-nums font-bold px-1.5 py-0.5 rounded-md shrink-0 ${
-                    isPast
-                      ? 'bg-slate-200 text-slate-600'
-                      : daysLeft <= 7
-                        ? 'bg-orange-100 text-[#EA580C]'
-                        : 'bg-slate-50 border border-slate-200 text-slate-600'
-                  }`}>
-                    {countdownLabel}
-                  </span>
-                </div>
+  const handleNextDesktopEvent = (e) => {
+    e.stopPropagation();
+    setActiveDesktopIdx((prev) => (prev + 1) % totalEvents);
+  };
 
-                <span className={`${isSingle ? 'md:hidden ' : ''}font-sans text-xs font-extrabold tabular-nums shrink-0 ${
-                  pct >= 100 ? 'text-[#15803D]' : 'text-[#EA580C]'
-                }`}>
-                  {pct}%
-                </span>
-              </div>
+  const desktopEvents = isSingle
+    ? [orderedEvents[0]]
+    : totalEvents === 2
+      ? [orderedEvents[0], orderedEvents[1]]
+      : [orderedEvents[safeDesktopIdx], orderedEvents[(safeDesktopIdx + 1) % totalEvents]];
 
-              {/* Barra de Loading da Evolução do Evento */}
-              <div className="flex-1 min-w-0 flex items-center gap-3">
-                <div className="relative h-2 w-full bg-slate-200/80 rounded-full overflow-hidden">
-                  <div
-                    className={`h-full rounded-full transition-all duration-700 ease-out relative overflow-hidden ${barFillClass}`}
-                    style={{ width: `${pct}%`, minWidth: pct > 0 ? '8px' : '0px' }}
-                  >
-                    {pct > 0 && pct < 100 && (
-                      <div className="absolute inset-0 w-1/2 bg-gradient-to-r from-transparent via-white/45 to-transparent event-loading-shimmer" />
-                    )}
-                  </div>
-                  <div className="pointer-events-none absolute inset-y-0 left-1/4 w-px bg-white/60" />
-                  <div className="pointer-events-none absolute inset-y-0 left-2/4 w-px bg-white/60" />
-                  <div className="pointer-events-none absolute inset-y-0 left-3/4 w-px bg-white/60" />
-                </div>
+  const renderEventCard = (ev, { key, horizontalSingle = false, mobileFooter = false } = {}) => {
+    const pct = Math.max(0, Math.min(100, Number(ev.progressPct ?? 0)));
+    const totalW = Number(ev.totalWorkoutsCount ?? 0);
+    const completedW = Number(ev.completedWorkoutsCount ?? 0);
+    const partialW = Number(ev.partialWorkoutsCount ?? 0);
+    const missedW = Number(ev.missedWorkoutsCount ?? 0);
+    const executedKm = Number(ev.executedTotalKm ?? 0);
+    const plannedKm = Number(ev.plannedTotalKm ?? 0);
+    const executedMin = Number(ev.executedTotalMinutes ?? 0);
+    const plannedMin = Number(ev.plannedTotalMinutes ?? 0);
+    const daysLeft = ev.daysRemaining;
+    const isPast = ev.targetDate && ev.targetDate < todayIso;
+    const countdownLabel = isPast
+      ? t('weekly.eventClosed')
+      : daysLeft === 0
+        ? t('weekly.eventToday')
+        : daysLeft === 1
+          ? t('weekly.eventOneDay')
+          : t('weekly.eventDaysLeft', { count: daysLeft ?? 0 });
 
-                {isSingle && (
-                  <span className={`hidden md:inline font-sans text-xs font-extrabold tabular-nums shrink-0 ${
-                    pct >= 100 ? 'text-[#15803D]' : 'text-[#EA580C]'
-                  }`}>
-                    {pct}%
-                  </span>
+    const barFillClass = pct >= 100
+      ? 'bg-gradient-to-r from-[#15803D] to-emerald-500'
+      : pct >= 50
+        ? 'bg-gradient-to-r from-[#F97316] via-amber-500 to-emerald-500'
+        : 'bg-gradient-to-r from-[#F97316] to-amber-400';
+
+    return (
+      <div
+        key={key}
+        onClick={() => {
+          if (onOpenEventReplan) onOpenEventReplan(ev);
+          else onOpenEventPlanner?.();
+        }}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            if (onOpenEventReplan) onOpenEventReplan(ev);
+            else onOpenEventPlanner?.();
+          }
+        }}
+        title={t('weekly.eventClickHint')}
+        className="w-full bg-white hover:bg-orange-50/30 border border-slate-200 hover:border-orange-300 rounded-xl px-3.5 py-2.5 shadow-sm transition cursor-pointer group"
+      >
+        <div className={`flex flex-col ${horizontalSingle ? 'md:flex-row md:items-center md:gap-4' : ''} justify-between gap-2`}>
+          <div className="flex items-center justify-between gap-2 min-w-0">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <Trophy className="w-3.5 h-3.5 text-[#F97316] shrink-0" />
+              <span className="text-[10px] font-sans font-bold uppercase tracking-wider text-slate-400 shrink-0 hidden sm:inline">
+                {t('weekly.eventLabel')}
+              </span>
+              <span className="text-xs font-['Outfit'] font-extrabold text-[#111827] truncate group-hover:text-[#EA580C] transition">
+                {ev.title}
+              </span>
+              <span className={`text-[10px] font-sans tabular-nums font-bold px-1.5 py-0.5 rounded-md shrink-0 ${
+                isPast
+                  ? 'bg-slate-200 text-slate-600'
+                  : daysLeft <= 7
+                    ? 'bg-orange-100 text-[#EA580C]'
+                    : 'bg-slate-50 border border-slate-200 text-slate-600'
+              }`}>
+                {countdownLabel}
+              </span>
+            </div>
+
+            <span className={`${horizontalSingle ? 'md:hidden ' : ''}font-sans text-xs font-extrabold tabular-nums shrink-0 ${
+              pct >= 100 ? 'text-[#15803D]' : 'text-[#EA580C]'
+            }`}>
+              {pct}%
+            </span>
+          </div>
+
+          {/* Barra de Loading da Evolução do Evento */}
+          <div className="flex-1 min-w-0 flex items-center gap-3">
+            <div className="relative h-2 w-full bg-slate-200/80 rounded-full overflow-hidden">
+              <div
+                className={`h-full rounded-full transition-all duration-700 ease-out relative overflow-hidden ${barFillClass}`}
+                style={{ width: `${pct}%`, minWidth: pct > 0 ? '8px' : '0px' }}
+              >
+                {pct > 0 && pct < 100 && (
+                  <div className="absolute inset-0 w-1/2 bg-gradient-to-r from-transparent via-white/45 to-transparent event-loading-shimmer" />
                 )}
               </div>
+              <div className="pointer-events-none absolute inset-y-0 left-1/4 w-px bg-white/60" />
+              <div className="pointer-events-none absolute inset-y-0 left-2/4 w-px bg-white/60" />
+              <div className="pointer-events-none absolute inset-y-0 left-3/4 w-px bg-white/60" />
+            </div>
 
-              <div className="flex items-center justify-between gap-3 text-xs font-sans tabular-nums text-slate-500 shrink-0">
-                <span className="truncate">
-                  <strong className="text-slate-700 font-semibold">{completedW}/{totalW}</strong> {t('weekly.workoutsUnit')}
-                  {partialW > 0 ? ` • ${partialW} ${t('weekly.partialShort')}` : ''}
-                  {missedW > 0 ? ` • ${missedW} ${t('weekly.missedShort')}` : ''}
-                </span>
-                <span className="shrink-0 font-semibold text-slate-700">
-                  {plannedKm > 0
-                    ? `${formatKm(executedKm)} / ${formatKm(plannedKm)} km`
-                    : `${formatMinutesToHours(executedMin)} / ${formatMinutesToHours(plannedMin)}`}
-                </span>
-              </div>
+            {horizontalSingle && (
+              <span className={`hidden md:inline font-sans text-xs font-extrabold tabular-nums shrink-0 ${
+                pct >= 100 ? 'text-[#15803D]' : 'text-[#EA580C]'
+              }`}>
+                {pct}%
+              </span>
+            )}
+          </div>
+
+          <div className="flex items-center justify-between gap-3 text-xs font-sans tabular-nums text-slate-500 shrink-0">
+            <span className="truncate">
+              <strong className="text-slate-700 font-semibold">{completedW}/{totalW}</strong> {t('weekly.workoutsUnit')}
+              {partialW > 0 ? ` • ${partialW} ${t('weekly.partialShort')}` : ''}
+              {missedW > 0 ? ` • ${missedW} ${t('weekly.missedShort')}` : ''}
+            </span>
+            <span className="shrink-0 font-semibold text-slate-700">
+              {plannedKm > 0
+                ? `${formatKm(executedKm)} / ${formatKm(plannedKm)} km`
+                : `${formatMinutesToHours(executedMin)} / ${formatMinutesToHours(plannedMin)}`}
+            </span>
+          </div>
+        </div>
+
+        {mobileFooter && totalEvents > 1 && (
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between gap-2 select-none [-webkit-tap-highlight-color:transparent]"
+          >
+            <div className="flex items-center gap-1.5">
+              {orderedEvents.map((item, dotIdx) => (
+                <span
+                  key={item.id || dotIdx}
+                  className={`h-1.5 rounded-full transition-all ${
+                    dotIdx === safeMobileIdx ? 'w-4 bg-[#F97316]' : 'w-1.5 bg-slate-200'
+                  }`}
+                />
+              ))}
+              <span className="ml-1 text-[11px] font-sans font-semibold tabular-nums text-slate-500">
+                {safeMobileIdx + 1}/{totalEvents}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={handlePrevMobileEvent}
+                aria-label={t('weekly.prevEvent')}
+                className="w-7 h-7 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 active:scale-95 flex items-center justify-center text-slate-600 transition cursor-pointer"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={handleNextMobileEvent}
+                aria-label={t('weekly.nextEvent')}
+                className="w-7 h-7 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 active:scale-95 flex items-center justify-center text-slate-600 transition cursor-pointer"
+              >
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
             </div>
           </div>
-        );
-      })}
+        )}
+      </div>
+    );
+  };
+
+  return (
+    <div>
+      {/* Mobile: sempre 1 card, com setas quando houver mais de 1 */}
+      <div className="md:hidden">
+        {renderEventCard(orderedEvents[safeMobileIdx], {
+          key: `m-${orderedEvents[safeMobileIdx].id || safeMobileIdx}`,
+          mobileFooter: true
+        })}
+      </div>
+
+      {/* Desktop: 1 card = 100%, 2 cards = 50% cada, >2 cards = mostra 2 + setas laterais */}
+      <div className="hidden md:flex items-stretch gap-2.5">
+        {hasDesktopArrows && (
+          <button
+            type="button"
+            onClick={handlePrevDesktopEvent}
+            title={t('weekly.prevEvent')}
+            aria-label={t('weekly.prevEvent')}
+            className="w-8 rounded-xl bg-white border border-slate-200 hover:border-orange-300 hover:bg-orange-50/40 active:scale-95 text-slate-600 hover:text-[#EA580C] flex items-center justify-center shrink-0 shadow-sm transition cursor-pointer"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+        )}
+
+        <div className={`flex-1 min-w-0 grid ${isSingle ? 'grid-cols-1' : 'grid-cols-2'} gap-3`}>
+          {desktopEvents.map((ev, idx) =>
+            renderEventCard(ev, {
+              key: `d-${ev.id || idx}-${safeDesktopIdx}`,
+              horizontalSingle: isSingle
+            })
+          )}
+        </div>
+
+        {hasDesktopArrows && (
+          <button
+            type="button"
+            onClick={handleNextDesktopEvent}
+            title={t('weekly.nextEvent')}
+            aria-label={t('weekly.nextEvent')}
+            className="w-8 rounded-xl bg-white border border-slate-200 hover:border-orange-300 hover:bg-orange-50/40 active:scale-95 text-slate-600 hover:text-[#EA580C] flex items-center justify-center shrink-0 shadow-sm transition cursor-pointer"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        )}
+      </div>
     </div>
   );
 }
