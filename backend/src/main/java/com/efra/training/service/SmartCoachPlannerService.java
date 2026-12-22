@@ -2434,7 +2434,17 @@ public class SmartCoachPlannerService {
             w.put("stage1Title", "Etapa 1: Aquecimento Progressivo (15 min)");
             w.put("stage1Desc", "Giro leve 90-95 rpm em Z1/Z2 preparando articulações.");
             w.put("stage2Title", "Etapa 2: Bloco Principal");
-            w.put("stage2Desc", mainDesc + " (" + watts + "W alvo)");
+            String mainDescLower = mainDesc.toLowerCase(java.util.Locale.ROOT);
+            String titleLower = title.toLowerCase(java.util.Locale.ROOT);
+            String wattNote;
+            if (titleLower.contains("sprint") || mainDescLower.contains("sprint")) {
+                wattNote = String.format(" (Base Z2 ~%dW / %d%% FTP; sprints livres acima disso)", watts, ftpPct);
+            } else if (mainDescLower.contains("estímulos breves") || mainDescLower.contains("z3 firme")) {
+                wattNote = String.format(" (Base ~%dW / %d%% FTP; elevações controladas nos blocos)", watts, ftpPct);
+            } else {
+                wattNote = String.format(" (%dW alvo • %d%% FTP)", watts, ftpPct);
+            }
+            w.put("stage2Desc", mainDesc + wattNote);
             w.put("stage3Title", "Etapa 3: Desaquecimento (10 min)");
             w.put("stage3Desc", "Giro solto Z1 + hidratação.");
             w.put("systemDiagnosis", buildSafetyDiagnosis(safety, String.format("Fase %d • Semana %d • Potência rumo a %dW", phase, weekNum, targetFtp)));

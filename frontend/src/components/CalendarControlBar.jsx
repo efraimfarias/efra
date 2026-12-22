@@ -200,7 +200,8 @@ export default function CalendarControlBar({
   athleteId,
   refreshTrigger = 0,
   onOpenEventPlanner,
-  onOpenEventReplan
+  onOpenEventReplan,
+  onEventsLoaded
 }) {
   const { t } = useI18n();
   const [athleteEvents, setAthleteEvents] = useState([]);
@@ -242,6 +243,12 @@ export default function CalendarControlBar({
       .sort((a, b) => String(b.targetDate || '').localeCompare(String(a.targetDate || '')));
     return [...upcoming, ...past];
   }, [athleteEvents]);
+
+  useEffect(() => {
+    if (eventsLoaded && onEventsLoaded) {
+      onEventsLoaded(orderedEvents);
+    }
+  }, [eventsLoaded, orderedEvents, onEventsLoaded]);
 
   if (orderedEvents.length === 0 && !eventsLoaded) {
     return null;

@@ -13,6 +13,7 @@ import ModalitySelector from './workout/ModalitySelector';
 import GoogleIcon from './GoogleIcon';
 import { SchemaTelemetryFields, StrengthBlocksEditor } from './workout/SchemaTelemetryFields';
 import MultisportBuilder from './workout/MultisportBuilder';
+import WorkoutGuideButton from './workout/WorkoutGuideButton';
 
 const WorkoutTelemetryCharts = lazy(() => import('./workout/WorkoutTelemetryCharts'));
 import {
@@ -32,7 +33,7 @@ const FEEDBACK_FACES = [
   { value: 5, label: 'Muito bom', icon: 'sentiment_very_satisfied', activeCls: 'bg-emerald-100 border-emerald-500 text-emerald-700' }
 ];
 
-export default function WorkoutEditModal({ workout, athleteName, onClose, onSave }) {
+export default function WorkoutEditModal({ workout, athleteId, athleteName, onClose, onSave }) {
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
@@ -93,6 +94,7 @@ export default function WorkoutEditModal({ workout, athleteName, onClose, onSave
   const [stage2Desc, setStage2Desc] = useState(workout?.stage2Desc || 'Série principal no ritmo e intensidade prescritos.');
   const [stage3Title, setStage3Title] = useState(workout?.stage3Title || 'Desaquecimento Regenerativo');
   const [stage3Desc, setStage3Desc] = useState(workout?.stage3Desc || 'Trote solto Z1 para descompressão muscular.');
+  const [systemDiagnosis, setSystemDiagnosis] = useState(workout?.systemDiagnosis || '');
 
   // Subjetivo & Dispositivo
   const [notes, setNotes] = useState(workout?.athleteFeedbackNotes || '');
@@ -174,6 +176,7 @@ export default function WorkoutEditModal({ workout, athleteName, onClose, onSave
           if (data.stage2Desc) setStage2Desc(data.stage2Desc);
           if (data.stage3Title) setStage3Title(data.stage3Title);
           if (data.stage3Desc) setStage3Desc(data.stage3Desc);
+          if (data.systemDiagnosis) setSystemDiagnosis(data.systemDiagnosis);
 
           if (data.athleteFeedbackNotes) setNotes(data.athleteFeedbackNotes);
           if (data.feedbackRating != null) setFeedbackRating(data.feedbackRating);
@@ -559,14 +562,36 @@ export default function WorkoutEditModal({ workout, athleteName, onClose, onSave
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Panel A (Left): Prescrição / Alvo */}
             <div className="kinetic-card p-5 bg-white border border-slate-200 rounded-xl space-y-4 shadow-xs">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
                 <div className="flex items-center gap-2 text-xs font-['IBM_Plex_Mono'] font-bold text-slate-700">
                   <Cpu className="w-4 h-4 text-[#F97316]" />
                   PRESCRIÇÃO ({schema.label.toUpperCase()})
                 </div>
-                <span className="bg-slate-100 text-slate-600 text-[10px] font-['IBM_Plex_Mono'] font-bold px-2 py-0.5 rounded">
-                  TARGET LOAD
-                </span>
+                <div className="flex items-center gap-2">
+                  <WorkoutGuideButton
+                    workoutId={id}
+                    workoutDate={date}
+                    workoutStatus={status}
+                    targetGoalId={workout?.targetGoalId}
+                    athleteId={athleteId || workout?.athleteId}
+                    title={title}
+                    schema={schema}
+                    sessionType={activeSessionType}
+                    plannedValues={plannedValues}
+                    actualValues={actualValues}
+                    stage1Title={stage1Title}
+                    stage1Desc={stage1Desc}
+                    stage2Title={stage2Title}
+                    stage2Desc={stage2Desc}
+                    stage3Title={stage3Title}
+                    stage3Desc={stage3Desc}
+                    strengthBlocks={strengthBlocks}
+                    systemDiagnosis={systemDiagnosis}
+                  />
+                  <span className="hidden sm:inline-block bg-slate-100 text-slate-600 text-[10px] font-['IBM_Plex_Mono'] font-bold px-2 py-0.5 rounded">
+                    TARGET LOAD
+                  </span>
+                </div>
               </div>
 
               <SchemaTelemetryFields

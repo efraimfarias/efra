@@ -7,6 +7,7 @@ import {
   Heart,
   Wind,
   Clock,
+  Check,
   CheckCircle2,
   AlertCircle,
   AlertTriangle,
@@ -30,6 +31,7 @@ import {
 
 import GoogleIcon from './GoogleIcon';
 import CalendarControlBar, { CalendarPeriodBar } from './CalendarControlBar';
+import WorkoutGuideButton from './workout/WorkoutGuideButton';
 import {
   getModalitySchema,
   matchesModalityFilter,
@@ -417,6 +419,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
   const [moveToast, setMoveToast] = useState('');
   const [openFeedbackWorkoutId, setOpenFeedbackWorkoutId] = useState(null);
   const [openStatusWorkoutId, setOpenStatusWorkoutId] = useState(null);
+  const [athleteEvents, setAthleteEvents] = useState([]);
 
   useEffect(() => {
     if (openFeedbackWorkoutId == null && openStatusWorkoutId == null) return undefined;
@@ -427,7 +430,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
       }
     };
     document.addEventListener('mousedown', handleOutsideClick);
-    return () => document.removeEventListener('mousedown', handleOutsideClick);
+  return () => document.removeEventListener('mousedown', handleOutsideClick);
   }, [openFeedbackWorkoutId, openStatusWorkoutId]);
 
   const generateEmptyCalendar = useCallback((baseMonday) => {
@@ -914,6 +917,115 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
 
   const activeDays = getFilteredDays();
 
+  const weeklyActionFocus = useMemo(() => {
+    const todayIso = formatIsoDate(new Date());
+    let hasTodayInWeek = false;
+    const todayPending = [];
+    const todayDone = [];
+    let missedInWeek = 0;
+    let missedEventCount = 0;
+    let overAlertInWeek = 0;
+    let preventionInWeek = 0;
+    let standaloneCountInWeek = 0;
+    let eventGoalIdWithIssues = null;
+
+    days.forEach((d, idx) => {
+      const exactDayDate = formatIsoDate(addDays(weekStartDate, idx));
+      const isToday = exactDayDate === todayIso;
+      if (isToday) hasTodayInWeek = true;
+
+      (d.workouts || []).forEach((w) => {
+        const isLinked = w.targetGoalId != null;
+        if (!isLinked) standaloneCountInWeek++;
+
+        const card = getCompactWorkoutCardData(w, exactDayDate, todayIso);
+        if (card.cardState === 'MISSED') {
+          missedInWeek++;
+          if (isLinked) {
+            missedEventCount++;
+            if (eventGoalIdWithIssues == null) eventGoalIdWithIssues = w.targetGoalId;
+          }
+        }
+        if (card.cardState === 'OVER_ALERT') {
+          overAlertInWeek++;
+          if (isLinked && eventGoalIdWithIssues == null) eventGoalIdWithIssues = w.targetGoalId;
+        }
+        if (w.preventionFlag) {
+          preventionInWeek++;
+          if (isLinked && eventGoalIdWithIssues == null) eventGoalIdWithIssues = w.targetGoalId;
+        }
+
+        if (isToday) {
+          if (card.cardState === 'PLANNED') {
+            todayPending.push({ workout: w, card });
+          } else if (
+            card.cardState === 'COMPLETED' ||
+            card.cardState === 'PARTIAL' ||
+            card.cardState === 'OVER_ALERT'
+          ) {
+            todayDone.push({ workout: w, card });
+          }
+        }
+      });
+    });
+
+    const upcomingEvent = athleteEvents.find((ev) => Number(ev.daysRemaining ?? -1) >= 0) || null;
+    const resolveLinkedEvent = (goalId) =>
+      goalId != null ? athleteEvents.find((ev) => Number(ev.id) === Number(goalId)) || null : null;
+
+    if (todayPending.length > 0) {
+      const primary = todayPending[0];
+      const linkedEvent = resolveLinkedEvent(primary.workout.targetGoalId);
+      const replanEvent = resolveLinkedEvent(eventGoalIdWithIssues);
+      return {
+        kind: 'TODAY_PENDING',
+        primary,
+        extraTodayCount: todayPending.length - 1,
+        missedInWeek,
+        missedEventCount,
+        overAlertInWeek,
+        standaloneCountInWeek,
+        linkedEvent,
+        upcomingEvent,
+        replanEvent
+      };
+    }
+
+    if (missedInWeek >= 2 || overAlertInWeek >= 1 || preventionInWeek >= 1) {
+      return {
+        kind: 'WEEK_ALERT',
+        missedInWeek,
+        missedEventCount,
+        overAlertInWeek,
+        preventionInWeek,
+        replanEvent: resolveLinkedEvent(eventGoalIdWithIssues),
+        upcomingEvent,
+        todayDoneCount: todayDone.length
+      };
+    }
+
+    if (hasTodayInWeek && todayDone.length > 0) {
+      const primaryDone = todayDone[0];
+      return {
+        kind: 'TODAY_DONE',
+        todayDone,
+        linkedEvent: resolveLinkedEvent(primaryDone.workout.targetGoalId),
+        upcomingEvent
+      };
+    }
+
+    if (hasTodayInWeek) {
+      return {
+        kind: 'REST_DAY',
+        todayIso,
+        upcomingEvent,
+        standaloneCountInWeek
+      };
+    }
+
+    return null;
+  }, [days, weekStartDate, athleteEvents]);
+
   if (loading) {
     return <div className="p-8 text-center text-slate-500 font-['IBM_Plex_Mono']">{t('weekly.loading')}</div>;
   }
@@ -927,6 +1039,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
         refreshTrigger={refreshTrigger + eventRefreshKey}
         onOpenEventPlanner={onOpenEventPlanner}
         onOpenEventReplan={onOpenEventReplan}
+        onEventsLoaded={setAthleteEvents}
       />
 
       {/* Toast / Notificação instantânea flutuante no centro da tela (acima do conteúdo) */}
@@ -986,7 +1099,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
             const localizedDayName = weekdaysFull[dayIdx] || day.dayName;
             const localizedMonthShort = monthsShort[dayDateObj.getMonth()] || day.month;
             const isDropTarget = dragOverDayIdx === dayIdx && draggingWorkout && draggingWorkout.sourceDayIdx !== dayIdx;
-            return (
+  return (
             <div
               key={day.id}
               onDragOver={(e) => {
@@ -1194,7 +1307,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                           >
                             {FEEDBACK_FACES.map((face) => {
                               const isSelected = w.feedbackRating === face.value;
-                              return (
+  return (
                                 <button
                                   key={face.value}
                                   type="button"
@@ -1219,7 +1332,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                       </div>
                     ) : null;
 
-                    return (
+  return (
                       <div
                         key={w.id}
                         draggable={true}
@@ -1244,26 +1357,64 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                               : 'border-slate-200 hover:border-slate-300'
                         }`}
                       >
-                        {/* 1. Banner Superior por Status + Medalhão Central da Modalidade + Seletor de Feedback */}
-                        <div className={`${cardTheme.headerBg} rounded-t-[11px] px-3 md:px-2 pt-2.5 md:pt-2 pb-2 md:pb-1.5 grid grid-cols-3 items-center`}>
+                        {/* 1. Banner Superior por Status + Medalhão Central da Modalidade + Explicação & Feedback */}
+                        <div className={`${cardTheme.headerBg} rounded-t-[11px] px-3 md:px-2 pt-2.5 md:pt-2 pb-2 md:pb-1.5 grid grid-cols-[1fr_auto_1fr] items-center gap-1`}>
                           <div className="flex items-center justify-start self-start">
                             {statusControl}
                           </div>
 
                           <div className="flex items-center justify-center">
-                            <div
-                              className={`w-10 h-10 rounded-full bg-white shadow-md ring-2 ${cardTheme.medallionRing} flex items-center justify-center transition-transform duration-200 group-hover:scale-105`}
-                            >
+                            <div className="flex items-center justify-center py-0.5 transition-transform duration-200 group-hover:scale-105">
                               <GoogleIcon
                                 name={card.schema.modality.icon}
-                                className={`w-6 h-6 flex items-center justify-center ${cardTheme.medallionIcon}`}
-                                style={{ fontSize: '25px', lineHeight: 1 }}
+                                className={`w-7 h-7 flex items-center justify-center ${cardTheme.medallionIcon}`}
+                                style={{ fontSize: '28px', lineHeight: 1 }}
                               />
                             </div>
                           </div>
 
-                          <div className="flex items-center justify-end self-start">
-                            {feedbackControl || <span className="w-6" />}
+                          <div className="flex items-center justify-end gap-1 self-start" onClick={(e) => e.stopPropagation()}>
+                            <WorkoutGuideButton
+                              variant="cornerIcon"
+                              buttonClassName={cardTheme.cornerBtn}
+                              workoutId={w.id}
+                              workoutDate={w.date}
+                              workoutStatus={card.cardState}
+                              targetGoalId={w.targetGoalId}
+                              events={athleteEvents}
+                              athleteId={athleteId}
+                              title={w.title}
+                              schema={card.schema}
+                              sessionType={w.sessionType}
+                              plannedValues={{
+                                distanceKm: w.plannedDistanceKm != null ? String(w.plannedDistanceKm) : '',
+                                durationMinutes: w.plannedDurationMinutes != null ? String(w.plannedDurationMinutes) : '',
+                                pace: w.plannedPace || '',
+                                heartRateZone: w.plannedHeartRateZone || '',
+                                heartRateBpm: w.plannedHeartRateBpm != null ? String(w.plannedHeartRateBpm) : '',
+                                cadence: w.plannedCadence != null ? String(w.plannedCadence) : '',
+                                powerWatts: w.plannedPowerWatts != null ? String(w.plannedPowerWatts) : '',
+                                ftpPercent: w.plannedFtpPercent != null ? String(w.plannedFtpPercent) : '',
+                                borgScale: w.plannedBorgScale != null ? String(w.plannedBorgScale) : ''
+                              }}
+                              actualValues={{
+                                distanceKm: w.actualDistanceKm,
+                                durationMinutes: w.actualDurationMinutes,
+                                pace: w.actualPace,
+                                heartRateBpm: w.actualHeartRateAvg,
+                                powerWatts: w.actualPowerWatts,
+                                tss: w.actualTss
+                              }}
+                              stage1Title={w.stage1Title}
+                              stage1Desc={w.stage1Desc}
+                              stage2Title={w.stage2Title}
+                              stage2Desc={w.stage2Desc}
+                              stage3Title={w.stage3Title}
+                              stage3Desc={w.stage3Desc}
+                              strengthBlocks={parseJsonSafe(w.strengthBlocksJson, [])}
+                              systemDiagnosis={w.systemDiagnosis}
+                            />
+                            {feedbackControl}
                           </div>
                         </div>
 
@@ -1353,7 +1504,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                               ? t('weekly.cardFooter.stagesOne')
                               : t('weekly.cardFooter.stagesMany', { count: card.stagesCount });
 
-                          return (
+  return (
                             <div className="bg-slate-50/90 border-t border-slate-100 rounded-b-[11px] px-3.5 md:px-2 py-2.5 md:py-1.5 space-y-1.5 md:space-y-1">
                               {/* Barra slim de execução do treino */}
                               <div
@@ -1492,7 +1643,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                 const isSelected = filterStatus === st.id;
                 const dimmed = filterStatus !== 'TODOS' && !isSelected;
                 const cnt = statusCounts[st.id] || 0;
-                return (
+  return (
                   <button
                     key={st.id}
                     type="button"
@@ -1552,7 +1703,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
             {(() => {
               const showWeeklyTime = weekSummary.totalPlannedMin > 0 || weekSummary.totalActualMin > 0;
               const showWeeklyDist = weekSummary.totalPlannedKm > 0 || weekSummary.totalActualKm > 0;
-              return (
+  return (
                 <div className="space-y-2.5 font-sans tabular-nums">
                   {(showWeeklyTime || showWeeklyDist) && (
                     <div className="grid grid-cols-2 gap-2.5">
@@ -1766,35 +1917,224 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
           </div>
         </div>
       </div>
-      {/* 4. Bottom Trainer Diagnosis Bar */}
-      <div className="p-4 sm:p-5 bg-white border border-slate-200 border-l-4 border-l-[#F97316] flex flex-col md:flex-row items-start md:items-center justify-between gap-4 rounded-xl shadow-sm">
-        <div className="flex items-start gap-3.5">
-          <div className="w-9 h-9 rounded-full bg-[#F97316]/20 border border-[#F97316] flex items-center justify-center shrink-0 mt-0.5">
-            <Activity className="w-5 h-5 text-[#C2410C]" />
-          </div>
-          <div>
-            <h4 className="font-bold text-sm text-[#111827] font-['Outfit']">
-              {t('weekly.diagnosisTitle')}
-            </h4>
-            <p className="text-xs sm:text-sm text-slate-600 mt-0.5 font-['Inter'] leading-relaxed">
-              {weeklyDiagnosis?.coachDiagnosisNotes
-                ? weeklyDiagnosis.coachDiagnosisNotes
-                : weekSummary.totalWorkouts > 0
-                  ? t('weekly.diagnosisFallback', {
-                      week: isoWeekNumber,
-                      done: weekSummary.completedCount,
-                      total: weekSummary.totalWorkouts,
-                      actualKm: formatKm(weekSummary.totalActualKm),
-                      plannedKm: formatKm(weekSummary.totalPlannedKm),
-                      actualTime: formatMinutesToHours(weekSummary.totalActualMin),
-                      pct: weekSummary.compliancePct
-                    })
-                  : t('weekly.diagnosisEmpty', { week: isoWeekNumber, range: weekRangeLabel })}
-            </p>
-          </div>
-        </div>
-      </div>
 
+      {/* 4. Foco de Hoje & Ação Inteligente */}
+      {weeklyActionFocus && (() => {
+        if (weeklyActionFocus.kind === 'TODAY_PENDING') {
+          const { workout: w, card } = weeklyActionFocus.primary;
+          const metricsBits = [];
+          if (card.planDist && card.planDist !== '0 km') metricsBits.push(card.planDist);
+          if (w.plannedDurationMinutes > 0) metricsBits.push(`${w.plannedDurationMinutes} min`);
+          if (card.planPace && !card.planPace.startsWith('0/')) metricsBits.push(card.planPace);
+          if (w.plannedPowerWatts > 0) metricsBits.push(`${w.plannedPowerWatts}W`);
+
+          return (
+            <div className="p-3.5 sm:p-4 bg-[#111827] text-white rounded-2xl border border-slate-800 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3 font-sans">
+              <div className="flex items-start gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center shrink-0">
+                  <GoogleIcon name={card.schema.modality.icon} className="w-5 h-5 text-[#F97316]" />
+                </div>
+                <div className="min-w-0 space-y-0.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#F97316] text-white">
+                      Foco de Hoje
+                    </span>
+                    {weeklyActionFocus.extraTodayCount > 0 && (
+                      <span className="text-[11px] font-medium text-slate-300 tabular-nums">
+                        +{weeklyActionFocus.extraTodayCount} sessão hoje
+                      </span>
+                    )}
+                    {weeklyActionFocus.linkedEvent ? (
+                      <span className="text-[11px] text-slate-400 truncate">
+                        • Rumo a {weeklyActionFocus.linkedEvent.title}
+                      </span>
+                    ) : (
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/35 text-amber-200">
+                        Treino avulso
+                      </span>
+                    )}
+                  </div>
+                  <h4 className="font-bold text-sm sm:text-base font-['Outfit'] text-white truncate">
+                    {w.title}
+                  </h4>
+                  {metricsBits.length > 0 && (
+                    <p className="text-xs text-slate-300 tabular-nums">
+                      Meta: <strong className="text-white font-semibold">{metricsBits.join(' • ')}</strong>
+                    </p>
+                  )}
+                  {!weeklyActionFocus.linkedEvent && weeklyActionFocus.upcomingEvent && (
+                    <p className="text-[11px] text-amber-200/90 leading-snug pt-0.5">
+                      Fora da planilha de {weeklyActionFocus.upcomingEvent.title} — controle o desgaste para não pesar nos treinos do evento.
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 shrink-0 select-none [-webkit-tap-highlight-color:transparent]">
+                <WorkoutGuideButton
+                  workoutId={w.id}
+                  workoutDate={w.date}
+                  workoutStatus={card.cardState}
+                  targetGoalId={w.targetGoalId}
+                  events={athleteEvents}
+                  athleteId={athleteId}
+                  title={w.title}
+                  schema={card.schema}
+                  sessionType={w.sessionType}
+                  plannedValues={{
+                    distanceKm: w.plannedDistanceKm != null ? String(w.plannedDistanceKm) : '',
+                    durationMinutes: w.plannedDurationMinutes != null ? String(w.plannedDurationMinutes) : '',
+                    pace: w.plannedPace || '',
+                    heartRateZone: w.plannedHeartRateZone || '',
+                    heartRateBpm: w.plannedHeartRateBpm != null ? String(w.plannedHeartRateBpm) : '',
+                    cadence: w.plannedCadence != null ? String(w.plannedCadence) : '',
+                    powerWatts: w.plannedPowerWatts != null ? String(w.plannedPowerWatts) : '',
+                    ftpPercent: w.plannedFtpPercent != null ? String(w.plannedFtpPercent) : '',
+                    borgScale: w.plannedBorgScale != null ? String(w.plannedBorgScale) : ''
+                  }}
+                  stage1Title={w.stage1Title}
+                  stage1Desc={w.stage1Desc}
+                  stage2Title={w.stage2Title}
+                  stage2Desc={w.stage2Desc}
+                  stage3Title={w.stage3Title}
+                  stage3Desc={w.stage3Desc}
+                  strengthBlocks={parseJsonSafe(w.strengthBlocksJson, [])}
+                  systemDiagnosis={w.systemDiagnosis}
+                />
+                <button
+                  type="button"
+                  onClick={() => handleCompleteAsPlanned(w)}
+                  className="min-h-[34px] px-3 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+                >
+                  <Check className="w-3.5 h-3.5" />
+                  <span>Marcar feito</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onSelectWorkout(w)}
+                  className="min-h-[34px] px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition cursor-pointer"
+                >
+                  Abrir
+                </button>
+                {weeklyActionFocus.replanEvent && onOpenEventReplan && (weeklyActionFocus.missedEventCount >= 2 || weeklyActionFocus.overAlertInWeek >= 1) && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenEventReplan(weeklyActionFocus.replanEvent)}
+                    className="min-h-[34px] px-3 py-1.5 rounded-full bg-amber-500/20 border border-amber-400/40 hover:bg-amber-500/30 text-amber-200 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" />
+                    <span>Reajustar</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          );
+        }
+
+        if (weeklyActionFocus.kind === 'WEEK_ALERT') {
+          const isOverload = weeklyActionFocus.preventionInWeek > 0 || weeklyActionFocus.overAlertInWeek > 0;
+          return (
+            <div className="p-3.5 sm:p-4 bg-amber-50 border border-amber-200 rounded-2xl shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 font-sans">
+              <div className="flex items-start gap-3">
+                <div className="w-9 h-9 rounded-xl bg-amber-100 border border-amber-300 flex items-center justify-center shrink-0">
+                  <AlertTriangle className="w-4.5 h-4.5 text-amber-700" />
+                </div>
+                <div>
+                  <h4 className="font-bold text-sm text-amber-950 font-['Outfit']">
+                    {isOverload ? 'Atenção à carga desta semana' : 'Ajuste recomendado na semana'}
+                  </h4>
+                  <p className="text-xs text-amber-900/90 mt-0.5 leading-relaxed">
+                    {isOverload
+                      ? 'Houve treino acima de 120% do planejado ou interrupção preventiva. Evite forçar amanhã e cuide da recuperação.'
+                      : weeklyActionFocus.replanEvent
+                        ? `${weeklyActionFocus.missedInWeek} sessões ficaram sem execução nesta semana. Não tente dobrar treinos — recalibre os próximos dias pelo Evento.`
+                        : `${weeklyActionFocus.missedInWeek} sessões ficaram sem execução nesta semana. Não tente compensar dobrando a carga nos próximos dias.`}
+                  </p>
+                </div>
+              </div>
+              {weeklyActionFocus.replanEvent && onOpenEventReplan && (
+                <button
+                  type="button"
+                  onClick={() => onOpenEventReplan(weeklyActionFocus.replanEvent)}
+                  className="min-h-[38px] px-4 py-2 rounded-xl bg-[#111827] hover:bg-[#F97316] text-white text-xs font-semibold flex items-center justify-center gap-1.5 shrink-0 transition cursor-pointer"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  <span>Reajustar Próximos Treinos</span>
+                </button>
+              )}
+            </div>
+          );
+        }
+
+        if (weeklyActionFocus.kind === 'TODAY_DONE') {
+          const firstDone = weeklyActionFocus.todayDone[0].workout;
+          const isAvulsoDone = !weeklyActionFocus.linkedEvent;
+          return (
+            <div className="p-3.5 sm:p-4 bg-emerald-50/75 border border-emerald-200 rounded-2xl shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 font-sans">
+              <div className="flex items-start gap-3">
+                <div className="w-9 h-9 rounded-xl bg-emerald-100 border border-emerald-300 flex items-center justify-center shrink-0">
+                  <CheckCircle2 className="w-4.5 h-4.5 text-emerald-700" />
+                </div>
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h4 className="font-bold text-sm text-emerald-950 font-['Outfit']">
+                      {isAvulsoDone ? 'Treino avulso concluído!' : 'Missão de hoje cumprida!'}
+                    </h4>
+                    {isAvulsoDone && (
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">
+                        Fora da planilha
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs text-emerald-900/85 mt-0.5 leading-relaxed">
+                    Você concluiu <strong className="font-semibold">{firstDone.title}</strong>
+                    {weeklyActionFocus.todayDone.length > 1 ? ` (+${weeklyActionFocus.todayDone.length - 1} sessão)` : ''}.{' '}
+                    {isAvulsoDone && weeklyActionFocus.upcomingEvent
+                      ? `Esse treino extra somou carga além do plano de ${weeklyActionFocus.upcomingEvent.title} — observe seu descanso para as próximas sessões do evento.`
+                      : 'Hidrate bem e priorize descanso até a próxima sessão.'}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => onSelectWorkout(firstDone)}
+                className="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-white hover:bg-emerald-100/70 border border-emerald-300 text-emerald-800 text-xs font-semibold shrink-0 transition cursor-pointer"
+              >
+                Ver detalhes
+              </button>
+            </div>
+          );
+        }
+
+        // REST_DAY
+        return (
+          <div className="p-3.5 sm:p-4 bg-white border border-slate-200 rounded-2xl shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 font-sans">
+            <div className="flex items-start gap-3">
+              <div className="w-9 h-9 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-center shrink-0">
+                <Activity className="w-4.5 h-4.5 text-sky-600" />
+              </div>
+              <div>
+                <h4 className="font-bold text-sm text-[#111827] font-['Outfit']">
+                  Hoje é dia de descanso programado
+                </h4>
+                <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                  Sem treinos prescritos para hoje — aproveitar a pausa consolida o preparo físico dos últimos dias.
+                </p>
+              </div>
+            </div>
+            {onOpenNewWorkout && (
+              <button
+                type="button"
+                onClick={() => onOpenNewWorkout(weeklyActionFocus.todayIso)}
+                className="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-orange-50 hover:text-[#EA580C] text-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 shrink-0 transition cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Treino extra hoje</span>
+              </button>
+            )}
+          </div>
+        );
+      })()}
     </div>
   );
 }

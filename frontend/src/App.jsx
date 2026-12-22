@@ -272,6 +272,7 @@ export default function App() {
       {selectedWorkout && (
         <WorkoutEditModal
           workout={selectedWorkout}
+          athleteId={currentAthleteId}
           athleteName={athleteData?.athlete?.name}
           onClose={() => setSelectedWorkout(null)}
           onSave={() => {
