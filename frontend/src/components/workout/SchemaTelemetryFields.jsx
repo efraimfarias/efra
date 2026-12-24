@@ -1,6 +1,7 @@
 import React, { useRef, useEffect } from 'react';
 import { Plus, Trash2, Dumbbell, MapPinOff, Mountain, Waves, Gauge, Zap } from '../GoogleIcon';
 import { createDefaultStrengthBlock } from '../../schemas/modalitySchema';
+import { useI18n } from '../../i18n/I18nContext';
 
 const parsePositiveFloat = (raw) => {
   if (raw === '' || raw == null) return null;
@@ -100,6 +101,7 @@ export function SchemaTelemetryFields({
   values,
   onChange
 }) {
+  const { L } = useI18n();
   const isPlanned = mode === 'planned';
   const group = schema.id;
   const anchorRef = useRef((values?.pace || values?.avgSpeedKmh) ? 'pace' : 'duration');
@@ -157,7 +159,7 @@ export function SchemaTelemetryFields({
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 font-['IBM_Plex_Mono']">
           <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
             <div className="text-[10px] text-slate-500 font-bold uppercase">
-              {isPlanned ? 'Distância Alvo (km)' : 'Distância Real (km)'}
+              {isPlanned ? L('Distância Alvo (km)', 'Target Distance (km)', 'Distancia Objetivo (km)') : L('Distância Real (km)', 'Actual Distance (km)', 'Distancia Real (km)')}
             </div>
             <div className="flex items-center gap-1 mt-1">
               <input
@@ -174,7 +176,7 @@ export function SchemaTelemetryFields({
 
           <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
             <div className="text-[10px] text-slate-500 font-bold uppercase">
-              {isPlanned ? 'Duração Estimada' : 'Tempo Real'}
+              {isPlanned ? L('Duração Estimada', 'Estimated Duration', 'Duración Estimada') : L('Tempo Real', 'Actual Time', 'Tiempo Real')}
             </div>
             <div className="flex items-center gap-1 mt-1">
               <input
@@ -190,7 +192,7 @@ export function SchemaTelemetryFields({
 
           <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
             <div className="text-[10px] text-slate-500 font-bold uppercase flex items-center justify-between gap-1">
-              <span>{isPlanned ? 'Pace Alvo (min/km)' : 'Pace Real (min/km)'}</span>
+              <span>{isPlanned ? L('Pace Alvo (min/km)', 'Target Pace (min/km)', 'Ritmo Objetivo (min/km)') : L('Pace Real (min/km)', 'Actual Pace (min/km)', 'Ritmo Real (min/km)')}</span>
               <span className="text-[9px] text-cyan-600 font-bold">AUTO ⇄</span>
             </div>
             <input
@@ -205,22 +207,22 @@ export function SchemaTelemetryFields({
 
           {isPlanned ? (
             <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
-              <div className="text-[10px] text-slate-500 font-bold uppercase">Zona de FC</div>
+              <div className="text-[10px] text-slate-500 font-bold uppercase">{L('Zona de FC', 'HR Zone', 'Zona de FC')}</div>
               <select
                 value={values.heartRateZone}
                 onChange={(e) => setField('heartRateZone', e.target.value)}
                 className="w-full mt-1 text-xs font-bold text-[#F43F5E] bg-white px-2 py-1.5 border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-[#F97316]"
               >
-                <option value="ZONA 1">ZONA 1 (&lt; 130 bpm)</option>
-                <option value="ZONA 2">ZONA 2 (130 - 144 bpm)</option>
-                <option value="ZONA 3">ZONA 3 (145 - 159 bpm)</option>
-                <option value="ZONA 4">ZONA 4 (160 - 171 bpm)</option>
-                <option value="ZONA 5">ZONA 5 (&gt; 172 bpm)</option>
+                <option value="ZONA 1">{L('ZONA 1 (< 130 bpm)', 'ZONE 1 (< 130 bpm)', 'ZONA 1 (< 130 bpm)')}</option>
+                <option value="ZONA 2">{L('ZONA 2 (130 - 144 bpm)', 'ZONE 2 (130 - 144 bpm)', 'ZONA 2 (130 - 144 bpm)')}</option>
+                <option value="ZONA 3">{L('ZONA 3 (145 - 159 bpm)', 'ZONE 3 (145 - 159 bpm)', 'ZONA 3 (145 - 159 bpm)')}</option>
+                <option value="ZONA 4">{L('ZONA 4 (160 - 171 bpm)', 'ZONE 4 (160 - 171 bpm)', 'ZONA 4 (160 - 171 bpm)')}</option>
+                <option value="ZONA 5">{L('ZONA 5 (> 172 bpm)', 'ZONE 5 (> 172 bpm)', 'ZONA 5 (> 172 bpm)')}</option>
               </select>
             </div>
           ) : (
             <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
-              <div className="text-[10px] text-slate-500 font-bold uppercase">FC Média Real</div>
+              <div className="text-[10px] text-slate-500 font-bold uppercase">{L('FC Média Real', 'Actual Avg HR', 'FC Media Real')}</div>
               <div className="flex items-center gap-1 mt-1">
                 <input
                   type="number"
@@ -235,7 +237,7 @@ export function SchemaTelemetryFields({
           )}
 
           <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
-            <div className="text-[10px] text-slate-500 font-bold uppercase">Cadência (spm)</div>
+            <div className="text-[10px] text-slate-500 font-bold uppercase">{L('Cadência (spm)', 'Cadence (spm)', 'Cadencia (spm)')}</div>
             <div className="flex items-center gap-1 mt-1">
               <input
                 type="number"
@@ -251,7 +253,7 @@ export function SchemaTelemetryFields({
           <div className={`p-3 rounded-lg border ${schema.highlightElevation ? 'bg-rose-50/70 border-rose-300' : 'bg-slate-50 border-slate-200'}`}>
             <div className="text-[10px] text-slate-600 font-bold uppercase flex items-center gap-1">
               <Mountain className="w-3 h-3 text-rose-500" />
-              {schema.highlightElevation ? 'Elevação (Trail/Hike)' : 'Elevação (m)'}
+              {schema.highlightElevation ? L('Elevação (Trail/Hike)', 'Elevation (Trail/Hike)', 'Elevación (Trail/Hike)') : L('Elevação (m)', 'Elevation (m)', 'Elevación (m)')}
             </div>
             <div className="flex items-center gap-1 mt-1">
               <input
@@ -269,7 +271,7 @@ export function SchemaTelemetryFields({
         <div className="grid grid-cols-2 gap-3 font-['IBM_Plex_Mono']">
           {isPlanned && (
             <div className="bg-slate-50 p-2.5 rounded-lg border border-slate-200 flex items-center justify-between gap-2">
-              <span className="text-[10px] text-slate-500 font-bold uppercase">FC Alvo (bpm)</span>
+              <span className="text-[10px] text-slate-500 font-bold uppercase">{L('FC Alvo (bpm)', 'Target HR (bpm)', 'FC Objetivo (bpm)')}</span>
               <input
                 type="number"
                 value={values.heartRateBpm}
@@ -281,7 +283,7 @@ export function SchemaTelemetryFields({
           )}
           <div className="bg-slate-50 p-2.5 rounded-lg border border-slate-200 flex items-center justify-between gap-2">
             <span className="text-[10px] text-slate-500 font-bold uppercase">
-              {isPlanned ? 'TSS Estimado' : 'TSS Real'}
+              {isPlanned ? L('TSS Estimado', 'Estimated TSS', 'TSS Estimado') : L('TSS Real', 'Actual TSS', 'TSS Real')}
             </span>
             <input
               type="number"
@@ -303,7 +305,7 @@ export function SchemaTelemetryFields({
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
             <div className="text-[10px] text-slate-500 font-bold uppercase">
-              {isPlanned ? 'Distância Alvo (km)' : 'Distância Real (km)'}
+              {isPlanned ? L('Distância Alvo (km)', 'Target Distance (km)', 'Distancia Objetivo (km)') : L('Distância Real (km)', 'Actual Distance (km)', 'Distancia Real (km)')}
             </div>
             <div className="flex items-center gap-1 mt-1">
               <input
@@ -320,7 +322,7 @@ export function SchemaTelemetryFields({
 
           <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
             <div className="text-[10px] text-slate-500 font-bold uppercase">
-              {isPlanned ? 'Duração Estimada' : 'Tempo Real'}
+              {isPlanned ? L('Duração Estimada', 'Estimated Duration', 'Duración Estimada') : L('Tempo Real', 'Actual Time', 'Tiempo Real')}
             </div>
             <div className="flex items-center gap-1 mt-1">
               <input
@@ -338,7 +340,7 @@ export function SchemaTelemetryFields({
             <div className="text-[10px] text-slate-500 font-bold uppercase flex items-center justify-between gap-1">
               <span className="flex items-center gap-1">
                 <Gauge className="w-3 h-3 text-cyan-600" />
-                Velocidade Média
+                {L('Velocidade Média', 'Avg Speed', 'Velocidad Media')}
               </span>
               <span className="text-[9px] text-cyan-600 font-bold">AUTO ⇄</span>
             </div>
@@ -358,7 +360,7 @@ export function SchemaTelemetryFields({
           <div className="bg-orange-50/70 p-3 rounded-lg border border-orange-300">
             <div className="text-[10px] text-orange-900 font-bold uppercase flex items-center gap-1">
               <Zap className="w-3 h-3 text-[#F97316]" />
-              {isPlanned ? 'Potência Alvo (W)' : 'Potência Média (W)'}
+              {isPlanned ? L('Potência Alvo (W)', 'Target Power (W)', 'Potencia Objetivo (W)') : L('Potência Média (W)', 'Avg Power (W)', 'Potencia Media (W)')}
             </div>
             <div className="flex items-center gap-1 mt-1">
               <input
@@ -374,7 +376,7 @@ export function SchemaTelemetryFields({
 
           {isPlanned ? (
             <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
-              <div className="text-[10px] text-slate-500 font-bold uppercase">Intensidade (% FTP)</div>
+              <div className="text-[10px] text-slate-500 font-bold uppercase">{L('Intensidade (% FTP)', 'Intensity (% FTP)', 'Intensidad (% FTP)')}</div>
               <div className="flex items-center gap-1 mt-1">
                 <input
                   type="number"
@@ -388,7 +390,7 @@ export function SchemaTelemetryFields({
             </div>
           ) : (
             <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
-              <div className="text-[10px] text-slate-500 font-bold uppercase">FC Média Real</div>
+              <div className="text-[10px] text-slate-500 font-bold uppercase">{L('FC Média Real', 'Actual Avg HR', 'FC Media Real')}</div>
               <div className="flex items-center gap-1 mt-1">
                 <input
                   type="number"
@@ -403,7 +405,7 @@ export function SchemaTelemetryFields({
           )}
 
           <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
-            <div className="text-[10px] text-slate-500 font-bold uppercase">Cadência (rpm)</div>
+            <div className="text-[10px] text-slate-500 font-bold uppercase">{L('Cadência (rpm)', 'Cadence (rpm)', 'Cadencia (rpm)')}</div>
             <div className="flex items-center gap-1 mt-1">
               <input
                 type="number"
@@ -421,7 +423,7 @@ export function SchemaTelemetryFields({
           <div className="bg-slate-50 p-2.5 rounded-lg border border-slate-200 flex items-center justify-between gap-2">
             <span className="text-[10px] text-slate-500 font-bold uppercase flex items-center gap-1">
               <Mountain className="w-3 h-3 text-lime-700" />
-              Altimetria (m)
+              {L('Altimetria (m)', 'Elevation (m)', 'Altimetría (m)')}
             </span>
             <input
               type="number"
@@ -434,7 +436,7 @@ export function SchemaTelemetryFields({
 
           <div className="bg-slate-50 p-2.5 rounded-lg border border-slate-200 flex items-center justify-between gap-2">
             <span className="text-[10px] text-slate-500 font-bold uppercase">
-              {isPlanned ? 'TSS Estimado' : 'TSS Real'}
+              {isPlanned ? L('TSS Estimado', 'Estimated TSS', 'TSS Estimado') : L('TSS Real', 'Actual TSS', 'TSS Real')}
             </span>
             <input
               type="number"
@@ -455,13 +457,13 @@ export function SchemaTelemetryFields({
       <div className="space-y-3 font-['IBM_Plex_Mono']">
         <div className="bg-amber-50/70 border border-amber-200 rounded-lg px-3 py-2 flex items-center gap-2 text-[11px] text-amber-900">
           <MapPinOff className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-          <span>Modo Academia/Condicionamento: mapa GPS e pace ocultos. Foco em blocos, carga e RPE.</span>
+          <span>{L('Modo Academia/Condicionamento: mapa GPS e pace ocultos. Foco em blocos, carga e RPE.', 'Gym/Conditioning Mode: GPS map and pace hidden. Focus on sets, load, and RPE.', 'Modo Gimnasio/Acondicionamiento: mapa GPS y ritmo ocultos. Enfoque en bloques, carga y RPE.')}</span>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
             <div className="text-[10px] text-slate-500 font-bold uppercase">
-              {isPlanned ? 'Duração Estimada' : 'Tempo Real'}
+              {isPlanned ? L('Duração Estimada', 'Estimated Duration', 'Duración Estimada') : L('Tempo Real', 'Actual Time', 'Tiempo Real')}
             </div>
             <div className="flex items-center gap-1 mt-1">
               <input
@@ -477,7 +479,7 @@ export function SchemaTelemetryFields({
 
           <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
             <div className="text-[10px] text-slate-500 font-bold uppercase">
-              {isPlanned ? 'RPE Alvo (1-10)' : 'RPE Real (1-10)'}
+              {isPlanned ? L('RPE Alvo (1-10)', 'Target RPE (1-10)', 'RPE Objetivo (1-10)') : L('RPE Real (1-10)', 'Actual RPE (1-10)', 'RPE Real (1-10)')}
             </div>
             <div className="flex items-center gap-1 mt-1">
               <input
@@ -495,7 +497,7 @@ export function SchemaTelemetryFields({
 
           <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
             <div className="text-[10px] text-slate-500 font-bold uppercase">
-              {isPlanned ? 'TSS / Carga Est.' : 'FC Média Real'}
+              {isPlanned ? L('TSS / Carga Est.', 'Est. TSS / Load', 'TSS / Carga Est.') : L('FC Média Real', 'Actual Avg HR', 'FC Media Real')}
             </div>
             <div className="flex items-center gap-1 mt-1">
               <input
@@ -521,7 +523,7 @@ export function SchemaTelemetryFields({
           <div className="bg-cyan-50/70 p-3 rounded-lg border border-cyan-200">
             <div className="text-[10px] text-cyan-900 font-bold uppercase flex items-center gap-1">
               <Waves className="w-3 h-3 text-cyan-600" />
-              {isPlanned ? 'Distância (m)' : 'Distância Real (m)'}
+              {isPlanned ? L('Distância (m)', 'Distance (m)', 'Distancia (m)') : L('Distância Real (m)', 'Actual Distance (m)', 'Distancia Real (m)')}
             </div>
             <div className="flex items-center gap-1 mt-1">
               <input
@@ -538,21 +540,21 @@ export function SchemaTelemetryFields({
 
           {schema.showPoolLength && isPlanned && (
             <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
-              <div className="text-[10px] text-slate-500 font-bold uppercase">Tamanho da Piscina</div>
+              <div className="text-[10px] text-slate-500 font-bold uppercase">{L('Tamanho da Piscina', 'Pool Length', 'Largo de Piscina')}</div>
               <select
                 value={values.poolLengthMeters || '25'}
                 onChange={(e) => setField('poolLengthMeters', e.target.value)}
                 className="w-full mt-1 text-xs font-bold text-[#111827] bg-white px-2 py-1.5 border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-[#F97316]"
               >
-                <option value="25">Piscina 25m</option>
-                <option value="50">Piscina 50m (Olímpica)</option>
+                <option value="25">{L('Piscina 25m', '25m Pool', 'Piscina 25m')}</option>
+                <option value="50">{L('Piscina 50m (Olímpica)', '50m Pool (Olympic)', 'Piscina 50m (Olímpica)')}</option>
               </select>
             </div>
           )}
 
           <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
             <div className="text-[10px] text-slate-500 font-bold uppercase flex items-center justify-between gap-1">
-              <span>{isPlanned ? 'Pace / 100m' : 'Pace Real / 100m'}</span>
+              <span>{isPlanned ? L('Pace / 100m', 'Pace / 100m', 'Ritmo / 100m') : L('Pace Real / 100m', 'Actual Pace / 100m', 'Ritmo Real / 100m')}</span>
               <span className="text-[9px] text-cyan-600 font-bold">AUTO ⇄</span>
             </div>
             <input
@@ -567,7 +569,7 @@ export function SchemaTelemetryFields({
 
           <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
             <div className="text-[10px] text-slate-500 font-bold uppercase">
-              {isPlanned ? 'Duração Estimada' : 'Tempo Real'}
+              {isPlanned ? L('Duração Estimada', 'Estimated Duration', 'Duración Estimada') : L('Tempo Real', 'Actual Time', 'Tiempo Real')}
             </div>
             <div className="flex items-center gap-1 mt-1">
               <input
@@ -583,25 +585,25 @@ export function SchemaTelemetryFields({
 
           {isPlanned && (
             <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
-              <div className="text-[10px] text-slate-500 font-bold uppercase">Estilo de Nado</div>
+              <div className="text-[10px] text-slate-500 font-bold uppercase">{L('Estilo de Nado', 'Swim Stroke', 'Estilo de Nado')}</div>
               <select
                 value={values.swimStroke || 'Crawl / Livre'}
                 onChange={(e) => setField('swimStroke', e.target.value)}
                 className="w-full mt-1 text-xs font-bold text-[#111827] bg-white px-2 py-1.5 border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-[#F97316]"
               >
-                <option value="Crawl / Livre">Crawl / Livre</option>
-                <option value="Costas">Costas</option>
-                <option value="Peito">Peito</option>
-                <option value="Borboleta">Borboleta</option>
-                <option value="Medley">Medley</option>
-                <option value="Educativos">Educativos / Técnica</option>
+                <option value="Crawl / Livre">{L('Crawl / Livre', 'Freestyle', 'Crol / Libre')}</option>
+                <option value="Costas">{L('Costas', 'Backstroke', 'Espalda')}</option>
+                <option value="Peito">{L('Peito', 'Breaststroke', 'Braza / Pecho')}</option>
+                <option value="Borboleta">{L('Borboleta', 'Butterfly', 'Mariposa')}</option>
+                <option value="Medley">{L('Medley', 'Individual Medley', 'Estilos / Medley')}</option>
+                <option value="Educativos">{L('Educativos / Técnica', 'Drills / Technique', 'Técnica / Ejercicios')}</option>
               </select>
             </div>
           )}
 
           <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
             <div className="text-[10px] text-slate-500 font-bold uppercase">
-              {isPlanned ? 'TSS Estimado' : 'FC Média Real'}
+              {isPlanned ? L('TSS Estimado', 'Estimated TSS', 'TSS Estimado') : L('FC Média Real', 'Actual Avg HR', 'FC Media Real')}
             </div>
             <div className="flex items-center gap-1 mt-1">
               <input
@@ -624,7 +626,7 @@ export function SchemaTelemetryFields({
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 font-['IBM_Plex_Mono']">
       <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
         <div className="text-[10px] text-slate-500 font-bold uppercase">
-          {isPlanned ? 'Distância Total (km)' : 'Dist. Real (km)'}
+          {isPlanned ? L('Distância Total (km)', 'Total Distance (km)', 'Distancia Total (km)') : L('Dist. Real (km)', 'Actual Dist. (km)', 'Dist. Real (km)')}
         </div>
         <input
           type="number"
@@ -637,7 +639,7 @@ export function SchemaTelemetryFields({
       </div>
       <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
         <div className="text-[10px] text-slate-500 font-bold uppercase">
-          {isPlanned ? 'Duração Total (min)' : 'Tempo Real (min)'}
+          {isPlanned ? L('Duração Total (min)', 'Total Duration (min)', 'Duración Total (min)') : L('Tempo Real (min)', 'Actual Time (min)', 'Tiempo Real (min)')}
         </div>
         <input
           type="number"
@@ -649,7 +651,7 @@ export function SchemaTelemetryFields({
       </div>
       <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
         <div className="text-[10px] text-slate-500 font-bold uppercase">
-          {isPlanned ? 'FC Alvo (bpm)' : 'FC Média (bpm)'}
+          {isPlanned ? L('FC Alvo (bpm)', 'Target HR (bpm)', 'FC Objetivo (bpm)') : L('FC Média (bpm)', 'Avg HR (bpm)', 'FC Media (bpm)')}
         </div>
         <input
           type="number"
@@ -661,7 +663,7 @@ export function SchemaTelemetryFields({
       </div>
       <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
         <div className="text-[10px] text-slate-500 font-bold uppercase">
-          {isPlanned ? 'TSS Estimado' : 'TSS Real'}
+          {isPlanned ? L('TSS Estimado', 'Estimated TSS', 'TSS Estimado') : L('TSS Real', 'Actual TSS', 'TSS Real')}
         </div>
         <input
           type="number"
@@ -679,6 +681,7 @@ export function SchemaTelemetryFields({
  * Structured Strength / HIIT / Conditioning blocks editor
  */
 export function StrengthBlocksEditor({ blocks = [], onChange }) {
+  const { L } = useI18n();
   const handleAddBlock = () => {
     onChange([...blocks, createDefaultStrengthBlock(blocks.length + 1)]);
   };
@@ -697,7 +700,7 @@ export function StrengthBlocksEditor({ blocks = [], onChange }) {
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-amber-800 uppercase tracking-wider flex items-center gap-1.5">
           <Dumbbell className="w-4 h-4 text-amber-600" />
-          ESTRUTURA DE BLOCOS / EXERCÍCIOS (SÉRIES • REPS • CARGA • DESCANSO)
+          {L('ESTRUTURA DE BLOCOS / EXERCÍCIOS (SÉRIES • REPS • CARGA • DESCANSO)', 'EXERCISE BLOCKS (SETS • REPS • LOAD • REST)', 'ESTRUCTURA DE BLOQUES / EJERCICIOS (SERIES • REPS • CARGA • DESCANSO)')}
         </div>
         <button
           type="button"
@@ -705,13 +708,13 @@ export function StrengthBlocksEditor({ blocks = [], onChange }) {
           className="px-3 py-1.5 bg-[#F97316] hover:bg-[#EA580C] text-white rounded-lg text-xs font-bold flex items-center gap-1 transition cursor-pointer"
         >
           <Plus className="w-3.5 h-3.5" />
-          Adicionar Exercício / Bloco
+          {L('Adicionar Exercício / Bloco', 'Add Exercise / Block', 'Agregar Ejercicio / Bloque')}
         </button>
       </div>
 
       {blocks.length === 0 ? (
         <div className="p-4 border-2 border-dashed border-amber-200 rounded-xl text-center text-xs text-slate-500">
-          Nenhum bloco adicionado. Clique em "Adicionar Exercício / Bloco" para estruturar séries, repetições e carga.
+          {L('Nenhum bloco adicionado. Clique em "Adicionar Exercício / Bloco" para estruturar séries, repetições e carga.', 'No blocks added yet. Click "Add Exercise / Block" to structure sets, reps, and load.', 'Sin bloques añadidos. Haz clic en "Agregar Ejercicio / Bloque" para definir series, repeticiones y carga.')}
         </div>
       ) : (
         <div className="space-y-2.5">
@@ -722,21 +725,21 @@ export function StrengthBlocksEditor({ blocks = [], onChange }) {
                   type="text"
                   value={blk.blockName || ''}
                   onChange={(e) => handleUpdate(idx, 'blockName', e.target.value)}
-                  placeholder={`Bloco ${idx + 1}`}
+                  placeholder={`${L('Bloco', 'Block', 'Bloque')} ${idx + 1}`}
                   className="text-xs font-bold font-['IBM_Plex_Mono'] text-amber-900 bg-white px-2.5 py-1 rounded border border-amber-200 w-36"
                 />
                 <input
                   type="text"
                   value={blk.exerciseName || ''}
                   onChange={(e) => handleUpdate(idx, 'exerciseName', e.target.value)}
-                  placeholder="Nome do exercício (ex: Agachamento Livre, Kettlebell Swing)"
+                  placeholder={L('Nome do exercício (ex: Agachamento Livre, Kettlebell Swing)', 'Exercise name (e.g. Back Squat, Kettlebell Swing)', 'Nombre del ejercicio (ej: Sentadilla, Kettlebell Swing)')}
                   className="flex-1 text-xs font-bold text-[#111827] bg-white px-2.5 py-1 rounded border border-slate-300"
                 />
                 <button
                   type="button"
                   onClick={() => handleRemove(idx)}
                   className="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg transition cursor-pointer"
-                  title="Remover exercício"
+                  title={L('Remover exercício', 'Remove exercise', 'Eliminar ejercicio')}
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
@@ -744,7 +747,7 @@ export function StrengthBlocksEditor({ blocks = [], onChange }) {
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-['IBM_Plex_Mono']">
                 <div>
-                  <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">Séries</label>
+                  <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">{L('Séries', 'Sets', 'Series')}</label>
                   <input
                     type="text"
                     value={blk.sets || ''}
@@ -754,7 +757,7 @@ export function StrengthBlocksEditor({ blocks = [], onChange }) {
                   />
                 </div>
                 <div>
-                  <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">Repetições / Tempo</label>
+                  <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">{L('Repetições / Tempo', 'Reps / Time', 'Repeticiones / Tiempo')}</label>
                   <input
                     type="text"
                     value={blk.reps || ''}
@@ -764,7 +767,7 @@ export function StrengthBlocksEditor({ blocks = [], onChange }) {
                   />
                 </div>
                 <div>
-                  <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">Carga (kg)</label>
+                  <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">{L('Carga (kg)', 'Load (kg)', 'Carga (kg)')}</label>
                   <input
                     type="text"
                     value={blk.loadKg || ''}
@@ -774,7 +777,7 @@ export function StrengthBlocksEditor({ blocks = [], onChange }) {
                   />
                 </div>
                 <div>
-                  <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">Descanso (seg)</label>
+                  <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">{L('Descanso (seg)', 'Rest (sec)', 'Descanso (seg)')}</label>
                   <input
                     type="text"
                     value={blk.restSeconds || ''}

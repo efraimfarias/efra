@@ -16,7 +16,8 @@ import {
 } from './GoogleIcon';
 import ModalitySelector from './workout/ModalitySelector';
 import GoogleIcon from './GoogleIcon';
-import { getModalitySchema } from '../schemas/modalitySchema';
+import { getModalitySchema, getModalityLabel, getSchemaGroupLabel } from '../schemas/modalitySchema';
+import { useI18n } from '../i18n/I18nContext';
 
 const formatMinutesToHours = (mins) => {
   const m = Math.max(0, Math.round(mins || 0));
@@ -62,6 +63,7 @@ const DISTANCE_PRESETS_BY_GROUP = {
 };
 
 export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved, athleteId = 1, initialReplanEvent = null, refreshTrigger = 0, onSelectWorkout }) {
+  const { L, lang } = useI18n();
   const [step, setStep] = useState('form'); // 'form' | 'event-workouts' | 'replan' | 'preview'
   const [eventName, setEventName] = useState('');
   const [targetDate, setTargetDate] = useState(() => {
@@ -117,13 +119,14 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
     const total = Math.round((sKm + bKm + rKm) * 100) / 100;
     const fmt = MULTISPORT_FORMATS.find(f => f.id === multisportFormat);
     const parts = [];
-    if ((parseFloat(multiSwimM) || 0) > 0) parts.push(`${multiSwimM}m Natação`);
-    if (bKm > 0) parts.push(`${bKm}km Bike`);
-    if (rKm > 0) parts.push(`${rKm}km Corrida`);
-    const labelPrefix = fmt ? fmt.label : 'Personalizado';
+    if ((parseFloat(multiSwimM) || 0) > 0) parts.push(`${multiSwimM}m ${L('Natação', 'Swim', 'Natación')}`);
+    if (bKm > 0) parts.push(`${bKm}km ${L('Bike', 'Bike', 'Bici')}`);
+    if (rKm > 0) parts.push(`${rKm}km ${L('Corrida', 'Run', 'Carrera')}`);
+    const fmtLabel = fmt?.id === 'OLYMPIC' ? L('Olímpico', 'Olympic', 'Olímpico') : fmt?.label;
+    const labelPrefix = fmtLabel || L('Personalizado', 'Custom', 'Personalizado');
     const label = parts.length > 0 ? `${labelPrefix} (${parts.join(' + ')})` : labelPrefix;
     return { total, label };
-  }, [multiSwimM, multiBikeKm, multiRunKm, multisportFormat]);
+  }, [L, multiSwimM, multiBikeKm, multiRunKm, multisportFormat]);
 
   const handleModalityChange = (nextModality) => {
     setModality(nextModality);
@@ -188,11 +191,11 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
       const res = await fetch(`/api/events/${evId}/workouts`, { credentials: 'include' });
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.message || `Erro ao carregar treinos do evento (${res.status})`);
+        throw new Error(data.message || L(`Erro ao carregar treinos do evento (${res.status})`, `Error loading event workouts (${res.status})`, `Error al cargar entrenamientos del evento (${res.status})`));
       }
       setEventWorkoutsData(data);
     } catch (err) {
-      setError(err.message || 'Falha ao carregar treinos do evento.');
+      setError(err.message || L('Falha ao carregar treinos do evento.', 'Failed to load event workouts.', 'Error al cargar entrenamientos del evento.'));
     } finally {
       setLoadingEventWorkouts(false);
     }
@@ -289,7 +292,7 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
         currentWeekKey = weekKey;
         currentGroup = {
           weekStart: weekKey,
-          label: `Semana de ${formatDateBr(weekKey)}`,
+          label: `${L('Semana de', 'Week of', 'Semana del')} ${formatDateBr(weekKey)}`,
           items: []
         };
         groups.push(currentGroup);
@@ -297,18 +300,18 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
       currentGroup.items.push(w);
     }
     return groups;
-  }, [previewPlan]);
+  }, [L, previewPlan]);
 
   if (!isOpen) return null;
 
   const handleGeneratePreview = async (e) => {
     e.preventDefault();
     if (!eventName.trim()) {
-      setError('Informe o Nome do Evento.');
+      setError(L('Informe o Nome do Evento.', 'Enter the Event Name.', 'Ingresa el Nombre del Evento.'));
       return;
     }
     if (!targetDate) {
-      setError('Informe a Data de Realização do evento.');
+      setError(L('Informe a Data de Realização do evento.', 'Select the Event Date.', 'Selecciona la Fecha del Evento.'));
       return;
     }
 
@@ -351,13 +354,13 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.message || `Erro ao gerar planejamento (${res.status})`);
+        throw new Error(data.message || L(`Erro ao gerar planejamento (${res.status})`, `Error generating plan (${res.status})`, `Error al generar plan (${res.status})`));
       }
 
       setPreviewPlan(data);
       setStep('preview');
     } catch (err) {
-      setError(err.message || 'Falha ao gerar o plano com o Treinador IA.');
+      setError(err.message || L('Falha ao gerar o plano com o Treinador IA.', 'Failed to generate AI Coach plan.', 'Error al generar el plan con el Entrenador IA.'));
     } finally {
       setGenerating(false);
     }
@@ -383,12 +386,12 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
       });
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.message || `Erro ao recalcular planejamento (${res.status})`);
+        throw new Error(data.message || L(`Erro ao recalcular planejamento (${res.status})`, `Error recalculating plan (${res.status})`, `Error al recalcular plan (${res.status})`));
       }
       setPreviewPlan(data);
       setStep('preview');
     } catch (err) {
-      setError(err.message || 'Falha ao recalcular os próximos treinos.');
+      setError(err.message || L('Falha ao recalcular os próximos treinos.', 'Failed to recalculate upcoming workouts.', 'Error al recalcular próximos entrenamientos.'));
     } finally {
       setGenerating(false);
     }
@@ -413,14 +416,14 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
 
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}));
-        throw new Error(errData.message || `Erro ao salvar plano (${res.status})`);
+        throw new Error(errData.message || L(`Erro ao salvar plano (${res.status})`, `Error saving plan (${res.status})`, `Error al guardar el plan (${res.status})`));
       }
 
       const saved = await res.json();
       onPlanSaved?.(saved);
       onClose();
     } catch (err) {
-      setError(err.message || 'Falha ao salvar os treinos na planilha.');
+      setError(err.message || L('Falha ao salvar os treinos na planilha.', 'Failed to save workouts to schedule.', 'Error al guardar entrenamientos en el calendario.'));
     } finally {
       setSaving(false);
     }
@@ -433,7 +436,7 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
   };
 
   const handleDeleteEvent = async (ev) => {
-    if (!window.confirm(`Excluir o evento "${ev.title}" e seus treinos planejados ainda não realizados?`)) return;
+    if (!window.confirm(L(`Excluir o evento "${ev.title}" e seus treinos planejados ainda não realizados?`, `Delete event "${ev.title}" and its uncompleted planned workouts?`, `¿Eliminar el evento "${ev.title}" y sus entrenamientos planificados no realizados?`))) return;
     try {
       const res = await fetch(`/api/events/${ev.id}?deletePlannedWorkouts=true`, {
         method: 'DELETE',
@@ -457,10 +460,10 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
             type="button"
             onClick={onClose}
             className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs font-semibold text-slate-700 hover:text-slate-900 transition cursor-pointer shrink-0"
-            title="Voltar"
+            title={L('Voltar', 'Back', 'Volver')}
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Voltar</span>
+            <span>{L('Voltar', 'Back', 'Volver')}</span>
           </button>
           <div className="w-11 h-11 rounded-2xl bg-[#111827] border-2 border-[#F97316] flex items-center justify-center text-[#F97316] shrink-0">
             <Trophy className="w-5 h-5" />
@@ -469,33 +472,33 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-lg sm:text-2xl font-bold font-['Outfit'] text-[#111827]">
                 {step === 'form'
-                  ? 'Cadastrar Evento Esportivo & Treinador IA'
+                  ? L('Cadastrar Evento Esportivo & Treinador IA', 'Create Sports Event & AI Coach', 'Crear Evento Deportivo y Entrenador IA')
                   : step === 'event-workouts'
-                    ? 'Treinos & Progresso do Evento'
+                    ? L('Treinos & Progresso do Evento', 'Event Workouts & Progress', 'Entrenamientos y Progreso del Evento')
                     : step === 'replan'
-                      ? 'Redefinir Próximos Treinos do Evento'
+                      ? L('Redefinir Próximos Treinos do Evento', 'Replan Upcoming Event Workouts', 'Redefinir Próximos Entrenamientos')
                       : previewPlan?.isReplan
-                        ? 'Replanejamento Inteligente (Revisão)'
-                        : 'Resumo do Planejamento IA (Revisão)'}
+                        ? L('Replanejamento Inteligente (Revisão)', 'Smart Replanning (Review)', 'Replanificación Inteligente (Revisión)')
+                        : L('Resumo do Planejamento IA (Revisão)', 'AI Training Plan Summary (Review)', 'Resumen del Plan IA (Revisión)')}
               </h1>
               <span className="text-[10px] font-sans font-bold bg-[#F97316] text-white px-2 py-0.5 rounded uppercase">
                 {step === 'form'
-                  ? 'EFRA IA'
+                  ? L('EFRA IA', 'EFRA AI', 'EFRA IA')
                   : step === 'event-workouts'
-                    ? 'HISTÓRICO & AGENDA'
+                    ? L('HISTÓRICO & AGENDA', 'HISTORY & SCHEDULE', 'HISTORIAL Y AGENDA')
                     : step === 'replan'
-                      ? 'ANÁLISE DE HISTÓRICO'
-                      : 'AGUARDANDO CONFIRMAÇÃO'}
+                      ? L('ANÁLISE DE HISTÓRICO', 'HISTORY ANALYSIS', 'ANÁLISIS DE HISTORIAL')
+                      : L('AGUARDANDO CONFIRMAÇÃO', 'AWAITING CONFIRMATION', 'PENDIENTE DE CONFIRMACIÓN')}
               </span>
             </div>
             <p className="text-xs text-slate-500 font-sans mt-0.5">
               {step === 'form'
-                ? 'Informe o evento, data, dias/semana e modalidade para o Treinador IA montar a planilha'
+                ? L('Informe o evento, data, dias/semana e modalidade para o Treinador IA montar a planilha', 'Enter event, date, days/week, and sport for the AI Coach to build your plan', 'Indica evento, fecha, días/semana y modalidad para que el Entrenador IA arme el plan')
                 : step === 'event-workouts'
-                  ? 'Acompanhe todos os treinos passados, executados e futuros deste ciclo antes de redefinir'
+                  ? L('Acompanhe todos os treinos passados, executados e futuros deste ciclo antes de redefinir', 'Review all past, completed, and upcoming workouts of this cycle before replanning', 'Revisa todos los entrenamientos pasados, realizados y futuros antes de redefinir')
                   : step === 'replan'
-                    ? 'Preserva treinos feitos/parciais e recalcula apenas os próximos treinos com base no realizado'
-                    : 'Revise todo o planejamento gerado antes de atualizar a planilha ou voltar'}
+                    ? L('Preserva treinos feitos/parciais e recalcula apenas os próximos treinos com base no realizado', 'Preserves completed/partial workouts and recalculates only upcoming sessions based on your log', 'Preserva sesiones realizadas/parciales y recalcula solo los próximos entrenamientos')
+                    : L('Revise todo o planejamento gerado antes de atualizar a planilha ou voltar', 'Review the full generated plan before saving to your calendar or going back', 'Revisa toda la planificación generada antes de guardarla en tu calendario')}
             </p>
           </div>
         </div>
@@ -517,10 +520,10 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                 <div className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500 uppercase tracking-wider flex items-center justify-between flex-wrap gap-2">
                   <span className="flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5 text-[#F97316]" />
-                    1. MODALIDADE DO EVENTO
+                    {L('1. MODALIDADE DO EVENTO', '1. EVENT SPORT / MODALITY', '1. MODALIDAD DEL EVENTO')}
                   </span>
                   <span className="text-[11px] font-['Outfit'] font-bold text-slate-700 bg-orange-50 border border-orange-200/80 px-2.5 py-0.5 rounded-full normal-case tracking-normal">
-                    Selecionada: <span className="text-[#EA580C]">{schema.modality.label}</span>
+                    {L('Selecionada:', 'Selected:', 'Seleccionada:')} <span className="text-[#EA580C]">{getModalityLabel(schema.modality, lang)}</span>
                   </span>
                 </div>
 
@@ -531,13 +534,13 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
               <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 space-y-4 shadow-xs">
                 <div className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
                   <Calendar className="w-3.5 h-3.5 text-[#F97316]" />
-                  2. DADOS DO EVENTO ESPORTIVO
+                  {L('2. DADOS DO EVENTO ESPORTIVO', '2. SPORTS EVENT DETAILS', '2. DATOS DEL EVENTO DEPORTIVO')}
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
                   <div className={schema.id === 'MULTISPORT' || schema.id === 'GYM_STRENGTH' ? 'sm:col-span-8' : 'sm:col-span-6'}>
                     <label className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1">
-                      Nome do Evento *
+                      {L('Nome do Evento *', 'Event Name *', 'Nombre del Evento *')}
                     </label>
                     <input
                       type="text"
@@ -545,14 +548,14 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                       onChange={(e) => setEventName(e.target.value)}
                       placeholder={
                         schema.id === 'MULTISPORT'
-                          ? 'Ex: Ironman 70.3 Floripa, Triathlon Internacional de Santos'
+                          ? L('Ex: Ironman 70.3 Floripa, Triathlon Internacional de Santos', 'e.g. Ironman 70.3, Sprint Triathlon', 'Ej: Ironman 70.3, Triatlón Olímpico')
                           : schema.id === 'CYCLING'
-                            ? "Ex: L'Étape Brasil, Gran Fondo Pomerode"
+                            ? L("Ex: L'Étape Brasil, Gran Fondo Pomerode", 'e.g. Gran Fondo, Century Ride 100k', 'Ej: Gran Fondo, Vuelta Ciclista')
                             : schema.id === 'SWIMMING'
-                              ? 'Ex: Travessia Marinha 1500m, Campeonato Master'
+                              ? L('Ex: Travessia Marinha 1500m, Campeonato Master', 'e.g. Open Water 1500m, Masters Swim Meet', 'Ej: Travesía Aguas Abiertas 1500m')
                               : schema.id === 'GYM_STRENGTH'
-                                ? 'Ex: Hyrox São Paulo, Desafio de Condicionamento'
-                                : 'Ex: Corrida 5km de Curitiba, Meia Maratona'
+                                ? L('Ex: Hyrox São Paulo, Desafio de Condicionamento', 'e.g. Hyrox, Functional Conditioning Challenge', 'Ej: Hyrox, Reto de Acondicionamiento')
+                                : L('Ex: Corrida 5km de Curitiba, Meia Maratona', 'e.g. City 5K, Half Marathon', 'Ej: Carrera 5K, Media Maratón')
                       }
                       className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold text-[#111827] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]"
                       required
@@ -561,7 +564,7 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
 
                   <div className={schema.id === 'MULTISPORT' || schema.id === 'GYM_STRENGTH' ? 'sm:col-span-4' : 'sm:col-span-3'}>
                     <label className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1">
-                      Data de Realização *
+                      {L('Data de Realização *', 'Race / Event Date *', 'Fecha del Evento *')}
                     </label>
                     <input
                       type="date"
@@ -577,7 +580,7 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                   {schema.id !== 'MULTISPORT' && schema.id !== 'GYM_STRENGTH' && (
                     <div className="sm:col-span-3">
                       <label className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1">
-                        {schema.id === 'SWIMMING' ? 'Distância (km)' : 'Distância da Prova (km)'}
+                        {schema.id === 'SWIMMING' ? L('Distância (km)', 'Distance (km)', 'Distancia (km)') : L('Distância da Prova (km)', 'Race Distance (km)', 'Distancia de Carrera (km)')}
                       </label>
                       <input
                         type="number"
@@ -585,7 +588,7 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                         min="0.1"
                         value={eventDistanceKm}
                         onChange={(e) => setEventDistanceKm(e.target.value)}
-                        placeholder={schema.id === 'CYCLING' ? 'Ex: 40, 80, 100' : schema.id === 'SWIMMING' ? 'Ex: 1.5, 3' : 'Ex: 5, 10, 21.1'}
+                        placeholder={schema.id === 'CYCLING' ? L('Ex: 40, 80, 100', 'e.g. 40, 80, 100', 'Ej: 40, 80, 100') : schema.id === 'SWIMMING' ? L('Ex: 1.5, 3', 'e.g. 1.5, 3', 'Ej: 1.5, 3') : L('Ex: 5, 10, 21.1', 'e.g. 5, 10, 21.1', 'Ej: 5, 10, 21.1')}
                         className="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold text-[#111827] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]"
                       />
                       <div className="flex flex-wrap gap-1 mt-1.5 font-['IBM_Plex_Mono']">
@@ -613,16 +616,17 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                   <div className="bg-cyan-50/50 p-4 rounded-xl border border-cyan-200 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-[11px] font-['IBM_Plex_Mono'] font-bold text-cyan-800 uppercase tracking-wider">
-                        FORMATO & ETAPAS DA PROVA MULTIESPORTE
+                        {L('FORMATO & ETAPAS DA PROVA MULTIESPORTE', 'MULTISPORT RACE FORMAT & LEGS', 'FORMATO Y ETAPAS MULTIDEPORTE')}
                       </span>
                       <span className="text-[11px] font-['IBM_Plex_Mono'] font-bold bg-white text-[#111827] px-2.5 py-0.5 rounded border border-cyan-200">
-                        Total combinado: {computedMultisport.total} km
+                        {L('Total combinado:', 'Combined total:', 'Total combinado:')} {computedMultisport.total} km
                       </span>
                     </div>
 
                     <div className="flex flex-wrap gap-2">
                       {MULTISPORT_FORMATS.map((fmt) => {
                         const isFmtActive = multisportFormat === fmt.id;
+                        const fmtLabel = fmt.id === 'OLYMPIC' ? L('Olímpico', 'Olympic', 'Olímpico') : fmt.label;
                         return (
                           <button
                             type="button"
@@ -634,7 +638,7 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                                 : 'bg-white hover:bg-cyan-50 text-slate-700 border-slate-200'
                             }`}
                           >
-                            <div className="text-xs font-bold font-['Outfit']">{fmt.label}</div>
+                            <div className="text-xs font-bold font-['Outfit']">{fmtLabel}</div>
                             <div className={`text-[9px] font-['IBM_Plex_Mono'] ${isFmtActive ? 'text-[#F97316]' : 'text-slate-400'}`}>
                               {fmt.tag}
                             </div>
@@ -646,7 +650,7 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 font-['IBM_Plex_Mono']">
                       <div>
                         <label className="block text-[10px] font-bold text-slate-600 uppercase mb-1">
-                          Natação (metros)
+                          {L('Natação (metros)', 'Swimming (meters)', 'Natación (metros)')}
                         </label>
                         <input
                           type="number"
@@ -662,7 +666,7 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                       </div>
                       <div>
                         <label className="block text-[10px] font-bold text-slate-600 uppercase mb-1">
-                          Ciclismo (km)
+                          {L('Ciclismo (km)', 'Cycling (km)', 'Ciclismo (km)')}
                         </label>
                         <input
                           type="number"
@@ -678,7 +682,7 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                       </div>
                       <div>
                         <label className="block text-[10px] font-bold text-slate-600 uppercase mb-1">
-                          Corrida (km)
+                          {L('Corrida (km)', 'Running (km)', 'Carrera (km)')}
                         </label>
                         <input
                           type="number"
@@ -700,41 +704,41 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                 <div className="bg-orange-50/50 p-4 rounded-xl border border-orange-200 space-y-3">
                   <div className="flex items-center justify-between flex-wrap gap-2">
                     <span className="text-[11px] font-['IBM_Plex_Mono'] font-bold text-[#EA580C] uppercase tracking-wider">
-                      OBJETIVO PRINCIPAL & NÍVEL ATUAL (USADO PELA IA PARA CALCULAR RITMOS)
+                      {L('OBJETIVO PRINCIPAL & NÍVEL ATUAL (USADO PELA IA PARA CALCULAR RITMOS)', 'PRIMARY GOAL & CURRENT LEVEL (USED BY AI TO SET PACES)', 'OBJETIVO PRINCIPAL Y NIVEL ACTUAL (USADO POR IA PARA RITMOS)')}
                     </span>
                     <span className="text-[10px] font-['IBM_Plex_Mono'] text-slate-500">
                       {schema.id === 'MULTISPORT'
-                        ? 'Ex: Fechar 70.3 em 5h 15m • Último Olímpico em 2h 30m'
-                        : 'Ex: Meta 20:00 nos 5km • Já corro em 22:00'}
+                        ? L('Ex: Fechar 70.3 em 5h 15m • Último Olímpico em 2h 30m', 'e.g. Finish 70.3 in 5h 15m • Last Olympic 2h 30m', 'Ej: Terminar 70.3 en 5h 15m • Último Olímpico 2h 30m')
+                        : L('Ex: Meta 20:00 nos 5km • Já corro em 22:00', 'e.g. Goal 20:00 5K • Current 5K 22:00', 'Ej: Meta 20:00 en 5km • Actual 22:00')}
                     </span>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 font-['IBM_Plex_Mono']">
                     <div>
                       <label className="block text-[10px] font-bold text-slate-600 uppercase mb-1">
-                        Tipo de Objetivo Principal
+                        {L('Tipo de Objetivo Principal', 'Primary Goal Type', 'Tipo de Objetivo Principal')}
                       </label>
                       <select
                         value={goalMetricType}
                         onChange={(e) => setGoalMetricType(e.target.value)}
                         className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-bold text-[#111827]"
                       >
-                        <option value="TIME">Tempo Alvo (ex: 20:00 ou 5h15)</option>
-                        <option value="PACE">Pace Alvo (ex: 04:00 /km)</option>
-                        <option value="POWER_SPEED">Potência / Vel. (ex: 260 W)</option>
-                        <option value="FINISH">Completar / Performance</option>
+                        <option value="TIME">{L('Tempo Alvo (ex: 20:00 ou 5h15)', 'Target Time (e.g. 20:00 or 5h15)', 'Tiempo Objetivo (ej: 20:00 o 5h15)')}</option>
+                        <option value="PACE">{L('Pace Alvo (ex: 04:00 /km)', 'Target Pace (e.g. 04:00 /km)', 'Ritmo Objetivo (ej: 04:00 /km)')}</option>
+                        <option value="POWER_SPEED">{L('Potência / Vel. (ex: 260 W)', 'Power / Speed (e.g. 260 W)', 'Potencia / Vel. (ej: 260 W)')}</option>
+                        <option value="FINISH">{L('Completar / Performance', 'Finish / Performance', 'Completar / Rendimiento')}</option>
                       </select>
                     </div>
 
                     <div>
                       <label className="block text-[10px] font-bold text-slate-600 uppercase mb-1">
                         {goalMetricType === 'PACE'
-                          ? 'Pace Alvo na Prova'
+                          ? L('Pace Alvo na Prova', 'Target Race Pace', 'Ritmo Objetivo en Carrera')
                           : goalMetricType === 'POWER_SPEED'
-                            ? 'Potência / Velocidade Alvo'
+                            ? L('Potência / Velocidade Alvo', 'Target Power / Speed', 'Potencia / Velocidad Objetivo')
                             : goalMetricType === 'FINISH'
-                              ? 'Meta Adicional (Opcional)'
-                              : 'Tempo Alvo na Prova *'}
+                              ? L('Meta Adicional (Opcional)', 'Extra Goal (Optional)', 'Meta Adicional (Opcional)')
+                              : L('Tempo Alvo na Prova *', 'Target Finish Time *', 'Tiempo Objetivo *')}
                       </label>
                       <input
                         type="text"
@@ -742,14 +746,14 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                         onChange={(e) => setGoalTargetValue(e.target.value)}
                         placeholder={
                           goalMetricType === 'PACE'
-                            ? 'Ex: 04:00 /km'
+                            ? L('Ex: 04:00 /km', 'e.g. 04:00 /km', 'Ej: 04:00 /km')
                             : goalMetricType === 'POWER_SPEED'
-                              ? 'Ex: 260 W ou 34 km/h'
+                              ? L('Ex: 260 W ou 34 km/h', 'e.g. 260 W or 34 km/h', 'Ej: 260 W o 34 km/h')
                               : goalMetricType === 'FINISH'
-                                ? 'Ex: Completar bem sem quebrar'
+                                ? L('Ex: Completar bem sem quebrar', 'e.g. Finish strong comfortably', 'Ej: Terminar fuerte sin fatiga')
                                 : schema.id === 'MULTISPORT'
-                                  ? 'Ex: 5h 15m (ou 2h 20m)'
-                                  : 'Ex: 20:00 (ou 1:45:00)'
+                                  ? L('Ex: 5h 15m (ou 2h 20m)', 'e.g. 5h 15m (or 2h 20m)', 'Ej: 5h 15m (o 2h 20m)')
+                                  : L('Ex: 20:00 (ou 1:45:00)', 'e.g. 20:00 (or 1:45:00)', 'Ej: 20:00 (o 1:45:00)')
                         }
                         className="w-full px-3 py-2 bg-white border border-orange-300 rounded-lg text-xs font-bold text-[#EA580C] focus:outline-none focus:ring-2 focus:ring-[#F97316]"
                       />
@@ -757,7 +761,7 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
 
                     <div>
                       <label className="block text-[10px] font-bold text-slate-600 uppercase mb-1">
-                        Sua Marca / Ritmo Atual Hoje
+                        {L('Sua Marca / Ritmo Atual Hoje', 'Your Current Mark / Pace Today', 'Tu Marca / Ritmo Actual Hoy')}
                       </label>
                       <input
                         type="text"
@@ -765,12 +769,12 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                         onChange={(e) => setCurrentBaselineValue(e.target.value)}
                         placeholder={
                           goalMetricType === 'PACE'
-                            ? 'Ex: 04:24 /km'
+                            ? L('Ex: 04:24 /km', 'e.g. 04:24 /km', 'Ej: 04:24 /km')
                             : goalMetricType === 'POWER_SPEED'
-                              ? 'Ex: 225 W ou 30 km/h'
+                              ? L('Ex: 225 W ou 30 km/h', 'e.g. 225 W or 30 km/h', 'Ej: 225 W o 30 km/h')
                               : schema.id === 'MULTISPORT'
-                                ? 'Ex: 5h 40m ou Olímpico 2h35'
-                                : 'Ex: 22:00 (ou 04:24 /km)'
+                                ? L('Ex: 5h 40m ou Olímpico 2h35', 'e.g. 5h 40m or Olympic 2h35', 'Ej: 5h 40m u Olímpico 2h35')
+                                : L('Ex: 22:00 (ou 04:24 /km)', 'e.g. 22:00 (or 04:24 /km)', 'Ej: 22:00 (o 04:24 /km)')
                         }
                         className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-bold text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#F97316]"
                       />
@@ -779,13 +783,13 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
 
                   <div>
                     <label className="block text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-600 uppercase mb-1">
-                      Instruções Extras para o Treinador IA (Opcional)
+                      {L('Instruções Extras para o Treinador IA (Opcional)', 'Extra Instructions for AI Coach (Optional)', 'Instrucciones Extra para el Entrenador IA (Opcional)')}
                     </label>
                     <input
                       type="text"
                       value={coachPromptNotes}
                       onChange={(e) => setCoachPromptNotes(e.target.value)}
-                      placeholder="Ex: Foco na transição bike-corrida aos sábados; natação em piscina de 25m."
+                      placeholder={L('Ex: Foco na transição bike-corrida aos sábados; natação em piscina de 25m.', 'e.g. Focus on bike-to-run brick Saturdays; 25m pool swim.', 'Ej: Enfoque en transición bici-carrera los sábados; piscina de 25m.')}
                       className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#F97316]"
                     />
                   </div>
@@ -795,10 +799,10 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-4 pt-2 border-t border-slate-100">
                   <div className="md:col-span-8">
                     <label className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1">
-                      Disponibilidade máxima semanal (dias livres para treinar) *
+                      {L('Disponibilidade máxima semanal (dias livres para treinar) *', 'Max weekly availability (training days) *', 'Disponibilidad máxima semanal (días para entrenar) *')}
                     </label>
                     <p className="text-[11px] text-slate-500 mb-2">
-                      A IA dosará quantos dias treinar e onde encaixar descanso conforme seu nível, modalidade e anamnese.
+                      {L('A IA dosará quantos dias treinar e onde encaixar descanso conforme seu nível, modalidade e anamnese.', 'AI will balance training days and rest days according to your level, sport, and health intake.', 'La IA ajustará los días de entrenamiento y descanso según tu nivel, modalidad y anamnesis.')}
                     </p>
                     <div className="flex flex-wrap gap-2 font-['IBM_Plex_Mono']">
                       {[1, 2, 3, 4, 5, 6, 7].map((freq) => (
@@ -812,7 +816,7 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                               : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-300'
                           }`}
                         >
-                          Até {freq}x / sem
+                          {L(`Até ${freq}x / sem`, `Up to ${freq}x / wk`, `Hasta ${freq}x / sem`)}
                         </button>
                       ))}
                     </div>
@@ -820,16 +824,16 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
 
                   <div className="md:col-span-4">
                     <label className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-2">
-                      Prioridade do Evento
+                      {L('Prioridade do Evento', 'Event Priority', 'Prioridad del Evento')}
                     </label>
                     <select
                       value={priority}
                       onChange={(e) => setPriority(e.target.value)}
                       className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold font-['IBM_Plex_Mono'] text-[#111827]"
                     >
-                      <option value="A">Prova A (Objetivo Principal)</option>
-                      <option value="B">Prova B (Preparatória)</option>
-                      <option value="C">Prova C (Treino / Controle)</option>
+                      <option value="A">{L('Prova A (Objetivo Principal)', 'A Race (Primary Goal)', 'Carrera A (Objetivo Principal)')}</option>
+                      <option value="B">{L('Prova B (Preparatória)', 'B Race (Tune-up)', 'Carrera B (Preparatoria)')}</option>
+                      <option value="C">{L('Prova C (Treino / Controle)', 'C Race (Training / Test)', 'Carrera C (Control / Entreno)')}</option>
                     </select>
                   </div>
                 </div>
@@ -838,30 +842,30 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                 <div className="pt-3 border-t border-slate-100 grid grid-cols-1 md:grid-cols-12 gap-4">
                   <div className="md:col-span-7">
                     <label className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-2">
-                      Modelo de Periodização (Macrociclo)
+                      {L('Modelo de Periodização (Macrociclo)', 'Periodization Model (Macrocycle)', 'Modelo de Periodización (Macrociclo)')}
                     </label>
                     <select
                       value={periodizationModel}
                       onChange={(e) => setPeriodizationModel(e.target.value)}
                       className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold text-[#111827]"
                     >
-                      <option value="AUTO">Inteligente (Automático pela distância &amp; nível)</option>
-                      <option value="LINEAR">Linear Clássica (Volume alto → Velocidade perto da prova)</option>
-                      <option value="REVERSE_LINEAR">Linear Reversa (Qualidade cedo → Volume longo / Maratona)</option>
-                      <option value="BLOCK">Em Blocos (Foco concentrado de 2–4 sem por capacidade)</option>
-                      <option value="UNDULATING">Ondulatória (Alternância semanal p/ várias provas)</option>
+                      <option value="AUTO">{L('Inteligente (Automático pela distância & nível)', 'Smart (Automatic by distance & level)', 'Inteligente (Automático según distancia y nivel)')}</option>
+                      <option value="LINEAR">{L('Linear Clássica (Volume alto → Velocidade perto da prova)', 'Classic Linear (High volume → Race-specific speed)', 'Lineal Clásica (Alto volumen → Velocidad pre-carrera)')}</option>
+                      <option value="REVERSE_LINEAR">{L('Linear Reversa (Qualidade cedo → Volume longo / Maratona)', 'Reverse Linear (Early speed → Long volume / Marathon)', 'Lineal Inversa (Calidad temprana → Volumen largo)')}</option>
+                      <option value="BLOCK">{L('Em Blocos (Foco concentrado de 2–4 sem por capacidade)', 'Block Periodization (2–4 wk focused blocks)', 'Por Bloques (Foco concentrado de 2–4 sem)')}</option>
+                      <option value="UNDULATING">{L('Ondulatória (Alternância semanal p/ várias provas)', 'Undulating (Weekly rotation for multiple races)', 'Ondulante (Alternancia semanal para varias carreras)')}</option>
                     </select>
                   </div>
 
                   <div className="md:col-span-5">
                     <label className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-2">
-                      Transição Pós-Prova (Recuperação Ativa)
+                      {L('Transição Pós-Prova (Recuperação Ativa)', 'Post-Race Transition (Active Recovery)', 'Transición Post-Carrera (Recuperación)')}
                     </label>
                     <div className="grid grid-cols-3 gap-1.5">
                       {[
-                        { val: 0, label: 'Sem' },
-                        { val: 1, label: '1 sem' },
-                        { val: 2, label: '2 sem' }
+                        { val: 0, label: L('Sem', 'None', 'Sin') },
+                        { val: 1, label: L('1 sem', '1 wk', '1 sem') },
+                        { val: 2, label: L('2 sem', '2 wks', '2 sem') }
                       ].map((opt) => (
                         <button
                           key={opt.val}
@@ -886,10 +890,10 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                 <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-2.5 shadow-xs">
                   <div className="flex items-center justify-between flex-wrap gap-2">
                     <div className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500 uppercase tracking-wider">
-                      EVENTOS CADASTRADOS ({existingEvents.length})
+                      {L('EVENTOS CADASTRADOS', 'REGISTERED EVENTS', 'EVENTOS REGISTRADOS')} ({existingEvents.length})
                     </div>
                     <span className="text-[10px] font-['IBM_Plex_Mono'] text-slate-400">
-                      Clique em &quot;Redefinir Próximos&quot; para ajustar treinos futuros com base no histórico real
+                      {L('Clique em "Redefinir" para ajustar treinos futuros com base no histórico real', 'Click "Replan" to adapt upcoming workouts based on actual history', 'Haz clic en "Redefinir" para ajustar próximos entrenamientos')}
                     </span>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
@@ -898,7 +902,7 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                         <div className="min-w-0">
                           <div className="font-bold font-['Outfit'] text-[#111827] truncate">{ev.title}</div>
                           <div className="text-[10px] font-['IBM_Plex_Mono'] text-slate-500">
-                            {formatDateBr(ev.targetDate)} • {ev.daysRemaining} dias • {ev.subtitle}
+                            {formatDateBr(ev.targetDate)} • {ev.daysRemaining} {L('dias', 'days', 'días')} • {ev.subtitle}
                           </div>
                         </div>
                         <div className="flex items-center gap-1.5 shrink-0">
@@ -906,25 +910,25 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                             type="button"
                             onClick={() => openEventWorkouts(ev)}
                             className="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-[11px] font-['Outfit'] flex items-center gap-1 transition cursor-pointer"
-                            title="Ver todos os treinos passados, executados e futuros deste evento"
+                            title={L('Ver todos os treinos passados, executados e futuros deste evento', 'View all past, completed, and future workouts for this event', 'Ver todos los entrenamientos pasados, hechos y futuros')}
                           >
                             <Calendar className="w-3 h-3" />
-                            <span>Ver Treinos</span>
+                            <span>{L('Ver Treinos', 'Workouts', 'Ver Entrenos')}</span>
                           </button>
                           <button
                             type="button"
                             onClick={() => openReplanForEvent(ev, 'form')}
                             className="px-2.5 py-1.5 rounded-lg bg-orange-50 hover:bg-orange-100 text-[#C2410C] border border-orange-200 font-bold text-[11px] font-['Outfit'] flex items-center gap-1 transition cursor-pointer"
-                            title="Recalcular apenas os próximos treinos não realizados considerando seu histórico real"
+                            title={L('Recalcular apenas os próximos treinos não realizados considerando seu histórico real', 'Recalculate upcoming uncompleted workouts using your history', 'Recalcular próximos entrenamientos según tu historial')}
                           >
                             <RefreshCw className="w-3 h-3" />
-                            <span>Redefinir</span>
+                            <span>{L('Redefinir', 'Replan', 'Redefinir')}</span>
                           </button>
                           <button
                             type="button"
                             onClick={() => handleDeleteEvent(ev)}
                             className="p-1.5 text-rose-500 hover:bg-rose-50 rounded cursor-pointer"
-                            title="Excluir evento"
+                            title={L('Excluir evento', 'Delete event', 'Eliminar evento')}
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -942,7 +946,7 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                   onClick={onClose}
                   className="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-bold text-xs transition cursor-pointer text-center"
                 >
-                  Cancelar
+                  {L('Cancelar', 'Cancel', 'Cancelar')}
                 </button>
 
                 <button
@@ -953,12 +957,12 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                   {generating ? (
                     <>
                       <span className="animate-spin">⟳</span>
-                      <span>Treinador IA montando planilha...</span>
+                      <span>{L('Treinador IA montando planilha...', 'AI Coach building plan...', 'Entrenador IA armando el plan...')}</span>
                     </>
                   ) : (
                     <>
                       <Sparkles className="w-4 h-4" />
-                      <span>Gerar Planejamento com Treinador IA</span>
+                      <span>{L('Gerar Planejamento com Treinador IA', 'Generate Plan with AI Coach', 'Generar Plan con Entrenador IA')}</span>
                     </>
                   )}
                 </button>
@@ -980,10 +984,10 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                 const daysBadge = rawCountdown == null
                   ? ''
                   : rawCountdown < 0
-                    ? `Há ${Math.abs(rawCountdown)}d`
+                    ? `${L('Há', '', 'Hace')} ${Math.abs(rawCountdown)}d${lang === 'en' ? ' ago' : ''}`
                     : rawCountdown === 0
-                      ? 'Hoje!'
-                      : `Faltam ${rawCountdown}d`;
+                      ? L('Hoje!', 'Today!', '¡Hoy!')
+                      : L(`Faltam ${rawCountdown}d`, `${rawCountdown}d left`, `Faltan ${rawCountdown}d`);
 
                 return (
                   <>
@@ -993,7 +997,7 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                         <div className="space-y-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
                             <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-[#F97316] uppercase tracking-wider">
-                              EVENTO ALVO • CICLO COMPLETO
+                              {L('EVENTO ALVO • CICLO COMPLETO', 'TARGET EVENT • FULL CYCLE', 'EVENTO OBJETIVO • CICLO COMPLETO')}
                             </span>
                             {daysBadge && (
                               <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold bg-slate-800 border border-slate-700 text-slate-200 px-2 py-0.5 rounded-md">
@@ -1008,7 +1012,7 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                           </div>
                           <h3 className="text-xl font-extrabold font-['Outfit'] truncate">{ev.title}</h3>
                           <p className="text-xs text-slate-300 font-['IBM_Plex_Mono']">
-                            Prova: {formatDateBr(ev.targetDate)} {ev.subtitle ? `• ${ev.subtitle}` : ''} • {execCount}/{totalCount} treinos concluídos ({pct}%)
+                            {L('Prova', 'Race', 'Carrera')}: {formatDateBr(ev.targetDate)} {ev.subtitle ? `• ${ev.subtitle}` : ''} • {execCount}/{totalCount} {L('treinos concluídos', 'workouts completed', 'entrenamientos completados')} ({pct}%)
                           </p>
                         </div>
 
@@ -1019,7 +1023,7 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                             className="px-3 py-2 rounded-xl border border-slate-600 text-xs font-bold text-slate-200 hover:bg-slate-800 transition flex items-center gap-1.5 cursor-pointer"
                           >
                             <ArrowLeft className="w-3.5 h-3.5" />
-                            Voltar aos Eventos
+                            {L('Voltar aos Eventos', 'Back to Events', 'Volver a Eventos')}
                           </button>
                           <button
                             type="button"
@@ -1027,7 +1031,7 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                             className="px-4 py-2 rounded-xl bg-[#F97316] hover:bg-[#EA580C] text-white font-extrabold font-['Outfit'] text-xs flex items-center gap-1.5 shadow-md transition cursor-pointer"
                           >
                             <RefreshCw className="w-3.5 h-3.5" />
-                            <span>Redefinir Próximos Treinos</span>
+                            <span>{L('Redefinir Próximos Treinos', 'Replan Upcoming Workouts', 'Redefinir Próximos Entrenos')}</span>
                           </button>
                         </div>
                       </div>
@@ -1041,8 +1045,8 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                           />
                         </div>
                         <div className="flex justify-between text-[11px] font-['IBM_Plex_Mono'] text-slate-400">
-                          <span>{(ev.executedDistanceKm || 0).toFixed(1)} / {(ev.totalPlannedDistanceKm || 0).toFixed(1)} km executados</span>
-                          <span>{pct}% concluído</span>
+                          <span>{(ev.executedDistanceKm || 0).toFixed(1)} / {(ev.totalPlannedDistanceKm || 0).toFixed(1)} km {L('executados', 'logged', 'realizados')}</span>
+                          <span>{pct}% {L('concluído', 'done', 'completado')}</span>
                         </div>
                       </div>
                     </div>
@@ -1052,7 +1056,7 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                       <div className="bg-white border border-slate-200 rounded-xl p-3 space-y-2 shadow-xs">
                         <div className="flex items-center justify-between text-[11px] font-['IBM_Plex_Mono']">
                           <span className="font-bold text-slate-700 uppercase tracking-wider">
-                            Mesociclos do Evento ({eventWorkoutsData.macrocycleTimeline.totalWeeks} sem)
+                            {L('Mesociclos do Evento', 'Event Mesocycles', 'Mesociclos del Evento')} ({eventWorkoutsData.macrocycleTimeline.totalWeeks} {L('sem', 'wks', 'sem')})
                           </span>
                           <span className="text-slate-500">{eventWorkoutsData.macrocycleTimeline.modelLabel}</span>
                         </div>
@@ -1072,7 +1076,7 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                               >
                                 <div className="flex items-center justify-between text-[10px] font-['IBM_Plex_Mono'] font-bold uppercase">
                                   <span>{ph.label}</span>
-                                  <span>Sem {ph.startWeek}–{ph.endWeek}</span>
+                                  <span>{L('Sem', 'Wk', 'Sem')} {ph.startWeek}–{ph.endWeek}</span>
                                 </div>
                                 <div className="text-[11px] opacity-85 truncate" title={ph.focus}>{ph.focus}</div>
                               </div>
@@ -1085,11 +1089,11 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                     {/* Clickable KPI Filter Summary */}
                     <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 font-['IBM_Plex_Mono']">
                       {[
-                        { id: 'ALL', label: 'Todos', count: summary.totalCount || 0, activeCls: 'bg-[#111827] text-white border-[#111827]', baseCls: 'bg-white text-[#111827] border-slate-200 hover:bg-slate-50' },
-                        { id: 'COMPLETED', label: 'Realizados', count: summary.completedCount || 0, activeCls: 'bg-emerald-700 text-white border-emerald-700', baseCls: 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100' },
-                        { id: 'PARTIAL', label: 'Parciais', count: summary.partialCount || 0, activeCls: 'bg-amber-600 text-white border-amber-600', baseCls: 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100' },
-                        { id: 'MISSED', label: 'Não Feitos / Venc.', count: missedTotal, activeCls: 'bg-rose-600 text-white border-rose-600', baseCls: 'bg-rose-50 text-rose-800 border-rose-200 hover:bg-rose-100' },
-                        { id: 'FUTURE', label: 'Futuros Planej.', count: summary.futurePlannedCount || 0, activeCls: 'bg-cyan-700 text-white border-cyan-700', baseCls: 'bg-cyan-50 text-cyan-800 border-cyan-200 hover:bg-cyan-100 col-span-2 sm:col-span-1' }
+                        { id: 'ALL', label: L('Todos', 'All', 'Todos'), count: summary.totalCount || 0, activeCls: 'bg-[#111827] text-white border-[#111827]', baseCls: 'bg-white text-[#111827] border-slate-200 hover:bg-slate-50' },
+                        { id: 'COMPLETED', label: L('Realizados', 'Completed', 'Completados'), count: summary.completedCount || 0, activeCls: 'bg-emerald-700 text-white border-emerald-700', baseCls: 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100' },
+                        { id: 'PARTIAL', label: L('Parciais', 'Partial', 'Parciales'), count: summary.partialCount || 0, activeCls: 'bg-amber-600 text-white border-amber-600', baseCls: 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100' },
+                        { id: 'MISSED', label: L('Não Feitos / Venc.', 'Missed / Overdue', 'No Hechos / Venc.'), count: missedTotal, activeCls: 'bg-rose-600 text-white border-rose-600', baseCls: 'bg-rose-50 text-rose-800 border-rose-200 hover:bg-rose-100' },
+                        { id: 'FUTURE', label: L('Futuros Planej.', 'Future Planned', 'Futuros Planif.'), count: summary.futurePlannedCount || 0, activeCls: 'bg-cyan-700 text-white border-cyan-700', baseCls: 'bg-cyan-50 text-cyan-800 border-cyan-200 hover:bg-cyan-100 col-span-2 sm:col-span-1' }
                       ].map((card) => (
                         <button
                           key={card.id}
@@ -1109,9 +1113,9 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white p-3 rounded-xl border border-slate-200 shadow-xs">
                       <div className="flex flex-wrap items-center gap-1.5 font-['IBM_Plex_Mono'] text-[11px]">
                         {[
-                          { id: 'ALL', label: `Todos (${summary.totalCount || 0})` },
-                          { id: 'PAST', label: `Passados (${summary.pastCount || 0})` },
-                          { id: 'FUTURE', label: `Hoje & Futuros (${summary.futureCount || 0})` }
+                          { id: 'ALL', label: `${L('Todos', 'All', 'Todos')} (${summary.totalCount || 0})` },
+                          { id: 'PAST', label: `${L('Passados', 'Past', 'Pasados')} (${summary.pastCount || 0})` },
+                          { id: 'FUTURE', label: `${L('Hoje & Futuros', 'Today & Future', 'Hoy y Futuros')} (${summary.futureCount || 0})` }
                         ].map((tab) => (
                           <button
                             key={tab.id}
@@ -1132,7 +1136,7 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                         type="text"
                         value={eventSearchQuery}
                         onChange={(e) => setEventSearchQuery(e.target.value)}
-                        placeholder="Buscar por título, modalidade ou data..."
+                        placeholder={L('Buscar por título, modalidade ou data...', 'Search by title, sport or date...', 'Buscar por título, deporte o fecha...')}
                         className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-[#111827] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316] sm:w-64"
                       />
                     </div>
@@ -1141,11 +1145,11 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                     <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs">
                       {loadingEventWorkouts ? (
                         <div className="p-8 text-center text-xs font-['IBM_Plex_Mono'] text-slate-500">
-                          ⟳ Carregando todos os treinos do evento...
+                          ⟳ {L('Carregando todos os treinos do evento...', 'Loading all event workouts...', 'Cargando todos los entrenamientos del evento...')}
                         </div>
                       ) : filteredEventWorkouts.length === 0 ? (
                         <div className="p-8 text-center text-xs font-['IBM_Plex_Mono'] text-slate-500">
-                          Nenhum treino encontrado para o filtro selecionado.
+                          {L('Nenhum treino encontrado para o filtro selecionado.', 'No workouts found for the selected filter.', 'No se encontraron entrenamientos para este filtro.')}
                         </div>
                       ) : (
                         <div className="divide-y divide-slate-100 max-h-[420px] overflow-y-auto">
@@ -1157,14 +1161,14 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                             const isOverdue = st === 'PLANNED' && isPast;
 
                             const statusBadge = st === 'COMPLETED'
-                              ? { text: 'REALIZADO', cls: 'bg-emerald-100 text-emerald-800 border-emerald-200' }
+                              ? { text: L('REALIZADO', 'COMPLETED', 'COMPLETADO'), cls: 'bg-emerald-100 text-emerald-800 border-emerald-200' }
                               : st === 'PARTIAL'
-                                ? { text: 'PARCIAL', cls: 'bg-amber-100 text-amber-800 border-amber-200' }
+                                ? { text: L('PARCIAL', 'PARTIAL', 'PARCIAL'), cls: 'bg-amber-100 text-amber-800 border-amber-200' }
                                 : st === 'MISSED'
-                                  ? { text: 'NÃO REALIZADO', cls: 'bg-rose-100 text-rose-800 border-rose-200' }
+                                  ? { text: L('NÃO REALIZADO', 'MISSED', 'NO REALIZADO'), cls: 'bg-rose-100 text-rose-800 border-rose-200' }
                                   : isOverdue
-                                    ? { text: 'VENCIDO', cls: 'bg-rose-50 text-rose-700 border-rose-200' }
-                                    : { text: 'PLANEJADO', cls: 'bg-slate-100 text-slate-700 border-slate-200' };
+                                    ? { text: L('VENCIDO', 'OVERDUE', 'VENCIDO'), cls: 'bg-rose-50 text-rose-700 border-rose-200' }
+                                    : { text: L('PLANEJADO', 'PLANNED', 'PLANIFICADO'), cls: 'bg-slate-100 text-slate-700 border-slate-200' };
 
                             const distVal = w.actualDistanceKm ?? w.plannedDistanceKm;
                             const minsVal = w.actualDurationMinutes ?? w.plannedDurationMinutes;
@@ -1188,18 +1192,18 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                                       </span>
                                       {isToday && (
                                         <span className="text-[9px] font-['IBM_Plex_Mono'] font-extrabold px-1.5 py-0.5 rounded bg-[#F97316] text-white">
-                                          HOJE
+                                          {L('HOJE', 'TODAY', 'HOY')}
                                         </span>
                                       )}
                                       {!isToday && (
                                         <span className={`text-[9px] font-['IBM_Plex_Mono'] font-bold px-1.5 py-0.5 rounded ${
                                           isPast ? 'bg-slate-100 text-slate-500' : 'bg-cyan-50 text-cyan-700'
                                         }`}>
-                                          {isPast ? 'PASSADO' : 'FUTURO'}
+                                          {isPast ? L('PASSADO', 'PAST', 'PASADO') : L('FUTURO', 'UPCOMING', 'FUTURO')}
                                         </span>
                                       )}
                                       <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-600 uppercase">
-                                        {wSchema.label}
+                                        {getSchemaGroupLabel(wSchema.id, lang)}
                                       </span>
                                     </div>
                                     <div className="font-bold font-['Outfit'] text-sm text-[#111827] truncate">
@@ -1249,11 +1253,11 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
               <div className="bg-[#111827] text-white p-4 sm:p-5 rounded-2xl border border-slate-800 flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <div className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-[#F97316] uppercase tracking-wider">
-                    EVENTO SELECIONADO PARA REPLANEJAMENTO
+                    {L('EVENTO SELECIONADO PARA REPLANEJAMENTO', 'EVENT SELECTED FOR REPLANNING', 'EVENTO SELECCIONADO PARA REPLANIFICACIÓN')}
                   </div>
                   <h3 className="text-lg sm:text-xl font-extrabold font-['Outfit'] mt-0.5">{replanEvent.title}</h3>
                   <p className="text-xs text-slate-300 font-['IBM_Plex_Mono']">
-                    Prova: {formatDateBr(replanEvent.targetDate)} • {replanEvent.daysRemaining} dias restantes • {replanEvent.subtitle}
+                    {L('Prova', 'Race', 'Carrera')}: {formatDateBr(replanEvent.targetDate)} • {replanEvent.daysRemaining} {L('dias restantes', 'days left', 'días restantes')} • {replanEvent.subtitle}
                   </p>
                 </div>
                 <button
@@ -1262,7 +1266,7 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                   className="px-3 py-1.5 rounded-lg border border-slate-600 text-xs font-bold text-slate-200 hover:bg-slate-800 transition flex items-center gap-1.5 cursor-pointer"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
-                  {replanOriginStep === 'event-workouts' ? 'Voltar aos Treinos' : 'Voltar aos Eventos'}
+                  {replanOriginStep === 'event-workouts' ? L('Voltar aos Treinos', 'Back to Workouts', 'Volver a Entrenos') : L('Voltar aos Eventos', 'Back to Events', 'Volver a Eventos')}
                 </button>
               </div>
 
@@ -1271,42 +1275,42 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <div className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                    RAIO-X DO HISTÓRICO REALIZADO (O QUE A IA VAI CONSIDERAR)
+                    {L('RAIO-X DO HISTÓRICO REALIZADO (O QUE A IA VAI CONSIDERAR)', 'TRAINING HISTORY X-RAY (WHAT AI WILL CONSIDER)', 'RADIOGRAFÍA DEL HISTORIAL (LO QUE LA IA CONSIDERARÁ)')}
                   </div>
                   {replanSummary?.adaptationLabel && (
                     <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold px-2.5 py-0.5 rounded-full bg-orange-50 text-[#C2410C] border border-orange-200">
-                      Estratégia Sugerida: {replanSummary.adaptationLabel}
+                      {L('Estratégia Sugerida:', 'Suggested Strategy:', 'Estrategia Sugerida:')} {replanSummary.adaptationLabel}
                     </span>
                   )}
                 </div>
 
                 {loadingReplanSummary ? (
                   <div className="p-4 text-center text-xs font-['IBM_Plex_Mono'] text-slate-500">
-                    Analisando treinos realizados, parciais e atrasados deste evento...
+                    {L('Analisando treinos realizados, parciais e atrasados deste evento...', 'Analyzing completed, partial, and missed workouts for this event...', 'Analizando entrenamientos realizados, parciales y pendientes...')}
                   </div>
                 ) : replanSummary ? (
                   <div className="space-y-3">
                     <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 font-['IBM_Plex_Mono']">
                       <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-center">
-                        <div className="text-[10px] font-bold text-emerald-700 uppercase">Realizados</div>
+                        <div className="text-[10px] font-bold text-emerald-700 uppercase">{L('Realizados', 'Completed', 'Completados')}</div>
                         <div className="text-lg font-black text-emerald-800">{replanSummary.completedCount}</div>
                       </div>
                       <div className="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-center">
-                        <div className="text-[10px] font-bold text-amber-700 uppercase">Parciais</div>
+                        <div className="text-[10px] font-bold text-amber-700 uppercase">{L('Parciais', 'Partial', 'Parciales')}</div>
                         <div className="text-lg font-black text-amber-800">{replanSummary.partialCount}</div>
                       </div>
                       <div className="bg-rose-50 border border-rose-200 rounded-xl p-2.5 text-center">
-                        <div className="text-[10px] font-bold text-rose-700 uppercase">Perdidos / Vencidos</div>
+                        <div className="text-[10px] font-bold text-rose-700 uppercase">{L('Perdidos / Vencidos', 'Missed / Overdue', 'Perdidos / Vencidos')}</div>
                         <div className="text-lg font-black text-rose-800">
                           {(replanSummary.explicitMissedCount || 0) + (replanSummary.overduePlannedCount || 0)}
                         </div>
                       </div>
                       <div className="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-center">
-                        <div className="text-[10px] font-bold text-slate-500 uppercase">Aderência</div>
+                        <div className="text-[10px] font-bold text-slate-500 uppercase">{L('Aderência', 'Adherence', 'Adherencia')}</div>
                         <div className="text-lg font-black text-[#111827]">{replanSummary.adherencePct}%</div>
                       </div>
                       <div className="bg-cyan-50 border border-cyan-200 rounded-xl p-2.5 text-center col-span-2 sm:col-span-1">
-                        <div className="text-[10px] font-bold text-cyan-800 uppercase">Futuros a Redefinir</div>
+                        <div className="text-[10px] font-bold text-cyan-800 uppercase">{L('Futuros a Redefinir', 'Future to Replan', 'Futuros a Redefinir')}</div>
                         <div className="text-lg font-black text-cyan-900">{replanSummary.futurePlannedCount}</div>
                       </div>
                     </div>
@@ -1314,7 +1318,7 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                     {replanSummary.detectedSignals?.length > 0 && (
                       <div className="bg-amber-50/70 border border-amber-200 rounded-xl p-3 text-xs text-amber-950 space-y-1">
                         <div className="font-bold font-['IBM_Plex_Mono'] text-[10px] uppercase text-amber-800">
-                          Sinais detectados nos treinos anteriores:
+                          {L('Sinais detectados nos treinos anteriores:', 'Signals detected in prior workouts:', 'Señales detectadas en entrenamientos anteriores:')}
                         </div>
                         <ul className="list-disc pl-5 space-y-0.5">
                           {replanSummary.detectedSignals.map((sig, idx) => (
@@ -1335,13 +1339,13 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
               <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 space-y-4 shadow-xs">
                 <div className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
                   <RefreshCw className="w-3.5 h-3.5 text-[#F97316]" />
-                  CONFIGURAÇÃO DA REDEFINIÇÃO
+                  {L('CONFIGURAÇÃO DA REDEFINIÇÃO', 'REPLANNING SETTINGS', 'CONFIGURACIÓN DE REDEFINICIÓN')}
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1">
-                      Redefinir treinos a partir de *
+                      {L('Redefinir treinos a partir de *', 'Replan workouts starting from *', 'Redefinir entrenamientos desde *')}
                     </label>
                     <input
                       type="date"
@@ -1356,13 +1360,13 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                       required
                     />
                     <p className="text-[10px] text-slate-500 font-['IBM_Plex_Mono'] mt-1">
-                      Treinos já realizados, parciais ou anteriores a esta data serão 100% preservados.
+                      {L('Treinos já realizados, parciais ou anteriores a esta data serão 100% preservados.', 'Completed, partial, or earlier workouts before this date remain 100% preserved.', 'Los entrenamientos realizados, parciales o anteriores a esta fecha se conservan 100%.')}
                     </p>
                   </div>
 
                   <div>
                     <label className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1">
-                      Frequência semanal daqui pra frente
+                      {L('Frequência semanal daqui pra frente', 'Weekly frequency going forward', 'Frecuencia semanal en adelante')}
                     </label>
                     <div className="grid grid-cols-4 sm:grid-cols-7 gap-1.5">
                       {[1, 2, 3, 4, 5, 6, 7].map((d) => (
@@ -1385,27 +1389,27 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
 
                 <div>
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
-                    Motivo / Como você está se sentindo? (para a IA adaptar carga e ritmo)
+                    {L('Motivo / Como você está se sentindo? (para a IA adaptar carga e ritmo)', 'Reason / How are you feeling? (AI adapts load & pace)', 'Motivo / ¿Cómo te sientes? (la IA adapta carga y ritmo)')}
                   </label>
                   <div className="flex flex-wrap gap-1.5 mb-2">
                     {[
-                      'Fiquei doente / gripado nos últimos dias',
-                      'Viajei e perdi treinos da semana',
-                      'Senti fadiga muscular / não rendi bem',
-                      'Leve desconforto / dor articular',
-                      'Estou ótimo e descansado — manter progressão'
+                      { val: 'Fiquei doente / gripado nos últimos dias', label: L('Fiquei doente / gripado nos últimos dias', 'Sick / flu over the last few days', 'Estuve enfermo / resfriado estos días') },
+                      { val: 'Viajei e perdi treinos da semana', label: L('Viajei e perdi treinos da semana', 'Traveled and missed workouts this week', 'Viajé y perdí sesiones de la semana') },
+                      { val: 'Senti fadiga muscular / não rendi bem', label: L('Senti fadiga muscular / não rendi bem', 'Muscle fatigue / underperformed', 'Fatiga muscular / bajo rendimiento') },
+                      { val: 'Leve desconforto / dor articular', label: L('Leve desconforto / dor articular', 'Mild joint discomfort / pain', 'Molestia leve / dolor articular') },
+                      { val: 'Estou ótimo e descansado — manter progressão', label: L('Estou ótimo e descansado — manter progressão', 'Feeling great & rested — keep progression', 'Me siento genial — mantener progresión') }
                     ].map((quick) => (
                       <button
                         type="button"
-                        key={quick}
-                        onClick={() => setReplanNotes(quick)}
+                        key={quick.val}
+                        onClick={() => setReplanNotes(quick.val)}
                         className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer ${
-                          replanNotes === quick
+                          replanNotes === quick.val
                             ? 'bg-[#F97316] text-white border-[#EA580C]'
                             : 'bg-slate-50 hover:bg-orange-50 text-slate-700 border-slate-200'
                         }`}
                       >
-                        {quick}
+                        {quick.label}
                       </button>
                     ))}
                   </div>
@@ -1413,7 +1417,7 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                     rows={2}
                     value={replanNotes}
                     onChange={(e) => setReplanNotes(e.target.value)}
-                    placeholder="Ex: Fiquei 1 semana sem correr por gripe e quero retomar com segurança..."
+                    placeholder={L('Ex: Fiquei 1 semana sem correr por gripe e quero retomar com segurança...', 'e.g. Missed 1 week with a cold and want to ramp back up safely...', 'Ej: Estuve 1 semana sin correr por gripe y quiero retomar seguro...')}
                     className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]"
                   />
                 </div>
@@ -1425,7 +1429,7 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                     onChange={(e) => setMarkOverdueAsMissed(e.target.checked)}
                     className="rounded border-slate-300 text-[#F97316] focus:ring-[#F97316]"
                   />
-                  <span>Marcar treinos anteriores não realizados (em aberto antes da data de corte) como &quot;Não Realizados&quot;</span>
+                  <span>{L('Marcar treinos anteriores não realizados (em aberto antes da data de corte) como "Não Realizados"', 'Mark earlier incomplete workouts before the cutoff date as "Missed"', 'Marcar entrenamientos anteriores pendientes como "No Realizados"')}</span>
                 </label>
               </div>
 
@@ -1435,7 +1439,7 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                   onClick={() => setStep('form')}
                   className="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-bold text-xs transition cursor-pointer"
                 >
-                  Voltar
+                  {L('Voltar', 'Back', 'Volver')}
                 </button>
 
                 <button
@@ -1446,12 +1450,12 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                   {generating ? (
                     <>
                       <span className="animate-spin">⟳</span>
-                      <span>Recalculando com base no histórico...</span>
+                      <span>{L('Recalculando com base no histórico...', 'Recalculating from history...', 'Recalculando según historial...')}</span>
                     </>
                   ) : (
                     <>
                       <Sparkles className="w-4 h-4" />
-                      <span>Analisar Histórico &amp; Recalcular Próximos Treinos</span>
+                      <span>{L('Analisar Histórico & Recalcular Próximos Treinos', 'Analyze History & Replan Upcoming Workouts', 'Analizar Historial y Recalcular Próximos')}</span>
                     </>
                   )}
                 </button>
@@ -1465,7 +1469,7 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
                   <div>
                     <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-[#EA580C] uppercase tracking-wider">
-                      {previewPlan?.isReplan ? 'REPLANEJAMENTO ADAPTATIVO' : 'RESUMO DO TREINADOR INTELIGENTE'} • {previewPlan?.aiProviderUsed}
+                      {previewPlan?.isReplan ? L('REPLANEJAMENTO ADAPTATIVO', 'ADAPTIVE REPLANNING', 'REPLANIFICACIÓN ADAPTATIVA') : L('RESUMO DO TREINADOR INTELIGENTE', 'SMART COACH SUMMARY', 'RESUMEN DEL ENTRENADOR IA')} • {previewPlan?.aiProviderUsed}
                     </span>
                     <h3 className="text-xl font-extrabold font-['Outfit'] text-[#111827] mt-0.5">
                       {previewPlan?.eventName} • {formatDateBr(previewPlan?.targetDate)}
@@ -1487,7 +1491,7 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                   <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
                     <div className="flex items-center justify-between text-[11px] font-['IBM_Plex_Mono']">
                       <span className="font-bold text-slate-700 uppercase tracking-wider">
-                        Ciclo &amp; Mesociclos ({previewPlan.macrocycleTimeline.totalWeeks} sem)
+                        {L('Ciclo & Mesociclos', 'Cycle & Mesocycles', 'Ciclo y Mesociclos')} ({previewPlan.macrocycleTimeline.totalWeeks} {L('sem', 'wks', 'sem')})
                       </span>
                       <span className="text-slate-500">
                         {previewPlan.macrocycleTimeline.modelLabel}
@@ -1509,7 +1513,7 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                           >
                             <div className="flex items-center justify-between gap-1 text-[10px] font-['IBM_Plex_Mono'] font-bold uppercase">
                               <span>{ph.label}</span>
-                              <span>Sem {ph.startWeek}–{ph.endWeek}</span>
+                              <span>{L('Sem', 'Wk', 'Sem')} {ph.startWeek}–{ph.endWeek}</span>
                             </div>
                             <div className="text-[11px] opacity-85 mt-0.5 leading-snug">
                               {ph.focus}
@@ -1524,22 +1528,22 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                 {previewPlan?.isReplan && (
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200 font-['IBM_Plex_Mono'] text-xs">
                     <div>
-                      <div className="text-[10px] text-slate-500 uppercase">Estratégia Aplicada</div>
+                      <div className="text-[10px] text-slate-500 uppercase">{L('Estratégia Aplicada', 'Applied Strategy', 'Estrategia Aplicada')}</div>
                       <div className="font-bold text-[#EA580C]">{previewPlan.adaptationLabel}</div>
                     </div>
                     <div>
-                      <div className="text-[10px] text-slate-500 uppercase">Histórico Preservado</div>
+                      <div className="text-[10px] text-slate-500 uppercase">{L('Histórico Preservado', 'History Preserved', 'Historial Preservado')}</div>
                       <div className="font-bold text-emerald-700">
-                        {(previewPlan.completedCount || 0) + (previewPlan.partialCount || 0)} feitos/parciais
+                        {(previewPlan.completedCount || 0) + (previewPlan.partialCount || 0)} {L('feitos/parciais', 'done/partial', 'hechos/parciales')}
                       </div>
                     </div>
                     <div>
-                      <div className="text-[10px] text-slate-500 uppercase">Aderência Lida</div>
+                      <div className="text-[10px] text-slate-500 uppercase">{L('Aderência Lida', 'Measured Adherence', 'Adherencia Leída')}</div>
                       <div className="font-bold text-[#111827]">{previewPlan.adherencePct}%</div>
                     </div>
                     <div>
-                      <div className="text-[10px] text-slate-500 uppercase">Carga Inicial</div>
-                      <div className="font-bold text-cyan-800">{previewPlan.initialVolumePct}% da curva</div>
+                      <div className="text-[10px] text-slate-500 uppercase">{L('Carga Inicial', 'Initial Load', 'Carga Inicial')}</div>
+                      <div className="font-bold text-cyan-800">{previewPlan.initialVolumePct}% {L('da curva', 'of curve', 'de la curva')}</div>
                     </div>
                   </div>
                 )}
@@ -1553,7 +1557,7 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                     <span className="font-bold text-[#FB923C]">{previewPlan.goalAnalysisLabel}</span>
                     {previewPlan.targetPaceComputed && (
                       <span className="bg-[#F97316] text-white px-2.5 py-0.5 rounded font-extrabold">
-                        Ritmo Alvo: {previewPlan.targetPaceComputed}
+                        {L('Ritmo Alvo:', 'Target Pace:', 'Ritmo Objetivo:')} {previewPlan.targetPaceComputed}
                       </span>
                     )}
                   </div>
@@ -1563,10 +1567,10 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                   <div className="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 text-xs text-emerald-950 space-y-1.5">
                     <div className="flex flex-wrap items-center justify-between gap-2 font-['IBM_Plex_Mono'] font-bold">
                       <span className="text-emerald-800">
-                        DOSAGEM DA IA: {previewPlan.recommendedSessionsPerWeek} treinos/sem • {previewPlan.restDaysPerWeek} dias de descanso/sem
+                        {L('DOSAGEM DA IA:', 'AI DOSING:', 'DOSIS DE IA:')} {previewPlan.recommendedSessionsPerWeek} {L('treinos/sem', 'workouts/wk', 'entrenos/sem')} • {previewPlan.restDaysPerWeek} {L('dias de descanso/sem', 'rest days/wk', 'días de descanso/sem')}
                       </span>
                       <span className="text-slate-600">
-                        Disponibilidade informada: até {previewPlan.weeklyFrequencyDays}x/sem
+                        {L('Disponibilidade informada: até', 'Reported availability: up to', 'Disponibilidad declarada: hasta')} {previewPlan.weeklyFrequencyDays}x/{L('sem', 'wk', 'sem')}
                       </span>
                     </div>
                     <p className="text-xs text-emerald-900/90 font-['Inter'] leading-relaxed">
@@ -1584,7 +1588,7 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                   }`}>
                     <div className="font-bold flex items-center gap-1.5 font-['IBM_Plex_Mono']">
                       <ShieldAlert className="w-4 h-4 shrink-0" />
-                      ADAPTAÇÕES DE SEGURANÇA BASEADAS NA SUA ANAMNESE:
+                      {L('ADAPTAÇÕES DE SEGURANÇA BASEADAS NA SUA ANAMNESE:', 'SAFETY ADAPTATIONS FROM YOUR HEALTH INTAKE:', 'ADAPTACIONES DE SEGURIDAD SEGÚN TU ANAMNESIS:')}
                     </div>
                     <ul className="list-disc pl-6 space-y-0.5">
                       {previewPlan.clinicalAlerts.map((a, idx) => (
@@ -1597,18 +1601,18 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                 {/* 4 Totals Cards */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 font-['IBM_Plex_Mono']">
                   <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 text-center">
-                    <div className="text-[10px] text-slate-500 font-bold uppercase">TREINOS GERADOS</div>
+                    <div className="text-[10px] text-slate-500 font-bold uppercase">{L('TREINOS GERADOS', 'WORKOUTS GENERATED', 'ENTRENOS GENERADOS')}</div>
                     <div className="text-xl font-extrabold text-[#111827] mt-0.5">{previewPlan?.totalWorkouts}</div>
                   </div>
                   <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 text-center">
                     <div className="text-[10px] text-slate-500 font-bold uppercase flex items-center justify-center gap-1">
-                      <Route className="w-3 h-3 text-cyan-600" /> DISTÂNCIA TOTAL
+                      <Route className="w-3 h-3 text-cyan-600" /> {L('DISTÂNCIA TOTAL', 'TOTAL DISTANCE', 'DISTANCIA TOTAL')}
                     </div>
                     <div className="text-xl font-extrabold text-[#0EA5E9] mt-0.5">{previewPlan?.totalPlannedKm} km</div>
                   </div>
                   <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 text-center">
                     <div className="text-[10px] text-slate-500 font-bold uppercase flex items-center justify-center gap-1">
-                      <Clock className="w-3 h-3 text-[#F97316]" /> TEMPO TOTAL
+                      <Clock className="w-3 h-3 text-[#F97316]" /> {L('TEMPO TOTAL', 'TOTAL TIME', 'TIEMPO TOTAL')}
                     </div>
                     <div className="text-xl font-extrabold text-[#111827] mt-0.5">
                       {formatMinutesToHours(previewPlan?.totalPlannedMinutes)}
@@ -1616,7 +1620,7 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                   </div>
                   <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 text-center">
                     <div className="text-[10px] text-slate-500 font-bold uppercase flex items-center justify-center gap-1">
-                      <Zap className="w-3 h-3 text-emerald-600" /> CARGA TOTAL (TSS)
+                      <Zap className="w-3 h-3 text-emerald-600" /> {L('CARGA TOTAL (TSS)', 'TOTAL LOAD (TSS)', 'CARGA TOTAL (TSS)')}
                     </div>
                     <div className="text-xl font-extrabold text-emerald-700 mt-0.5">{previewPlan?.totalPlannedTss} pts</div>
                   </div>
@@ -1626,14 +1630,14 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
               {/* Weekly Breakdown List of Planned Sessions */}
               <div className="space-y-3">
                 <div className="text-xs font-['IBM_Plex_Mono'] font-bold text-slate-600 uppercase">
-                  CRONOGRAMA PREVISTO ({previewPlan?.totalWorkouts} SESSÕES PRONTAS PARA INSERIR NA PLANILHA)
+                  {L(`CRONOGRAMA PREVISTO (${previewPlan?.totalWorkouts} SESSÕES PRONTAS PARA INSERIR NA PLANILHA)`, `PROPOSED SCHEDULE (${previewPlan?.totalWorkouts} SESSIONS READY TO SAVE)`, `CRONOGRAMA PREVISTO (${previewPlan?.totalWorkouts} SESIONES LISTAS PARA GUARDAR)`)}
                 </div>
 
                 {groupedWorkouts.map((grp) => (
                   <div key={grp.weekStart} className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-2xs">
                     <div className="bg-[#111827] text-white px-4 py-2 flex items-center justify-between text-xs font-['IBM_Plex_Mono']">
                       <span className="font-bold">{grp.label}</span>
-                      <span className="text-[#FB923C] font-bold">{grp.items.length} sessões</span>
+                      <span className="text-[#FB923C] font-bold">{grp.items.length} {L('sessões', 'sessions', 'sesiones')}</span>
                     </div>
                     <div className="divide-y divide-slate-100">
                       {grp.items.map((w, i) => {
@@ -1653,7 +1657,7 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                                     {w.title}
                                   </span>
                                   <span className="text-[10px] font-['IBM_Plex_Mono'] bg-slate-100 text-slate-600 px-2 py-0.5 rounded">
-                                    {w.modality}
+                                    {getModalityLabel(wSchema.modality, lang)}
                                   </span>
                                 </div>
                                 <p className="text-xs text-slate-600 mt-0.5">
@@ -1692,7 +1696,7 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                   className="w-full sm:w-auto justify-center px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer"
                 >
                   <ArrowLeft className="w-4 h-4" />
-                  {previewPlan?.isReplan ? 'Voltar / Ajustar Replanejamento' : 'Voltar / Editar Evento'}
+                  {previewPlan?.isReplan ? L('Voltar / Ajustar Replanejamento', 'Back / Adjust Replanning', 'Volver / Ajustar Replanificación') : L('Voltar / Editar Evento', 'Back / Edit Event', 'Volver / Editar Evento')}
                 </button>
 
                 <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 w-full sm:w-auto">
@@ -1702,7 +1706,7 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                     disabled={saving}
                     className="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-700 font-extrabold text-xs transition cursor-pointer text-center"
                   >
-                    CANCELAR
+                    {L('CANCELAR', 'CANCEL', 'CANCELAR')}
                   </button>
 
                   <button
@@ -1714,15 +1718,15 @@ export default function EventPlannerModal({ isOpen = true, onClose, onPlanSaved,
                     {saving ? (
                       <>
                         <span className="animate-spin">⟳</span>
-                        <span>{previewPlan?.isReplan ? 'Atualizando próximos treinos...' : 'Salvando na planilha...'}</span>
+                        <span>{previewPlan?.isReplan ? L('Atualizando próximos treinos...', 'Updating upcoming workouts...', 'Actualizando próximos entrenos...') : L('Salvando na planilha...', 'Saving to schedule...', 'Guardando en calendario...')}</span>
                       </>
                     ) : (
                       <>
                         <Check className="w-4 h-4 stroke-[3]" />
                         <span>
                           {previewPlan?.isReplan
-                            ? `ATUALIZAR PRÓXIMOS TREINOS (${previewPlan?.totalWorkouts} sessões)`
-                            : `SALVAR NA PLANILHA (${previewPlan?.totalWorkouts} treinos)`}
+                            ? L(`ATUALIZAR PRÓXIMOS TREINOS (${previewPlan?.totalWorkouts} sessões)`, `UPDATE UPCOMING WORKOUTS (${previewPlan?.totalWorkouts} sessions)`, `ACTUALIZAR PRÓXIMOS (${previewPlan?.totalWorkouts} sesiones)`)
+                            : L(`SALVAR NA PLANILHA (${previewPlan?.totalWorkouts} treinos)`, `SAVE TO SCHEDULE (${previewPlan?.totalWorkouts} workouts)`, `GUARDAR EN CALENDARIO (${previewPlan?.totalWorkouts} entrenos)`)}
                         </span>
                       </>
                     )}

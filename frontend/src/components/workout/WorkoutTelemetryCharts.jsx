@@ -13,6 +13,7 @@ import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { Activity, Compass, HeartPulse, Layers, TrendingUp, Zap } from '../GoogleIcon';
 import { api } from '../../services/api';
+import { useI18n } from '../../i18n/I18nContext';
 
 echarts.use([
   LineChart,
@@ -108,6 +109,7 @@ function isSwimmingModality(modality) {
 }
 
 export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource, onZonesLoaded }) {
+  const { L } = useI18n();
   const [telemetry, setTelemetry] = useState(null);
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState('');
@@ -153,7 +155,7 @@ export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource
       .catch((err) => {
         if (!active) return;
         if (syncSource?.startsWith('Garmin#')) {
-          setLoadError(err?.response?.data?.message || 'Telemetria detalhada (.FIT) indisponível neste treino.');
+          setLoadError(err?.response?.data?.message || L('Telemetria detalhada (.FIT) indisponível neste treino.', 'Detailed telemetry (.FIT) unavailable for this workout.', 'Telemetría detallada (.FIT) no disponible en este entrenamiento.'));
         }
       })
       .finally(() => {
@@ -330,7 +332,7 @@ export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource
     const yAxes = [
       {
         type: 'value',
-        name: 'FC',
+        name: L('FC', 'HR', 'FC'),
         position: 'left',
         axisLabel: { color: '#F43F5E', fontSize: 10, formatter: '{value}' },
         splitLine: { lineStyle: { color: '#F1F5F9' } }
@@ -367,7 +369,7 @@ export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource
 
     if (activeMetrics.alt && hasAlt) {
       activeSeries.push({
-        name: 'Altimetria (m)',
+        name: L('Altimetria (m)', 'Elevation (m)', 'Altimetría (m)'),
         type: 'line',
         yAxisIndex: 2,
         data: altData,
@@ -385,7 +387,7 @@ export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource
 
     if (activeMetrics.paceOrSpeed) {
       activeSeries.push({
-        name: isCycling ? 'Velocidade (km/h)' : isSwim ? 'Ritmo (/100m)' : 'Pace (min/km)',
+        name: isCycling ? L('Velocidade (km/h)', 'Speed (km/h)', 'Velocidad (km/h)') : isSwim ? L('Ritmo (/100m)', 'Pace (/100m)', 'Ritmo (/100m)') : L('Pace (min/km)', 'Pace (min/km)', 'Ritmo (min/km)'),
         type: 'line',
         yAxisIndex: 1,
         data: paceOrSpeedData,
@@ -397,7 +399,7 @@ export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource
 
     if (activeMetrics.hr) {
       activeSeries.push({
-        name: 'FC (bpm)',
+        name: L('FC (bpm)', 'HR (bpm)', 'FC (bpm)'),
         type: 'line',
         yAxisIndex: 0,
         data: hrData,
@@ -409,7 +411,7 @@ export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource
 
     if (activeMetrics.cad && hasCad) {
       activeSeries.push({
-        name: isCycling ? 'Cadência (rpm)' : 'Cadência (spm)',
+        name: isCycling ? L('Cadência (rpm)', 'Cadence (rpm)', 'Cadencia (rpm)') : L('Cadência (spm)', 'Cadence (spm)', 'Cadencia (spm)'),
         type: 'line',
         yAxisIndex: 3,
         data: cadData,
@@ -421,7 +423,7 @@ export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource
 
     if (activeMetrics.pwr && hasPwr) {
       activeSeries.push({
-        name: 'Potência (W)',
+        name: L('Potência (W)', 'Power (W)', 'Potencia (W)'),
         type: 'line',
         yAxisIndex: 3,
         data: pwrData,
@@ -446,17 +448,17 @@ export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource
           const lines = [
             `<div style="font-weight:700;margin-bottom:4px;color:#F97316">${xLabels[idx]} • ${formatDurationSec(pt?.t)}</div>`
           ];
-          if (pt?.hr != null) lines.push(`FC: <b>${pt.hr} bpm</b>`);
+          if (pt?.hr != null) lines.push(`${L('FC', 'HR', 'FC')}: <b>${pt.hr} bpm</b>`);
           if (pt?.spd != null && pt.spd > 0.2) {
-            if (isCycling) lines.push(`Vel: <b>${(pt.spd * 3.6).toFixed(1)} km/h</b>`);
+            if (isCycling) lines.push(`${L('Vel', 'Spd', 'Vel')}: <b>${(pt.spd * 3.6).toFixed(1)} km/h</b>`);
             else {
               const pStr = formatPaceMinPerKm(pt.spd);
-              if (pStr) lines.push(`Pace: <b>${pStr} /km</b>`);
+              if (pStr) lines.push(`${L('Pace', 'Pace', 'Ritmo')}: <b>${pStr} /km</b>`);
             }
           }
-          if (pt?.alt != null) lines.push(`Elevação: <b>${pt.alt} m</b>`);
-          if (pt?.cad != null) lines.push(`Cadência: <b>${pt.cad}</b>`);
-          if (pt?.pwr != null) lines.push(`Potência: <b>${pt.pwr} W</b>`);
+          if (pt?.alt != null) lines.push(`${L('Elevação', 'Elevation', 'Elevación')}: <b>${pt.alt} m</b>`);
+          if (pt?.cad != null) lines.push(`${L('Cadência', 'Cadence', 'Cadencia')}: <b>${pt.cad}</b>`);
+          if (pt?.pwr != null) lines.push(`${L('Potência', 'Power', 'Potencia')}: <b>${pt.pwr} W</b>`);
           if (pt?.temp != null) lines.push(`Temp: <b>${pt.temp} °C</b>`);
           return lines.join('<br/>');
         }
@@ -518,7 +520,7 @@ export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource
     const chart = echarts.init(lapsChartRef.current);
     lapsChartInstance.current = chart;
 
-    const labels = laps.map((l) => `Volta ${l.lap}`);
+    const labels = laps.map((l) => `${L('Volta', 'Lap', 'Vuelta')} ${l.lap}`);
     const hrBars = laps.map((l) => l.avgHr ?? null);
     const speedOrPaceBars = laps.map((l) => {
       if (!l.avgSpeedMps || l.avgSpeedMps <= 0.2) return null;
@@ -540,10 +542,10 @@ export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource
             ? (isCycling ? `${(l.avgSpeedMps * 3.6).toFixed(1)} km/h` : `${formatPaceMinPerKm(l.avgSpeedMps)} /km`)
             : '—';
           return [
-            `<b>Volta ${l.lap}</b> (${l.distanceKm} km em ${formatDurationSec(l.durationSec)})`,
-            `Ritmo/Vel: <b>${paceStr}</b>`,
-            l.avgHr ? `FC Méd/Máx: <b>${l.avgHr} / ${l.maxHr || l.avgHr} bpm</b>` : null,
-            l.ascentM != null ? `Subida: <b>+${l.ascentM} m</b>` : null
+            `<b>${L('Volta', 'Lap', 'Vuelta')} ${l.lap}</b> (${l.distanceKm} km / ${formatDurationSec(l.durationSec)})`,
+            `${L('Ritmo/Vel', 'Pace/Spd', 'Ritmo/Vel')}: <b>${paceStr}</b>`,
+            l.avgHr ? `${L('FC Méd/Máx', 'Avg/Max HR', 'FC Med/Máx')}: <b>${l.avgHr} / ${l.maxHr || l.avgHr} bpm</b>` : null,
+            l.ascentM != null ? `${L('Subida', 'Ascent', 'Ascenso')}: <b>+${l.ascentM} m</b>` : null
           ].filter(Boolean).join('<br/>');
         }
       },
@@ -574,14 +576,14 @@ export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource
         },
         {
           type: 'value',
-          name: 'FC',
+          name: L('FC', 'HR', 'FC'),
           axisLabel: { fontSize: 10, color: '#F43F5E' },
           splitLine: { show: false }
         }
       ],
       series: [
         {
-          name: isCycling ? 'Velocidade (km/h)' : 'Pace Médio (min/km)',
+          name: isCycling ? L('Velocidade (km/h)', 'Speed (km/h)', 'Velocidad (km/h)') : L('Pace Médio (min/km)', 'Avg Pace (min/km)', 'Ritmo Medio (min/km)'),
           type: 'bar',
           yAxisIndex: 0,
           barMaxWidth: 28,
@@ -589,7 +591,7 @@ export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource
           data: speedOrPaceBars
         },
         {
-          name: 'FC Média (bpm)',
+          name: L('FC Média (bpm)', 'Avg HR (bpm)', 'FC Media (bpm)'),
           type: 'line',
           yAxisIndex: 1,
           smooth: true,
@@ -642,10 +644,10 @@ export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource
           <div>
             <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-[#06B6D4] uppercase flex items-center gap-1.5">
               <Zap className="w-3.5 h-3.5" />
-              GARMIN FIT TELEMETRIA • {telemetry.rawPointCount || series.length} PONTOS GRAVADOS
+              {L('GARMIN FIT TELEMETRIA', 'GARMIN FIT TELEMETRY', 'TELEMETRÍA GARMIN FIT')} • {telemetry.rawPointCount || series.length} {L('PONTOS GRAVADOS', 'RECORDED POINTS', 'PUNTOS GRABADOS')}
             </span>
             <h3 className="text-base sm:text-lg font-bold font-['Outfit'] text-[#111827] mt-0.5">
-              Mapa da Rota & Gráficos Interativos (ECharts)
+              {L('Mapa da Rota & Gráficos Interativos (ECharts)', 'Route Map & Interactive Charts (ECharts)', 'Mapa de Ruta y Gráficos Interactivos (ECharts)')}
             </h3>
           </div>
 
@@ -657,7 +659,7 @@ export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource
                 activeMetrics.hr ? 'bg-rose-50 border-rose-300 text-rose-700' : 'bg-slate-50 border-slate-200 text-slate-400'
               }`}
             >
-              FC
+              {L('FC', 'HR', 'FC')}
             </button>
             <button
               type="button"
@@ -666,7 +668,7 @@ export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource
                 activeMetrics.paceOrSpeed ? 'bg-cyan-50 border-cyan-300 text-cyan-700' : 'bg-slate-50 border-slate-200 text-slate-400'
               }`}
             >
-              {isCycling ? 'Velocidade' : 'Pace'}
+              {isCycling ? L('Velocidade', 'Speed', 'Velocidad') : L('Pace', 'Pace', 'Ritmo')}
             </button>
             {hasAlt && (
               <button
@@ -676,7 +678,7 @@ export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource
                   activeMetrics.alt ? 'bg-emerald-50 border-emerald-300 text-emerald-700' : 'bg-slate-50 border-slate-200 text-slate-400'
                 }`}
               >
-                Altimetria
+                {L('Altimetria', 'Elevation', 'Altimetría')}
               </button>
             )}
             {hasCad && (
@@ -687,7 +689,7 @@ export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource
                   activeMetrics.cad ? 'bg-amber-50 border-amber-300 text-amber-700' : 'bg-slate-50 border-slate-200 text-slate-400'
                 }`}
               >
-                Cadência
+                {L('Cadência', 'Cadence', 'Cadencia')}
               </button>
             )}
             {hasPwr && (
@@ -698,7 +700,7 @@ export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource
                   activeMetrics.pwr ? 'bg-violet-50 border-violet-300 text-violet-700' : 'bg-slate-50 border-slate-200 text-slate-400'
                 }`}
               >
-                Potência
+                {L('Potência', 'Power', 'Potencia')}
               </button>
             )}
           </div>
@@ -711,14 +713,14 @@ export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource
               <div className="flex items-center justify-between text-[11px] font-['IBM_Plex_Mono'] text-slate-500">
                 <span className="font-bold flex items-center gap-1.5">
                   <Compass className="w-3.5 h-3.5 text-[#F97316]" />
-                  Percurso GPS (MapLibre)
+                  {L('Percurso GPS (MapLibre)', 'GPS Route (MapLibre)', 'Recorrido GPS (MapLibre)')}
                 </span>
                 <div className="flex items-center gap-1">
                   {[
-                    { id: 'positron', label: 'Claro' },
-                    { id: 'bright', label: 'Mapa' },
-                    { id: 'dark', label: 'Escuro' },
-                    { id: 'satellite', label: 'Satélite' }
+                    { id: 'positron', label: L('Claro', 'Light', 'Claro') },
+                    { id: 'bright', label: L('Mapa', 'Map', 'Mapa') },
+                    { id: 'dark', label: L('Escuro', 'Dark', 'Oscuro') },
+                    { id: 'satellite', label: L('Satélite', 'Satellite', 'Satélite') }
                   ].map((st) => (
                     <button
                       key={st.id}
@@ -747,10 +749,10 @@ export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource
             <div className="flex items-center justify-between text-[11px] font-['IBM_Plex_Mono'] text-slate-500 mb-1.5">
               <span className="font-bold flex items-center gap-1.5">
                 <TrendingUp className="w-3.5 h-3.5 text-[#06B6D4]" />
-                Curvas Sincronizadas (arraste ou dê zoom na barra abaixo)
+                {L('Curvas Sincronizadas (arraste ou dê zoom na barra abaixo)', 'Synced Curves (drag or zoom on the slider below)', 'Curvas Sincronizadas (arrastra o haz zoom abajo)')}
               </span>
               {gpsCoords.length >= 2 && (
-                <span className="hidden sm:inline text-slate-400">Passe o mouse para rastrear no mapa</span>
+                <span className="hidden sm:inline text-slate-400">{L('Passe o mouse para rastrear no mapa', 'Hover to track on map', 'Pasa el cursor para seguir en el mapa')}</span>
               )}
             </div>
             <div ref={mainChartRef} className="w-full h-[270px] sm:h-[310px]" />
@@ -765,10 +767,10 @@ export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource
             <div>
               <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500 uppercase flex items-center gap-1.5">
                 <Layers className="w-3.5 h-3.5 text-[#F97316]" />
-                PARCIAIS DO RELÓGIO ({laps.length} VOLTAS)
+                {L(`PARCIAIS DO RELÓGIO (${laps.length} VOLTAS)`, `WATCH SPLITS (${laps.length} LAPS)`, `PARCIALES DEL RELOJ (${laps.length} VUELTAS)`)}
               </span>
               <h3 className="text-base font-bold font-['Outfit'] text-[#111827]">
-                Análise Volta a Volta (Splits)
+                {L('Análise Volta a Volta (Splits)', 'Lap-by-Lap Splits Analysis', 'Análisis Vuelta a Vuelta (Splits)')}
               </h3>
             </div>
           </div>
@@ -821,12 +823,12 @@ export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource
                 <table className="w-full text-left text-[11px] font-['IBM_Plex_Mono']">
                   <thead className="bg-slate-50 text-slate-500 uppercase sticky top-0 border-b border-slate-200">
                     <tr>
-                      <th className="py-2 px-2.5">Volta</th>
+                      <th className="py-2 px-2.5">{L('Volta', 'Lap', 'Vuelta')}</th>
                       <th className="py-2 px-2.5">Dist</th>
-                      <th className="py-2 px-2.5">Tempo</th>
-                      <th className="py-2 px-2.5">{isCycling ? 'Vel' : 'Pace'}</th>
-                      <th className="py-2 px-2.5">FC</th>
-                      <th className="py-2 px-2.5">Elev+</th>
+                      <th className="py-2 px-2.5">{L('Tempo', 'Time', 'Tiempo')}</th>
+                      <th className="py-2 px-2.5">{isCycling ? L('Vel', 'Spd', 'Vel') : L('Pace', 'Pace', 'Ritmo')}</th>
+                      <th className="py-2 px-2.5">{L('FC', 'HR', 'FC')}</th>
+                      <th className="py-2 px-2.5">{L('Elev+', 'Elev+', 'Elev+')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">

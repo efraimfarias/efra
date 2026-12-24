@@ -51,6 +51,7 @@ public class PersonalRecordService {
             new RecordDef("RUN_15K", "RUN_WALK", "CLASSIC_DISTANCE", "Melhor 15 km", "TIME_ASC", "tempo"),
             new RecordDef("RUN_21K", "RUN_WALK", "CLASSIC_DISTANCE", "Meia Maratona (21,1 km)", "TIME_ASC", "tempo"),
             new RecordDef("RUN_42K", "RUN_WALK", "CLASSIC_DISTANCE", "Maratona (42,2 km)", "TIME_ASC", "tempo"),
+            new RecordDef("RUN_ULTRA_50K", "RUN_WALK", "CLASSIC_DISTANCE", "Ultramaratona (50 km)", "TIME_ASC", "tempo"),
             new RecordDef("RUN_BEST_PACE_5K", "RUN_WALK", "PACE", "Melhor Pace Médio (≥ 5 km)", "PACE_ASC", "/km"),
             new RecordDef("RUN_MAX_DIST", "RUN_WALK", "ENDURANCE", "Maior Distância (Longão)", "VALUE_DESC", "km"),
             new RecordDef("RUN_MAX_TIME", "RUN_WALK", "ENDURANCE", "Maior Tempo Correndo", "VALUE_DESC", "min"),
@@ -88,6 +89,12 @@ public class PersonalRecordService {
             new RecordDef("GYM_MAX_PUSHUPS", "GYM_STRENGTH", "BODYWEIGHT_REPS", "Máximo de Flexões Seguidas", "VALUE_DESC", "reps"),
             new RecordDef("GYM_MAX_PULLUPS", "GYM_STRENGTH", "BODYWEIGHT_REPS", "Máximo de Barras Fixas", "VALUE_DESC", "reps"),
             new RecordDef("GYM_MAX_CRUNCHES", "GYM_STRENGTH", "BODYWEIGHT_REPS", "Máximo de Abdominais", "VALUE_DESC", "reps"),
+
+            // 5. TRIATHLON / MULTIESPORTE
+            new RecordDef("TRI_SPRINT", "MULTISPORT", "TRIATHLON_RACE", "Triathlon Sprint (25,75 km)", "TIME_ASC", "tempo"),
+            new RecordDef("TRI_OLYMPIC", "MULTISPORT", "TRIATHLON_RACE", "Triathlon Olímpico (51,5 km)", "TIME_ASC", "tempo"),
+            new RecordDef("TRI_HALF_703", "MULTISPORT", "TRIATHLON_RACE", "70.3 / Half Challenge (113 km)", "TIME_ASC", "tempo"),
+            new RecordDef("TRI_IRONMAN_1406", "MULTISPORT", "TRIATHLON_RACE", "Ironman / Full Challenge (226 km)", "TIME_ASC", "tempo"),
 
             // 5. GERAIS & CONSISTÊNCIA
             new RecordDef("CONSISTENCY_WEEK_KM", "CONSISTENCY", "VOLUME", "Maior Volume Semanal (km)", "VALUE_DESC", "km"),
@@ -292,6 +299,7 @@ public class PersonalRecordService {
                 checkDistanceBenchmark(byKey, broken, "RUN_15K", distKm, 14.80, 15.50, durSec, date, w.getId());
                 checkDistanceBenchmark(byKey, broken, "RUN_21K", distKm, 20.90, 21.60, durSec, date, w.getId());
                 checkDistanceBenchmark(byKey, broken, "RUN_42K", distKm, 41.90, 43.00, durSec, date, w.getId());
+                checkDistanceBenchmark(byKey, broken, "RUN_ULTRA_50K", distKm, 49.50, 53.00, durSec, date, w.getId());
             }
         } else if ("CYCLING".equals(group)) {
             if (distKm != null && distKm > 0) {
@@ -376,6 +384,11 @@ public class PersonalRecordService {
                 }
             } catch (Exception ignored) {
             }
+        } else if ("MULTISPORT".equals(group) && distKm != null && durSec != null && durSec > 0) {
+            checkDistanceBenchmark(byKey, broken, "TRI_SPRINT", distKm, 24.5, 28.0, durSec, date, w.getId());
+            checkDistanceBenchmark(byKey, broken, "TRI_OLYMPIC", distKm, 49.0, 55.0, durSec, date, w.getId());
+            checkDistanceBenchmark(byKey, broken, "TRI_HALF_703", distKm, 108.0, 120.0, durSec, date, w.getId());
+            checkDistanceBenchmark(byKey, broken, "TRI_IRONMAN_1406", distKm, 218.0, 238.0, durSec, date, w.getId());
         }
 
         return broken;
@@ -391,6 +404,10 @@ public class PersonalRecordService {
         Map<LocalDate, Boolean> weekHasPlanned = new HashMap<>();
         Map<LocalDate, Boolean> weekAllGreen = new HashMap<>();
         Set<LocalDate> trainedDays = new TreeSet<>();
+        Map<LocalDate, Double> daySwimKm = new HashMap<>();
+        Map<LocalDate, Double> dayBikeKm = new HashMap<>();
+        Map<LocalDate, Double> dayRunKm = new HashMap<>();
+        Map<LocalDate, Integer> dayTriSec = new HashMap<>();
 
         for (WorkoutSession s : sessions) {
             if (s.getDate() == null) continue;
@@ -406,9 +423,39 @@ public class PersonalRecordService {
                 trainedDays.add(s.getDate());
                 double km = s.getActualDistanceKm() != null ? s.getActualDistanceKm() : 0.0;
                 double min = s.getActualDurationMinutes() != null ? s.getActualDurationMinutes() : 0.0;
+                int sec = resolveDurationSeconds(s) != null ? resolveDurationSeconds(s) : (int) Math.round(min * 60.0);
+                String grp = resolveGroup(s.getModality());
+                if ("SWIMMING".equals(grp)) {
+                    daySwimKm.merge(s.getDate(), km, Double::sum);
+                    dayTriSec.merge(s.getDate(), sec, Integer::sum);
+                } else if ("CYCLING".equals(grp)) {
+                    dayBikeKm.merge(s.getDate(), km, Double::sum);
+                    dayTriSec.merge(s.getDate(), sec, Integer::sum);
+                } else if ("RUN_WALK".equals(grp)) {
+                    dayRunKm.merge(s.getDate(), km, Double::sum);
+                    dayTriSec.merge(s.getDate(), sec, Integer::sum);
+                }
                 weekKm.merge(monday, km, Double::sum);
                 weekHours.merge(monday, min / 60.0, Double::sum);
                 monthKm.merge(ym, km, Double::sum);
+            }
+        }
+
+        for (LocalDate d : dayTriSec.keySet()) {
+            double sw = daySwimKm.getOrDefault(d, 0.0);
+            double bk = dayBikeKm.getOrDefault(d, 0.0);
+            double rn = dayRunKm.getOrDefault(d, 0.0);
+            int totalSec = dayTriSec.getOrDefault(d, 0);
+            double totalKm = sw + bk + rn;
+            if (totalSec <= 0) continue;
+            if (sw >= 3.5 && bk >= 172.0 && rn >= 40.0) {
+                tryBreakConsistency(byKey, broken, "TRI_IRONMAN_1406", (double) totalSec, d);
+            } else if (sw >= 1.7 && bk >= 85.0 && rn >= 19.5 && totalKm < 195.0) {
+                tryBreakConsistency(byKey, broken, "TRI_HALF_703", (double) totalSec, d);
+            } else if (sw >= 1.35 && bk >= 37.0 && rn >= 9.2 && totalKm < 95.0) {
+                tryBreakConsistency(byKey, broken, "TRI_OLYMPIC", (double) totalSec, d);
+            } else if (sw >= 0.65 && bk >= 18.0 && rn >= 4.5 && totalKm < 45.0) {
+                tryBreakConsistency(byKey, broken, "TRI_SPRINT", (double) totalSec, d);
             }
         }
 

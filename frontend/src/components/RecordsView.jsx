@@ -15,29 +15,30 @@ import {
   X
 } from './GoogleIcon';
 import GoogleIcon from './GoogleIcon';
+import { useI18n } from '../i18n/I18nContext';
 
-const CATEGORY_TABS = [
-  { id: 'ALL', label: 'Todos', icon: 'emoji_events' },
-  { id: 'RUN_WALK', label: 'Corrida', icon: 'directions_run' },
-  { id: 'CYCLING', label: 'Ciclismo', icon: 'directions_bike' },
-  { id: 'SWIMMING', label: 'Natação', icon: 'pool' },
-  { id: 'GYM_STRENGTH', label: 'Musculação', icon: 'fitness_center' },
-  { id: 'CONSISTENCY', label: 'Consistência', icon: 'local_fire_department' }
+const getCategoryTabs = (L) => [
+  { id: 'ALL', label: L('Todos', 'All', 'Todos'), icon: 'emoji_events' },
+  { id: 'RUN_WALK', label: L('Corrida', 'Running', 'Carrera'), icon: 'directions_run' },
+  { id: 'CYCLING', label: L('Ciclismo', 'Cycling', 'Ciclismo'), icon: 'directions_bike' },
+  { id: 'SWIMMING', label: L('Natação', 'Swimming', 'Natación'), icon: 'pool' },
+  { id: 'GYM_STRENGTH', label: L('Musculação', 'Strength', 'Fuerza'), icon: 'fitness_center' },
+  { id: 'CONSISTENCY', label: L('Consistência', 'Consistency', 'Consistencia'), icon: 'local_fire_department' }
 ];
 
-const SUBCATEGORY_LABELS = {
-  CLASSIC_DISTANCE: 'Distâncias Clássicas de Prova',
-  SHORT_INTERVAL: 'Tiros Curtos (Velocidade Pura)',
-  ENDURANCE: 'Volume & Resistência',
-  PACE: 'Melhor Pace Médio',
-  SPEED: 'Velocidade Média',
-  POWER: 'Potência (Rolo / Medidor)',
-  SWIM_TIME: 'Tempos por Distância',
-  STRENGTH_1RM: 'Carga Máxima (1RM / Série)',
-  VOLUME: 'Volume & Tonelagem',
-  BODYWEIGHT_REPS: 'Repetições Máximas (Peso Corporal)',
-  STREAK: 'Sequências & Consistência'
-};
+const getSubcategoryLabels = (L) => ({
+  CLASSIC_DISTANCE: L('Distâncias Clássicas de Prova', 'Classic Race Distances', 'Distancias Clásicas de Carrera'),
+  SHORT_INTERVAL: L('Tiros Curtos (Velocidade Pura)', 'Short Intervals (Pure Speed)', 'Series Cortas (Velocidad Pura)'),
+  ENDURANCE: L('Volume & Resistência', 'Volume & Endurance', 'Volumen y Resistencia'),
+  PACE: L('Melhor Pace Médio', 'Best Average Pace', 'Mejor Ritmo Medio'),
+  SPEED: L('Velocidade Média', 'Average Speed', 'Velocidad Media'),
+  POWER: L('Potência (Rolo / Medidor)', 'Power (Trainer / Meter)', 'Potencia (Rodillo / Potenciómetro)'),
+  SWIM_TIME: L('Tempos por Distância', 'Times by Distance', 'Tiempos por Distancia'),
+  STRENGTH_1RM: L('Carga Máxima (1RM / Série)', 'Max Load (1RM / Set)', 'Carga Máxima (1RM / Serie)'),
+  VOLUME: L('Volume & Tonelagem', 'Volume & Tonnage', 'Volumen y Tonelaje'),
+  BODYWEIGHT_REPS: L('Repetições Máximas (Peso Corporal)', 'Max Reps (Bodyweight)', 'Repeticiones Máximas (Peso Corporal)'),
+  STREAK: L('Sequências & Consistência', 'Streaks & Consistency', 'Rachas y Consistencia')
+});
 
 const GROUP_ACCENTS = {
   RUN_WALK: { badge: 'bg-rose-50 text-rose-700 border-rose-200', top: 'border-t-rose-500', icon: 'directions_run' },
@@ -54,6 +55,7 @@ const formatDateBr = (iso) => {
 };
 
 export default function RecordsView({ athleteId = 1, refreshTrigger = 0, embedded = false, onRecordsUpdated }) {
+  const { L } = useI18n();
   const [records, setRecords] = useState([]);
   const [loading, setLoading] = useState(true);
   const [recalculating, setRecalculating] = useState(false);
@@ -73,11 +75,11 @@ export default function RecordsView({ athleteId = 1, refreshTrigger = 0, embedde
     setLoading(true);
     try {
       const res = await fetch(`/api/records?athleteId=${athleteId}`, { credentials: 'include' });
-      if (!res.ok) throw new Error('Falha ao carregar recordes');
+      if (!res.ok) throw new Error(L('Falha ao carregar recordes', 'Failed to load records', 'Error al cargar récords'));
       const data = await res.json();
       setRecords(Array.isArray(data) ? data : []);
     } catch (err) {
-      setError(err.message || 'Erro ao buscar recordes.');
+      setError(err.message || L('Erro ao buscar recordes.', 'Error fetching records.', 'Error al buscar récords.'));
     } finally {
       setLoading(false);
     }
@@ -96,14 +98,14 @@ export default function RecordsView({ athleteId = 1, refreshTrigger = 0, embedde
         method: 'POST',
         credentials: 'include'
       });
-      if (!res.ok) throw new Error('Erro ao recalcular histórico');
+      if (!res.ok) throw new Error(L('Erro ao recalcular histórico', 'Error recalculating history', 'Error al recalcular historial'));
       const data = await res.json();
       setRecords(Array.isArray(data) ? data : []);
-      setToast('Histórico completo analisado e recordes atualizados!');
+      setToast(L('Histórico completo analisado e recordes atualizados!', 'Full history scanned and records updated!', '¡Historial completo analizado y récords actualizados!'));
       onRecordsUpdated?.();
       setTimeout(() => setToast(''), 4000);
     } catch (err) {
-      setError(err.message || 'Não foi possível recalcular.');
+      setError(err.message || L('Não foi possível recalcular.', 'Could not recalculate.', 'No se pudo recalcular.'));
     } finally {
       setRecalculating(false);
     }
@@ -135,14 +137,14 @@ export default function RecordsView({ athleteId = 1, refreshTrigger = 0, embedde
         })
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.message || 'Erro ao salvar recorde');
+      if (!res.ok) throw new Error(data.message || L('Erro ao salvar recorde', 'Error saving record', 'Error al guardar récord'));
       setRecords(prev => prev.map(r => (r.recordKey === data.recordKey ? data : r)));
       setEditingRecord(null);
-      setToast(`Novo RP salvo para "${data.title}": ${data.displayValue}`);
+      setToast(L(`Novo RP salvo para "${data.title}": ${data.displayValue}`, `New PR saved for "${data.title}": ${data.displayValue}`, `Nuevo RP guardado para "${data.title}": ${data.displayValue}`));
       onRecordsUpdated?.();
       setTimeout(() => setToast(''), 4000);
     } catch (err) {
-      setError(err.message || 'Erro ao salvar marca manual.');
+      setError(err.message || L('Erro ao salvar marca manual.', 'Error saving manual mark.', 'Error al guardar marca manual.'));
     } finally {
       setSavingManual(false);
     }
@@ -157,7 +159,7 @@ export default function RecordsView({ athleteId = 1, refreshTrigger = 0, embedde
       });
       if (res.ok) {
         await loadRecords();
-        setToast(`Marca de "${rec.title}" redefinida.`);
+        setToast(L(`Marca de "${rec.title}" redefinida.`, `Mark for "${rec.title}" reset.`, `Marca de "${rec.title}" restablecida.`));
         setTimeout(() => setToast(''), 3000);
       }
     } catch {
@@ -177,6 +179,9 @@ export default function RecordsView({ athleteId = 1, refreshTrigger = 0, embedde
     };
   }, [records]);
 
+  const subcategoryLabels = useMemo(() => getSubcategoryLabels(L), [L]);
+  const categoryTabs = useMemo(() => getCategoryTabs(L), [L]);
+
   const groupedBySubcategory = useMemo(() => {
     const list = records.filter((r) => {
       if (activeTab !== 'ALL' && r.modalityGroup !== activeTab) return false;
@@ -192,19 +197,19 @@ export default function RecordsView({ athleteId = 1, refreshTrigger = 0, embedde
           key: gKey,
           modalityGroup: r.modalityGroup,
           subCategory: r.subCategory,
-          label: SUBCATEGORY_LABELS[r.subCategory] || r.subCategory,
+          label: subcategoryLabels[r.subCategory] || r.subCategory,
           items: []
         });
       }
       groups.get(gKey).items.push(r);
     }
     return Array.from(groups.values());
-  }, [records, activeTab, onlyAchieved]);
+  }, [records, activeTab, onlyAchieved, subcategoryLabels]);
 
   if (loading) {
     return (
       <div className="p-10 text-center text-slate-500 font-['IBM_Plex_Mono'] text-sm">
-        ⟳ Carregando galeria de Recordes Pessoais (RP)...
+        ⟳ {L('Carregando galeria de Recordes Pessoais (RP)...', 'Loading Personal Records (PR) gallery...', 'Cargando galería de Récords Personales (RP)...')}
       </div>
     );
   }
@@ -222,14 +227,14 @@ export default function RecordsView({ athleteId = 1, refreshTrigger = 0, embedde
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <h2 className="text-lg sm:text-2xl font-bold font-['Outfit'] text-[#111827]">
-                Recordes Pessoais (RP / PR)
+                {L('Recordes Pessoais (RP / PR)', 'Personal Records (PR)', 'Récords Personales (RP)')}
               </h2>
               <span className="bg-[#F97316] text-white text-[10px] font-['IBM_Plex_Mono'] font-extrabold px-2 py-0.5 rounded uppercase">
-                {summary.achieved} / {summary.total} MARCAS ATIVAS
+                {summary.achieved} / {summary.total} {L('MARCAS ATIVAS', 'ACTIVE RECORDS', 'MARCAS ACTIVAS')}
               </span>
             </div>
             <p className="text-xs text-slate-600 font-['IBM_Plex_Mono'] mt-0.5">
-              Melhores marcas numéricas (tempo, distância, pace, Watts, kg e volume)
+              {L('Melhores marcas numéricas (tempo, distância, pace, Watts, kg e volume)', 'Best numerical marks (time, distance, pace, Watts, kg, and volume)', 'Mejores marcas numéricas (tiempo, distancia, ritmo, vatios, kg y volumen)')}
             </p>
           </div>
         </div>
@@ -242,7 +247,7 @@ export default function RecordsView({ athleteId = 1, refreshTrigger = 0, embedde
             className="flex-1 sm:flex-none justify-center bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold font-['Outfit'] px-4 py-2.5 rounded-xl transition flex items-center gap-2 cursor-pointer disabled:opacity-50"
           >
             <RefreshCw className={`w-4 h-4 text-[#F97316] ${recalculating ? 'animate-spin' : ''}`} />
-            {recalculating ? 'Analisando histórico...' : 'Recalcular do Histórico'}
+            {recalculating ? L('Analisando histórico...', 'Scanning history...', 'Analizando historial...') : L('Recalcular do Histórico', 'Recalculate History', 'Recalcular Historial')}
           </button>
 
           {records.length > 0 && (
@@ -252,7 +257,7 @@ export default function RecordsView({ athleteId = 1, refreshTrigger = 0, embedde
               className="flex-1 sm:flex-none justify-center bg-[#F97316] hover:bg-[#EA580C] text-white text-xs font-extrabold font-['Outfit'] px-4 py-2.5 rounded-xl transition flex items-center gap-1.5 shadow-sm cursor-pointer"
             >
               <Plus className="w-4 h-4" />
-              Registrar RP Manual
+              {L('Registrar RP Manual', 'Log Manual PR', 'Registrar RP Manual')}
             </button>
           )}
         </div>
@@ -276,7 +281,7 @@ export default function RecordsView({ athleteId = 1, refreshTrigger = 0, embedde
             <button
               type="button"
               onClick={() => setToast('')}
-              aria-label="Fechar notificação"
+              aria-label={L('Fechar notificação', 'Close notification', 'Cerrar notificación')}
               className="ml-1 p-1 rounded-lg text-current opacity-65 hover:opacity-100 hover:bg-black/5 transition cursor-pointer shrink-0"
             >
               <X className="w-4 h-4" />
@@ -288,23 +293,23 @@ export default function RecordsView({ athleteId = 1, refreshTrigger = 0, embedde
       {/* 2. KPI Highlights */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 font-['IBM_Plex_Mono']">
         <div className="bg-white p-4 rounded-xl border border-slate-200">
-          <div className="text-[10px] font-bold text-slate-400 uppercase">MARCAS REGISTRADAS</div>
+          <div className="text-[10px] font-bold text-slate-400 uppercase">{L('MARCAS REGISTRADAS', 'LOGGED RECORDS', 'MARCAS REGISTRADAS')}</div>
           <div className="text-2xl font-black font-['Outfit'] text-[#111827] mt-1">
             {summary.achieved} <span className="text-xs font-normal text-slate-400">/ {summary.total}</span>
           </div>
         </div>
         <div className="bg-white p-4 rounded-xl border border-slate-200">
-          <div className="text-[10px] font-bold text-slate-400 uppercase">DETECTADOS AUTOMATICAMENTE</div>
+          <div className="text-[10px] font-bold text-slate-400 uppercase">{L('DETECTADOS AUTOMATICAMENTE', 'AUTO-DETECTED', 'DETECTADOS AUTOMÁTICAMENTE')}</div>
           <div className="text-2xl font-black font-['Outfit'] text-[#F97316] mt-1">{summary.autoCount}</div>
         </div>
         <div className="bg-white p-4 rounded-xl border border-slate-200">
-          <div className="text-[10px] font-bold text-slate-400 uppercase">CONSISTÊNCIA ATIVA</div>
+          <div className="text-[10px] font-bold text-slate-400 uppercase">{L('CONSISTÊNCIA ATIVA', 'ACTIVE CONSISTENCY', 'CONSISTENCIA ACTIVA')}</div>
           <div className="text-2xl font-black font-['Outfit'] text-emerald-600 mt-1">{summary.consistencyAchieved} / 5</div>
         </div>
         <div className="bg-[#111827] text-white p-4 rounded-xl border border-slate-800">
-          <div className="text-[10px] font-bold text-[#F97316] uppercase">SELO AUTOMÁTICO</div>
+          <div className="text-[10px] font-bold text-[#F97316] uppercase">{L('SELO AUTOMÁTICO', 'AUTO BADGE STAMP', 'SELLO AUTOMÁTICO')}</div>
           <div className="text-xs font-bold mt-1 leading-snug text-slate-200">
-            Ao bater um RP, o card semanal recebe o selo 🏆 NOVO RP
+            {L('Ao bater um RP, o card semanal recebe o selo 🏆 NOVO RP', 'When you set a PR, the weekly card gets the 🏆 NEW PR stamp', 'Al lograr un RP, la tarjeta semanal muestra 🏆 NUEVO RP')}
           </div>
         </div>
       </div>
@@ -312,7 +317,7 @@ export default function RecordsView({ athleteId = 1, refreshTrigger = 0, embedde
       {/* 3. Filter Bar */}
       <div className="bg-white p-3 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-1.5 flex-wrap">
-          {CATEGORY_TABS.map((tab) => {
+          {categoryTabs.map((tab) => {
             const active = activeTab === tab.id;
             return (
               <button
@@ -339,14 +344,14 @@ export default function RecordsView({ athleteId = 1, refreshTrigger = 0, embedde
             onChange={(e) => setOnlyAchieved(e.target.checked)}
             className="w-4 h-4 accent-[#F97316] rounded cursor-pointer"
           />
-          Mostrar só marcas já alcançadas
+          {L('Mostrar só marcas já alcançadas', 'Show achieved marks only', 'Mostrar solo marcas logradas')}
         </label>
       </div>
 
       {/* 4. Grouped Records Grid */}
       {groupedBySubcategory.length === 0 ? (
         <div className="bg-white p-10 rounded-2xl border border-slate-200 text-center text-slate-400 font-['IBM_Plex_Mono'] text-xs">
-          Nenhum recorde encontrado com o filtro atual.
+          {L('Nenhum recorde encontrado com o filtro atual.', 'No records match the current filter.', 'No hay récords para el filtro actual.')}
         </div>
       ) : (
         <div className="space-y-6">
@@ -376,17 +381,17 @@ export default function RecordsView({ athleteId = 1, refreshTrigger = 0, embedde
                               {rec.title}
                             </h3>
                             <span className="text-[10px] font-['IBM_Plex_Mono'] text-slate-400">
-                              {rec.achievedDate ? `Batido em ${formatDateBr(rec.achievedDate)}` : 'Aguardando primeira marca'}
+                              {rec.achievedDate ? `${L('Batido em', 'Set on', 'Logrado el')} ${formatDateBr(rec.achievedDate)}` : L('Aguardando primeira marca', 'Awaiting first mark', 'Esperando primera marca')}
                             </span>
                           </div>
 
                           {hasMark ? (
                             <span className="text-[9px] font-['IBM_Plex_Mono'] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 shrink-0">
-                              {rec.sourceType === 'MANUAL' ? 'MANUAL' : rec.sourceType === 'AUTO_CONSISTENCY' ? 'STREAK / VOL' : 'AUTO RP'}
+                              {rec.sourceType === 'MANUAL' ? 'MANUAL' : rec.sourceType === 'AUTO_CONSISTENCY' ? 'STREAK / VOL' : L('AUTO RP', 'AUTO PR', 'AUTO RP')}
                             </span>
                           ) : (
                             <span className="text-[9px] font-['IBM_Plex_Mono'] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-400 shrink-0">
-                              PENDENTE
+                              {L('PENDENTE', 'PENDING', 'PENDIENTE')}
                             </span>
                           )}
                         </div>
@@ -404,7 +409,7 @@ export default function RecordsView({ athleteId = 1, refreshTrigger = 0, embedde
 
                           {rec.previousDisplayValue && (
                             <span className="text-[10px] font-['IBM_Plex_Mono'] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded font-bold">
-                              era {rec.previousDisplayValue}
+                              {L('era', 'was', 'era')} {rec.previousDisplayValue}
                             </span>
                           )}
                         </div>
@@ -415,7 +420,7 @@ export default function RecordsView({ athleteId = 1, refreshTrigger = 0, embedde
                             onClick={() => openManualModal(rec)}
                             className="text-[11px] font-['IBM_Plex_Mono'] font-bold text-[#EA580C] hover:underline cursor-pointer"
                           >
-                            {hasMark ? 'Atualizar marca' : '+ Definir marca'}
+                            {hasMark ? L('Atualizar marca', 'Update mark', 'Actualizar marca') : L('+ Definir marca', '+ Set mark', '+ Definir marca')}
                           </button>
 
                           {hasMark && (
@@ -423,7 +428,7 @@ export default function RecordsView({ athleteId = 1, refreshTrigger = 0, embedde
                               type="button"
                               onClick={() => handleClearRecord(rec)}
                               className="p-1 text-slate-400 hover:text-rose-600 rounded transition cursor-pointer"
-                              title="Limpar marca"
+                              title={L('Limpar marca', 'Clear mark', 'Limpiar marca')}
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -449,7 +454,7 @@ export default function RecordsView({ athleteId = 1, refreshTrigger = 0, embedde
             <div className="bg-[#111827] text-white px-5 py-4 flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <Trophy className="w-5 h-5 text-[#F97316]" />
-                <h3 className="font-bold font-['Outfit'] text-base">Registrar Recorde Pessoal</h3>
+                <h3 className="font-bold font-['Outfit'] text-base">{L('Registrar Recorde Pessoal', 'Log Personal Record', 'Registrar Récord Personal')}</h3>
               </div>
               <button
                 type="button"
@@ -463,7 +468,7 @@ export default function RecordsView({ athleteId = 1, refreshTrigger = 0, embedde
             <form onSubmit={handleSaveManual} className="p-5 space-y-4">
               <div>
                 <label className="block text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500 uppercase mb-1">
-                  Categoria do Recorde
+                  {L('Categoria do Recorde', 'Record Category', 'Categoría del Récord')}
                 </label>
                 <select
                   value={editingRecord.recordKey}
@@ -484,7 +489,7 @@ export default function RecordsView({ athleteId = 1, refreshTrigger = 0, embedde
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500 uppercase mb-1">
-                    Marca ({editingRecord.unitLabel}) *
+                    {L('Marca', 'Mark', 'Marca')} ({editingRecord.unitLabel}) *
                   </label>
                   <input
                     type="text"
@@ -492,10 +497,10 @@ export default function RecordsView({ athleteId = 1, refreshTrigger = 0, embedde
                     onChange={(e) => setManualValue(e.target.value)}
                     placeholder={
                       editingRecord.metricType === 'TIME_ASC'
-                        ? 'Ex: 19:45 ou 1:32:10'
+                        ? L('Ex: 19:45 ou 1:32:10', 'e.g. 19:45 or 1:32:10', 'Ej: 19:45 o 1:32:10')
                         : editingRecord.metricType === 'PACE_ASC'
-                          ? 'Ex: 03:58'
-                          : 'Ex: 120'
+                          ? L('Ex: 03:58', 'e.g. 03:58', 'Ej: 03:58')
+                          : L('Ex: 120', 'e.g. 120', 'Ej: 120')
                     }
                     className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold font-['IBM_Plex_Mono'] text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#F97316]"
                     required
@@ -504,7 +509,7 @@ export default function RecordsView({ athleteId = 1, refreshTrigger = 0, embedde
 
                 <div>
                   <label className="block text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500 uppercase mb-1">
-                    Data da Marca
+                    {L('Data da Marca', 'Date Achieved', 'Fecha del Récord')}
                   </label>
                   <input
                     type="date"
@@ -517,13 +522,13 @@ export default function RecordsView({ athleteId = 1, refreshTrigger = 0, embedde
 
               <div>
                 <label className="block text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500 uppercase mb-1">
-                  Observação (Prova / Contexto)
+                  {L('Observação (Prova / Contexto)', 'Notes (Race / Context)', 'Nota (Carrera / Contexto)')}
                 </label>
                 <input
                   type="text"
                   value={manualNotes}
                   onChange={(e) => setManualNotes(e.target.value)}
-                  placeholder="Ex: Prova 5k Cascavel, Rolo Z4..."
+                  placeholder={L('Ex: Prova 5k Cascavel, Rolo Z4...', 'e.g. Local 5K Race, Trainer Z4...', 'Ej: Carrera 5k, Rodillo Z4...')}
                   className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-700"
                 />
               </div>
@@ -534,14 +539,14 @@ export default function RecordsView({ athleteId = 1, refreshTrigger = 0, embedde
                   onClick={() => setEditingRecord(null)}
                   className="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer"
                 >
-                  Cancelar
+                  {L('Cancelar', 'Cancel', 'Cancelar')}
                 </button>
                 <button
                   type="submit"
                   disabled={savingManual}
                   className="bg-[#F97316] hover:bg-[#EA580C] text-white text-xs font-extrabold font-['Outfit'] px-5 py-2.5 rounded-xl shadow-sm cursor-pointer disabled:opacity-50"
                 >
-                  {savingManual ? 'Salvando...' : 'Salvar Recorde (RP)'}
+                  {savingManual ? L('Salvando...', 'Saving...', 'Guardando...') : L('Salvar Recorde (RP)', 'Save Record (PR)', 'Guardar Récord (RP)')}
                 </button>
               </div>
             </form>

@@ -16,39 +16,41 @@ import {
   Zap
 } from './GoogleIcon';
 import { api } from '../services/api';
+import { useI18n } from '../i18n/I18nContext';
 
 const MODALITY_LABELS = {
-  Run: 'Corrida',
-  TreadmillRun: 'Esteira',
-  TrailRun: 'Trail Run',
-  Walk: 'Caminhada',
-  Hike: 'Trilha / Hike',
-  Ride: 'Ciclismo',
-  VirtualRide: 'Rolo / Virtual',
-  MountainBikeRide: 'MTB',
-  GravelRide: 'Gravel',
-  EBikeRide: 'E-Bike',
-  PoolSwim: 'Natação Piscina',
-  OpenWaterSwim: 'Águas Abertas',
-  WeightTraining: 'Musculação',
-  Cardio: 'Cardio',
-  HIIT: 'HIIT',
-  Yoga: 'Yoga',
-  Pilates: 'Pilates',
-  Triathlon: 'Multiesporte'
+  Run: { pt: 'Corrida', en: 'Run', es: 'Carrera' },
+  TreadmillRun: { pt: 'Esteira', en: 'Treadmill', es: 'Cinta' },
+  TrailRun: { pt: 'Trail Run', en: 'Trail Run', es: 'Trail Run' },
+  Walk: { pt: 'Caminhada', en: 'Walk', es: 'Caminata' },
+  Hike: { pt: 'Trilha / Hike', en: 'Hike', es: 'Senderismo' },
+  Ride: { pt: 'Ciclismo', en: 'Cycling', es: 'Ciclismo' },
+  VirtualRide: { pt: 'Rolo / Virtual', en: 'Indoor / Virtual', es: 'Rodillo / Virtual' },
+  MountainBikeRide: { pt: 'MTB', en: 'MTB', es: 'MTB' },
+  GravelRide: { pt: 'Gravel', en: 'Gravel', es: 'Gravel' },
+  EBikeRide: { pt: 'E-Bike', en: 'E-Bike', es: 'E-Bike' },
+  PoolSwim: { pt: 'Natação Piscina', en: 'Pool Swim', es: 'Natación Piscina' },
+  OpenWaterSwim: { pt: 'Águas Abertas', en: 'Open Water', es: 'Aguas Abiertas' },
+  WeightTraining: { pt: 'Musculação', en: 'Strength', es: 'Fuerza' },
+  Cardio: { pt: 'Cardio', en: 'Cardio', es: 'Cardio' },
+  HIIT: { pt: 'HIIT', en: 'HIIT', es: 'HIIT' },
+  Yoga: { pt: 'Yoga', en: 'Yoga', es: 'Yoga' },
+  Pilates: { pt: 'Pilates', en: 'Pilates', es: 'Pilates' },
+  Triathlon: { pt: 'Multiesporte', en: 'Multisport', es: 'Multideporte' }
 };
 
 const ACTION_BADGE = {
-  IMPORTED: { label: 'NOVO', cls: 'bg-emerald-100 text-emerald-800 border-emerald-200' },
-  MATCHED: { label: 'PAREADO', cls: 'bg-cyan-100 text-cyan-800 border-cyan-200' },
-  UPDATED: { label: 'ATUALIZADO', cls: 'bg-slate-100 text-slate-700 border-slate-200' }
+  IMPORTED: { label: { pt: 'NOVO', en: 'NEW', es: 'NUEVO' }, cls: 'bg-emerald-100 text-emerald-800 border-emerald-200' },
+  MATCHED: { label: { pt: 'PAREADO', en: 'MATCHED', es: 'EMPAREJADO' }, cls: 'bg-cyan-100 text-cyan-800 border-cyan-200' },
+  UPDATED: { label: { pt: 'ATUALIZADO', en: 'UPDATED', es: 'ACTUALIZADO' }, cls: 'bg-slate-100 text-slate-700 border-slate-200' }
 };
 
-function formatDateTimePt(iso) {
+function formatDateTimeByLang(iso, lang) {
   if (!iso) return '—';
   const dt = new Date(iso);
   if (Number.isNaN(dt.getTime())) return iso;
-  return dt.toLocaleString('pt-BR', {
+  const locale = lang === 'en' ? 'en-US' : lang === 'es' ? 'es-ES' : 'pt-BR';
+  return dt.toLocaleString(locale, {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
@@ -57,14 +59,15 @@ function formatDateTimePt(iso) {
   });
 }
 
-function formatDateShort(isoDate) {
+function formatDateShort(isoDate, lang) {
   if (!isoDate || typeof isoDate !== 'string') return '—';
   const parts = isoDate.split('-');
   if (parts.length !== 3) return isoDate;
-  return `${parts[2]}/${parts[1]}/${parts[0]}`;
+  return lang === 'en' ? `${parts[1]}/${parts[2]}/${parts[0]}` : `${parts[2]}/${parts[1]}/${parts[0]}`;
 }
 
 export default function GarminConnectPanel({ athleteId, configuredDeviceBrand, onWorkoutsSynced }) {
+  const { L, lang } = useI18n();
   const [status, setStatus] = useState(null);
   const [loadingStatus, setLoadingStatus] = useState(true);
   const [apiKeyInput, setApiKeyInput] = useState('');
@@ -85,7 +88,11 @@ export default function GarminConnectPanel({ athleteId, configuredDeviceBrand, o
     } catch (err) {
       setFeedback({
         type: 'error',
-        text: err?.response?.data?.message || 'Não foi possível verificar o status da integração Garmin.'
+        text: err?.response?.data?.message || L(
+          'Não foi possível verificar o status da integração Garmin.',
+          'Could not check Garmin integration status.',
+          'No se pudo verificar el estado de la integración Garmin.'
+        )
       });
     } finally {
       setLoadingStatus(false);
@@ -100,7 +107,14 @@ export default function GarminConnectPanel({ athleteId, configuredDeviceBrand, o
     e?.preventDefault();
     const trimmed = apiKeyInput.trim();
     if (!trimmed && !status?.connected) {
-      setFeedback({ type: 'error', text: 'Cole sua Personal API Key da Garmin (GCDC_...) antes de conectar.' });
+      setFeedback({
+        type: 'error',
+        text: L(
+          'Cole sua Personal API Key da Garmin (GCDC_...) antes de conectar.',
+          'Paste your Garmin Personal API Key (GCDC_...) before connecting.',
+          'Pega tu Garmin Personal API Key (GCDC_...) antes de conectar.'
+        )
+      });
       return;
     }
 
@@ -112,12 +126,24 @@ export default function GarminConnectPanel({ athleteId, configuredDeviceBrand, o
       if (trimmed) setApiKeyInput('');
       setFeedback({
         type: 'success',
-        text: data?.lastSyncMessage || 'Conta Garmin autenticada e conectada com sucesso!'
+        text: data?.lastSyncMessage || L(
+          'Conta Garmin autenticada e conectada com sucesso!',
+          'Garmin account authenticated and connected!',
+          '¡Cuenta Garmin autenticada y conectada con éxito!'
+        )
       });
     } catch (err) {
       const msg = err?.response?.status === 401
-        ? 'Sessão expirada após atualização do servidor. Recarregue a página e faça login novamente.'
-        : (err?.response?.data?.message || 'Falha ao autenticar com a Garmin Personal API. Confira a chave.');
+        ? L(
+            'Sessão expirada após atualização do servidor. Recarregue a página e faça login novamente.',
+            'Session expired after server update. Reload and sign in again.',
+            'Sesión expirada tras actualización del servidor. Recarga e inicia sesión de nuevo.'
+          )
+        : (err?.response?.data?.message || L(
+            'Falha ao autenticar com a Garmin Personal API. Confira a chave.',
+            'Failed to authenticate with Garmin Personal API. Check your key.',
+            'Error al autenticar con Garmin Personal API. Verifica tu clave.'
+          ));
       setFeedback({ type: 'error', text: msg });
     } finally {
       setConnecting(false);
@@ -132,15 +158,27 @@ export default function GarminConnectPanel({ athleteId, configuredDeviceBrand, o
       setStatus(data);
       setFeedback({
         type: 'success',
-        text: data?.lastSyncMessage || 'Atividades sincronizadas com sucesso!'
+        text: data?.lastSyncMessage || L(
+          'Atividades sincronizadas com sucesso!',
+          'Activities synced successfully!',
+          '¡Actividades sincronizadas con éxito!'
+        )
       });
       if ((data?.totalProcessed || 0) > 0) {
         onWorkoutsSynced?.();
       }
     } catch (err) {
       const msg = err?.response?.status === 401
-        ? 'Sessão expirada após atualização do servidor. Recarregue a página e faça login novamente.'
-        : (err?.response?.data?.message || 'Erro ao sincronizar atividades da Garmin Connect.');
+        ? L(
+            'Sessão expirada após atualização do servidor. Recarregue a página e faça login novamente.',
+            'Session expired after server update. Reload and sign in again.',
+            'Sesión expirada tras actualización del servidor. Recarga e inicia sesión de nuevo.'
+          )
+        : (err?.response?.data?.message || L(
+            'Erro ao sincronizar atividades da Garmin Connect.',
+            'Error syncing activities from Garmin Connect.',
+            'Error al sincronizar actividades de Garmin Connect.'
+          ));
       setFeedback({ type: 'error', text: msg });
     } finally {
       setSyncing(false);
@@ -156,12 +194,20 @@ export default function GarminConnectPanel({ athleteId, configuredDeviceBrand, o
       setApiKeyInput('');
       setFeedback({
         type: 'success',
-        text: 'Integração Garmin desconectada e chave removida desta conta.'
+        text: L(
+          'Integração Garmin desconectada e chave removida desta conta.',
+          'Garmin integration disconnected and key removed from this account.',
+          'Integración Garmin desconectada y clave eliminada de esta cuenta.'
+        )
       });
     } catch (err) {
       setFeedback({
         type: 'error',
-        text: err?.response?.data?.message || 'Erro ao desconectar a integração Garmin.'
+        text: err?.response?.data?.message || L(
+          'Erro ao desconectar a integração Garmin.',
+          'Error disconnecting Garmin integration.',
+          'Error al desconectar la integración Garmin.'
+        )
       });
     } finally {
       setDisconnecting(false);
@@ -187,20 +233,24 @@ export default function GarminConnectPanel({ athleteId, configuredDeviceBrand, o
                 </h4>
                 {loadingStatus ? (
                   <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500">
-                    VERIFICANDO...
+                    {L('VERIFICANDO...', 'CHECKING...', 'VERIFICANDO...')}
                   </span>
                 ) : isConnected ? (
                   <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 flex items-center gap-1">
-                    <CheckCircle2 className="w-3 h-3" /> CONECTADO
+                    <CheckCircle2 className="w-3 h-3" /> {L('CONECTADO', 'CONNECTED', 'CONECTADO')}
                   </span>
                 ) : (
                   <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
-                    NÃO CONECTADO
+                    {L('NÃO CONECTADO', 'NOT CONNECTED', 'NO CONECTADO')}
                   </span>
                 )}
               </div>
               <p className="text-xs text-slate-500 mt-0.5">
-                Importa corridas, ciclismo, natação e força direto do Garmin Connect e pareia automaticamente com sua planilha.
+                {L(
+                  'Importa corridas, ciclismo, natação e força direto do Garmin Connect e pareia automaticamente com sua planilha.',
+                  'Imports running, cycling, swimming, and strength directly from Garmin Connect and auto-matches with your training plan.',
+                  'Importa carrera, ciclismo, natación y fuerza directo desde Garmin Connect y los empareja automáticamente con tu plan.'
+                )}
               </p>
             </div>
           </div>
@@ -213,7 +263,9 @@ export default function GarminConnectPanel({ athleteId, configuredDeviceBrand, o
               className="self-start sm:self-auto px-3 py-2 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold font-['IBM_Plex_Mono'] flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
             >
               <Trash2 className="w-3.5 h-3.5" />
-              {disconnecting ? 'Removendo...' : 'Desconectar'}
+              {disconnecting
+                ? L('Removendo...', 'Removing...', 'Eliminando...')
+                : L('Desconectar', 'Disconnect', 'Desconectar')}
             </button>
           )}
         </div>
@@ -240,19 +292,29 @@ export default function GarminConnectPanel({ athleteId, configuredDeviceBrand, o
         {isConnected && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs font-['IBM_Plex_Mono']">
             <div className="bg-slate-50 border border-slate-200 rounded-xl p-3">
-              <div className="text-[10px] text-slate-400 uppercase font-bold">Chave Ativa</div>
+              <div className="text-[10px] text-slate-400 uppercase font-bold">
+                {L('Chave Ativa', 'Active Key', 'Clave Activa')}
+              </div>
               <div className="font-bold text-slate-800 mt-1 truncate">{status.maskedKey || 'GCDC_••••••••'}</div>
             </div>
             <div className="bg-slate-50 border border-slate-200 rounded-xl p-3">
-              <div className="text-[10px] text-slate-400 uppercase font-bold">Última Sincronização</div>
-              <div className="font-bold text-slate-800 mt-1">{formatDateTimePt(status.lastSyncAt)}</div>
+              <div className="text-[10px] text-slate-400 uppercase font-bold">
+                {L('Última Sincronização', 'Last Sync', 'Última Sincronización')}
+              </div>
+              <div className="font-bold text-slate-800 mt-1">{formatDateTimeByLang(status.lastSyncAt, lang)}</div>
             </div>
             <div className="bg-slate-50 border border-slate-200 rounded-xl p-3">
-              <div className="text-[10px] text-slate-400 uppercase font-bold">Treinos Importados</div>
-              <div className="font-bold text-[#F97316] mt-1">{status.syncedActivitiesCount ?? 0} atividade(s)</div>
+              <div className="text-[10px] text-slate-400 uppercase font-bold">
+                {L('Treinos Importados', 'Imported Workouts', 'Entrenos Importados')}
+              </div>
+              <div className="font-bold text-[#F97316] mt-1">
+                {status.syncedActivitiesCount ?? 0} {L('atividade(s)', 'activity(ies)', 'actividad(es)')}
+              </div>
             </div>
             <div className="bg-slate-50 border border-slate-200 rounded-xl p-3">
-              <div className="text-[10px] text-slate-400 uppercase font-bold">Dispositivo / FC Repouso</div>
+              <div className="text-[10px] text-slate-400 uppercase font-bold">
+                {L('Dispositivo / FC Repouso', 'Device / Resting HR', 'Dispositivo / FC Reposo')}
+              </div>
               <div className="font-bold text-slate-800 mt-1 truncate">
                 {status.lastDeviceName || configuredDeviceBrand || 'Garmin Connect'}
                 {status.lastRestingHr ? ` • ${status.lastRestingHr} bpm` : ''}
@@ -266,10 +328,12 @@ export default function GarminConnectPanel({ athleteId, configuredDeviceBrand, o
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <label className="text-xs font-bold text-slate-700 font-['IBM_Plex_Mono'] flex items-center gap-1.5">
               <Lock className="w-3.5 h-3.5 text-[#F97316]" />
-              {isConnected ? 'Atualizar ou Revalidar Personal API Key (Garmin)' : 'Conectar com Garmin Personal API Key'}
+              {isConnected
+                ? L('Atualizar ou Revalidar Personal API Key (Garmin)', 'Update or Revalidate Personal API Key (Garmin)', 'Actualizar o Revalidar Personal API Key (Garmin)')
+                : L('Conectar com Garmin Personal API Key', 'Connect with Garmin Personal API Key', 'Conectar con Garmin Personal API Key')}
             </label>
             <span className="text-[11px] text-slate-500">
-              Formato: <code className="bg-white px-1.5 py-0.5 rounded border border-slate-200 text-slate-700">GCDC_...</code>
+              {L('Formato:', 'Format:', 'Formato:')} <code className="bg-white px-1.5 py-0.5 rounded border border-slate-200 text-slate-700">GCDC_...</code>
             </span>
           </div>
 
@@ -281,16 +345,24 @@ export default function GarminConnectPanel({ athleteId, configuredDeviceBrand, o
                 onChange={(e) => setApiKeyInput(e.target.value)}
                 placeholder={
                   isConnected
-                    ? `Chave salva (${status.maskedKey}) — cole outra apenas para trocar`
-                    : 'Cole aqui sua Garmin Personal API Key (GCDC_...)'
+                    ? L(
+                        `Chave salva (${status.maskedKey}) — cole outra apenas para trocar`,
+                        `Key saved (${status.maskedKey}) — paste another only to replace`,
+                        `Clave guardada (${status.maskedKey}) — pega otra solo para cambiar`
+                      )
+                    : L(
+                        'Cole aqui sua Garmin Personal API Key (GCDC_...)',
+                        'Paste your Garmin Personal API Key (GCDC_...) here',
+                        'Pega aquí tu Garmin Personal API Key (GCDC_...)'
+                      )
                 }
                 autoComplete="off"
-                className="w-full bg-white border border-slate-300 focus:border-[#06B6D4] focus:ring-2 focus:ring-cyan-500/20 rounded-xl pl-3.5 pr-10 py-2.5 text-xs font-['IBM_Plex_Mono'] text-slate-800 outline-none"
+                className="w-full bg-white border border-slate-300 focus:border-[#06B6D4] focus:ring-2 focus:ring-cyan-500/20 rounded-xl pl-3.5 pr-10 py-2.5 text-base sm:text-xs font-['IBM_Plex_Mono'] text-slate-800 outline-none"
               />
               <button
                 type="button"
                 onClick={() => setShowKeyInput((prev) => !prev)}
-                title={showKeyInput ? 'Ocultar chave' : 'Mostrar chave'}
+                title={showKeyInput ? L('Ocultar chave', 'Hide key', 'Ocultar clave') : L('Mostrar chave', 'Show key', 'Mostrar clave')}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1 cursor-pointer"
               >
                 {showKeyInput ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -304,14 +376,18 @@ export default function GarminConnectPanel({ athleteId, configuredDeviceBrand, o
             >
               <ShieldCheck className="w-4 h-4 text-[#06B6D4]" />
               {connecting
-                ? 'Validando na Garmin...'
+                ? L('Validando na Garmin...', 'Validating with Garmin...', 'Validando en Garmin...')
                 : isConnected && !apiKeyInput.trim()
-                  ? 'Testar Conexão'
-                  : 'Conectar Garmin'}
+                  ? L('Testar Conexão', 'Test Connection', 'Probar Conexión')
+                  : L('Conectar Garmin', 'Connect Garmin', 'Conectar Garmin')}
             </button>
           </div>
           <p className="text-[11px] text-slate-500">
-            A chave troca automaticamente por token Bearer temporário no servidor da Garmin (`personal.connectapi.garmin.com`) e fica isolada exclusivamente na sua conta.
+            {L(
+              'A chave troca automaticamente por token Bearer temporário no servidor da Garmin (personal.connectapi.garmin.com) e fica isolada exclusivamente na sua conta.',
+              'The key automatically exchanges for a temporary Bearer token on Garmin servers (personal.connectapi.garmin.com) and stays isolated exclusively in your account.',
+              'La clave se intercambia automáticamente por un token Bearer temporal en Garmin (personal.connectapi.garmin.com) y queda aislada exclusivamente en tu cuenta.'
+            )}
           </p>
         </form>
 
@@ -321,10 +397,14 @@ export default function GarminConnectPanel({ athleteId, configuredDeviceBrand, o
             <div className="space-y-1">
               <div className="text-sm font-bold text-[#0F172A] font-['Outfit'] flex items-center gap-2">
                 <Activity className="w-4 h-4 text-[#06B6D4]" />
-                Sincronizar Treinos para Calendário & Recordes
+                {L('Sincronizar Treinos para Calendário & Recordes', 'Sync Workouts to Calendar & Records', 'Sincronizar Entrenos al Calendario y Récords')}
               </div>
               <p className="text-xs text-slate-600">
-                Puxa distância, duração, pace/velocidade, FC média/máxima, cadência, potência, elevação e atualiza recordes e badges.
+                {L(
+                  'Puxa distância, duração, pace/velocidade, FC média/máxima, cadência, potência, elevação e atualiza recordes e badges.',
+                  'Pulls distance, duration, pace/speed, avg/max HR, cadence, power, elevation and updates records and badges.',
+                  'Importa distancia, duración, ritmo/velocidad, FC media/máx., cadencia, potencia, desnivel y actualiza récords e insignias.'
+                )}
               </p>
             </div>
 
@@ -332,24 +412,24 @@ export default function GarminConnectPanel({ athleteId, configuredDeviceBrand, o
               <select
                 value={daysBack}
                 onChange={(e) => setDaysBack(Number(e.target.value))}
-                className="bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-['IBM_Plex_Mono'] font-bold text-slate-700 outline-none"
+                className="bg-white border border-slate-300 rounded-xl px-3 py-2 text-base sm:text-xs font-['IBM_Plex_Mono'] font-bold text-slate-700 outline-none"
               >
-                <option value={0}>Todo o histórico</option>
-                <option value={7}>Últimos 7 dias</option>
-                <option value={30}>Últimos 30 dias</option>
-                <option value={90}>Últimos 90 dias</option>
-                <option value={365}>Último 1 ano</option>
+                <option value={0}>{L('Todo o histórico', 'All history', 'Todo el historial')}</option>
+                <option value={7}>{L('Últimos 7 dias', 'Last 7 days', 'Últimos 7 días')}</option>
+                <option value={30}>{L('Últimos 30 dias', 'Last 30 days', 'Últimos 30 días')}</option>
+                <option value={90}>{L('Últimos 90 dias', 'Last 90 days', 'Últimos 90 días')}</option>
+                <option value={365}>{L('Último 1 ano', 'Last 1 year', 'Último 1 año')}</option>
               </select>
 
               <select
                 value={limit}
                 onChange={(e) => setLimit(Number(e.target.value))}
-                className="bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-['IBM_Plex_Mono'] font-bold text-slate-700 outline-none"
+                className="bg-white border border-slate-300 rounded-xl px-3 py-2 text-base sm:text-xs font-['IBM_Plex_Mono'] font-bold text-slate-700 outline-none"
               >
-                <option value={15}>Até 15 treinos</option>
-                <option value={30}>Até 30 treinos</option>
-                <option value={60}>Até 60 treinos</option>
-                <option value={100}>Até 100 treinos</option>
+                <option value={15}>{L('Até 15 treinos', 'Up to 15 workouts', 'Hasta 15 entrenos')}</option>
+                <option value={30}>{L('Até 30 treinos', 'Up to 30 workouts', 'Hasta 30 entrenos')}</option>
+                <option value={60}>{L('Até 60 treinos', 'Up to 60 workouts', 'Hasta 60 entrenos')}</option>
+                <option value={100}>{L('Até 100 treinos', 'Up to 100 workouts', 'Hasta 100 entrenos')}</option>
               </select>
 
               <button
@@ -359,7 +439,9 @@ export default function GarminConnectPanel({ athleteId, configuredDeviceBrand, o
                 className="bg-[#F97316] hover:bg-[#EA580C] text-white font-extrabold font-['Outfit'] text-xs px-5 py-2.5 rounded-xl transition flex items-center gap-2 shadow-sm cursor-pointer disabled:opacity-50"
               >
                 <RefreshCw className={`w-4 h-4 ${syncing ? 'animate-spin' : ''}`} />
-                {syncing ? 'Sincronizando...' : 'Sincronizar Agora'}
+                {syncing
+                  ? L('Sincronizando...', 'Syncing...', 'Sincronizando...')
+                  : L('Sincronizar Agora', 'Sync Now', 'Sincronizar Ahora')}
               </button>
             </div>
           </div>
@@ -370,12 +452,13 @@ export default function GarminConnectPanel({ athleteId, configuredDeviceBrand, o
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
               <h5 className="text-xs font-bold uppercase tracking-wider text-slate-500 font-['IBM_Plex_Mono']">
-                Últimas Atividades Sincronizadas ({recentActivities.length})
+                {L('Últimas Atividades Sincronizadas', 'Recent Synced Activities', 'Últimas Actividades Sincronizadas')} ({recentActivities.length})
               </h5>
             </div>
             <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden bg-white">
               {recentActivities.map((item) => {
                 const badge = ACTION_BADGE[item.action] || ACTION_BADGE.UPDATED;
+                const modLabel = MODALITY_LABELS[item.modality]?.[lang] || MODALITY_LABELS[item.modality]?.pt || item.modality;
                 return (
                   <div
                     key={item.activityId || item.workoutId}
@@ -384,13 +467,13 @@ export default function GarminConnectPanel({ athleteId, configuredDeviceBrand, o
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className={`text-[10px] font-['IBM_Plex_Mono'] font-bold px-2 py-0.5 rounded border ${badge.cls}`}>
-                          {badge.label}
+                          {badge.label[lang] || badge.label.pt}
                         </span>
                         <span className="text-[11px] font-['IBM_Plex_Mono'] text-slate-400">
-                          {formatDateShort(item.date)}
+                          {formatDateShort(item.date, lang)}
                         </span>
                         <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700">
-                          {MODALITY_LABELS[item.modality] || item.modality}
+                          {modLabel}
                         </span>
                         <span className="font-bold text-slate-800 truncate">{item.title}</span>
                       </div>
@@ -425,7 +508,7 @@ export default function GarminConnectPanel({ athleteId, configuredDeviceBrand, o
         <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
           <h4 className="font-bold text-sm text-[#111827] font-['Outfit'] flex items-center gap-2">
             <Smartphone className="w-4 h-4 text-[#06B6D4]" />
-            Sensores & Fluxo de Telemetria
+            {L('Sensores & Fluxo de Telemetria', 'Sensors & Telemetry Pipeline', 'Sensores y Flujo de Telemetría')}
           </h4>
         </div>
 
@@ -433,36 +516,36 @@ export default function GarminConnectPanel({ athleteId, configuredDeviceBrand, o
           <div className="bg-slate-50 p-3 rounded-lg border border-slate-200 flex justify-between items-center gap-2">
             <div className="min-w-0">
               <div className="font-bold text-slate-800 truncate">
-                {status?.lastDeviceName || configuredDeviceBrand || 'Relógio GPS'}
+                {status?.lastDeviceName || configuredDeviceBrand || L('Relógio GPS', 'GPS Watch', 'Reloj GPS')}
               </div>
-              <div className="text-[10px] text-slate-400">Dispositivo principal</div>
+              <div className="text-[10px] text-slate-400">{L('Dispositivo principal', 'Primary device', 'Dispositivo principal')}</div>
             </div>
             <span
               className={`text-[10px] font-bold px-2 py-0.5 rounded shrink-0 ${
                 isConnected ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'
               }`}
             >
-              {isConnected ? 'ATIVO' : 'AGUARDANDO'}
+              {isConnected ? L('ATIVO', 'ACTIVE', 'ACTIVO') : L('AGUARDANDO', 'WAITING', 'ESPERANDO')}
             </span>
           </div>
 
           <div className="bg-slate-50 p-3 rounded-lg border border-slate-200 flex justify-between items-center gap-2">
             <div className="min-w-0">
-              <div className="font-bold text-slate-800">Pareamento Planejado</div>
-              <div className="text-[10px] text-slate-400">Data + modalidade auto</div>
+              <div className="font-bold text-slate-800">{L('Pareamento Planejado', 'Plan Auto-Matching', 'Emparejado al Plan')}</div>
+              <div className="text-[10px] text-slate-400">{L('Data + modalidade auto', 'Auto date + sport match', 'Fecha + deporte auto')}</div>
             </div>
             <span className="bg-cyan-100 text-cyan-800 text-[10px] font-bold px-2 py-0.5 rounded shrink-0 flex items-center gap-1">
-              <Check className="w-3 h-3" /> ATIVO
+              <Check className="w-3 h-3" /> {L('ATIVO', 'ACTIVE', 'ACTIVO')}
             </span>
           </div>
 
           <div className="bg-slate-50 p-3 rounded-lg border border-slate-200 flex justify-between items-center gap-2">
             <div className="min-w-0">
-              <div className="font-bold text-slate-800">Recordes & Badges</div>
-              <div className="text-[10px] text-slate-400">Detecção pós-sync</div>
+              <div className="font-bold text-slate-800">{L('Recordes & Badges', 'Records & Badges', 'Récords e Insignias')}</div>
+              <div className="text-[10px] text-slate-400">{L('Detecção pós-sync', 'Post-sync detection', 'Detección post-sync')}</div>
             </div>
             <span className="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded shrink-0">
-              AUTOMÁTICO
+              {L('AUTOMÁTICO', 'AUTOMATIC', 'AUTOMÁTICO')}
             </span>
           </div>
         </div>

@@ -3,12 +3,17 @@ import GoogleIcon from '../GoogleIcon';
 import {
   MODALITY_CATEGORIES,
   MODALITY_CATALOG,
-  getModalityEntry
+  getModalityEntry,
+  getModalityLabel,
+  getModalitySubtitle,
+  getCategoryLabel
 } from '../../schemas/modalitySchema';
+import { useI18n } from '../../i18n/I18nContext';
 
 const DEFAULT_QUICK_CODES = ['Run', 'Ride', 'PoolSwim', 'WeightTraining', 'Triathlon'];
 
 export default function ModalitySelector({ value, onChange }) {
+  const { L, lang } = useI18n();
   const [apiModalities, setApiModalities] = useState([]);
   const [isExpanded, setIsExpanded] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -86,19 +91,24 @@ export default function ModalitySelector({ value, onChange }) {
   const groupedCatalog = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return MODALITY_CATEGORIES.map((cat) => {
-      const catMatch = q && cat.label.toLowerCase().includes(q);
+      const localizedCatLabel = getCategoryLabel(cat, lang);
+      const catMatch = q && (cat.label.toLowerCase().includes(q) || localizedCatLabel.toLowerCase().includes(q));
       const items = modalitiesList.filter((m) => {
         if (m.category !== cat.id) return false;
         if (!q || catMatch) return true;
+        const locLabel = getModalityLabel(m, lang);
+        const locSub = getModalitySubtitle(m, lang);
         return (
+          locLabel.toLowerCase().includes(q) ||
           m.label.toLowerCase().includes(q) ||
+          (locSub && locSub.toLowerCase().includes(q)) ||
           (m.subtitle && m.subtitle.toLowerCase().includes(q)) ||
           m.code.toLowerCase().includes(q)
         );
       });
-      return { ...cat, items };
+      return { ...cat, localizedLabel: localizedCatLabel, items };
     }).filter((cat) => cat.items.length > 0);
-  }, [modalitiesList, searchQuery]);
+  }, [modalitiesList, searchQuery, lang]);
 
   const handleSelectModality = (code) => {
     onChange(code);
@@ -115,12 +125,14 @@ export default function ModalitySelector({ value, onChange }) {
       >
         {quickItems.map((m) => {
           const isSelected = value?.toLowerCase() === m.code.toLowerCase();
+          const mLabel = getModalityLabel(m, lang);
+          const mSub = getModalitySubtitle(m, lang);
           return (
             <button
               type="button"
               key={m.code}
               onClick={() => handleSelectModality(m.code)}
-              title={m.subtitle || m.label}
+              title={mSub || mLabel}
               className={`min-h-[44px] px-3 py-2 rounded-xl border transition flex items-center justify-between sm:justify-start gap-2 cursor-pointer min-w-0 ${
                 isSelected
                   ? 'bg-[#111827] text-white border-[#F97316] ring-2 ring-[#F97316]/25 shadow-sm'
@@ -132,7 +144,7 @@ export default function ModalitySelector({ value, onChange }) {
                   name={m.icon}
                   className={`w-4 h-4 shrink-0 ${isSelected ? 'text-[#F97316]' : 'text-slate-500'}`}
                 />
-                <span className="font-sans font-semibold text-xs truncate">{m.label}</span>
+                <span className="font-sans font-semibold text-xs truncate">{mLabel}</span>
               </span>
               {isSelected && (
                 <span className="w-4 h-4 rounded-full bg-[#F97316] text-white flex items-center justify-center shrink-0">
@@ -155,7 +167,7 @@ export default function ModalitySelector({ value, onChange }) {
         >
           <span className="flex items-center gap-1.5">
             <GoogleIcon name="apps" className="w-4 h-4 shrink-0" />
-            <span>Todas ({modalitiesList.length})</span>
+            <span>{L('Todas', 'All', 'Todas')} ({modalitiesList.length})</span>
           </span>
           <GoogleIcon
             name={isExpanded ? 'expand_less' : 'expand_more'}
@@ -186,14 +198,18 @@ export default function ModalitySelector({ value, onChange }) {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Buscar modalidade... Ex: Trail, Gravel, HIIT, Crossfit, Águas Abertas"
+              placeholder={L(
+                'Buscar modalidade... Ex: Trail, Gravel, HIIT, Crossfit, Águas Abertas',
+                'Search sport... e.g. Trail, Gravel, HIIT, CrossFit, Open Water',
+                'Buscar deporte... Ej: Trail, Gravel, HIIT, CrossFit, Aguas Abiertas'
+              )}
               className="w-full pl-9 pr-8 py-2.5 bg-white border border-slate-200 rounded-xl text-base sm:text-xs font-semibold text-[#111827] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#F97316] focus:border-transparent"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                aria-label="Limpar busca"
+                aria-label={L('Limpar busca', 'Clear search', 'Limpiar búsqueda')}
                 className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
               >
                 <GoogleIcon name="close" className="w-3.5 h-3.5" />
@@ -203,7 +219,11 @@ export default function ModalitySelector({ value, onChange }) {
 
           {groupedCatalog.length === 0 ? (
             <div className="py-4 text-center text-xs font-sans text-slate-400">
-              Nenhuma modalidade encontrada para &ldquo;{searchQuery}&rdquo;.
+              {L(
+                `Nenhuma modalidade encontrada para "${searchQuery}".`,
+                `No sports found for "${searchQuery}".`,
+                `No se encontraron deportes para "${searchQuery}".`
+              )}
             </div>
           ) : (
             <div className="space-y-3 max-h-[260px] overflow-y-auto pr-1">
@@ -211,12 +231,14 @@ export default function ModalitySelector({ value, onChange }) {
                 <div key={cat.id} className="space-y-1.5">
                   <div className="flex items-center gap-1.5 text-[11px] font-sans font-semibold uppercase tracking-wider text-slate-500">
                     <GoogleIcon name={cat.icon} className="w-3.5 h-3.5 text-[#F97316]" />
-                    <span>{cat.label}</span>
+                    <span>{cat.localizedLabel}</span>
                   </div>
 
                   <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5">
                     {cat.items.map((m) => {
                       const isSelected = value?.toLowerCase() === m.code.toLowerCase();
+                      const mLabel = getModalityLabel(m, lang);
+                      const mSub = getModalitySubtitle(m, lang);
                       return (
                         <button
                           type="button"
@@ -234,15 +256,15 @@ export default function ModalitySelector({ value, onChange }) {
                           />
                           <div className="min-w-0 flex-1">
                             <div className="font-sans font-semibold text-xs sm:text-[11px] leading-tight truncate">
-                              {m.label}
+                              {mLabel}
                             </div>
-                            {m.subtitle && (
+                            {mSub && (
                               <div
                                 className={`text-[9px] leading-tight truncate ${
                                   isSelected ? 'text-slate-300' : 'text-slate-400'
                                 }`}
                               >
-                                {m.subtitle}
+                                {mSub}
                               </div>
                             )}
                           </div>

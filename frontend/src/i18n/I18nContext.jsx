@@ -64,18 +64,28 @@ export function I18nProvider({ children }) {
     [lang]
   );
 
+  const L = useCallback(
+    (pt, en, es) => {
+      if (lang === 'en') return en ?? pt;
+      if (lang === 'es') return es ?? en ?? pt;
+      return pt;
+    },
+    [lang]
+  );
+
   const value = useMemo(
     () => ({
       lang,
       setLang,
       t,
+      L,
       languages: LANGUAGES,
       monthsShort: MONTHS_SHORT[lang] || MONTHS_SHORT.pt,
       monthsFull: MONTHS_FULL[lang] || MONTHS_FULL.pt,
       weekdaysFull: WEEKDAYS_FULL[lang] || WEEKDAYS_FULL.pt,
       weekdaysShort: WEEKDAYS_SHORT[lang] || WEEKDAYS_SHORT.pt
     }),
-    [lang, setLang, t]
+    [lang, setLang, t, L]
   );
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;

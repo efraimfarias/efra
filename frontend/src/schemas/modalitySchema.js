@@ -96,6 +96,96 @@ const LEGACY_ALIASES = {
   TRANSICAO: { code: 'TRANSICAO', label: 'Transição (Brick)', category: 'AQUATICS_MULTISPORT', schemaGroup: 'MULTISPORT', icon: 'bolt' }
 };
 
+const MODALITY_I18N = {
+  run: { en: ['Road Running', 'Asphalt or track'], es: ['Carrera en Ruta', 'Asfalto o pista'] },
+  treadmillrun: { en: ['Treadmill Run', 'Indoor / Gym'], es: ['Carrera en Cinta', 'Indoor / Gimnasio'] },
+  trailrun: { en: ['Trail Run', 'Trails & mountains'], es: ['Trail Run', 'Senderos y montaña'] },
+  walk: { en: ['Walking', 'Low impact'], es: ['Caminata', 'Bajo impacto'] },
+  hike: { en: ['Hike / Trekking', 'Climbing & trails'], es: ['Senderismo / Hike', 'Subida y trekking'] },
+  ride: { en: ['Road Cycling', 'Asphalt & endurance'], es: ['Ciclismo de Ruta', 'Asfalto y fondo'] },
+  virtualride: { en: ['Indoor / Virtual Bike', 'Trainer & power'], es: ['Rodillo / Virtual', 'Indoor y potencia'] },
+  mountainbikeride: { en: ['Mountain Bike', 'Dirt & trails'], es: ['Mountain Bike', 'Tierra y senderos'] },
+  gravelride: { en: ['Gravel', 'Mixed dirt roads'], es: ['Gravel', 'Pistas mixtas'] },
+  ebikeride: { en: ['E-Bike', 'Assisted ride'], es: ['E-Bike', 'Pedaleo asistido'] },
+  weighttraining: { en: ['Strength Training', 'Strength & prevention'], es: ['Musculación', 'Fuerza y prevención'] },
+  cardio: { en: ['Cardio', 'Steady aerobic'], es: ['Cardio', 'Aeróbico continuo'] },
+  hiit: { en: ['HIIT', 'High intensity'], es: ['HIIT', 'Alta intensidad'] },
+  yoga: { en: ['Yoga', 'Mobility & focus'], es: ['Yoga', 'Movilidad y foco'] },
+  pilates: { en: ['Pilates', 'Core & posture'], es: ['Pilates', 'Core y postura'] },
+  crossfit: { en: ['CrossFit', 'Functional / WOD'], es: ['CrossFit', 'Funcional / WOD'] },
+  poolswim: { en: ['Pool Swimming', 'Lap sets'], es: ['Natación en Piscina', 'Series en carril'] },
+  openwaterswim: { en: ['Open Water', 'Ocean, lake or reservoir'], es: ['Aguas Abiertas', 'Mar, lago o embalse'] },
+  triathlon: { en: ['Triathlon', 'Swim + Bike + Run'], es: ['Triatlón', 'Natación + Bici + Carrera'] },
+  multisport: { en: ['Multisport', 'Duathlon / Brick'], es: ['Multideporte', 'Duatlón / Brick'] },
+  corrida: { en: ['Running', ''], es: ['Carrera', ''] },
+  ciclismo: { en: ['Cycling', ''], es: ['Ciclismo', ''] },
+  natacao: { en: ['Swimming', ''], es: ['Natación', ''] },
+  musculacao: { en: ['Strength & Core', ''], es: ['Fuerza y Core', ''] },
+  forca: { en: ['Strength', ''], es: ['Fuerza', ''] },
+  mobilidade: { en: ['Mobility', ''], es: ['Movilidad', ''] },
+  transicao: { en: ['Transition (Brick)', ''], es: ['Transición (Brick)', ''] }
+};
+
+const CATEGORY_I18N = {
+  RUN_WALK: { en: ['Running & Walking', 'RUNNING'], es: ['Carrera y Caminata', 'CARRERA'] },
+  CYCLING: { en: ['Cycling', 'CYCLING'], es: ['Ciclismo', 'CICLISMO'] },
+  GYM_STRENGTH: { en: ['Gym & Strength', 'STRENGTH'], es: ['Gimnasio y Fuerza', 'FUERZA'] },
+  AQUATICS_MULTISPORT: { en: ['Swimming & Triathlon', 'AQUATICS & MULTI'], es: ['Natación y Triatlón', 'ACUÁTICOS Y MULTI'] }
+};
+
+const GROUP_LABEL_I18N = {
+  RUN_WALK: { en: 'Running / Walking', es: 'Carrera / Caminata' },
+  CYCLING: { en: 'Cycling', es: 'Ciclismo' },
+  GYM_STRENGTH: { en: 'Gym / Strength / HIIT', es: 'Gimnasio / Fuerza / HIIT' },
+  SWIMMING: { en: 'Swimming', es: 'Natación' },
+  MULTISPORT: { en: 'Triathlon & Multisport', es: 'Triatlón y Multideporte' }
+};
+
+export const getModalityLabel = (codeOrEntry, lang = 'pt') => {
+  const entry = typeof codeOrEntry === 'string' ? getModalityEntry(codeOrEntry) : codeOrEntry;
+  if (!entry) return '';
+  if (lang === 'en' || lang === 'es') {
+    const tr = MODALITY_I18N[String(entry.code || '').toLowerCase()]?.[lang];
+    if (tr?.[0]) return tr[0];
+  }
+  return entry.label || entry.code || '';
+};
+
+export const getModalitySubtitle = (codeOrEntry, lang = 'pt') => {
+  const entry = typeof codeOrEntry === 'string' ? getModalityEntry(codeOrEntry) : codeOrEntry;
+  if (!entry) return '';
+  if (lang === 'en' || lang === 'es') {
+    const tr = MODALITY_I18N[String(entry.code || '').toLowerCase()]?.[lang];
+    if (tr && tr[1] !== undefined) return tr[1];
+  }
+  return entry.subtitle || '';
+};
+
+export const getCategoryLabel = (catOrId, lang = 'pt') => {
+  const id = typeof catOrId === 'string' ? catOrId : catOrId?.id;
+  if ((lang === 'en' || lang === 'es') && id && CATEGORY_I18N[id]?.[lang]?.[0]) {
+    return CATEGORY_I18N[id][lang][0];
+  }
+  const found = typeof catOrId === 'object' ? catOrId : MODALITY_CATEGORIES.find((c) => c.id === id);
+  return found?.label || id || '';
+};
+
+export const getCategoryShortLabel = (catOrId, lang = 'pt') => {
+  const id = typeof catOrId === 'string' ? catOrId : catOrId?.id;
+  if ((lang === 'en' || lang === 'es') && id && CATEGORY_I18N[id]?.[lang]?.[1]) {
+    return CATEGORY_I18N[id][lang][1];
+  }
+  const found = typeof catOrId === 'object' ? catOrId : MODALITY_CATEGORIES.find((c) => c.id === id);
+  return found?.shortLabel || id || '';
+};
+
+export const getSchemaGroupLabel = (groupId, lang = 'pt') => {
+  if ((lang === 'en' || lang === 'es') && GROUP_LABEL_I18N[groupId]?.[lang]) {
+    return GROUP_LABEL_I18N[groupId][lang];
+  }
+  return SCHEMA_GROUPS[groupId]?.label || groupId || '';
+};
+
 export const SCHEMA_GROUPS = {
   RUN_WALK: {
     id: 'RUN_WALK',

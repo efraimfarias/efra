@@ -22,7 +22,7 @@ import {
 } from './GoogleIcon';
 import GoogleIcon from './GoogleIcon';
 import LoadMetricsInfoButton from './LoadMetricsInfoButton';
-import { getModalitySchema, matchesModalityFilter } from '../schemas/modalitySchema';
+import { getModalityLabel, getModalitySchema, matchesModalityFilter } from '../schemas/modalitySchema';
 import { useI18n } from '../i18n/I18nContext';
 
 echarts.use([LineChart, GridComponent, TooltipComponent, CanvasRenderer]);
@@ -33,12 +33,6 @@ const escapeTooltipHtml = (value) =>
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
-
-const PT_MONTHS_FULL = [
-  'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
-  'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
-];
-const PT_MONTHS_SHORT = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
 
 const MODALITY_FILTER_OPTIONS = [
   { id: 'TODOS', label: 'Todas', color: '#111827' },
@@ -142,7 +136,7 @@ const classifyWorkout = (w, todayIso) => {
 };
 
 // Lightweight Interactive SVG Donut / Pie Chart
-function DonutChart({ segments, centerTop, centerBottom, hoveredIdx, onHover }) {
+function DonutChart({ segments, centerTop, centerBottom, hoveredIdx, onHover, emptyLabel = 'Sem dados no filtro' }) {
   const total = segments.reduce((acc, s) => acc + s.value, 0);
   const size = 190;
   const strokeWidth = 26;
@@ -153,7 +147,7 @@ function DonutChart({ segments, centerTop, centerBottom, hoveredIdx, onHover }) 
     return (
       <div className="h-[190px] flex flex-col items-center justify-center text-slate-400 font-sans text-xs">
         <GoogleIcon name="pie_chart" className="w-8 h-8 mb-1 opacity-40" />
-        <span>Sem dados no filtro</span>
+        <span>{emptyLabel}</span>
       </div>
     );
   }
@@ -217,7 +211,7 @@ function DonutChart({ segments, centerTop, centerBottom, hoveredIdx, onHover }) 
 }
 
 // Interactive ECharts Evolution Chart (crisp pixel typography & touch tooltips on mobile)
-function EvolutionChart({ series, metricKey, unitLabel }) {
+function EvolutionChart({ series, metricKey, unitLabel, L = (p) => p }) {
   const chartHostRef = useRef(null);
   const chartInstanceRef = useRef(null);
 
@@ -282,15 +276,15 @@ function EvolutionChart({ series, metricKey, unitLabel }) {
             <div style="min-width:140px;">
               <div style="font-weight:700;color:#FB923C;margin-bottom:4px;">${title}</div>
               <div style="display:flex;justify-content:space-between;gap:12px;">
-                <span style="color:#CBD5E1;">Realizado</span>
+                <span style="color:#CBD5E1;">${escapeTooltipHtml(L('Realizado', 'Actual', 'Realizado'))}</span>
                 <strong style="color:#34D399;">${actual} ${unit}</strong>
               </div>
               <div style="display:flex;justify-content:space-between;gap:12px;">
-                <span style="color:#CBD5E1;">Planejado</span>
+                <span style="color:#CBD5E1;">${escapeTooltipHtml(L('Planejado', 'Planned', 'Planificado'))}</span>
                 <strong>${planned} ${unit}</strong>
               </div>
               <div style="margin-top:4px;padding-top:4px;border-top:1px solid #1E293B;font-size:11px;color:#94A3B8;">
-                ${count} ${count === 1 ? 'sessão' : 'sessões'}
+                ${count} ${escapeTooltipHtml(count === 1 ? L('sessão', 'session', 'sesión') : L('sessões', 'sessions', 'sesiones'))}
               </div>
             </div>
           `;
@@ -328,7 +322,7 @@ function EvolutionChart({ series, metricKey, unitLabel }) {
       },
       series: [
         {
-          name: 'Planejado',
+          name: L('Planejado', 'Planned', 'Planificado'),
           type: 'line',
           data: plannedValues,
           smooth: 0.25,
@@ -342,7 +336,7 @@ function EvolutionChart({ series, metricKey, unitLabel }) {
           }
         },
         {
-          name: 'Realizado',
+          name: L('Realizado', 'Actual', 'Realizado'),
           type: 'line',
           data: actualValues,
           smooth: 0.25,
@@ -375,7 +369,7 @@ function EvolutionChart({ series, metricKey, unitLabel }) {
     return () => {
       observer?.disconnect();
     };
-  }, [series, metricKey, unitLabel]);
+  }, [series, metricKey, unitLabel, L]);
 
   useEffect(() => {
     return () => {
@@ -390,7 +384,7 @@ function EvolutionChart({ series, metricKey, unitLabel }) {
     return (
       <div className="h-[220px] sm:h-[250px] flex flex-col items-center justify-center text-slate-400 font-sans text-xs">
         <TrendingUp className="w-8 h-8 mb-1 opacity-40" />
-        <span>Nenhum treino encontrado para gerar evolução</span>
+        <span>{L('Nenhum treino encontrado para gerar evolução', 'No workouts found to chart progress', 'No se encontraron sesiones para generar evolución')}</span>
       </div>
     );
   }
@@ -405,7 +399,7 @@ function EvolutionChart({ series, metricKey, unitLabel }) {
 }
 
 export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSelectWorkout }) {
-  const { t, monthsFull, monthsShort } = useI18n();
+  const { t, L, lang, monthsFull, monthsShort } = useI18n();
   const [workouts, setWorkouts] = useState([]);
   const [loadMetrics, setLoadMetrics] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -611,20 +605,20 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
   const donutSegments = useMemo(() => {
     if (donutMode === 'status') {
       return [
-        { id: 'COMPLETED', label: 'Cumprido', value: kpis.completedCount, color: '#10B981' },
-        { id: 'PARTIAL', label: 'Parcial', value: kpis.partialCount, color: '#F59E0B' },
-        { id: 'OVER_ALERT', label: 'Alerta (+20%)', value: kpis.overAlertCount, color: '#EA580C' },
-        { id: 'MISSED', label: 'Não Realizado', value: kpis.missedCount, color: '#EF4444' },
-        { id: 'PLANNED', label: 'Planejado', value: kpis.futureCount, color: '#94A3B8' }
+        { id: 'COMPLETED', label: L('Cumprido', 'Completed', 'Completado'), value: kpis.completedCount, color: '#10B981' },
+        { id: 'PARTIAL', label: L('Parcial', 'Partial', 'Parcial'), value: kpis.partialCount, color: '#F59E0B' },
+        { id: 'OVER_ALERT', label: L('Alerta (+20%)', 'Alert (+20%)', 'Alerta (+20%)'), value: kpis.overAlertCount, color: '#EA580C' },
+        { id: 'MISSED', label: L('Não Realizado', 'Missed', 'No realizado'), value: kpis.missedCount, color: '#EF4444' },
+        { id: 'PLANNED', label: L('Planejado', 'Planned', 'Planificado'), value: kpis.futureCount, color: '#94A3B8' }
       ].filter(s => s.value > 0);
     }
 
     const modGroups = [
-      { id: 'RUN_WALK', label: 'Corrida', color: '#F43F5E', value: 0 },
-      { id: 'CYCLING', label: 'Ciclismo', color: '#10B981', value: 0 },
-      { id: 'SWIMMING', label: 'Natação', color: '#06B6D4', value: 0 },
-      { id: 'GYM_STRENGTH', label: 'Força', color: '#F59E0B', value: 0 },
-      { id: 'MULTISPORT', label: 'Multiesporte', color: '#F97316', value: 0 }
+      { id: 'RUN_WALK', label: L('Corrida', 'Running', 'Carrera'), color: '#F43F5E', value: 0 },
+      { id: 'CYCLING', label: L('Ciclismo', 'Cycling', 'Ciclismo'), color: '#10B981', value: 0 },
+      { id: 'SWIMMING', label: L('Natação', 'Swimming', 'Natación'), color: '#06B6D4', value: 0 },
+      { id: 'GYM_STRENGTH', label: L('Força', 'Strength', 'Fuerza'), color: '#F59E0B', value: 0 },
+      { id: 'MULTISPORT', label: L('Multiesporte', 'Multisport', 'Multideporte'), color: '#F97316', value: 0 }
     ];
     for (const w of filteredWorkouts) {
       const schemaId = getModalitySchema(w.modality).id;
@@ -632,15 +626,15 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
       if (target) target.value += 1;
     }
     return modGroups.filter(g => g.value > 0);
-  }, [donutMode, kpis, filteredWorkouts]);
+  }, [donutMode, kpis, filteredWorkouts, L]);
 
   // Grouped Bar Data by Modality Group
   const modalityBars = useMemo(() => {
     const groups = [
-      { id: 'RUN_WALK', label: 'Corrida', color: '#F43F5E', plannedDist: 0, actualDist: 0, plannedMin: 0, actualMin: 0, plannedCount: 0, trainedCount: 0 },
-      { id: 'CYCLING', label: 'Ciclismo', color: '#10B981', plannedDist: 0, actualDist: 0, plannedMin: 0, actualMin: 0, plannedCount: 0, trainedCount: 0 },
-      { id: 'SWIMMING', label: 'Natação', color: '#06B6D4', plannedDist: 0, actualDist: 0, plannedMin: 0, actualMin: 0, plannedCount: 0, trainedCount: 0 },
-      { id: 'GYM_STRENGTH', label: 'Força', color: '#F59E0B', plannedDist: 0, actualDist: 0, plannedMin: 0, actualMin: 0, plannedCount: 0, trainedCount: 0 },
+      { id: 'RUN_WALK', label: L('Corrida', 'Running', 'Carrera'), color: '#F43F5E', plannedDist: 0, actualDist: 0, plannedMin: 0, actualMin: 0, plannedCount: 0, trainedCount: 0 },
+      { id: 'CYCLING', label: L('Ciclismo', 'Cycling', 'Ciclismo'), color: '#10B981', plannedDist: 0, actualDist: 0, plannedMin: 0, actualMin: 0, plannedCount: 0, trainedCount: 0 },
+      { id: 'SWIMMING', label: L('Natação', 'Swimming', 'Natación'), color: '#06B6D4', plannedDist: 0, actualDist: 0, plannedMin: 0, actualMin: 0, plannedCount: 0, trainedCount: 0 },
+      { id: 'GYM_STRENGTH', label: L('Força', 'Strength', 'Fuerza'), color: '#F59E0B', plannedDist: 0, actualDist: 0, plannedMin: 0, actualMin: 0, plannedCount: 0, trainedCount: 0 },
       { id: 'MULTISPORT', label: 'Multi', color: '#F97316', plannedDist: 0, actualDist: 0, plannedMin: 0, actualMin: 0, plannedCount: 0, trainedCount: 0 }
     ];
 
@@ -656,7 +650,7 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
     }
 
     return groups.filter(g => g.plannedCount > 0);
-  }, [filteredWorkouts]);
+  }, [filteredWorkouts, L]);
 
   // Evolution Time Series
   const evolutionSeries = useMemo(() => {
@@ -672,8 +666,8 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
       if (periodMode === 'all') {
         key = w.date.slice(0, 7); // YYYY-MM
         const [y, m] = key.split('-').map(Number);
-        label = `${PT_MONTHS_SHORT[m - 1]}/${String(y).slice(2)}`;
-        fullLabel = `${PT_MONTHS_FULL[m - 1]} ${y}`;
+        label = `${monthsShort[m - 1]}/${String(y).slice(2)}`;
+        fullLabel = `${monthsFull[m - 1]} ${y}`;
       }
 
       if (!buckets.has(key)) {
@@ -707,7 +701,7 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
     }
 
     return Array.from(buckets.values());
-  }, [filteredWorkouts, periodMode]);
+  }, [filteredWorkouts, periodMode, monthsShort, monthsFull]);
 
   const maxBarValue = useMemo(() => {
     if (modalityBars.length === 0) return 1;
@@ -730,7 +724,7 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
   if (loading) {
     return (
       <div className="p-10 text-center text-slate-500 font-sans text-sm">
-        ⟳ Carregando indicadores e gráficos de performance...
+        {L('⟳ Carregando indicadores e gráficos de performance...', '⟳ Loading performance metrics and charts...', '⟳ Cargando indicadores y gráficos de rendimiento...')}
       </div>
     );
   }
@@ -794,7 +788,7 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
                 type="button"
                 onClick={() => shiftMonth(-1)}
                 className="p-2 sm:p-1 hover:bg-slate-200 rounded-lg text-slate-600 cursor-pointer"
-                title="Mês anterior"
+                title={L('Mês anterior', 'Previous month', 'Mes anterior')}
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -808,7 +802,7 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
                 type="button"
                 onClick={() => shiftMonth(1)}
                 className="p-2 sm:p-1 hover:bg-slate-200 rounded-lg text-slate-600 cursor-pointer"
-                title="Próximo mês"
+                title={L('Próximo mês', 'Next month', 'Mes siguiente')}
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -821,7 +815,7 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
                 type="button"
                 onClick={() => setWeekMonday(prev => addDays(prev, -7))}
                 className="p-2 sm:p-1 hover:bg-slate-200 rounded-lg text-slate-600 cursor-pointer"
-                title="Semana anterior"
+                title={L('Semana anterior', 'Previous week', 'Semana anterior')}
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -832,7 +826,7 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
                 type="button"
                 onClick={() => setWeekMonday(prev => addDays(prev, 7))}
                 className="p-2 sm:p-1 hover:bg-slate-200 rounded-lg text-slate-600 cursor-pointer"
-                title="Próxima semana"
+                title={L('Próxima semana', 'Next week', 'Próxima semana')}
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -845,7 +839,7 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
                 type="button"
                 onClick={() => shiftDay(-1)}
                 className="p-2 sm:p-1 hover:bg-slate-200 rounded-lg text-slate-600 cursor-pointer"
-                title="Dia anterior"
+                title={L('Dia anterior', 'Previous day', 'Día anterior')}
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -859,7 +853,7 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
                 type="button"
                 onClick={() => shiftDay(1)}
                 className="p-2 sm:p-1 hover:bg-slate-200 rounded-lg text-slate-600 cursor-pointer"
-                title="Próximo dia"
+                title={L('Próximo dia', 'Next day', 'Día siguiente')}
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -964,8 +958,8 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
                         setMobileFilterOpen(null);
                       }}
                       className="w-10 h-10 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-500 hover:text-[#EA580C] flex items-center justify-center transition shrink-0 cursor-pointer"
-                      aria-label="Limpar filtros"
-                      title="Limpar filtros"
+                      aria-label={L('Limpar filtros', 'Clear filters', 'Limpiar filtros')}
+                      title={L('Limpar filtros', 'Clear filters', 'Limpiar filtros')}
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -1121,7 +1115,7 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
                 type="button"
                 onClick={clearFilters}
                 className="p-1.5 text-slate-400 hover:text-[#EA580C] rounded-lg transition shrink-0 cursor-pointer"
-                title="Limpar filtros"
+                title={L('Limpar filtros', 'Clear filters', 'Limpiar filtros')}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1135,7 +1129,7 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
         {/* Card 1: Treinado x Não Realizado */}
         <div className="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-xs space-y-2 min-w-0">
           <div className="flex items-center justify-between gap-1 text-[11px] font-semibold text-slate-500 uppercase tracking-wide">
-            <span className="truncate">Adesão</span>
+            <span className="truncate">{L('Adesão', 'Adherence', 'Adhesión')}</span>
             <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
           </div>
           <div className="flex flex-wrap items-baseline justify-between gap-1">
@@ -1152,12 +1146,12 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
           </div>
           <div className="space-y-0.5">
             <div className="text-[11px] text-slate-500 flex items-center justify-between gap-1">
-              <span className="truncate">{kpis.missedCount} não realizado(s)</span>
-              {kpis.overAlertCount > 0 && <span className="text-[#EA580C] font-semibold shrink-0">{kpis.overAlertCount} alerta</span>}
+              <span className="truncate">{kpis.missedCount} {L('não realizado(s)', 'missed', 'no realizado(s)')}</span>
+              {kpis.overAlertCount > 0 && <span className="text-[#EA580C] font-semibold shrink-0">{kpis.overAlertCount} {L('alerta', 'alert', 'alerta')}</span>}
             </div>
             {kpis.futureCount > 0 && (
               <div className="text-[10px] text-slate-400 truncate">
-                {kpis.total} no período ({kpis.futureCount} futuros)
+                {kpis.total} {L('no período', 'in period', 'en el período')} ({kpis.futureCount} {L('futuros', 'upcoming', 'futuros')})
               </div>
             )}
           </div>
@@ -1166,7 +1160,7 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
         {/* Card 2: Volume Total (km) */}
         <div className="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-xs space-y-2 min-w-0">
           <div className="flex items-center justify-between gap-1 text-[11px] font-semibold text-slate-500 uppercase tracking-wide">
-            <span className="truncate">Distância</span>
+            <span className="truncate">{L('Distância', 'Distance', 'Distancia')}</span>
             <Route className="w-4 h-4 text-[#06B6D4] shrink-0" />
           </div>
           <div className="flex flex-wrap items-baseline gap-x-1">
@@ -1181,14 +1175,14 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
             />
           </div>
           <div className="text-[11px] text-slate-500 truncate">
-            Plan: <span className="font-semibold text-slate-700">{formatKm(kpis.plannedKm)} km</span>
+            {L('Plan:', 'Plan:', 'Plan:')} <span className="font-semibold text-slate-700">{formatKm(kpis.plannedKm)} km</span>
           </div>
         </div>
 
         {/* Card 3: Tempo Total */}
         <div className="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-xs space-y-2 min-w-0">
           <div className="flex items-center justify-between gap-1 text-[11px] font-semibold text-slate-500 uppercase tracking-wide">
-            <span className="truncate">Tempo</span>
+            <span className="truncate">{L('Tempo', 'Time', 'Tiempo')}</span>
             <Clock className="w-4 h-4 text-[#F97316] shrink-0" />
           </div>
           <div className="text-xl sm:text-3xl font-bold text-[#111827] leading-tight truncate">
@@ -1201,14 +1195,14 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
             />
           </div>
           <div className="text-[11px] text-slate-500 truncate">
-            Meta: <span className="font-semibold text-slate-700">{formatMinutesToHours(kpis.plannedMin)}</span>
+            {L('Meta:', 'Goal:', 'Meta:')} <span className="font-semibold text-slate-700">{formatMinutesToHours(kpis.plannedMin)}</span>
           </div>
         </div>
 
         {/* Card 4: Carga TSS & FC Média */}
         <div className="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-xs space-y-2 min-w-0">
           <div className="flex items-center justify-between gap-1 text-[11px] font-semibold text-slate-500 uppercase tracking-wide">
-            <span className="truncate">Carga TSS</span>
+            <span className="truncate">{L('Carga TSS', 'TSS Load', 'Carga TSS')}</span>
             <Flame className="w-4 h-4 text-[#F43F5E] shrink-0" />
           </div>
           <div className="flex flex-wrap items-baseline justify-between gap-1">
@@ -1230,7 +1224,7 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
             />
           </div>
           <div className="text-[11px] text-slate-500 truncate">
-            Estresse acumulado
+            {L('Estresse acumulado', 'Accumulated stress', 'Estrés acumulado')}
           </div>
         </div>
       </div>
@@ -1251,16 +1245,16 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
                   ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
                   : 'bg-slate-100 text-slate-600 border-slate-200';
         const lbl = st === 'OPTIMAL'
-          ? 'Zona Ótima (0.8–1.3)'
+          ? L('Zona Ótima (0.8–1.3)', 'Optimal Zone (0.8–1.3)', 'Zona Óptima (0.8–1.3)')
           : st === 'WARNING'
-            ? 'Atenção (1.3–1.5)'
+            ? L('Atenção (1.3–1.5)', 'Caution (1.3–1.5)', 'Atención (1.3–1.5)')
             : st === 'HIGH_RISK'
-              ? 'Risco Alto (>1.5)'
+              ? L('Risco Alto (>1.5)', 'High Risk (>1.5)', 'Riesgo Alto (>1.5)')
               : st === 'UNDERTRAINING'
-                ? 'Carga Baixa (<0.8)'
+                ? L('Carga Baixa (<0.8)', 'Low Load (<0.8)', 'Carga Baja (<0.8)')
                 : st === 'CALIBRATING'
-                  ? 'Em calibração (<28d)'
-                  : 'Sem histórico 28d';
+                  ? L('Em calibração (<28d)', 'Calibrating (<28d)', 'En calibración (<28d)')
+                  : L('Sem histórico 28d', 'No 28d history', 'Sin historial 28d');
 
         return (
           <div className="bg-white p-3.5 sm:px-4 sm:py-3 rounded-2xl border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-2.5 md:gap-3 font-sans tabular-nums">
@@ -1268,7 +1262,7 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
               <div className="flex items-center gap-1.5 min-w-0">
                 <Activity className="w-4 h-4 text-[#F97316] shrink-0" />
                 <span className="text-xs font-semibold text-slate-700 truncate">
-                  Monitor de Carga &amp; Risco (EWMA)
+                  {L('Monitor de Carga & Risco (EWMA)', 'Load & Risk Monitor (EWMA)', 'Monitor de Carga y Riesgo (EWMA)')}
                 </span>
                 <LoadMetricsInfoButton
                   atl={loadMetrics.fatigueAtl ?? 0}
@@ -1279,7 +1273,7 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
                 />
               </div>
               <span className={`md:hidden px-2 py-0.5 rounded-full border font-semibold text-[11px] shrink-0 ${cls}`}>
-                {st === 'CALIBRATING' ? 'Em calibração' : st === 'NO_DATA' ? 'Sem base' : `ACWR ${ratio}`}
+                {st === 'CALIBRATING' ? L('Em calibração', 'Calibrating', 'Calibrando') : st === 'NO_DATA' ? L('Sem base', 'No data', 'Sin base') : `ACWR ${ratio}`}
               </span>
             </div>
 
@@ -1304,7 +1298,7 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
             </div>
 
             <div className="md:hidden text-[11px] text-slate-500 flex items-center justify-between border-t border-slate-100 pt-2">
-              <span>Status ACWR:</span>
+              <span>{L('Status ACWR:', 'ACWR Status:', 'Estado ACWR:')}</span>
               <span className="font-semibold text-slate-700">{lbl}</span>
             </div>
           </div>
@@ -1318,19 +1312,19 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-100 pb-3">
             <div>
               <span className="text-[10px] font-sans font-semibold text-slate-400 uppercase tracking-wider">
-                Evolução Temporal
+                {L('Evolução Temporal', 'Timeline Progress', 'Evolución Temporal')}
               </span>
               <h2 className="text-base sm:text-lg font-bold font-['Outfit'] text-[#111827]">
-                Planejado vs Realizado
+                {L('Planejado vs Realizado', 'Planned vs Actual', 'Planificado vs Realizado')}
               </h2>
             </div>
 
             <div className="flex bg-slate-100 p-1 rounded-xl font-sans text-xs font-semibold overflow-x-auto max-w-full self-start sm:self-auto">
               {[
-                { id: 'distance', label: 'Distância' },
-                { id: 'duration', label: 'Duração' },
+                { id: 'distance', label: L('Distância', 'Distance', 'Distancia') },
+                { id: 'duration', label: L('Duração', 'Duration', 'Duración') },
                 { id: 'tss', label: 'TSS' },
-                { id: 'adherence', label: 'Adesão %' }
+                { id: 'adherence', label: L('Adesão %', 'Adherence %', 'Adhesión %') }
               ].map((m) => (
                 <button
                   key={m.id}
@@ -1352,20 +1346,21 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
             <div className="flex items-center gap-4">
               <span className="flex items-center gap-1.5">
                 <span className="w-3 h-0.5 bg-[#F97316] inline-block" />
-                <strong className="text-[#111827] font-semibold">Realizado</strong>
+                <strong className="text-[#111827] font-semibold">{L('Realizado', 'Actual', 'Realizado')}</strong>
               </span>
               <span className="flex items-center gap-1.5">
                 <span className="w-3 h-0.5 border-t-2 border-dashed border-slate-400 inline-block" />
-                Planejado
+                {L('Planejado', 'Planned', 'Planificado')}
               </span>
             </div>
-            <span className="md:hidden text-[11px] text-slate-400">Toque no ponto</span>
+            <span className="md:hidden text-[11px] text-slate-400">{L('Toque no ponto', 'Tap point', 'Toca el punto')}</span>
           </div>
 
           <EvolutionChart
             series={evolutionSeries}
             metricKey={evolutionMetric}
             unitLabel={evolutionUnit}
+            L={L}
           />
         </div>
 
@@ -1374,10 +1369,10 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
           <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
               <span className="text-[10px] font-sans font-semibold text-slate-400 uppercase tracking-wider">
-                Proporção
+                {L('Proporção', 'Breakdown', 'Proporción')}
               </span>
               <h2 className="text-base font-bold font-['Outfit'] text-[#111827]">
-                {donutMode === 'status' ? 'Treinado x Não Realizado' : 'Por Modalidade'}
+                {donutMode === 'status' ? L('Treinado x Não Realizado', 'Trained vs Missed', 'Entrenado vs No Realizado') : L('Por Modalidade', 'By Modality', 'Por Modalidad')}
               </h2>
             </div>
 
@@ -1389,7 +1384,7 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
                   donutMode === 'status' ? 'bg-[#111827] text-white' : 'text-slate-600'
                 }`}
               >
-                Status
+                {L('Status', 'Status', 'Estado')}
               </button>
               <button
                 type="button"
@@ -1398,7 +1393,7 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
                   donutMode === 'modality' ? 'bg-[#111827] text-white' : 'text-slate-600'
                 }`}
               >
-                Esporte
+                {L('Esporte', 'Sport', 'Deporte')}
               </button>
             </div>
           </div>
@@ -1406,7 +1401,8 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
           <DonutChart
             segments={donutSegments}
             centerTop={donutMode === 'status' ? `${kpis.adherencePct}%` : `${kpis.total}`}
-            centerBottom={donutMode === 'status' ? 'Adesão' : 'Sessões'}
+            centerBottom={donutMode === 'status' ? L('Adesão', 'Adherence', 'Adhesión') : L('Sessões', 'Sessions', 'Sesiones')}
+            emptyLabel={L('Sem dados no filtro', 'No data in filter', 'Sin datos en el filtro')}
             hoveredIdx={hoveredDonutIdx}
             onHover={setHoveredDonutIdx}
           />
@@ -1446,10 +1442,10 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
           <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
               <span className="text-[10px] font-sans font-semibold text-slate-400 uppercase tracking-wider">
-                Comparativo por Modalidade
+                {L('Comparativo por Modalidade', 'Comparison by Modality', 'Comparativa por Modalidad')}
               </span>
               <h2 className="text-base font-bold font-['Outfit'] text-[#111827]">
-                Planejado vs Realizado
+                {L('Planejado vs Realizado', 'Planned vs Actual', 'Planificado vs Realizado')}
               </h2>
             </div>
 
@@ -1457,7 +1453,7 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
               {[
                 { id: 'distance', label: 'km' },
                 { id: 'duration', label: 'min' },
-                { id: 'count', label: 'qtd' }
+                { id: 'count', label: L('qtd', 'qty', 'cant') }
               ].map((m) => (
                 <button
                   key={m.id}
@@ -1475,7 +1471,7 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
 
           {modalityBars.length === 0 ? (
             <div className="py-10 text-center text-slate-400 font-sans text-xs">
-              Sem sessões para comparar no período.
+              {L('Sem sessões para comparar no período.', 'No sessions to compare in period.', 'Sin sesiones para comparar en el período.')}
             </div>
           ) : (
             <div className="space-y-3.5">
@@ -1500,13 +1496,13 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
 
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] text-slate-400 w-9 font-medium">Plan</span>
+                        <span className="text-[10px] text-slate-400 w-9 font-medium">{L('Plan', 'Plan', 'Plan')}</span>
                         <div className="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
                           <div className="h-full bg-slate-300 rounded-full transition-all duration-300" style={{ width: `${planPct}%` }} />
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] text-[#F97316] font-semibold w-9">Real</span>
+                        <span className="text-[10px] text-[#F97316] font-semibold w-9">{L('Real', 'Actual', 'Real')}</span>
                         <div className="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
                           <div
                             className="h-full rounded-full transition-all duration-300"
@@ -1527,20 +1523,20 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
             <div>
               <span className="text-[10px] font-sans font-semibold text-slate-400 uppercase tracking-wider">
-                Detalhamento do Filtro
+                {L('Detalhamento do Filtro', 'Filter Breakdown', 'Detalle del Filtro')}
               </span>
               <h2 className="text-base font-bold font-['Outfit'] text-[#111827]">
-                Sessões no Período ({filteredWorkouts.length})
+                {L(`Sessões no Período (${filteredWorkouts.length})`, `Sessions in Period (${filteredWorkouts.length})`, `Sesiones en el Período (${filteredWorkouts.length})`)}
               </h2>
             </div>
             <span className="text-xs font-sans text-slate-400 hidden sm:inline">
-              Clique para abrir detalhes
+              {L('Clique para abrir detalhes', 'Click to view details', 'Haz clic para ver detalles')}
             </span>
           </div>
 
           {filteredWorkouts.length === 0 ? (
             <div className="py-10 text-center text-slate-400 font-sans text-xs">
-              Nenhuma sessão encontrada com os filtros atuais.
+              {L('Nenhuma sessão encontrada com os filtros atuais.', 'No sessions found with current filters.', 'No se encontraron sesiones con los filtros actuales.')}
             </div>
           ) : (
             <>
@@ -1550,14 +1546,14 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
                   const st = w._cls.state;
                   const pill =
                     st === 'COMPLETED'
-                      ? { text: 'Cumprido', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' }
+                      ? { text: L('Cumprido', 'Completed', 'Completado'), cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' }
                       : st === 'PARTIAL'
-                        ? { text: 'Parcial', cls: 'bg-amber-50 text-amber-700 border-amber-200' }
+                        ? { text: L('Parcial', 'Partial', 'Parcial'), cls: 'bg-amber-50 text-amber-700 border-amber-200' }
                         : st === 'OVER_ALERT'
-                          ? { text: 'Alerta +20%', cls: 'bg-orange-50 text-[#EA580C] border-orange-300' }
+                          ? { text: L('Alerta +20%', 'Alert +20%', 'Alerta +20%'), cls: 'bg-orange-50 text-[#EA580C] border-orange-300' }
                           : st === 'MISSED'
-                            ? { text: 'Não realizado', cls: 'bg-rose-50 text-rose-700 border-rose-200' }
-                            : { text: 'Planejado', cls: 'bg-slate-100 text-slate-600 border-slate-200' };
+                            ? { text: L('Não realizado', 'Missed', 'No realizado'), cls: 'bg-rose-50 text-rose-700 border-rose-200' }
+                            : { text: L('Planejado', 'Planned', 'Planificado'), cls: 'bg-slate-100 text-slate-600 border-slate-200' };
 
                   return (
                     <div
@@ -1576,7 +1572,7 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
                           <div className="text-xs font-sans tabular-nums text-slate-500 flex items-center gap-1.5 flex-wrap mt-0.5">
                             <span>{formatDateBr(w.date)}</span>
                             <span>•</span>
-                            <span>{schema.modality.label}</span>
+                            <span>{getModalityLabel(schema.modality, lang)}</span>
                             {w.actualDistanceKm != null || w.plannedDistanceKm != null ? (
                               <>
                                 <span>•</span>
@@ -1606,8 +1602,8 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
                   className="w-full py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-sans font-semibold text-slate-700 transition cursor-pointer"
                 >
                   {showAllSessions
-                    ? 'Mostrar menos'
-                    : `Ver todas as ${filteredWorkouts.length} sessões`}
+                    ? L('Mostrar menos', 'Show less', 'Mostrar menos')
+                    : L(`Ver todas as ${filteredWorkouts.length} sessões`, `View all ${filteredWorkouts.length} sessions`, `Ver todas las ${filteredWorkouts.length} sesiones`)}
                 </button>
               )}
             </>

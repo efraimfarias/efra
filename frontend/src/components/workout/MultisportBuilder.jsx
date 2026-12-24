@@ -13,9 +13,11 @@ import {
 import {
   MODALITY_CATALOG,
   getModalitySchema,
+  getModalityLabel,
   createDefaultTriathlonSegments,
   computeMultisportSummary
 } from '../../schemas/modalitySchema';
+import { useI18n } from '../../i18n/I18nContext';
 
 const SEGMENT_SPORT_OPTIONS = MODALITY_CATALOG.filter(m => m.schemaGroup !== 'MULTISPORT');
 
@@ -24,6 +26,7 @@ export default function MultisportBuilder({
   onChange,
   showActual = false
 }) {
+  const { L, lang } = useI18n();
   const summary = computeMultisportSummary(segments);
 
   const handleAddSportSegment = () => {
@@ -31,7 +34,7 @@ export default function MultisportBuilder({
     const newSeg = {
       id: `seg-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       segmentType: 'SPORT',
-      label: `Etapa ${nextIdx}`,
+      label: L(`Etapa ${nextIdx}`, `Leg ${nextIdx}`, `Etapa ${nextIdx}`),
       modality: 'Run',
       plannedDistance: '5',
       actualDistance: '',
@@ -56,7 +59,7 @@ export default function MultisportBuilder({
     const newT = {
       id: `trans-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       segmentType: 'TRANSITION',
-      label: `Transição T${tCount}`,
+      label: L(`Transição T${tCount}`, `Transition T${tCount}`, `Transición T${tCount}`),
       modality: 'Transition',
       plannedDurationMinutes: '3',
       actualDurationMinutes: '',
@@ -95,10 +98,10 @@ export default function MultisportBuilder({
         <div>
           <div className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-[#C2410C] uppercase tracking-wider flex items-center gap-1.5">
             <Layers className="w-4 h-4 text-[#F97316]" />
-            CONTAINER MULTIESPORTE • SUB-ETAPAS ENCADEADAS
+            {L('CONTAINER MULTIESPORTE • SUB-ETAPAS ENCADEADAS', 'MULTISPORT CONTAINER • CHAINED LEGS', 'CONTENEDOR MULTIDEPORTE • ETAPAS ENCADENADAS')}
           </div>
           <p className="text-xs text-slate-500 mt-0.5">
-            Cada etapa renderiza automaticamente os campos específicos da sua modalidade.
+            {L('Cada etapa renderiza automaticamente os campos específicos da sua modalidade.', 'Each leg automatically renders the fields specific to its sport.', 'Cada etapa muestra automáticamente los campos específicos de su deporte.')}
           </p>
         </div>
 
@@ -109,7 +112,7 @@ export default function MultisportBuilder({
             className="px-2.5 py-1.5 bg-[#F97316] hover:bg-[#EA580C] text-white rounded-lg text-[11px] font-['IBM_Plex_Mono'] font-bold flex items-center gap-1 transition cursor-pointer"
           >
             <Repeat className="w-3.5 h-3.5" />
-            Preset Triathlon (Swim → T1 → Bike → T2 → Run)
+            {L('Preset Triathlon (Swim → T1 → Bike → T2 → Run)', 'Triathlon Preset (Swim → T1 → Bike → T2 → Run)', 'Preajuste Triatlón (Natación → T1 → Bici → T2 → Carrera)')}
           </button>
           <button
             type="button"
@@ -117,7 +120,7 @@ export default function MultisportBuilder({
             className="px-2.5 py-1.5 bg-[#F97316] hover:bg-[#EA580C] text-white rounded-lg text-[11px] font-['IBM_Plex_Mono'] font-bold flex items-center gap-1 transition cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
-            + Etapa
+            {L('+ Etapa', '+ Leg', '+ Etapa')}
           </button>
           <button
             type="button"
@@ -125,7 +128,7 @@ export default function MultisportBuilder({
             className="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 rounded-lg text-[11px] font-['IBM_Plex_Mono'] font-bold flex items-center gap-1 transition cursor-pointer"
           >
             <Clock className="w-3.5 h-3.5" />
-            + Transição (T1/T2)
+            {L('+ Transição (T1/T2)', '+ Transition (T1/T2)', '+ Transición (T1/T2)')}
           </button>
         </div>
       </div>
@@ -143,7 +146,7 @@ export default function MultisportBuilder({
                     ? 'bg-slate-200/80 text-slate-700 border-slate-300'
                     : `${schema.categoryMeta.accentBg} ${schema.categoryMeta.accentText} ${schema.categoryMeta.accentBorder}`
                 }`}>
-                  {isTrans ? seg.label : <><GoogleIcon name={schema.modality.icon} className="w-3.5 h-3.5" /> {seg.label || schema.modality.label}</>}
+                  {isTrans ? seg.label : <><GoogleIcon name={schema.modality.icon} className="w-3.5 h-3.5" /> {seg.label || getModalityLabel(schema.modality, lang)}</>}
                 </span>
                 {idx < segments.length - 1 && <ArrowRight className="w-3.5 h-3.5 text-slate-400" />}
               </React.Fragment>
@@ -151,7 +154,7 @@ export default function MultisportBuilder({
           })}
 
           <div className="ml-auto flex items-center gap-3 text-slate-700 font-bold">
-            <span>Total Plan: {summary.totalPlannedKm} km • {summary.totalPlannedMins} min</span>
+            <span>{L('Total Plan', 'Total Plan', 'Total Plan')}: {summary.totalPlannedKm} km • {summary.totalPlannedMins} min</span>
           </div>
         </div>
       )}
@@ -182,7 +185,7 @@ export default function MultisportBuilder({
                     type="text"
                     value={seg.label || ''}
                     onChange={(e) => handleUpdate(idx, 'label', e.target.value)}
-                    placeholder={isTransition ? 'Transição T1' : 'Nome da Etapa'}
+                    placeholder={isTransition ? L('Transição T1', 'Transition T1', 'Transición T1') : L('Nome da Etapa', 'Leg Name', 'Nombre de la Etapa')}
                     className="flex-1 text-xs font-bold font-['Outfit'] text-[#111827] bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-300 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#F97316]"
                   />
                 </div>
@@ -195,7 +198,7 @@ export default function MultisportBuilder({
                   >
                     {SEGMENT_SPORT_OPTIONS.map((opt) => (
                       <option key={opt.code} value={opt.code}>
-                        {opt.label} ({opt.code})
+                        {getModalityLabel(opt, lang)} ({opt.code})
                       </option>
                     ))}
                   </select>
@@ -207,7 +210,7 @@ export default function MultisportBuilder({
                     onClick={() => handleMove(idx, -1)}
                     disabled={idx === 0}
                     className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-30 cursor-pointer"
-                    title="Mover para cima"
+                    title={L('Mover para cima', 'Move up', 'Subir')}
                   >
                     <ArrowUp className="w-3.5 h-3.5" />
                   </button>
@@ -216,7 +219,7 @@ export default function MultisportBuilder({
                     onClick={() => handleMove(idx, 1)}
                     disabled={idx === segments.length - 1}
                     className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-30 cursor-pointer"
-                    title="Mover para baixo"
+                    title={L('Mover para baixo', 'Move down', 'Bajar')}
                   >
                     <ArrowDown className="w-3.5 h-3.5" />
                   </button>
@@ -224,7 +227,7 @@ export default function MultisportBuilder({
                     type="button"
                     onClick={() => handleRemove(idx)}
                     className="p-1 text-rose-500 hover:bg-rose-50 rounded cursor-pointer"
-                    title="Remover etapa"
+                    title={L('Remover etapa', 'Remove leg', 'Eliminar etapa')}
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -235,7 +238,7 @@ export default function MultisportBuilder({
               {isTransition ? (
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 font-['IBM_Plex_Mono']">
                   <div>
-                    <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">Duração Plan (min)</label>
+                    <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">{L('Duração Plan (min)', 'Plan Duration (min)', 'Duración Plan (min)')}</label>
                     <input
                       type="number"
                       value={seg.plannedDurationMinutes || ''}
@@ -246,7 +249,7 @@ export default function MultisportBuilder({
                   </div>
                   {showActual && (
                     <div>
-                      <label className="block text-[9px] font-bold text-emerald-700 uppercase mb-0.5">Duração Real (min)</label>
+                      <label className="block text-[9px] font-bold text-emerald-700 uppercase mb-0.5">{L('Duração Real (min)', 'Actual Duration (min)', 'Duración Real (min)')}</label>
                       <input
                         type="number"
                         value={seg.actualDurationMinutes || ''}
@@ -257,12 +260,12 @@ export default function MultisportBuilder({
                     </div>
                   )}
                   <div className={showActual ? '' : 'sm:col-span-2'}>
-                    <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">Checklist / Notas de Transição</label>
+                    <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">{L('Checklist / Notas de Transição', 'Transition Checklist / Notes', 'Lista / Notas de Transición')}</label>
                     <input
                       type="text"
                       value={seg.notes || ''}
                       onChange={(e) => handleUpdate(idx, 'notes', e.target.value)}
-                      placeholder="Ex: Troca rápida capacete/tênis"
+                      placeholder={L('Ex: Troca rápida capacete/tênis', 'e.g. Quick helmet/shoe change', 'Ej: Cambio rápido casco/zapatillas')}
                       className="w-full px-2 py-1 bg-white border border-slate-300 rounded text-xs"
                     />
                   </div>
@@ -272,7 +275,7 @@ export default function MultisportBuilder({
                   {group !== 'GYM_STRENGTH' && (
                     <div>
                       <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">
-                        Dist. Plan ({segSchema.distanceUnit})
+                        {L('Dist. Plan', 'Plan Dist.', 'Dist. Plan')} ({segSchema.distanceUnit})
                       </label>
                       <input
                         type="number"
@@ -285,7 +288,7 @@ export default function MultisportBuilder({
                   )}
 
                   <div>
-                    <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">Duração Plan (min)</label>
+                    <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">{L('Duração Plan (min)', 'Plan Duration (min)', 'Duración Plan (min)')}</label>
                     <input
                       type="number"
                       value={seg.plannedDurationMinutes || ''}
@@ -297,7 +300,7 @@ export default function MultisportBuilder({
                   {group === 'RUN_WALK' && (
                     <>
                       <div>
-                        <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">Pace Alvo</label>
+                        <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">{L('Pace Alvo', 'Target Pace', 'Ritmo Objetivo')}</label>
                         <input
                           type="text"
                           value={seg.plannedPace || ''}
@@ -307,7 +310,7 @@ export default function MultisportBuilder({
                         />
                       </div>
                       <div>
-                        <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">Cadência (spm)</label>
+                        <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">{L('Cadência (spm)', 'Cadence (spm)', 'Cadencia (spm)')}</label>
                         <input
                           type="number"
                           value={seg.plannedCadence || ''}
@@ -317,7 +320,7 @@ export default function MultisportBuilder({
                         />
                       </div>
                       <div>
-                        <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">Elevação (m)</label>
+                        <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">{L('Elevação (m)', 'Elevation (m)', 'Elevación (m)')}</label>
                         <input
                           type="number"
                           value={seg.plannedElevationGainM || ''}
@@ -332,7 +335,7 @@ export default function MultisportBuilder({
                   {group === 'CYCLING' && (
                     <>
                       <div>
-                        <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">Vel. Média (km/h)</label>
+                        <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">{L('Vel. Média (km/h)', 'Avg Speed (km/h)', 'Vel. Media (km/h)')}</label>
                         <input
                           type="number"
                           step="0.1"
@@ -343,7 +346,7 @@ export default function MultisportBuilder({
                         />
                       </div>
                       <div>
-                        <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">Potência (W)</label>
+                        <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">{L('Potência (W)', 'Power (W)', 'Potencia (W)')}</label>
                         <input
                           type="number"
                           value={seg.plannedPowerWatts || ''}
@@ -353,7 +356,7 @@ export default function MultisportBuilder({
                         />
                       </div>
                       <div>
-                        <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">Cadência (rpm)</label>
+                        <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">{L('Cadência (rpm)', 'Cadence (rpm)', 'Cadencia (rpm)')}</label>
                         <input
                           type="number"
                           value={seg.plannedCadence || ''}
@@ -363,7 +366,7 @@ export default function MultisportBuilder({
                         />
                       </div>
                       <div>
-                        <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">Altimetria (m)</label>
+                        <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">{L('Altimetria (m)', 'Elevation (m)', 'Altimetría (m)')}</label>
                         <input
                           type="number"
                           value={seg.plannedElevationGainM || ''}
@@ -378,7 +381,7 @@ export default function MultisportBuilder({
                   {group === 'SWIMMING' && (
                     <>
                       <div>
-                        <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">Pace / 100m</label>
+                        <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">{L('Pace / 100m', 'Pace / 100m', 'Ritmo / 100m')}</label>
                         <input
                           type="text"
                           value={seg.plannedPace || ''}
@@ -389,7 +392,7 @@ export default function MultisportBuilder({
                       </div>
                       {segSchema.showPoolLength && (
                         <div>
-                          <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">Piscina</label>
+                          <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">{L('Piscina', 'Pool', 'Piscina')}</label>
                           <select
                             value={seg.poolLengthMeters || '25'}
                             onChange={(e) => handleUpdate(idx, 'poolLengthMeters', e.target.value)}
@@ -401,12 +404,12 @@ export default function MultisportBuilder({
                         </div>
                       )}
                       <div>
-                        <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">Estilo</label>
+                        <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">{L('Estilo', 'Stroke', 'Estilo')}</label>
                         <input
                           type="text"
                           value={seg.swimStroke || ''}
                           onChange={(e) => handleUpdate(idx, 'swimStroke', e.target.value)}
-                          placeholder="Crawl / Livre"
+                          placeholder={L('Crawl / Livre', 'Freestyle', 'Crol / Libre')}
                           className="w-full px-2 py-1 bg-slate-50 border border-slate-300 rounded text-xs font-bold"
                         />
                       </div>
@@ -416,7 +419,7 @@ export default function MultisportBuilder({
                   {showActual && group !== 'GYM_STRENGTH' && (
                     <div>
                       <label className="block text-[9px] font-bold text-emerald-700 uppercase mb-0.5">
-                        Dist. Real ({segSchema.distanceUnit})
+                        {L('Dist. Real', 'Actual Dist.', 'Dist. Real')} ({segSchema.distanceUnit})
                       </label>
                       <input
                         type="number"
@@ -430,7 +433,7 @@ export default function MultisportBuilder({
 
                   {showActual && (
                     <div>
-                      <label className="block text-[9px] font-bold text-emerald-700 uppercase mb-0.5">Tempo Real (min)</label>
+                      <label className="block text-[9px] font-bold text-emerald-700 uppercase mb-0.5">{L('Tempo Real (min)', 'Actual Time (min)', 'Tiempo Real (min)')}</label>
                       <input
                         type="number"
                         value={seg.actualDurationMinutes || ''}

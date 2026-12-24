@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Award, Layers, Sparkles, Trophy } from './GoogleIcon';
 import RecordsView from './RecordsView';
 import BadgesView from './BadgesView';
+import { useI18n } from '../i18n/I18nContext';
 
 export default function AchievementsHubView({
   athleteId = 1,
@@ -9,6 +10,7 @@ export default function AchievementsHubView({
   initialSection = 'ALL',
   onRecordsUpdated
 }) {
+  const { L } = useI18n();
   const [sectionFilter, setSectionFilter] = useState(initialSection); // 'ALL' | 'RECORDS' | 'BADGES'
 
   return (
@@ -23,14 +25,14 @@ export default function AchievementsHubView({
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <h1 className="text-xl sm:text-2xl font-bold font-['Outfit'] text-[#111827]">
-                  Recordes Pessoais &amp; Badges
+                  {L('Recordes Pessoais & Badges', 'Personal Records & Badges', 'Récords Personales y Medallas')}
                 </h1>
                 <span className="bg-[#F97316] text-white text-[10px] font-['IBM_Plex_Mono'] font-extrabold px-2 py-0.5 rounded uppercase">
-                  MARCAS + GAMIFICAÇÃO
+                  {L('MARCAS + GAMIFICAÇÃO', 'RECORDS + GAMIFICATION', 'MARCAS + GAMIFICACIÓN')}
                 </span>
               </div>
               <p className="text-xs text-slate-500 font-['IBM_Plex_Mono'] mt-0.5">
-                Acompanhe separadamente suas melhores marcas numéricas (RPs) e suas medalhas por objetivos (Badges)
+                {L('Acompanhe separadamente suas melhores marcas numéricas (RPs) e suas medalhas por objetivos (Badges)', 'Track your all-time numerical bests (PRs) and goal-based achievement medals (Badges) side by side', 'Sigue por separado tus mejores marcas (RPs) y tus medallas por objetivos (Badges)')}
               </p>
             </div>
           </div>
@@ -47,7 +49,7 @@ export default function AchievementsHubView({
               }`}
             >
               <Layers className="w-3.5 h-3.5" />
-              Tudo (Unificado)
+              {L('Tudo (Unificado)', 'All (Unified)', 'Todo (Unificado)')}
             </button>
             <button
               type="button"
@@ -59,7 +61,7 @@ export default function AchievementsHubView({
               }`}
             >
               <Trophy className="w-3.5 h-3.5" />
-              Só Recordes (RP)
+              {L('Só Recordes (RP)', 'Records Only (PR)', 'Solo Récords (RP)')}
             </button>
             <button
               type="button"
@@ -71,7 +73,7 @@ export default function AchievementsHubView({
               }`}
             >
               <Award className="w-3.5 h-3.5" />
-              Só Badges
+              {L('Só Badges', 'Badges Only', 'Solo Medallas')}
             </button>
           </div>
         </div>
@@ -92,14 +94,18 @@ export default function AchievementsHubView({
             <div className="space-y-0.5">
               <div className="flex items-center gap-2">
                 <span className="text-xs font-extrabold font-['Outfit'] text-[#111827]">
-                  O que são Recordes Pessoais (RP / PR)?
+                  {L('O que são Recordes Pessoais (RP / PR)?', 'What are Personal Records (PR)?', '¿Qué son los Récords Personales (RP)?')}
                 </span>
                 <span className="text-[9px] font-['IBM_Plex_Mono'] font-bold bg-amber-200/70 text-amber-900 px-1.5 py-0.5 rounded uppercase">
-                  MARCAS
+                  {L('MARCAS', 'MARKS', 'MARCAS')}
                 </span>
               </div>
               <p className="text-xs text-slate-600 leading-relaxed">
-                São suas <strong>melhores marcas absolutas</strong> (menor tempo nos 5K/10K, maior distância, maior peso em kg, potência em W ou maior sequência semanal). Quando batidos, geram o selo <strong>NOVO RP</strong> no card.
+                {L(
+                  <>São suas <strong>melhores marcas absolutas</strong> (menor tempo nos 5K/10K, maior distância, maior peso em kg, potência em W ou maior sequência semanal). Quando batidos, geram o selo <strong>NOVO RP</strong> no card.</>,
+                  <>Your <strong>all-time numerical bests</strong> (fastest 5K/10K time, longest distance, heaviest lift, peak watts, or longest streak). Breaking one triggers a <strong>NEW PR</strong> stamp on your workout card.</>,
+                  <>Son tus <strong>mejores marcas absolutas</strong> (menor tiempo en 5K/10K, mayor distancia, mayor peso, potencia o racha semanal). Al superarlas aparece el sello <strong>NUEVO RP</strong> en tu sesión.</>
+                )}
               </p>
             </div>
           </div>
@@ -118,14 +124,18 @@ export default function AchievementsHubView({
             <div className="space-y-0.5">
               <div className="flex items-center gap-2">
                 <span className="text-xs font-extrabold font-['Outfit'] text-[#111827]">
-                  O que são Badges (Gamificação)?
+                  {L('O que são Badges (Gamificação)?', 'What are Badges (Gamification)?', '¿Qué son las Medallas (Gamificación)?')}
                 </span>
                 <span className="text-[9px] font-['IBM_Plex_Mono'] font-bold bg-orange-200/70 text-[#9A3412] px-1.5 py-0.5 rounded uppercase">
-                  MEDALHAS + XP
+                  {L('MEDALHAS + XP', 'MEDALS + XP', 'MEDALLAS + XP')}
                 </span>
               </div>
               <p className="text-xs text-slate-600 leading-relaxed">
-                São <strong>medalhas por objetivos concluídos</strong> que somam XP e sobem seu nível. As conquistas ainda <strong>não obtidas ficam em cinza</strong> com o objetivo e a barra de progresso até você desbloquear.
+                {L(
+                  <>São <strong>medalhas por objetivos concluídos</strong> que somam XP e sobem seu nível. As conquistas ainda <strong>não obtidas ficam em cinza</strong> com o objetivo e a barra de progresso até você desbloquear.</>,
+                  <>They are <strong>achievement medals</strong> that award XP and rank you up. Locked badges appear <strong>dimmed in gray</strong> with their goal and live progress bar until unlocked.</>,
+                  <>Son <strong>medallas por objetivos cumplidos</strong> que suman XP y suben tu nivel. Las que aún no desbloqueas se ven en gris con su barra de progreso.</>
+                )}
               </p>
             </div>
           </div>
@@ -139,7 +149,7 @@ export default function AchievementsHubView({
             <div className="flex items-center gap-2 px-1">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-['IBM_Plex_Mono'] font-extrabold uppercase">
                 <Trophy className="w-3.5 h-3.5 text-amber-700" />
-                Parte 1 • Recordes Pessoais (RP / Marcas)
+                {L('Parte 1 • Recordes Pessoais (RP / Marcas)', 'Part 1 • Personal Records (PRs)', 'Parte 1 • Récords Personales (RP)')}
               </span>
               <div className="h-px flex-1 bg-amber-200" />
             </div>
@@ -160,7 +170,7 @@ export default function AchievementsHubView({
             <div className="flex items-center gap-2 px-1">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-100 text-[#9A3412] border border-orange-300 text-[11px] font-['IBM_Plex_Mono'] font-extrabold uppercase">
                 <Sparkles className="w-3.5 h-3.5 text-[#F97316]" />
-                Parte 2 • Badges &amp; Gamificação (Objetivos + XP)
+                {L('Parte 2 • Badges & Gamificação (Objetivos + XP)', 'Part 2 • Badges & Gamification (Goals + XP)', 'Parte 2 • Medallas y Gamificación (Logros + XP)')}
               </span>
               <div className="h-px flex-1 bg-orange-200" />
             </div>

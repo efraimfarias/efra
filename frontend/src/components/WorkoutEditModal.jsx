@@ -18,22 +18,28 @@ import WorkoutGuideButton from './workout/WorkoutGuideButton';
 const WorkoutTelemetryCharts = lazy(() => import('./workout/WorkoutTelemetryCharts'));
 import {
   getModalitySchema,
+  getModalityLabel,
+  getCategoryLabel,
+  getSchemaGroupLabel,
   getBorderIndicatorColor,
   createDefaultStrengthBlock,
   createDefaultTriathlonSegments,
   parseJsonSafe,
   computeMultisportSummary
 } from '../schemas/modalitySchema';
+import { useI18n } from '../i18n/I18nContext';
 
-const FEEDBACK_FACES = [
-  { value: 1, label: 'Ruim', icon: 'sentiment_very_dissatisfied', activeCls: 'bg-rose-50 border-rose-400 text-rose-600' },
-  { value: 2, label: 'Mais ou menos', icon: 'sentiment_dissatisfied', activeCls: 'bg-orange-50 border-orange-400 text-orange-600' },
+const getFeedbackFaces = (L) => [
+  { value: 1, label: L('Ruim', 'Poor', 'Malo'), icon: 'sentiment_very_dissatisfied', activeCls: 'bg-rose-50 border-rose-400 text-rose-600' },
+  { value: 2, label: L('Mais ou menos', 'Fair', 'Regular'), icon: 'sentiment_dissatisfied', activeCls: 'bg-orange-50 border-orange-400 text-orange-600' },
   { value: 3, label: 'Ok', icon: 'sentiment_neutral', activeCls: 'bg-amber-50 border-amber-400 text-amber-600' },
-  { value: 4, label: 'Bom', icon: 'sentiment_satisfied', activeCls: 'bg-emerald-50 border-emerald-400 text-emerald-600' },
-  { value: 5, label: 'Muito bom', icon: 'sentiment_very_satisfied', activeCls: 'bg-emerald-100 border-emerald-500 text-emerald-700' }
+  { value: 4, label: L('Bom', 'Good', 'Bueno'), icon: 'sentiment_satisfied', activeCls: 'bg-emerald-50 border-emerald-400 text-emerald-600' },
+  { value: 5, label: L('Muito bom', 'Great', 'Muy bueno'), icon: 'sentiment_very_satisfied', activeCls: 'bg-emerald-100 border-emerald-500 text-emerald-700' }
 ];
 
 export default function WorkoutEditModal({ workout, athleteId, athleteName, onClose, onSave }) {
+  const { L, lang } = useI18n();
+  const feedbackFaces = useMemo(() => getFeedbackFaces(L), [L]);
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
@@ -305,7 +311,7 @@ export default function WorkoutEditModal({ workout, athleteId, athleteName, onCl
       });
 
       if (!response.ok) {
-        throw new Error(`Erro do servidor (${response.status}) ao salvar treino.`);
+        throw new Error(L(`Erro do servidor (${response.status}) ao salvar treino.`, `Server error (${response.status}) saving workout.`, `Error del servidor (${response.status}) al guardar.`));
       }
 
       setSaveSuccess(true);
@@ -315,7 +321,7 @@ export default function WorkoutEditModal({ workout, athleteId, athleteName, onCl
       }, 500);
     } catch (err) {
       console.error('Erro ao atualizar treino:', err);
-      setError(err.message || 'Falha ao atualizar o treino no banco.');
+      setError(err.message || L('Falha ao atualizar o treino no banco.', 'Failed to update workout in database.', 'Error al actualizar el entrenamiento.'));
     } finally {
       setLoading(false);
     }
@@ -327,7 +333,7 @@ export default function WorkoutEditModal({ workout, athleteId, athleteName, onCl
       return;
     }
 
-    if (!window.confirm(`Deseja realmente excluir o treino "${title}" do banco de dados?`)) {
+    if (!window.confirm(L(`Deseja realmente excluir o treino "${title}" do banco de dados?`, `Are you sure you want to permanently delete "${title}"?`, `¿Seguro que deseas eliminar permanentemente "${title}"?`))) {
       return;
     }
 
@@ -341,7 +347,7 @@ export default function WorkoutEditModal({ workout, athleteId, athleteName, onCl
       });
 
       if (!response.ok && response.status !== 204) {
-        throw new Error(`Erro (${response.status}) ao excluir treino.`);
+        throw new Error(L(`Erro (${response.status}) ao excluir treino.`, `Error (${response.status}) deleting workout.`, `Error (${response.status}) al eliminar.`));
       }
 
       setDeleteSuccess(true);
@@ -351,20 +357,23 @@ export default function WorkoutEditModal({ workout, athleteId, athleteName, onCl
       }, 450);
     } catch (err) {
       console.error('Erro ao excluir treino:', err);
-      setError(err.message || 'Falha ao excluir treino.');
+      setError(err.message || L('Falha ao excluir treino.', 'Failed to delete workout.', 'Error al eliminar entrenamiento.'));
     } finally {
       setLoading(false);
     }
   };
 
   const sessionTypesList = [
-    { id: 'INTERVALADO_Z5', label: 'INTERVALADO / TIROS Z5' },
-    { id: 'FARTLEK', label: 'FARTLEK AERÓBIO' },
-    { id: 'LONGO', label: 'LONGO / ENDURANCE' },
-    { id: 'TEMPO_RUN', label: 'TEMPO RUN / LIMIAR Z4' },
-    { id: 'REGENERATIVO', label: 'REGENERATIVO ATIVO Z1' },
-    { id: 'CORE', label: 'FORÇA & CORE' }
+    { id: 'INTERVALADO_Z5', label: L('INTERVALADO / TIROS Z5', 'Z5 INTERVALS', 'SERIES Z5') },
+    { id: 'FARTLEK', label: L('FARTLEK AERÓBIO', 'AEROBIC FARTLEK', 'FARTLEK AERÓBICO') },
+    { id: 'LONGO', label: L('LONGO / ENDURANCE', 'LONG / ENDURANCE', 'LARGO / FONDO') },
+    { id: 'TEMPO_RUN', label: L('TEMPO RUN / LIMIAR Z4', 'TEMPO / Z4 THRESHOLD', 'TEMPO / UMBRAL Z4') },
+    { id: 'REGENERATIVO', label: L('REGENERATIVO ATIVO Z1', 'ACTIVE RECOVERY Z1', 'REGENERATIVO ACTIVO Z1') },
+    { id: 'CORE', label: L('FORÇA & CORE', 'STRENGTH & CORE', 'FUERZA Y CORE') }
   ];
+  const modalityLabel = getModalityLabel(schema.modality, lang);
+  const categoryLabel = getCategoryLabel(schema.categoryMeta, lang);
+  const groupLabel = getSchemaGroupLabel(schema.id, lang);
 
   return (
     <div className="fixed inset-0 z-[60] overflow-hidden bg-slate-900/80 backdrop-blur-xs flex items-end md:items-center justify-center p-0 md:p-6 animate-fade-in">
@@ -385,11 +394,11 @@ export default function WorkoutEditModal({ workout, athleteId, athleteName, onCl
                   type="text"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="Título do Treino"
+                  placeholder={L('Título do Treino', 'Workout Title', 'Título del Entrenamiento')}
                   className="w-full sm:w-auto sm:min-w-[240px] text-base sm:text-xl font-bold font-['Outfit'] text-white bg-slate-800/80 hover:bg-slate-800 focus:bg-[#1F2937] border border-slate-700 rounded-lg px-2.5 py-1 focus:outline-none focus:ring-2 focus:ring-[#F97316] transition"
                 />
                 <span className="text-slate-400 text-xs font-['IBM_Plex_Mono']">
-                  • {dayOfWeek || 'Sessão'} {date ? `(${date})` : ''}
+                  • {dayOfWeek || L('Sessão', 'Session', 'Sesión')} {date ? `(${date})` : ''}
                 </span>
                 <select
                   value={status}
@@ -426,22 +435,22 @@ export default function WorkoutEditModal({ workout, athleteId, athleteName, onCl
                       : 'bg-slate-700 text-slate-200 border-slate-600'
                   }`}
                 >
-                  <option value="PLANNED">PLANEJADO</option>
-                  <option value="COMPLETED">REALIZADO</option>
-                  <option value="PARTIAL">PARCIAL / INTERROMPIDO</option>
-                  <option value="MISSED">NÃO REALIZADO</option>
+                  <option value="PLANNED">{L('PLANEJADO', 'PLANNED', 'PLANIFICADO')}</option>
+                  <option value="COMPLETED">{L('REALIZADO', 'COMPLETED', 'COMPLETADO')}</option>
+                  <option value="PARTIAL">{L('PARCIAL / INTERROMPIDO', 'PARTIAL / STOPPED', 'PARCIAL / INTERRUMPIDO')}</option>
+                  <option value="MISSED">{L('NÃO REALIZADO', 'MISSED', 'NO REALIZADO')}</option>
                 </select>
                 <span className="bg-[#F97316] text-white text-[10px] font-['IBM_Plex_Mono'] font-extrabold px-2 py-0.5 rounded uppercase">
-                  {schema.label}
+                  {groupLabel}
                 </span>
                 {fetching && (
                   <span className="text-[10px] text-slate-400 font-['IBM_Plex_Mono'] animate-pulse">
-                    ⟳ Sincronizando dados...
+                    ⟳ {L('Sincronizando dados...', 'Syncing data...', 'Sincronizando datos...')}
                   </span>
                 )}
               </div>
               <p className="text-xs text-slate-400 font-['IBM_Plex_Mono'] mt-1">
-                Atleta: <strong className="text-white">{athleteName || workout?.athleteName || 'Atleta Autenticado'}</strong> | Modalidade: {schema.modality.label} (#{id || 'N/A'})
+                {L('Atleta', 'Athlete', 'Atleta')}: <strong className="text-white">{athleteName || workout?.athleteName || L('Atleta Autenticado', 'Authenticated Athlete', 'Atleta Autenticado')}</strong> | {L('Modalidade', 'Sport', 'Modalidad')}: {modalityLabel} (#{id || 'N/A'})
               </p>
             </div>
           </div>
@@ -451,10 +460,10 @@ export default function WorkoutEditModal({ workout, athleteId, athleteName, onCl
               onClick={handleDelete}
               disabled={loading}
               className="px-3.5 py-2 text-xs font-semibold text-rose-300 hover:text-white bg-rose-950/60 hover:bg-rose-900 border border-rose-800/60 rounded-lg transition flex items-center gap-1.5 cursor-pointer"
-              title="Excluir do PostgreSQL"
+              title={L('Excluir treino', 'Delete workout', 'Eliminar entrenamiento')}
             >
               <Trash2 className="w-3.5 h-3.5" />
-              Excluir
+              {L('Excluir', 'Delete', 'Eliminar')}
             </button>
             <button
               onClick={handleUpdate}
@@ -464,24 +473,24 @@ export default function WorkoutEditModal({ workout, athleteId, athleteName, onCl
               {loading ? (
                 <>
                   <span className="animate-spin">⟳</span>
-                  <span>Salvando...</span>
+                  <span>{L('Salvando...', 'Saving...', 'Guardando...')}</span>
                 </>
               ) : saveSuccess ? (
                 <>
                   <Check className="w-4 h-4 stroke-[3]" />
-                  <span>✓ Salvo!</span>
+                  <span>✓ {L('Salvo!', 'Saved!', '¡Guardado!')}</span>
                 </>
               ) : (
                 <>
                   <Save className="w-4 h-4" />
-                  <span>Salvar Alterações</span>
+                  <span>{L('Salvar Alterações', 'Save Changes', 'Guardar Cambios')}</span>
                 </>
               )}
             </button>
             <button
               onClick={onClose}
               className="p-2 text-slate-400 hover:text-white rounded-lg transition ml-1 cursor-pointer"
-              title="Fechar"
+              title={L('Fechar', 'Close', 'Cerrar')}
             >
               <X className="w-5 h-5" />
             </button>
@@ -500,24 +509,24 @@ export default function WorkoutEditModal({ workout, athleteId, athleteName, onCl
           {saveSuccess && (
             <div className="p-3.5 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-xs font-semibold flex items-center gap-2">
               <Check className="w-4 h-4 text-emerald-600 shrink-0" />
-              <span>Treino atualizado com sucesso no PostgreSQL!</span>
+              <span>{L('Treino atualizado com sucesso no PostgreSQL!', 'Workout updated successfully!', '¡Entrenamiento actualizado con éxito!')}</span>
             </div>
           )}
 
           {deleteSuccess && (
             <div className="p-3.5 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl text-xs font-semibold flex items-center gap-2">
               <Trash2 className="w-4 h-4 text-amber-600 shrink-0" />
-              <span>Treino excluído com sucesso do banco de dados.</span>
+              <span>{L('Treino excluído com sucesso do banco de dados.', 'Workout permanently deleted.', 'Entrenamiento eliminado con éxito.')}</span>
             </div>
           )}
 
           {/* 1. Seleção de Modalidade & Data */}
           <div className="kinetic-card p-4 bg-white border border-slate-200 space-y-3 rounded-xl shadow-xs">
             <div className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500 uppercase tracking-wider flex items-center justify-between flex-wrap gap-2">
-              <span>1. SELEÇÃO DE MODALIDADE ({schema.categoryMeta.label.toUpperCase()}) & DATA</span>
+              <span>{L('1. SELEÇÃO DE MODALIDADE', '1. SPORT SELECTION', '1. SELECCIÓN DE MODALIDAD')} ({categoryLabel.toUpperCase()}) & {L('DATA', 'DATE', 'FECHA')}</span>
               <div className="flex items-center gap-2 text-slate-600">
                 <Calendar className="w-3.5 h-3.5 text-[#F97316]" />
-                <span className="text-xs font-bold font-['IBM_Plex_Mono'] text-slate-700">Data:</span>
+                <span className="text-xs font-bold font-['IBM_Plex_Mono'] text-slate-700">{L('Data', 'Date', 'Fecha')}:</span>
                 <input
                   type="date"
                   value={date}
@@ -531,7 +540,7 @@ export default function WorkoutEditModal({ workout, athleteId, athleteName, onCl
 
             {/* Session Type Pills */}
             <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 text-xs">
-              <span className="text-slate-400 font-['IBM_Plex_Mono'] text-[11px] font-bold">TIPO DE SESSÃO:</span>
+              <span className="text-slate-400 font-['IBM_Plex_Mono'] text-[11px] font-bold">{L('TIPO DE SESSÃO:', 'SESSION TYPE:', 'TIPO DE SESIÓN:')}</span>
               {sessionTypesList.map((type) => (
                 <button
                   type="button"
@@ -565,7 +574,7 @@ export default function WorkoutEditModal({ workout, athleteId, athleteName, onCl
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
                 <div className="flex items-center gap-2 text-xs font-['IBM_Plex_Mono'] font-bold text-slate-700">
                   <Cpu className="w-4 h-4 text-[#F97316]" />
-                  PRESCRIÇÃO ({schema.label.toUpperCase()})
+                  {L('PRESCRIÇÃO', 'PRESCRIPTION', 'PRESCRIPCIÓN')} ({groupLabel.toUpperCase()})
                 </div>
                 <div className="flex items-center gap-2">
                   <WorkoutGuideButton
@@ -605,7 +614,7 @@ export default function WorkoutEditModal({ workout, athleteId, athleteName, onCl
               {schema.id !== 'GYM_STRENGTH' && (
                 <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
                   <div className="flex justify-between items-center text-xs font-['IBM_Plex_Mono'] mb-1.5">
-                    <span className="font-semibold text-slate-600">PSE ALVO (ESCALA DE BORG 1-10):</span>
+                    <span className="font-semibold text-slate-600">{L('PSE ALVO (ESCALA DE BORG 1-10):', 'TARGET RPE (BORG SCALE 1-10):', 'RPE OBJETIVO (ESCALA BORG 1-10):')}</span>
                     <div className="flex items-center gap-2">
                       <input
                         type="number"
@@ -631,7 +640,7 @@ export default function WorkoutEditModal({ workout, athleteId, athleteName, onCl
               {schema.id !== 'GYM_STRENGTH' && (
                 <div className="space-y-2.5 pt-2 border-t border-slate-100">
                   <div className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500 uppercase">
-                    ESTRUTURA DETALHADA DA SESSÃO
+                    {L('ESTRUTURA DETALHADA DA SESSÃO', 'DETAILED SESSION STRUCTURE', 'ESTRUCTURA DETALLADA DE LA SESIÓN')}
                   </div>
 
                   <div className="bg-slate-50 p-3 rounded-lg border border-slate-200 text-xs space-y-1">
@@ -687,7 +696,7 @@ export default function WorkoutEditModal({ workout, athleteId, athleteName, onCl
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
                 <div className="flex items-center gap-2 text-xs font-['IBM_Plex_Mono'] font-bold text-slate-700">
                   <Activity className="w-4 h-4 text-[#06B6D4]" />
-                  TELEMETRIA REAL: Executado / Sensores
+                  {L('TELEMETRIA REAL: Executado / Sensores', 'ACTUAL TELEMETRY: Executed / Sensors', 'TELEMETRÍA REAL: Ejecutado / Sensores')}
                 </div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <button
@@ -709,10 +718,10 @@ export default function WorkoutEditModal({ workout, athleteId, athleteName, onCl
                       });
                     }}
                     className="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-['IBM_Plex_Mono'] font-bold px-2.5 py-1 rounded-lg transition flex items-center gap-1 shadow-2xs cursor-pointer"
-                    title="Marcar como Realizado copiando todas as metas do Planejado"
+                    title={L('Marcar como Realizado copiando todas as metas do Planejado', 'Mark as Completed copying all Planned targets', 'Marcar como Completado copiando objetivos planificados')}
                   >
                     <Check className="w-3.5 h-3.5 stroke-[3]" />
-                    Realizei (= Planejado)
+                    {L('Realizei (= Planejado)', 'Completed (= Planned)', 'Completado (= Plan)')}
                   </button>
                   <span className="bg-cyan-50 text-cyan-800 border border-cyan-200 text-[10px] font-['IBM_Plex_Mono'] font-bold px-2 py-0.5 rounded">
                     {syncSource}
@@ -730,7 +739,7 @@ export default function WorkoutEditModal({ workout, athleteId, athleteName, onCl
               {/* RPE Gauge */}
               <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
                 <div className="flex justify-between items-center text-xs font-['IBM_Plex_Mono'] mb-1.5">
-                  <span className="font-semibold text-slate-600">RPE INFORMADO PELO ATLETA:</span>
+                  <span className="font-semibold text-slate-600">{L('RPE INFORMADO PELO ATLETA:', 'ATHLETE REPORTED RPE:', 'RPE REPORTADO POR EL ATLETA:')}</span>
                   <div className="flex items-center gap-2">
                     <input
                       type="number"
@@ -755,16 +764,16 @@ export default function WorkoutEditModal({ workout, athleteId, athleteName, onCl
               {/* Subjective Report + 5-Level Feedback Faces */}
               <div className="space-y-2.5 pt-2 border-t border-slate-100">
                 <div className="flex items-center justify-between text-[10px] font-['IBM_Plex_Mono'] text-slate-500">
-                  <span className="font-bold uppercase">COMO FOI O TREINO? (FEEDBACK 5 NÍVEIS)</span>
+                  <span className="font-bold uppercase">{L('COMO FOI O TREINO? (FEEDBACK 5 NÍVEIS)', 'HOW DID IT FEEL? (5-LEVEL FEEDBACK)', '¿CÓMO FUE EL ENTRENAMIENTO? (FEEDBACK 5 NIVELES)')}</span>
                   {feedbackRating && (
                     <span className="font-bold text-[#EA580C]">
-                      {FEEDBACK_FACES.find((f) => f.value === feedbackRating)?.label}
+                      {feedbackFaces.find((f) => f.value === feedbackRating)?.label}
                     </span>
                   )}
                 </div>
 
                 <div className="grid grid-cols-5 gap-1.5 font-['IBM_Plex_Mono']">
-                  {FEEDBACK_FACES.map((face) => {
+                  {feedbackFaces.map((face) => {
                     const isSelected = feedbackRating === face.value;
                     return (
                       <button
@@ -788,21 +797,21 @@ export default function WorkoutEditModal({ workout, athleteId, athleteName, onCl
                 </div>
 
                 <div className="flex items-center justify-between text-[10px] font-['IBM_Plex_Mono'] text-slate-500 pt-1">
-                  <span className="font-bold uppercase">RELATO SUBJETIVO & FEEDBACK DO ATLETA</span>
+                  <span className="font-bold uppercase">{L('RELATO SUBJETIVO & FEEDBACK DO ATLETA', 'ATHLETE SUBJECTIVE REPORT & NOTES', 'RELATO SUBJETIVO Y FEEDBACK DEL ATLETA')}</span>
                 </div>
 
                 <textarea
                   rows="3"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Relato de sensações, dor, esforço percebido, suplementação ou intercorrências durante a sessão..."
+                  placeholder={L('Relato de sensações, dor, esforço percebido, suplementação ou intercorrências durante a sessão...', 'How you felt, soreness, perceived effort, nutrition or notes from the session...', 'Sensaciones, dolor, esfuerzo percibido, hidratación o notas de la sesión...')}
                   className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 leading-relaxed font-['Inter'] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]"
                 />
               </div>
 
               <div className="text-[10px] font-['IBM_Plex_Mono'] text-slate-500 pt-2 flex items-center justify-between border-t border-slate-100">
-                <span>Dispositivo: <strong>{deviceName}</strong></span>
-                <span className="text-[#06B6D4] font-semibold">Sincronizado via Telemetria EFRA</span>
+                <span>{L('Dispositivo', 'Device', 'Dispositivo')}: <strong>{deviceName}</strong></span>
+                <span className="text-[#06B6D4] font-semibold">{L('Sincronizado via Telemetria EFRA', 'Synced via EFRA Telemetry', 'Sincronizado vía Telemetría EFRA')}</span>
               </div>
             </div>
           </div>
@@ -829,11 +838,11 @@ export default function WorkoutEditModal({ workout, athleteId, athleteName, onCl
             const hasFitZones = Array.isArray(fitZones) && fitZones.some((z) => (z.seconds || 0) > 0);
             const totalSessionSec = sessionZoneSeconds.reduce((a, b) => a + (b || 0), 0);
             const fallbackZones = [
-              { zone: 'Z1', label: 'Z1 - Recuperação Ativa', seconds: sessionZoneSeconds[4] || 0 },
-              { zone: 'Z2', label: 'Z2 - Base Aeróbia', seconds: sessionZoneSeconds[3] || 0 },
-              { zone: 'Z3', label: 'Z3 - Ritmo Tempo', seconds: sessionZoneSeconds[2] || 0 },
-              { zone: 'Z4', label: 'Z4 - Limiar de Lactato', seconds: sessionZoneSeconds[1] || 0 },
-              { zone: 'Z5', label: 'Z5 - VO2 Máximo', seconds: sessionZoneSeconds[0] || 0 }
+              { zone: 'Z1', label: L('Z1 - Recuperação Ativa', 'Z1 - Active Recovery', 'Z1 - Recuperación Activa'), seconds: sessionZoneSeconds[4] || 0 },
+              { zone: 'Z2', label: L('Z2 - Base Aeróbia', 'Z2 - Aerobic Base', 'Z2 - Base Aeróbica'), seconds: sessionZoneSeconds[3] || 0 },
+              { zone: 'Z3', label: L('Z3 - Ritmo Tempo', 'Z3 - Tempo Pace', 'Z3 - Ritmo Tempo'), seconds: sessionZoneSeconds[2] || 0 },
+              { zone: 'Z4', label: L('Z4 - Limiar de Lactato', 'Z4 - Lactate Threshold', 'Z4 - Umbral de Lactato'), seconds: sessionZoneSeconds[1] || 0 },
+              { zone: 'Z5', label: L('Z5 - VO2 Máximo', 'Z5 - VO2 Max', 'Z5 - VO2 Máximo'), seconds: sessionZoneSeconds[0] || 0 }
             ];
             const rawList = hasFitZones ? fitZones : fallbackZones;
             const orderedList = [...rawList].sort((a, b) => {
@@ -859,15 +868,15 @@ export default function WorkoutEditModal({ workout, athleteId, athleteName, onCl
               <div className="kinetic-card p-5 bg-white border border-slate-200 rounded-xl space-y-4 shadow-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
                   <div>
-                    <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500 uppercase">BIOFEEDBACK & FISIOLOGIA</span>
+                    <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500 uppercase">{L('BIOFEEDBACK & FISIOLOGIA', 'BIOFEEDBACK & PHYSIOLOGY', 'BIOFEEDBACK Y FISIOLOGÍA')}</span>
                     <h3 className="text-base font-bold font-['Outfit'] text-[#111827]">
-                      Distribuição por Zonas Cardíacas (Z1 a Z5)
+                      {L('Distribuição por Zonas Cardíacas (Z1 a Z5)', 'Heart Rate Zone Distribution (Z1–Z5)', 'Distribución por Zonas Cardíacas (Z1–Z5)')}
                     </h3>
                   </div>
                   <div className="flex flex-wrap items-center gap-3 text-xs font-['IBM_Plex_Mono']">
                     <span className="flex items-center gap-1.5 text-slate-600">
                       <span className="w-3 h-2 rounded bg-emerald-500"></span>
-                      {hasAnyZoneData ? 'Tempo Executado Real (FIT / FC)' : 'Aguardando leitura de FC'}
+                      {hasAnyZoneData ? L('Tempo Executado Real (FIT / FC)', 'Actual Executed Time (FIT / HR)', 'Tiempo Ejecutado Real (FIT / FC)') : L('Aguardando leitura de FC', 'Awaiting HR data', 'Esperando datos de FC')}
                     </span>
                   </div>
                 </div>
@@ -904,7 +913,7 @@ export default function WorkoutEditModal({ workout, athleteId, athleteName, onCl
               className="text-xs font-semibold text-rose-600 hover:text-rose-800 transition flex items-center justify-center sm:justify-start gap-1.5 cursor-pointer py-1.5"
             >
               <Trash2 className="w-4 h-4" />
-              Excluir este treino permanentemente
+              {L('Excluir este treino permanentemente', 'Delete this workout permanently', 'Eliminar este entrenamiento permanentemente')}
             </button>
 
             <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
@@ -913,7 +922,7 @@ export default function WorkoutEditModal({ workout, athleteId, athleteName, onCl
                 onClick={onClose}
                 className="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-bold text-xs transition cursor-pointer text-center"
               >
-                Descartar
+                {L('Descartar', 'Discard', 'Descartar')}
               </button>
 
               <button
@@ -925,12 +934,12 @@ export default function WorkoutEditModal({ workout, athleteId, athleteName, onCl
                 {loading ? (
                   <>
                     <span className="animate-spin mr-1">⟳</span>
-                    <span>Salvando...</span>
+                    <span>{L('Salvando...', 'Saving...', 'Guardando...')}</span>
                   </>
                 ) : (
                   <>
                     <Check className="w-4 h-4 stroke-[3]" />
-                    <span>Salvar Alterações no Banco</span>
+                    <span>{L('Salvar Alterações no Banco', 'Save Changes', 'Guardar Cambios')}</span>
                   </>
                 )}
               </button>

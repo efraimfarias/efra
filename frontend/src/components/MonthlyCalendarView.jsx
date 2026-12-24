@@ -56,7 +56,7 @@ const getWorkoutColor = (wk) => {
 const matchesFilter = (wk, filter) => matchesModalityFilter(wk.modality, filter);
 
 export default function MonthlyCalendarView({ athleteId = 1, refreshTrigger = 0, onViewWeekly, onSelectWorkout, onOpenEventPlanner, onOpenEventReplan }) {
-  const { t, monthsFull, monthsShort, weekdaysShort } = useI18n();
+  const { t, L, monthsFull, monthsShort, weekdaysShort } = useI18n();
   const today = useMemo(() => new Date(), []);
   const todayStr = useMemo(() => formatIsoDate(today), [today]);
 
@@ -253,11 +253,11 @@ export default function MonthlyCalendarView({ athleteId = 1, refreshTrigger = 0,
     if (goals.length === 0) {
       return {
         isEmpty: true,
-        title: 'Nenhum Evento Cadastrado',
-        subtitle: 'Crie sua próxima meta com o Treinador IA',
+        title: L('Nenhum Evento Cadastrado', 'No Event Scheduled', 'Ningún Evento Registrado'),
+        subtitle: L('Crie sua próxima meta com o Treinador IA', 'Create your next goal with the AI Coach', 'Crea tu próxima meta con el Entrenador IA'),
         daysRemaining: '--',
         weeksRemaining: '--',
-        currentPhase: 'Sem ciclo ativo',
+        currentPhase: L('Sem ciclo ativo', 'No active cycle', 'Sin ciclo activo'),
         cyclingTargetKm: 0,
         runningTargetKm: 0,
         swimmingTargetKm: 0,
@@ -450,7 +450,7 @@ export default function MonthlyCalendarView({ athleteId = 1, refreshTrigger = 0,
                   </div>
                   <div className="flex items-center gap-3">
                     <span>Dist: <strong>{w.dist}</strong></span>
-                    <span>Tempo: <strong>{w.time}</strong></span>
+                    <span>{L('Tempo:', 'Time:', 'Tiempo:')} <strong>{w.time}</strong></span>
                     <span className={`px-2 py-0.5 rounded text-[11px] font-semibold ${w.tssColor}`}>
                       {w.tss}
                     </span>
@@ -721,11 +721,15 @@ export default function MonthlyCalendarView({ athleteId = 1, refreshTrigger = 0,
               {t('monthly.insightsTitle')}
             </div>
             <p className="text-xs text-slate-600 leading-relaxed">
-              &ldquo;Volume consistente em {monthsFull[currentMonth - 1]} ({monthlyStats.totalVolumeKm.toFixed(1)} km acumulados). Os blocos semanais mantêm progressão controlada para o objetivo principal.&rdquo;
+              &ldquo;{L(
+                `Volume consistente em ${monthsFull[currentMonth - 1]} (${monthlyStats.totalVolumeKm.toFixed(1)} km acumulados). Os blocos semanais mantêm progressão controlada para o objetivo principal.`,
+                `Steady volume in ${monthsFull[currentMonth - 1]} (${monthlyStats.totalVolumeKm.toFixed(1)} km logged). Weekly blocks keep controlled progression toward your primary goal.`,
+                `Volumen constante en ${monthsFull[currentMonth - 1]} (${monthlyStats.totalVolumeKm.toFixed(1)} km acumulados). Los bloques semanales mantienen progresión controlada hacia el objetivo principal.`
+              )}&rdquo;
             </p>
             <div className="flex items-center justify-between text-[11px] text-slate-500 pt-2 border-t border-slate-200">
-              <span>Motor de Periodização</span>
-              <span className="text-[#C2410C] font-semibold">Auto-calibrado • {todayLabel}</span>
+              <span>{L('Motor de Periodização', 'Periodization Engine', 'Motor de Periodización')}</span>
+              <span className="text-[#C2410C] font-semibold">{L('Auto-calibrado', 'Auto-calibrated', 'Autocalibrado')} • {todayLabel}</span>
             </div>
           </div>
 

@@ -82,23 +82,23 @@ const normalizePaceDisplay = (pace, defaultUnit) => {
   return cleaned.includes('/') ? cleaned : `${cleaned}${defaultUnit}`;
 };
 
-const getShortIntensityLabel = (w) => {
+const getShortIntensityLabel = (w, L = (p) => p) => {
   const zone = String(w.plannedHeartRateZone || '').toUpperCase();
   const sType = String(w.sessionType || '').toUpperCase();
-  if (zone.includes('1') || sType.includes('REGEN') || sType.includes('LEVE')) return 'Leve';
-  if (zone.includes('2') || sType.includes('BASE') || sType.includes('LONGO')) return 'Base';
-  if (zone.includes('3') || sType.includes('TEMPO') || sType.includes('MODERAD')) return 'Mod.';
-  if (zone.includes('4') || zone.includes('5') || sType.includes('INTERV') || sType.includes('TIRO') || sType.includes('FORTE') || sType.includes('HIIT')) return 'Forte';
+  if (zone.includes('1') || sType.includes('REGEN') || sType.includes('LEVE')) return L('Leve', 'Easy', 'Suave');
+  if (zone.includes('2') || sType.includes('BASE') || sType.includes('LONGO')) return L('Base', 'Base', 'Base');
+  if (zone.includes('3') || sType.includes('TEMPO') || sType.includes('MODERAD')) return L('Mod.', 'Mod.', 'Mod.');
+  if (zone.includes('4') || zone.includes('5') || sType.includes('INTERV') || sType.includes('TIRO') || sType.includes('FORTE') || sType.includes('HIIT')) return L('Forte', 'Hard', 'Fuerte');
   if (w.plannedBorgLabel) {
     const firstWord = String(w.plannedBorgLabel).trim().split(/\s+/)[0];
     return firstWord.charAt(0).toUpperCase() + firstWord.slice(1).toLowerCase();
   }
   if (w.plannedHeartRateBpm != null) return `${w.plannedHeartRateBpm} bpm`;
-  return zone ? zone.replace(/ZONA\s*/i, 'Z') : 'Base';
+  return zone ? zone.replace(/ZONA\s*/i, 'Z') : L('Base', 'Base', 'Base');
 };
 
 // Helper schema-driven para o card compacto (color-coded) do calendário semanal
-const getCompactWorkoutCardData = (w, exactDayDate, todayIso) => {
+const getCompactWorkoutCardData = (w, exactDayDate, todayIso, L = (p) => p) => {
   const schema = getModalitySchema(w.modality);
   const group = schema.id;
 
@@ -207,7 +207,7 @@ const getCompactWorkoutCardData = (w, exactDayDate, todayIso) => {
         : (w.actualPowerWatts != null ? `${w.actualPowerWatts}W` : '-- km/h'))
       : '-- km/h';
   } else if (group === 'GYM_STRENGTH') {
-    planPace = w.plannedBorgScale != null ? `RPE ${w.plannedBorgScale}` : 'Força / Core';
+    planPace = w.plannedBorgScale != null ? `RPE ${w.plannedBorgScale}` : L('Força / Core', 'Strength / Core', 'Fuerza / Core');
     actPace = hasRealized ? (w.actualRpe != null ? `RPE ${w.actualRpe}` : '--') : '--';
   } else {
     planPace = normalizePaceDisplay(w.plannedPace, '/km') || '0/km';
@@ -215,7 +215,7 @@ const getCompactWorkoutCardData = (w, exactDayDate, todayIso) => {
   }
 
   // Row 4: Intensidade (Esq) e FC Real (Dir)
-  const planIntensity = getShortIntensityLabel(w);
+  const planIntensity = getShortIntensityLabel(w, L);
   let actHr = '-- bpm';
   if (hasRealized) {
     if (w.actualHeartRateAvg != null) {
@@ -288,11 +288,11 @@ const getCompactWorkoutCardData = (w, exactDayDate, todayIso) => {
 const PT_MONTHS_SHORT = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
 
 const FEEDBACK_FACES = [
-  { value: 1, label: 'Ruim', icon: 'sentiment_very_dissatisfied', colorClass: 'text-rose-600 bg-rose-50', cornerClass: 'text-rose-700 bg-white/95 ring-1 ring-rose-200 shadow-xs' },
-  { value: 2, label: 'Mais ou menos', icon: 'sentiment_dissatisfied', colorClass: 'text-orange-500 bg-orange-50', cornerClass: 'text-orange-700 bg-white/95 ring-1 ring-orange-200 shadow-xs' },
-  { value: 3, label: 'Ok', icon: 'sentiment_neutral', colorClass: 'text-amber-500 bg-amber-50', cornerClass: 'text-amber-700 bg-white/95 ring-1 ring-amber-200 shadow-xs' },
-  { value: 4, label: 'Bom', icon: 'sentiment_satisfied', colorClass: 'text-emerald-600 bg-emerald-50', cornerClass: 'text-emerald-700 bg-white/95 ring-1 ring-emerald-200 shadow-xs' },
-  { value: 5, label: 'Muito bom', icon: 'sentiment_very_satisfied', colorClass: 'text-emerald-700 bg-emerald-100', cornerClass: 'text-emerald-800 bg-white/95 ring-1 ring-emerald-200 shadow-xs' }
+  { value: 1, label: 'Ruim', labelEn: 'Poor', labelEs: 'Malo', icon: 'sentiment_very_dissatisfied', colorClass: 'text-rose-600 bg-rose-50', cornerClass: 'text-rose-700 bg-white/95 ring-1 ring-rose-200 shadow-xs' },
+  { value: 2, label: 'Mais ou menos', labelEn: 'So-so', labelEs: 'Regular', icon: 'sentiment_dissatisfied', colorClass: 'text-orange-500 bg-orange-50', cornerClass: 'text-orange-700 bg-white/95 ring-1 ring-orange-200 shadow-xs' },
+  { value: 3, label: 'Ok', labelEn: 'Ok', labelEs: 'Ok', icon: 'sentiment_neutral', colorClass: 'text-amber-500 bg-amber-50', cornerClass: 'text-amber-700 bg-white/95 ring-1 ring-amber-200 shadow-xs' },
+  { value: 4, label: 'Bom', labelEn: 'Good', labelEs: 'Bueno', icon: 'sentiment_satisfied', colorClass: 'text-emerald-600 bg-emerald-50', cornerClass: 'text-emerald-700 bg-white/95 ring-1 ring-emerald-200 shadow-xs' },
+  { value: 5, label: 'Muito bom', labelEn: 'Great', labelEs: 'Muy bueno', icon: 'sentiment_very_satisfied', colorClass: 'text-emerald-700 bg-emerald-100', cornerClass: 'text-emerald-800 bg-white/95 ring-1 ring-emerald-200 shadow-xs' }
 ];
 
 const CARD_STATE_THEMES = {
@@ -405,7 +405,7 @@ const formatKm = (val) => {
 
 // 1. Altere o topo da função para receber o 'athleteId'
 export default function WeeklyCalendarView({ athleteId, athleteData = null, refreshTrigger = 0, onSelectWorkout, onViewMonthly, onOpenAnamnesis, onOpenNewWorkout, onOpenEventPlanner, onOpenEventReplan }) {
-  const { t, monthsShort, weekdaysFull } = useI18n();
+  const { t, L, monthsShort, weekdaysFull } = useI18n();
   const [filterModality, setFilterModality] = useState('TODOS');
   const [filterStatus, setFilterStatus] = useState('TODOS');
   const [weekStartDate, setWeekStartDate] = useState(() => getMondayOfWeek(new Date()));
@@ -552,21 +552,22 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
         body: JSON.stringify({ date: targetDateIso })
       });
       if (!res.ok) {
-        throw new Error(`Erro ao mover treino (${res.status})`);
+        throw new Error(L(`Erro ao mover treino (${res.status})`, `Error moving workout (${res.status})`, `Error al mover la sesión (${res.status})`));
       }
 
       const [y, m, dayPart] = targetDateIso.split('-');
-      const targetLabel = targetDayIdx != null && ptDays[targetDayIdx]
-        ? `${ptDays[targetDayIdx]} (${dayPart}/${m})`
+      const localizedTargetDay = targetDayIdx != null ? (weekdaysFull[targetDayIdx] || ptDays[targetDayIdx]) : null;
+      const targetLabel = localizedTargetDay
+        ? `${localizedTargetDay} (${dayPart}/${m})`
         : `${dayPart}/${m}/${y}`;
-      setMoveToast(`"${workout.title}" movido para ${targetLabel}`);
+      setMoveToast(L(`"${workout.title}" movido para ${targetLabel}`, `"${workout.title}" moved to ${targetLabel}`, `"${workout.title}" movido a ${targetLabel}`));
       setTimeout(() => setMoveToast(''), 3000);
       fetchWeeklyWorkouts();
     } catch (err) {
       setDays(prevDaysSnapshot);
-      setError(err.message || 'Não foi possível mover o treino de dia.');
+      setError(err.message || L('Não foi possível mover o treino de dia.', 'Could not move workout to another day.', 'No se pudo mover la sesión de día.'));
     }
-  }, [days, weekStartDate, fetchWeeklyWorkouts]);
+  }, [days, weekStartDate, fetchWeeklyWorkouts, weekdaysFull, L]);
 
   const handleDropOnDay = (targetDayIdx, targetDateIso) => {
     if (!draggingWorkout) return;
@@ -613,17 +614,17 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
         credentials: 'include'
       });
       if (!res.ok) {
-        throw new Error(`Erro ao concluir treino (${res.status})`);
+        throw new Error(L(`Erro ao concluir treino (${res.status})`, `Error completing workout (${res.status})`, `Error al completar la sesión (${res.status})`));
       }
-      setMoveToast(`"${workout.title}" concluído (realizado = planejado)!`);
+      setMoveToast(L(`"${workout.title}" concluído (realizado = planejado)!`, `"${workout.title}" completed (actual = planned)!`, `"${workout.title}" completado (realizado = planificado)!`));
       setTimeout(() => setMoveToast(''), 3000);
       fetchWeeklyWorkouts();
       setEventRefreshKey(prev => prev + 1);
     } catch (err) {
       setDays(prevDaysSnapshot);
-      setError(err.message || 'Não foi possível concluir o treino como planejado.');
+      setError(err.message || L('Não foi possível concluir o treino como planejado.', 'Could not complete workout as planned.', 'No se pudo completar la sesión según lo planificado.'));
     }
-  }, [days, fetchWeeklyWorkouts]);
+  }, [days, fetchWeeklyWorkouts, L]);
 
   const handleMarkMissed = useCallback(async (workout) => {
     if (!workout?.id) return;
@@ -655,17 +656,17 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
         credentials: 'include'
       });
       if (!res.ok) {
-        throw new Error(`Erro ao marcar como não realizado (${res.status})`);
+        throw new Error(L(`Erro ao marcar como não realizado (${res.status})`, `Error marking as missed (${res.status})`, `Error al marcar como no realizado (${res.status})`));
       }
-      setMoveToast(`"${workout.title}" marcado como não realizado.`);
+      setMoveToast(L(`"${workout.title}" marcado como não realizado.`, `"${workout.title}" marked as missed.`, `"${workout.title}" marcado como no realizado.`));
       setTimeout(() => setMoveToast(''), 3000);
       fetchWeeklyWorkouts();
       setEventRefreshKey(prev => prev + 1);
     } catch (err) {
       setDays(prevDaysSnapshot);
-      setError(err.message || 'Não foi possível marcar o treino como não realizado.');
+      setError(err.message || L('Não foi possível marcar o treino como não realizado.', 'Could not mark workout as missed.', 'No se pudo marcar la sesión como no realizada.'));
     }
-  }, [days, fetchWeeklyWorkouts]);
+  }, [days, fetchWeeklyWorkouts, L]);
 
   const handleFeedbackRating = useCallback(async (workout, rating) => {
     if (!workout?.id) return;
@@ -689,16 +690,17 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
         body: JSON.stringify({ feedbackRating: rating })
       });
       if (!res.ok) {
-        throw new Error(`Erro ao salvar feedback (${res.status})`);
+        throw new Error(L(`Erro ao salvar feedback (${res.status})`, `Error saving feedback (${res.status})`, `Error al guardar valoración (${res.status})`));
       }
       const face = FEEDBACK_FACES.find((f) => f.value === rating);
-      setMoveToast(`Feedback "${face?.label || rating}" registrado!`);
+      const faceLabel = face ? L(face.label, face.labelEn, face.labelEs) : rating;
+      setMoveToast(L(`Feedback "${faceLabel}" registrado!`, `Feedback "${faceLabel}" saved!`, `¡Valoración "${faceLabel}" guardada!`));
       setTimeout(() => setMoveToast(''), 2500);
     } catch (err) {
       setDays(prevDaysSnapshot);
-      setError(err.message || 'Não foi possível salvar seu feedback.');
+      setError(err.message || L('Não foi possível salvar seu feedback.', 'Could not save your feedback.', 'No se pudo guardar tu valoración.'));
     }
-  }, [days]);
+  }, [days, L]);
 
   const isCurrentWeek = formatIsoDate(weekStartDate) === formatIsoDate(getMondayOfWeek(new Date()));
   const isoWeekNumber = getIsoWeekNumber(weekStartDate);
@@ -938,7 +940,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
         const isLinked = w.targetGoalId != null;
         if (!isLinked) standaloneCountInWeek++;
 
-        const card = getCompactWorkoutCardData(w, exactDayDate, todayIso);
+        const card = getCompactWorkoutCardData(w, exactDayDate, todayIso, L);
         if (card.cardState === 'MISSED') {
           missedInWeek++;
           if (isLinked) {
@@ -1024,7 +1026,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
     }
 
     return null;
-  }, [days, weekStartDate, athleteEvents]);
+  }, [days, weekStartDate, athleteEvents, L]);
 
   if (loading) {
     return <div className="p-8 text-center text-slate-500 font-['IBM_Plex_Mono']">{t('weekly.loading')}</div>;
@@ -1065,7 +1067,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
             <button
               type="button"
               onClick={() => { setError(''); setMoveToast(''); }}
-              aria-label="Fechar notificação"
+              aria-label={L('Fechar notificação', 'Close notification', 'Cerrar notificación')}
               className="ml-1 p-1 rounded-lg text-current opacity-65 hover:opacity-100 hover:bg-black/5 transition cursor-pointer shrink-0"
             >
               ✕
@@ -1164,7 +1166,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                 {day.workouts && day.workouts.length > 0 ? (
                   day.workouts.map((w) => {
                     const todayIso = formatIsoDate(new Date());
-                    const card = getCompactWorkoutCardData(w, exactDayDate, todayIso);
+                    const card = getCompactWorkoutCardData(w, exactDayDate, todayIso, L);
                     const brokenPrs = parseJsonSafe(w.brokenRecordsJson, []);
 
                     const cardTheme = CARD_STATE_THEMES[card.cardState] || CARD_STATE_THEMES.PLANNED;
@@ -1188,10 +1190,10 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                     const isMissed = card.cardState === 'MISSED';
 
                     const statusTitle = isCompleted
-                      ? 'Realizado (clique para alterar)'
+                      ? L('Realizado (clique para alterar)', 'Completed (click to change)', 'Realizado (haz clic para cambiar)')
                       : isMissed
-                        ? 'Não realizado (clique para alterar)'
-                        : 'A Fazer / Parcial (clique para marcar Realizado ou Não realizado)';
+                        ? L('Não realizado (clique para alterar)', 'Missed (click to change)', 'No realizado (haz clic para cambiar)')
+                        : L('A Fazer / Parcial (clique para marcar Realizado ou Não realizado)', 'To Do / Partial (click to mark Completed or Missed)', 'Por hacer / Parcial (haz clic para marcar Realizado o No realizado)');
 
                     const statusGlyph = isCompleted
                       ? 'done_all'
@@ -1231,8 +1233,8 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                                 setOpenStatusWorkoutId(null);
                                 handleCompleteAsPlanned(w);
                               }}
-                              title="Realizei como planejado"
-                              aria-label="Realizei como planejado"
+                              title={L('Realizei como planejado', 'Completed as planned', 'Realizado según lo planificado')}
+                              aria-label={L('Realizei como planejado', 'Completed as planned', 'Realizado según lo planificado')}
                               className={`p-1.5 rounded-xl flex items-center justify-center transition cursor-pointer hover:scale-110 ${
                                 card.cardState === 'COMPLETED'
                                   ? 'text-[#15803D] bg-emerald-100 ring-2 ring-emerald-400 scale-105'
@@ -1249,8 +1251,8 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                                 setOpenStatusWorkoutId(null);
                                 handleMarkMissed(w);
                               }}
-                              title="Não realizado"
-                              aria-label="Não realizado"
+                              title={L('Não realizado', 'Missed', 'No realizado')}
+                              aria-label={L('Não realizado', 'Missed', 'No realizado')}
                               className={`p-1.5 rounded-xl flex items-center justify-center transition cursor-pointer hover:scale-110 ${
                                 card.cardState === 'MISSED'
                                   ? 'text-[#DC2626] bg-rose-100 ring-2 ring-rose-400 scale-105'
@@ -1265,6 +1267,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                     );
 
                     const ratedFace = FEEDBACK_FACES.find((f) => f.value === w.feedbackRating);
+                    const ratedFaceLabel = ratedFace ? L(ratedFace.label, ratedFace.labelEn, ratedFace.labelEs) : '';
                     const canRate =
                       card.cardState === 'COMPLETED' ||
                       card.cardState === 'PARTIAL' ||
@@ -1277,8 +1280,12 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                           ? 'sentiment_neutral'
                           : 'add_reaction';
                     const currentLabel = ratedFace
-                      ? `Feedback: ${ratedFace.label} (${ratedFace.value}/5 — clique para alterar)`
-                      : 'Clique para avaliar o treino (1 a 5)';
+                      ? L(
+                          `Feedback: ${ratedFaceLabel} (${ratedFace.value}/5 — clique para alterar)`,
+                          `Feedback: ${ratedFaceLabel} (${ratedFace.value}/5 — click to change)`,
+                          `Valoración: ${ratedFaceLabel} (${ratedFace.value}/5 — haz clic para cambiar)`
+                        )
+                      : L('Clique para avaliar o treino (1 a 5)', 'Click to rate workout (1 to 5)', 'Haz clic para valorar la sesión (1 a 5)');
 
                     const feedbackControl = canRate ? (
                       <div className="relative flex items-center" data-card-popover onClick={(e) => e.stopPropagation()}>
@@ -1307,6 +1314,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                           >
                             {FEEDBACK_FACES.map((face) => {
                               const isSelected = w.feedbackRating === face.value;
+                              const faceLbl = L(face.label, face.labelEn, face.labelEs);
   return (
                                 <button
                                   key={face.value}
@@ -1315,8 +1323,8 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                                     e.stopPropagation();
                                     handleFeedbackRating(w, face.value);
                                   }}
-                                  title={face.label}
-                                  aria-label={`Feedback: ${face.label}`}
+                                  title={faceLbl}
+                                  aria-label={L(`Feedback: ${faceLbl}`, `Feedback: ${faceLbl}`, `Valoración: ${faceLbl}`)}
                                   className={`p-1.5 rounded-xl flex items-center justify-center transition cursor-pointer hover:scale-110 ${
                                     isSelected
                                       ? `${face.colorClass} ring-2 ring-current/35 scale-105`
@@ -1346,7 +1354,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                           setDragOverDayIdx(null);
                         }}
                         onClick={() => onSelectWorkout(w)}
-                        title={`${w.title} (arraste para outro dia ou use os ícones do topo)`}
+                        title={`${w.title} ${L('(arraste para outro dia ou use os ícones do topo)', '(drag to another day or use top icons)', '(arrastra a otro día o usa los iconos superiores)')}`}
                         className={`relative bg-white rounded-xl shadow-sm border cursor-grab active:cursor-grabbing hover:shadow-md transition-all group ${
                           openFeedbackWorkoutId === w.id || openStatusWorkoutId === w.id ? 'z-30' : ''
                         } ${
@@ -1432,8 +1440,8 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                             <Trophy className="w-3.5 h-3.5 md:w-3 md:h-3 text-[#111827]" />
                             <span className="truncate">
                               {brokenPrs.length === 1
-                                ? `NOVO RP • ${brokenPrs[0].displayValue}`
-                                : `${brokenPrs.length} NOVOS RPs`}
+                                ? `${L('NOVO RP', 'NEW PR', 'NUEVO RP')} • ${brokenPrs[0].displayValue}`
+                                : L(`${brokenPrs.length} NOVOS RPs`, `${brokenPrs.length} NEW PRs`, `${brokenPrs.length} NUEVOS RPs`)}
                             </span>
                           </div>
                         )}
@@ -1937,20 +1945,20 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                 <div className="min-w-0 space-y-0.5">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#F97316] text-white">
-                      Foco de Hoje
+                      {L('Foco de Hoje', "Today's Focus", 'Foco de Hoy')}
                     </span>
                     {weeklyActionFocus.extraTodayCount > 0 && (
                       <span className="text-[11px] font-medium text-slate-300 tabular-nums">
-                        +{weeklyActionFocus.extraTodayCount} sessão hoje
+                        {L(`+${weeklyActionFocus.extraTodayCount} sessão hoje`, `+${weeklyActionFocus.extraTodayCount} session today`, `+${weeklyActionFocus.extraTodayCount} sesión hoy`)}
                       </span>
                     )}
                     {weeklyActionFocus.linkedEvent ? (
                       <span className="text-[11px] text-slate-400 truncate">
-                        • Rumo a {weeklyActionFocus.linkedEvent.title}
+                        • {L(`Rumo a ${weeklyActionFocus.linkedEvent.title}`, `Road to ${weeklyActionFocus.linkedEvent.title}`, `Rumbo a ${weeklyActionFocus.linkedEvent.title}`)}
                       </span>
                     ) : (
                       <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/35 text-amber-200">
-                        Treino avulso
+                        {L('Treino avulso', 'Standalone workout', 'Sesión libre')}
                       </span>
                     )}
                   </div>
@@ -1959,12 +1967,16 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                   </h4>
                   {metricsBits.length > 0 && (
                     <p className="text-xs text-slate-300 tabular-nums">
-                      Meta: <strong className="text-white font-semibold">{metricsBits.join(' • ')}</strong>
+                      {L('Meta:', 'Goal:', 'Meta:')} <strong className="text-white font-semibold">{metricsBits.join(' • ')}</strong>
                     </p>
                   )}
                   {!weeklyActionFocus.linkedEvent && weeklyActionFocus.upcomingEvent && (
                     <p className="text-[11px] text-amber-200/90 leading-snug pt-0.5">
-                      Fora da planilha de {weeklyActionFocus.upcomingEvent.title} — controle o desgaste para não pesar nos treinos do evento.
+                      {L(
+                        `Fora da planilha de ${weeklyActionFocus.upcomingEvent.title} — controle o desgaste para não pesar nos treinos do evento.`,
+                        `Outside ${weeklyActionFocus.upcomingEvent.title}'s plan — manage fatigue so it doesn't hurt your event workouts.`,
+                        `Fuera del plan de ${weeklyActionFocus.upcomingEvent.title} — controla el desgaste para no afectar los entrenamientos del evento.`
+                      )}
                     </p>
                   )}
                 </div>
@@ -2007,14 +2019,14 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                   className="min-h-[34px] px-3 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
                 >
                   <Check className="w-3.5 h-3.5" />
-                  <span>Marcar feito</span>
+                  <span>{L('Marcar feito', 'Mark done', 'Marcar hecho')}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => onSelectWorkout(w)}
                   className="min-h-[34px] px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition cursor-pointer"
                 >
-                  Abrir
+                  {L('Abrir', 'Open', 'Abrir')}
                 </button>
                 {weeklyActionFocus.replanEvent && onOpenEventReplan && (weeklyActionFocus.missedEventCount >= 2 || weeklyActionFocus.overAlertInWeek >= 1) && (
                   <button
@@ -2023,7 +2035,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                     className="min-h-[34px] px-3 py-1.5 rounded-full bg-amber-500/20 border border-amber-400/40 hover:bg-amber-500/30 text-amber-200 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
                   >
                     <RefreshCw className="w-3.5 h-3.5" />
-                    <span>Reajustar</span>
+                    <span>{L('Reajustar', 'Replan', 'Reajustar')}</span>
                   </button>
                 )}
               </div>
@@ -2041,14 +2053,28 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                 </div>
                 <div>
                   <h4 className="font-bold text-sm text-amber-950 font-['Outfit']">
-                    {isOverload ? 'Atenção à carga desta semana' : 'Ajuste recomendado na semana'}
+                    {isOverload
+                      ? L('Atenção à carga desta semana', 'Watch this week load', 'Atención a la carga de esta semana')
+                      : L('Ajuste recomendado na semana', 'Weekly adjustment recommended', 'Ajuste recomendado en la semana')}
                   </h4>
                   <p className="text-xs text-amber-900/90 mt-0.5 leading-relaxed">
                     {isOverload
-                      ? 'Houve treino acima de 120% do planejado ou interrupção preventiva. Evite forçar amanhã e cuide da recuperação.'
+                      ? L(
+                          'Houve treino acima de 120% do planejado ou interrupção preventiva. Evite forçar amanhã e cuide da recuperação.',
+                          'There was a workout above 120% of target or a preventive stop. Avoid pushing hard tomorrow and prioritize recovery.',
+                          'Hubo una sesión por encima del 120% de lo planificado o una interrupción preventiva. Evita forzar mañana y prioriza la recuperación.'
+                        )
                       : weeklyActionFocus.replanEvent
-                        ? `${weeklyActionFocus.missedInWeek} sessões ficaram sem execução nesta semana. Não tente dobrar treinos — recalibre os próximos dias pelo Evento.`
-                        : `${weeklyActionFocus.missedInWeek} sessões ficaram sem execução nesta semana. Não tente compensar dobrando a carga nos próximos dias.`}
+                        ? L(
+                            `${weeklyActionFocus.missedInWeek} sessões ficaram sem execução nesta semana. Não tente dobrar treinos — recalibre os próximos dias pelo Evento.`,
+                            `${weeklyActionFocus.missedInWeek} sessions were missed this week. Do not try to double up workouts — recalibrate upcoming days via the Event.`,
+                            `${weeklyActionFocus.missedInWeek} sesiones quedaron sin realizar esta semana. No intentes doblar entrenamientos — recalibra los próximos días desde el Evento.`
+                          )
+                        : L(
+                            `${weeklyActionFocus.missedInWeek} sessões ficaram sem execução nesta semana. Não tente compensar dobrando a carga nos próximos dias.`,
+                            `${weeklyActionFocus.missedInWeek} sessions were missed this week. Do not try to compensate by doubling the load over the next days.`,
+                            `${weeklyActionFocus.missedInWeek} sesiones quedaron sin realizar esta semana. No intentes compensar doblando la carga en los próximos días.`
+                          )}
                   </p>
                 </div>
               </div>
@@ -2059,7 +2085,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                   className="min-h-[38px] px-4 py-2 rounded-xl bg-[#111827] hover:bg-[#F97316] text-white text-xs font-semibold flex items-center justify-center gap-1.5 shrink-0 transition cursor-pointer"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
-                  <span>Reajustar Próximos Treinos</span>
+                  <span>{L('Reajustar Próximos Treinos', 'Replan Upcoming Workouts', 'Reajustar Próximas Sesiones')}</span>
                 </button>
               )}
             </div>
@@ -2078,20 +2104,28 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <h4 className="font-bold text-sm text-emerald-950 font-['Outfit']">
-                      {isAvulsoDone ? 'Treino avulso concluído!' : 'Missão de hoje cumprida!'}
+                      {isAvulsoDone
+                        ? L('Treino avulso concluído!', 'Standalone workout completed!', '¡Sesión libre completada!')
+                        : L('Missão de hoje cumprida!', "Today's mission accomplished!", '¡Misión de hoy cumplida!')}
                     </h4>
                     {isAvulsoDone && (
                       <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">
-                        Fora da planilha
+                        {L('Fora da planilha', 'Outside the plan', 'Fuera del plan')}
                       </span>
                     )}
                   </div>
                   <p className="text-xs text-emerald-900/85 mt-0.5 leading-relaxed">
-                    Você concluiu <strong className="font-semibold">{firstDone.title}</strong>
-                    {weeklyActionFocus.todayDone.length > 1 ? ` (+${weeklyActionFocus.todayDone.length - 1} sessão)` : ''}.{' '}
+                    {L('Você concluiu ', 'You completed ', 'Has completado ')}<strong className="font-semibold">{firstDone.title}</strong>
+                    {weeklyActionFocus.todayDone.length > 1
+                      ? ` (${L(`+${weeklyActionFocus.todayDone.length - 1} sessão`, `+${weeklyActionFocus.todayDone.length - 1} session`, `+${weeklyActionFocus.todayDone.length - 1} sesión`)})`
+                      : ''}.{' '}
                     {isAvulsoDone && weeklyActionFocus.upcomingEvent
-                      ? `Esse treino extra somou carga além do plano de ${weeklyActionFocus.upcomingEvent.title} — observe seu descanso para as próximas sessões do evento.`
-                      : 'Hidrate bem e priorize descanso até a próxima sessão.'}
+                      ? L(
+                          `Esse treino extra somou carga além do plano de ${weeklyActionFocus.upcomingEvent.title} — observe seu descanso para as próximas sessões do evento.`,
+                          `This extra workout added load beyond ${weeklyActionFocus.upcomingEvent.title}'s plan — watch your recovery for upcoming event sessions.`,
+                          `Esta sesión extra sumó carga más allá del plan de ${weeklyActionFocus.upcomingEvent.title} — cuida tu descanso para las próximas sesiones del evento.`
+                        )
+                      : L('Hidrate bem e priorize descanso até a próxima sessão.', 'Hydrate well and prioritize rest until your next session.', 'Hidrátate bien y prioriza el descanso hasta la próxima sesión.')}
                   </p>
                 </div>
               </div>
@@ -2100,7 +2134,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                 onClick={() => onSelectWorkout(firstDone)}
                 className="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-white hover:bg-emerald-100/70 border border-emerald-300 text-emerald-800 text-xs font-semibold shrink-0 transition cursor-pointer"
               >
-                Ver detalhes
+                {L('Ver detalhes', 'View details', 'Ver detalles')}
               </button>
             </div>
           );
@@ -2115,10 +2149,10 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
               </div>
               <div>
                 <h4 className="font-bold text-sm text-[#111827] font-['Outfit']">
-                  Hoje é dia de descanso programado
+                  {L('Hoje é dia de descanso programado', 'Today is a scheduled rest day', 'Hoy es día de descanso programado')}
                 </h4>
                 <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">
-                  Sem treinos prescritos para hoje — aproveitar a pausa consolida o preparo físico dos últimos dias.
+                  {L('Sem treinos prescritos para hoje — aproveitar a pausa consolida o preparo físico dos últimos dias.', 'No prescribed workouts for today — taking this rest consolidates fitness gains from recent days.', 'Sin entrenamientos prescritos para hoy — aprovechar la pausa consolida tu estado físico reciente.')}
                 </p>
               </div>
             </div>
@@ -2129,7 +2163,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                 className="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-orange-50 hover:text-[#EA580C] text-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 shrink-0 transition cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>Treino extra hoje</span>
+                <span>{L('Treino extra hoje', 'Extra workout today', 'Sesión extra hoy')}</span>
               </button>
             )}
           </div>
