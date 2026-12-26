@@ -193,8 +193,8 @@ export default function MonthlyCalendarView({ athleteId = 1, refreshTrigger = 0,
         tssColor: hasToday
           ? 'bg-[#F97316] text-white font-bold'
           : weekTss > 0
-            ? 'bg-lime-100 text-lime-800 border-lime-300'
-            : 'bg-slate-100 text-slate-800 border-slate-300',
+            ? 'bg-lime-100 dark:bg-emerald-950/60 text-lime-800 dark:text-emerald-300 border-lime-300 dark:border-emerald-800'
+            : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-300 border-slate-300 dark:border-slate-700',
         isCurrent: hasToday,
         days: weekDays
       });
@@ -294,7 +294,7 @@ export default function MonthlyCalendarView({ athleteId = 1, refreshTrigger = 0,
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
 
         {/* Monthly Calendar Matrix (Cols 1 to 9) */}
-        <div className="lg:col-span-9 flex flex-col rounded-2xl border border-slate-200 overflow-hidden bg-white shadow-xs">
+        <div className="lg:col-span-9 flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden bg-white dark:bg-[#111827] shadow-xs">
           <CalendarPeriodBar
             mode="monthly"
             onSelectWeekly={onViewWeekly}
@@ -309,9 +309,9 @@ export default function MonthlyCalendarView({ athleteId = 1, refreshTrigger = 0,
             onChangeFilterModality={setActiveFilter}
           />
           {/* Mobile Native Weekly Agenda Cards (zero horizontal scroll) */}
-          <div className="md:hidden p-2.5 space-y-2.5 bg-slate-50/50 font-sans">
+          <div className="md:hidden p-2.5 space-y-2.5 bg-slate-50/50 dark:bg-[#0B1120] font-sans">
             {loading ? (
-              <div className="p-6 bg-white rounded-2xl border border-slate-200 text-center text-xs text-slate-500">
+              <div className="p-6 bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 text-center text-xs text-slate-500 dark:text-slate-400">
                 {t('monthly.loadingMonth', { month: monthTitle })}
               </div>
             ) : (
@@ -320,65 +320,65 @@ export default function MonthlyCalendarView({ athleteId = 1, refreshTrigger = 0,
                 return (
                   <div
                     key={idx}
-                    className={`bg-white rounded-2xl border overflow-hidden shadow-2xs ${
-                      w.isCurrent ? 'border-orange-300 ring-1 ring-orange-200/70' : 'border-slate-200'
+                    className={`bg-white dark:bg-[#111827] rounded-2xl border overflow-hidden shadow-2xs ${
+                      w.isCurrent ? 'border-orange-300 dark:border-orange-500/60 ring-1 ring-orange-200/70 dark:ring-orange-500/30' : 'border-slate-200 dark:border-slate-800'
                     }`}
                   >
                     <div
                       className={`px-3.5 py-2.5 flex items-center justify-between gap-2 border-b ${
                         w.isCurrent
-                          ? 'bg-orange-50/75 border-orange-200/70'
-                          : 'bg-slate-50/85 border-slate-100'
+                          ? 'bg-orange-50/75 dark:bg-orange-500/15 border-orange-200/70 dark:border-orange-500/30'
+                          : 'bg-slate-50/85 dark:bg-slate-800/70 border-slate-100 dark:border-slate-800'
                       }`}
                     >
                       <div className="min-w-0">
-                        <div className="font-['Outfit'] font-bold text-[13px] text-[#111827] flex items-center gap-1.5 truncate">
+                        <div className="font-['Outfit'] font-bold text-[13px] text-[#111827] dark:text-white flex items-center gap-1.5 truncate">
                           <span>{w.weekNum}</span>
                         </div>
-                        <div className="text-[11px] text-slate-500 truncate">{w.name}</div>
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">{w.name}</div>
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0 tabular-nums text-[11px]">
-                        <span className="font-bold text-[#111827]">{w.dist}</span>
-                        <span className="text-slate-300">•</span>
-                        <span className="text-slate-500 font-medium">{w.time}</span>
+                        <span className="font-bold text-[#111827] dark:text-white">{w.dist}</span>
+                        <span className="text-slate-300 dark:text-slate-600">•</span>
+                        <span className="text-slate-500 dark:text-slate-400 font-medium">{w.time}</span>
                       </div>
                     </div>
 
                     {daysWithWorkouts.length === 0 ? (
-                      <div className="px-3.5 py-2.5 text-xs text-slate-400">
+                      <div className="px-3.5 py-2.5 text-xs text-slate-400 dark:text-slate-500">
                         {t('monthly.noWeekSessions')}
                       </div>
                     ) : (
-                      <div className="divide-y divide-slate-100">
+                      <div className="divide-y divide-slate-100 dark:divide-slate-800">
                         {daysWithWorkouts.map((d) => (
                           <div
                             key={d.dateStr}
-                            className={`p-3 space-y-2 ${d.isToday ? 'bg-orange-50/35' : ''}`}
+                            className={`p-3 space-y-2 ${d.isToday ? 'bg-orange-50/35 dark:bg-orange-500/10' : ''}`}
                           >
                             <div className="flex items-center justify-between text-xs tabular-nums">
-                              <span className={`font-semibold flex items-center gap-1.5 ${d.isToday ? 'text-[#EA580C]' : 'text-slate-700'}`}>
+                              <span className={`font-semibold flex items-center gap-1.5 ${d.isToday ? 'text-[#EA580C] dark:text-orange-400' : 'text-slate-700 dark:text-slate-200'}`}>
                                 <span>{d.weekdayLabel ? `${d.weekdayLabel} • ${d.day}` : t('monthly.mobileDayPrefix', { day: d.day })}</span>
                                 {d.isToday && (
-                                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-orange-100 text-[#EA580C]">
+                                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-orange-100 dark:bg-orange-500/20 text-[#EA580C] dark:text-orange-300">
                                     {t('monthly.todayBadge')}
                                   </span>
                                 )}
                               </span>
-                              {d.total && <span className="text-[11px] text-slate-500 font-medium">{d.total}</span>}
+                              {d.total && <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">{d.total}</span>}
                             </div>
                             <div className="space-y-1.5">
                               {d.workouts.map((wk, wkIdx) => {
                                 const schema = getModalitySchema(wk.modality);
                                 const status = wk.executionStatus?.toUpperCase();
                                 const rowTone = wk.color === 'lime'
-                                  ? 'bg-emerald-50/75 border-emerald-200/80 text-emerald-950'
+                                  ? 'bg-emerald-50/75 dark:bg-emerald-950/45 border-emerald-200/80 dark:border-emerald-800/70 text-emerald-950 dark:text-emerald-100'
                                   : wk.color === 'coral'
-                                    ? 'bg-rose-50/75 border-rose-200/80 text-rose-950'
+                                    ? 'bg-rose-50/75 dark:bg-rose-950/45 border-rose-200/80 dark:border-rose-800/70 text-rose-950 dark:text-rose-100'
                                     : wk.color === 'cyan'
-                                      ? 'bg-cyan-50/75 border-cyan-200/80 text-cyan-950'
+                                      ? 'bg-cyan-50/75 dark:bg-cyan-950/45 border-cyan-200/80 dark:border-cyan-800/70 text-cyan-950 dark:text-cyan-100'
                                       : wk.color === 'amber'
-                                        ? 'bg-amber-50/75 border-amber-200/80 text-amber-950'
-                                        : 'bg-slate-50/80 border-slate-200/80 text-slate-800';
+                                        ? 'bg-amber-50/75 dark:bg-amber-950/45 border-amber-200/80 dark:border-amber-800/70 text-amber-950 dark:text-amber-100'
+                                        : 'bg-slate-50/80 dark:bg-slate-800/70 border-slate-200/80 dark:border-slate-700 text-slate-800 dark:text-slate-200';
                                 return (
                                   <button
                                     key={wk.id || wkIdx}
@@ -387,21 +387,21 @@ export default function MonthlyCalendarView({ athleteId = 1, refreshTrigger = 0,
                                     className={`w-full text-left min-h-[46px] px-3 py-2 rounded-xl border transition active:scale-[0.99] flex items-center justify-between gap-2.5 cursor-pointer select-none [-webkit-tap-highlight-color:transparent] ${rowTone}`}
                                   >
                                     <div className="flex items-center gap-2.5 min-w-0">
-                                      <div className="w-7 h-7 rounded-full bg-white/95 border border-black/5 flex items-center justify-center shrink-0">
-                                        <GoogleIcon name={schema.icon} className="w-3.5 h-3.5 text-slate-700" />
+                                      <div className="w-7 h-7 rounded-full bg-white/95 dark:bg-slate-900 border border-black/5 dark:border-white/10 flex items-center justify-center shrink-0">
+                                        <GoogleIcon name={schema.icon} className="w-3.5 h-3.5 text-slate-700 dark:text-slate-200" />
                                       </div>
                                       <div className="min-w-0">
-                                        <div className="font-['Outfit'] font-semibold text-[13px] leading-snug text-[#111827] truncate">
+                                        <div className="font-['Outfit'] font-semibold text-[13px] leading-snug text-[#111827] dark:text-white truncate">
                                           {wk.title}
                                         </div>
-                                        <div className="text-[11px] text-slate-500 font-medium truncate">
+                                        <div className="text-[11px] text-slate-500 dark:text-slate-400 font-medium truncate">
                                           {schema.label}
                                           {status === 'COMPLETED' ? ` • ${t('weekly.statuses.COMPLETED')}` : status === 'PARTIAL' ? ` • ${t('weekly.statuses.PARTIAL')}` : status === 'MISSED' ? ` • ${t('weekly.statuses.MISSED')}` : ''}
                                         </div>
                                       </div>
                                     </div>
                                     {wk.dist && (
-                                      <span className="font-sans text-xs font-bold tabular-nums text-[#111827] shrink-0">
+                                      <span className="font-sans text-xs font-bold tabular-nums text-[#111827] dark:text-white shrink-0">
                                         {wk.dist}
                                       </span>
                                     )}
@@ -420,37 +420,37 @@ export default function MonthlyCalendarView({ athleteId = 1, refreshTrigger = 0,
           </div>
 
           {/* Desktop 7-column Grid */}
-          <div className="hidden md:block overflow-x-auto p-2.5 pb-2 bg-slate-50/40 font-sans">
+          <div className="hidden md:block overflow-x-auto p-2.5 pb-2 bg-slate-50/40 dark:bg-[#0B1120]/60 font-sans">
             <div className="min-w-[680px] space-y-4">
               {/* Days of week header */}
-              <div className="bg-[#111827] text-white rounded-t-xl grid grid-cols-7 text-center font-sans text-xs font-bold py-2.5">
+              <div className="bg-[#111827] dark:bg-slate-900 text-white rounded-t-xl grid grid-cols-7 text-center font-sans text-xs font-bold py-2.5 border-b border-transparent dark:border-slate-800">
                 {weekdaysShort.map((wd) => (
                   <div key={wd}>{wd}</div>
                 ))}
               </div>
 
           {loading ? (
-            <div className="p-10 bg-white rounded-xl border border-slate-200 text-center text-slate-500 text-sm">
+            <div className="p-10 bg-white dark:bg-[#111827] rounded-xl border border-slate-200 dark:border-slate-800 text-center text-slate-500 dark:text-slate-400 text-sm">
               {t('monthly.loadingMonth', { month: monthTitle })}
             </div>
           ) : (
             weeks.map((w, idx) => (
               <div
                 key={idx}
-                className={`kinetic-card bg-white rounded-xl border overflow-hidden ${
-                  w.isCurrent ? 'border-2 border-[#F97316] shadow-md' : 'border-slate-200'
+                className={`kinetic-card bg-white dark:bg-[#111827] rounded-xl border overflow-hidden ${
+                  w.isCurrent ? 'border-2 border-[#F97316] shadow-md' : 'border-slate-200 dark:border-slate-800'
                 }`}
               >
                 {/* Week Summary Sub-bar */}
-                <div className="bg-slate-50 px-4 py-2 border-b border-slate-200 flex flex-wrap items-center justify-between text-xs tabular-nums gap-2">
+                <div className="bg-slate-50 dark:bg-[#1E293B] px-4 py-2 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between text-xs tabular-nums gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-[#111827]">{w.weekNum}</span>
+                    <span className="font-bold text-[#111827] dark:text-white">{w.weekNum}</span>
                     <span className="text-slate-400">•</span>
-                    <span className="text-slate-600">{w.name}</span>
+                    <span className="text-slate-600 dark:text-slate-300">{w.name}</span>
                   </div>
-                  <div className="flex items-center gap-3">
-                    <span>Dist: <strong>{w.dist}</strong></span>
-                    <span>{L('Tempo:', 'Time:', 'Tiempo:')} <strong>{w.time}</strong></span>
+                  <div className="flex items-center gap-3 text-slate-700 dark:text-slate-300">
+                    <span>Dist: <strong className="text-[#111827] dark:text-white">{w.dist}</strong></span>
+                    <span>{L('Tempo:', 'Time:', 'Tiempo:')} <strong className="text-[#111827] dark:text-white">{w.time}</strong></span>
                     <span className={`px-2 py-0.5 rounded text-[11px] font-semibold ${w.tssColor}`}>
                       {w.tss}
                     </span>
@@ -458,30 +458,30 @@ export default function MonthlyCalendarView({ athleteId = 1, refreshTrigger = 0,
                 </div>
 
                 {/* 7 Days Row */}
-                <div className="grid grid-cols-7 divide-x divide-slate-200 min-h-[95px]">
+                <div className="grid grid-cols-7 divide-x divide-slate-200 dark:divide-slate-800 min-h-[95px]">
                   {w.days.map((d) => (
                     <div
                       key={d.dateStr}
                       className={`p-2 flex flex-col justify-between ${
                         d.isToday
-                          ? 'bg-orange-50/40 ring-2 ring-inset ring-[#F97316]'
+                          ? 'bg-orange-50/40 dark:bg-orange-500/10 ring-2 ring-inset ring-[#F97316]'
                           : d.isOtherMonth
-                          ? 'bg-slate-50/40 text-slate-300'
-                          : 'bg-white'
+                          ? 'bg-slate-50/40 dark:bg-[#0B1120]/50 text-slate-300 dark:text-slate-600'
+                          : 'bg-white dark:bg-[#111827]'
                       }`}
                     >
                       <div className="flex justify-between items-center mb-1">
                         <span className={`text-xs font-bold tabular-nums ${
                           d.isToday
-                            ? 'bg-[#111827] text-[#F97316] px-1.5 py-0.5 rounded'
+                            ? 'bg-[#111827] dark:bg-[#F97316] text-[#F97316] dark:text-white px-1.5 py-0.5 rounded'
                             : d.isOtherMonth
-                              ? 'text-slate-300'
-                              : 'text-slate-700'
+                              ? 'text-slate-300 dark:text-slate-600'
+                              : 'text-slate-700 dark:text-slate-200'
                         }`}>
                           {d.day}
                         </span>
                         {d.isToday && (
-                          <span className="text-[9px] font-bold text-[#C2410C]">{t('monthly.todayBadge')}</span>
+                          <span className="text-[9px] font-bold text-[#C2410C] dark:text-orange-400">{t('monthly.todayBadge')}</span>
                         )}
                       </div>
 
@@ -493,14 +493,14 @@ export default function MonthlyCalendarView({ athleteId = 1, refreshTrigger = 0,
                             onClick={() => onSelectWorkout(wk)}
                             className={`text-[10px] p-1.5 rounded-lg cursor-pointer border leading-tight ${
                               wk.color === 'lime'
-                                ? 'bg-lime-50 border-lime-200 text-lime-900 font-semibold hover:bg-lime-100'
+                                ? 'bg-lime-50 dark:bg-emerald-950/60 border-lime-200 dark:border-emerald-800/80 text-lime-900 dark:text-emerald-200 font-semibold hover:bg-lime-100 dark:hover:bg-emerald-900/60'
                                 : wk.color === 'coral'
-                                ? 'bg-rose-50 border-rose-200 text-rose-900 font-semibold hover:bg-rose-100'
+                                ? 'bg-rose-50 dark:bg-rose-950/60 border-rose-200 dark:border-rose-800/80 text-rose-900 dark:text-rose-200 font-semibold hover:bg-rose-100 dark:hover:bg-rose-900/60'
                                 : wk.color === 'cyan'
-                                ? 'bg-cyan-50 border-cyan-200 text-cyan-900 font-semibold hover:bg-cyan-100'
+                                ? 'bg-cyan-50 dark:bg-cyan-950/60 border-cyan-200 dark:border-cyan-800/80 text-cyan-900 dark:text-cyan-200 font-semibold hover:bg-cyan-100 dark:hover:bg-cyan-900/60'
                                 : wk.color === 'amber'
-                                ? 'bg-amber-50 border-amber-200 text-amber-900 font-semibold hover:bg-amber-100'
-                                : 'bg-slate-50 border-slate-200 text-slate-600'
+                                ? 'bg-amber-50 dark:bg-amber-950/60 border-amber-200 dark:border-amber-800/80 text-amber-900 dark:text-amber-200 font-semibold hover:bg-amber-100 dark:hover:bg-amber-900/60'
+                                : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
                             }`}
                           >
                             <div className="font-semibold truncate">{wk.title}</div>
@@ -508,7 +508,7 @@ export default function MonthlyCalendarView({ athleteId = 1, refreshTrigger = 0,
                           </div>
                         ))}
                         {d.total && (
-                          <div className="text-[9px] tabular-nums text-slate-500 font-semibold pt-1 border-t border-slate-100">
+                          <div className="text-[9px] tabular-nums text-slate-500 dark:text-slate-400 font-semibold pt-1 border-t border-slate-100 dark:border-slate-800">
                             {d.total}
                           </div>
                         )}
@@ -643,12 +643,12 @@ export default function MonthlyCalendarView({ athleteId = 1, refreshTrigger = 0,
           </div>
 
           {/* Metas de Volume (Selected Month) */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs space-y-4 tabular-nums">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-              <h4 className="font-bold text-sm text-[#111827] font-['Outfit']">
+          <div className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xs space-y-4 tabular-nums">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
+              <h4 className="font-bold text-sm text-[#111827] dark:text-white font-['Outfit']">
                 {t('monthly.volumeGoals')}
               </h4>
-              <span className="text-[11px] font-semibold text-slate-500 uppercase">
+              <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase">
                 {monthsFull[currentMonth - 1]}
               </span>
             </div>
@@ -656,14 +656,14 @@ export default function MonthlyCalendarView({ athleteId = 1, refreshTrigger = 0,
             {/* Ciclismo */}
             <div>
               <div className="flex justify-between text-xs mb-1">
-                <span className="font-semibold text-slate-700">{t('monthly.cycling')}</span>
-                <span className="font-bold text-slate-900">{monthlyStats.cyclingKm.toFixed(1)} / {cycTarget} km</span>
+                <span className="font-semibold text-slate-700 dark:text-slate-300">{t('monthly.cycling')}</span>
+                <span className="font-bold text-slate-900 dark:text-white">{monthlyStats.cyclingKm.toFixed(1)} / {cycTarget} km</span>
               </div>
-              <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+              <div className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                 <div className="h-full bg-[#06B6D4] rounded-full" style={{ width: `${Math.min(100, (monthlyStats.cyclingKm / cycTarget) * 100)}%` }} />
               </div>
-              <div className="flex justify-between text-[11px] text-slate-400 mt-1">
-                <span className="text-cyan-700 font-semibold">{t('monthly.achieved', { pct: ((monthlyStats.cyclingKm / cycTarget) * 100).toFixed(1) })}</span>
+              <div className="flex justify-between text-[11px] text-slate-400 dark:text-slate-500 mt-1">
+                <span className="text-cyan-700 dark:text-cyan-400 font-semibold">{t('monthly.achieved', { pct: ((monthlyStats.cyclingKm / cycTarget) * 100).toFixed(1) })}</span>
                 <span>{t('monthly.remainingKm', { km: Math.max(0, cycTarget - monthlyStats.cyclingKm).toFixed(1) })}</span>
               </div>
             </div>
@@ -671,14 +671,14 @@ export default function MonthlyCalendarView({ athleteId = 1, refreshTrigger = 0,
             {/* Corrida */}
             <div>
               <div className="flex justify-between text-xs mb-1">
-                <span className="font-semibold text-slate-700">{t('monthly.running')}</span>
-                <span className="font-bold text-slate-900">{monthlyStats.runningKm.toFixed(1)} / {runTarget} km</span>
+                <span className="font-semibold text-slate-700 dark:text-slate-300">{t('monthly.running')}</span>
+                <span className="font-bold text-slate-900 dark:text-white">{monthlyStats.runningKm.toFixed(1)} / {runTarget} km</span>
               </div>
-              <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+              <div className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                 <div className="h-full bg-[#F43F5E] rounded-full" style={{ width: `${Math.min(100, (monthlyStats.runningKm / runTarget) * 100)}%` }} />
               </div>
-              <div className="flex justify-between text-[11px] text-slate-400 mt-1">
-                <span className="text-rose-700 font-semibold">{t('monthly.achieved', { pct: ((monthlyStats.runningKm / runTarget) * 100).toFixed(1) })}</span>
+              <div className="flex justify-between text-[11px] text-slate-400 dark:text-slate-500 mt-1">
+                <span className="text-rose-700 dark:text-rose-400 font-semibold">{t('monthly.achieved', { pct: ((monthlyStats.runningKm / runTarget) * 100).toFixed(1) })}</span>
                 <span>{t('monthly.remainingKm', { km: Math.max(0, runTarget - monthlyStats.runningKm).toFixed(1) })}</span>
               </div>
             </div>
@@ -686,14 +686,14 @@ export default function MonthlyCalendarView({ athleteId = 1, refreshTrigger = 0,
             {/* Natação */}
             <div>
               <div className="flex justify-between text-xs mb-1">
-                <span className="font-semibold text-slate-700">{t('monthly.swimming')}</span>
-                <span className="font-bold text-slate-900">{monthlyStats.swimmingKm.toFixed(1)} / {swimTarget} km</span>
+                <span className="font-semibold text-slate-700 dark:text-slate-300">{t('monthly.swimming')}</span>
+                <span className="font-bold text-slate-900 dark:text-white">{monthlyStats.swimmingKm.toFixed(1)} / {swimTarget} km</span>
               </div>
-              <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+              <div className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                 <div className="h-full bg-emerald-600 rounded-full" style={{ width: `${Math.min(100, (monthlyStats.swimmingKm / swimTarget) * 100)}%` }} />
               </div>
-              <div className="flex justify-between text-[11px] text-slate-400 mt-1">
-                <span className="text-emerald-700 font-semibold">{t('monthly.achieved', { pct: ((monthlyStats.swimmingKm / swimTarget) * 100).toFixed(1) })}</span>
+              <div className="flex justify-between text-[11px] text-slate-400 dark:text-slate-500 mt-1">
+                <span className="text-emerald-700 dark:text-emerald-400 font-semibold">{t('monthly.achieved', { pct: ((monthlyStats.swimmingKm / swimTarget) * 100).toFixed(1) })}</span>
                 <span>{t('monthly.remainingKm', { km: Math.max(0, swimTarget - monthlyStats.swimmingKm).toFixed(1) })}</span>
               </div>
             </div>
@@ -701,74 +701,74 @@ export default function MonthlyCalendarView({ athleteId = 1, refreshTrigger = 0,
             {/* Fortalecimento */}
             <div>
               <div className="flex justify-between text-xs mb-1">
-                <span className="font-semibold text-slate-700">{t('monthly.strength')}</span>
-                <span className="font-bold text-slate-900">{monthlyStats.strengthCount} / {strTarget}</span>
+                <span className="font-semibold text-slate-700 dark:text-slate-300">{t('monthly.strength')}</span>
+                <span className="font-bold text-slate-900 dark:text-white">{monthlyStats.strengthCount} / {strTarget}</span>
               </div>
-              <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+              <div className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                 <div className="h-full bg-[#F59E0B] rounded-full" style={{ width: `${Math.min(100, (monthlyStats.strengthCount / strTarget) * 100)}%` }} />
               </div>
-              <div className="flex justify-between text-[11px] text-slate-400 mt-1">
-                <span className="text-amber-700 font-semibold">{t('monthly.achieved', { pct: ((monthlyStats.strengthCount / strTarget) * 100).toFixed(1) })}</span>
+              <div className="flex justify-between text-[11px] text-slate-400 dark:text-slate-500 mt-1">
+                <span className="text-amber-700 dark:text-amber-400 font-semibold">{t('monthly.achieved', { pct: ((monthlyStats.strengthCount / strTarget) * 100).toFixed(1) })}</span>
                 <span>{t('monthly.remainingSessions', { count: Math.max(0, strTarget - monthlyStats.strengthCount) })}</span>
               </div>
             </div>
           </div>
 
           {/* Insights da Periodização Inteligente */}
-          <div className="bg-[#F4F6F9] border border-slate-200 rounded-2xl p-4 sm:p-4.5 shadow-xs space-y-3">
-            <div className="flex items-center gap-2 text-xs font-bold text-[#111827] uppercase tracking-wide">
+          <div className="bg-[#F4F6F9] dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-4.5 shadow-xs space-y-3">
+            <div className="flex items-center gap-2 text-xs font-bold text-[#111827] dark:text-white uppercase tracking-wide">
               <Sparkles className="w-4 h-4 text-[#F97316]" />
               {t('monthly.insightsTitle')}
             </div>
-            <p className="text-xs text-slate-600 leading-relaxed">
+            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
               &ldquo;{L(
                 `Volume consistente em ${monthsFull[currentMonth - 1]} (${monthlyStats.totalVolumeKm.toFixed(1)} km acumulados). Os blocos semanais mantêm progressão controlada para o objetivo principal.`,
                 `Steady volume in ${monthsFull[currentMonth - 1]} (${monthlyStats.totalVolumeKm.toFixed(1)} km logged). Weekly blocks keep controlled progression toward your primary goal.`,
                 `Volumen constante en ${monthsFull[currentMonth - 1]} (${monthlyStats.totalVolumeKm.toFixed(1)} km acumulados). Los bloques semanales mantienen progresión controlada hacia el objetivo principal.`
               )}&rdquo;
             </p>
-            <div className="flex items-center justify-between text-[11px] text-slate-500 pt-2 border-t border-slate-200">
+            <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-200 dark:border-slate-800">
               <span>{L('Motor de Periodização', 'Periodization Engine', 'Motor de Periodización')}</span>
-              <span className="text-[#C2410C] font-semibold">{L('Auto-calibrado', 'Auto-calibrated', 'Autocalibrado')} • {todayLabel}</span>
+              <span className="text-[#C2410C] dark:text-orange-400 font-semibold">{L('Auto-calibrado', 'Auto-calibrated', 'Autocalibrado')} • {todayLabel}</span>
             </div>
           </div>
 
           {/* Monthly Metric KPI Cards (Bottom-right sidebar on web, bottom on mobile) */}
           <div className="grid grid-cols-2 gap-2.5 font-sans tabular-nums">
             {/* Volume Total Mês */}
-            <div className="bg-white border border-slate-200 rounded-2xl p-3 shadow-xs flex flex-col justify-between min-w-0">
-              <div className="flex items-start justify-between gap-1 text-[10px] leading-tight text-slate-500 mb-1.5">
+            <div className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl p-3 shadow-xs flex flex-col justify-between min-w-0">
+              <div className="flex items-start justify-between gap-1 text-[10px] leading-tight text-slate-500 dark:text-slate-400 mb-1.5">
                 <span className="font-semibold uppercase tracking-wider">{t('monthly.monthlyVolume')}</span>
-                <TrendingUp className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                <TrendingUp className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
               </div>
-              <div className="text-lg xl:text-xl font-bold font-['Outfit'] tracking-tight text-[#111827] mb-2">
+              <div className="text-lg xl:text-xl font-bold font-['Outfit'] tracking-tight text-[#111827] dark:text-white mb-2">
                 {monthlyStats.totalVolumeKm.toFixed(1)} <span className="text-xs font-semibold text-slate-400">km</span>
               </div>
               <div>
-                <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mb-1.5">
+                <div className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mb-1.5">
                   <div className="h-full bg-emerald-600 rounded-full" style={{ width: `${monthlyStats.volumePct}%` }} />
                 </div>
-                <div className="flex items-center justify-between gap-1 text-[10px] xl:text-[11px] text-slate-500">
+                <div className="flex items-center justify-between gap-1 text-[10px] xl:text-[11px] text-slate-500 dark:text-slate-400">
                   <span className="truncate">{t('monthly.targetKm', { km: monthlyStats.targetKm })}</span>
-                  <span className="font-semibold text-emerald-700 shrink-0">{monthlyStats.volumePct}%</span>
+                  <span className="font-semibold text-emerald-700 dark:text-emerald-400 shrink-0">{monthlyStats.volumePct}%</span>
                 </div>
               </div>
             </div>
 
             {/* Duração Acumulada */}
-            <div className="bg-white border border-slate-200 rounded-2xl p-3 shadow-xs flex flex-col justify-between min-w-0">
-              <div className="flex items-start justify-between gap-1 text-[10px] leading-tight text-slate-500 mb-1.5">
+            <div className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl p-3 shadow-xs flex flex-col justify-between min-w-0">
+              <div className="flex items-start justify-between gap-1 text-[10px] leading-tight text-slate-500 dark:text-slate-400 mb-1.5">
                 <span className="font-semibold uppercase tracking-wider">{t('monthly.timeTrained')}</span>
                 <Clock className="w-3.5 h-3.5 text-[#06B6D4] shrink-0" />
               </div>
-              <div className="text-lg xl:text-xl font-bold font-['Outfit'] tracking-tight text-[#111827] mb-2">
+              <div className="text-lg xl:text-xl font-bold font-['Outfit'] tracking-tight text-[#111827] dark:text-white mb-2">
                 {monthlyStats.totalDurationFormatted}
               </div>
               <div>
-                <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mb-1.5">
+                <div className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mb-1.5">
                   <div className="h-full bg-[#06B6D4] rounded-full" style={{ width: `${monthlyStats.durationPct}%` }} />
                 </div>
-                <div className="flex items-center justify-between gap-1 text-[10px] xl:text-[11px] text-slate-500">
+                <div className="flex items-center justify-between gap-1 text-[10px] xl:text-[11px] text-slate-500 dark:text-slate-400">
                   <span className="truncate">{t('monthly.plannedTime', { time: monthlyStats.plannedDurationFormatted })}</span>
                   <span className="font-semibold text-[#06B6D4] shrink-0">{monthlyStats.durationPct}%</span>
                 </div>
@@ -776,28 +776,28 @@ export default function MonthlyCalendarView({ athleteId = 1, refreshTrigger = 0,
             </div>
 
             {/* TSS Acumulado */}
-            <div className="bg-white border border-slate-200 rounded-2xl p-3 shadow-xs flex flex-col justify-between min-w-0">
-              <div className="flex items-start justify-between gap-1 text-[10px] leading-tight text-slate-500 mb-1.5">
+            <div className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl p-3 shadow-xs flex flex-col justify-between min-w-0">
+              <div className="flex items-start justify-between gap-1 text-[10px] leading-tight text-slate-500 dark:text-slate-400 mb-1.5">
                 <span className="font-semibold uppercase tracking-wider">{t('monthly.loadTss')}</span>
                 <Zap className="w-3.5 h-3.5 text-[#F43F5E] shrink-0" />
               </div>
-              <div className="text-lg xl:text-xl font-bold font-['Outfit'] tracking-tight text-[#111827] mb-2">
+              <div className="text-lg xl:text-xl font-bold font-['Outfit'] tracking-tight text-[#111827] dark:text-white mb-2">
                 {monthlyStats.totalTss.toLocaleString('pt-BR')} <span className="text-xs font-semibold text-slate-400">pts</span>
               </div>
-              <div className="flex flex-col justify-between gap-1 text-[10px] xl:text-[11px] text-slate-500 min-w-0">
+              <div className="flex flex-col justify-between gap-1 text-[10px] xl:text-[11px] text-slate-500 dark:text-slate-400 min-w-0">
                 <span className="truncate">{t('monthly.forecastTss', { tss: monthlyStats.targetTss.toLocaleString('pt-BR') })}</span>
                 {(() => {
                   const badgeCls = monthlyStats.acwrStatus === 'OPTIMAL'
-                    ? 'bg-emerald-100 text-emerald-800'
+                    ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300'
                     : monthlyStats.acwrStatus === 'WARNING'
-                      ? 'bg-amber-100 text-amber-800'
+                      ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300'
                       : monthlyStats.acwrStatus === 'HIGH_RISK'
-                        ? 'bg-rose-100 text-rose-800'
+                        ? 'bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300'
                         : monthlyStats.acwrStatus === 'UNDERTRAINING'
-                          ? 'bg-sky-100 text-sky-800'
+                          ? 'bg-sky-100 dark:bg-sky-950/60 text-sky-800 dark:text-sky-300'
                           : monthlyStats.acwrStatus === 'CALIBRATING'
-                            ? 'bg-indigo-50 text-indigo-700'
-                            : 'bg-slate-100 text-slate-600';
+                            ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300'
+                            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
                   const statusLabel = t(`monthly.acwrStatus.${monthlyStats.acwrStatus}`) || t('monthly.optimalZone');
                   const pillText = monthlyStats.acwrStatus === 'CALIBRATING' || monthlyStats.acwrStatus === 'NO_DATA'
                     ? statusLabel
@@ -812,8 +812,8 @@ export default function MonthlyCalendarView({ athleteId = 1, refreshTrigger = 0,
             </div>
 
             {/* Carga Semanal Média */}
-            <div className="bg-white border border-slate-200 rounded-2xl p-3 shadow-xs flex flex-col justify-between min-w-0">
-              <div className="flex items-start justify-between gap-1 text-[10px] leading-tight text-slate-500 mb-1.5">
+            <div className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl p-3 shadow-xs flex flex-col justify-between min-w-0">
+              <div className="flex items-start justify-between gap-1 text-[10px] leading-tight text-slate-500 dark:text-slate-400 mb-1.5">
                 <span className="font-semibold uppercase tracking-wider">{t('monthly.weeklyLoad')}</span>
                 <div className="flex items-center gap-1 shrink-0">
                   <LoadMetricsInfoButton
@@ -827,13 +827,13 @@ export default function MonthlyCalendarView({ athleteId = 1, refreshTrigger = 0,
                   <Activity className="w-3.5 h-3.5 text-[#F97316] shrink-0" />
                 </div>
               </div>
-              <div className="text-lg xl:text-xl font-bold font-['Outfit'] tracking-tight text-[#111827] mb-2">
+              <div className="text-lg xl:text-xl font-bold font-['Outfit'] tracking-tight text-[#111827] dark:text-white mb-2">
                 {monthlyStats.avgWeeklyTss} <span className="text-xs font-semibold text-slate-400">{t('monthly.tssPerWeek')}</span>
               </div>
-              <div className="flex flex-wrap items-center justify-between gap-x-1.5 gap-y-0.5 text-[10px] xl:text-[11px] text-slate-500">
-                <span>{t('monthly.fatigueAtl')} <strong className="font-semibold text-slate-800">{monthlyStats.fatigueAtl}</strong></span>
-                <span>{t('monthly.fitnessCtl')} <strong className="font-semibold text-slate-800">{monthlyStats.fitnessCtl}</strong></span>
-                <span className={`font-semibold ${monthlyStats.formTsb < -15 ? 'text-rose-600' : (monthlyStats.formTsb >= 0 ? 'text-emerald-700' : 'text-amber-700')}`}>
+              <div className="flex flex-wrap items-center justify-between gap-x-1.5 gap-y-0.5 text-[10px] xl:text-[11px] text-slate-500 dark:text-slate-400">
+                <span>{t('monthly.fatigueAtl')} <strong className="font-semibold text-slate-800 dark:text-slate-200">{monthlyStats.fatigueAtl}</strong></span>
+                <span>{t('monthly.fitnessCtl')} <strong className="font-semibold text-slate-800 dark:text-slate-200">{monthlyStats.fitnessCtl}</strong></span>
+                <span className={`font-semibold ${monthlyStats.formTsb < -15 ? 'text-rose-600 dark:text-rose-400' : (monthlyStats.formTsb >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400')}`}>
                   {t('monthly.formTsb')} {monthlyStats.formTsb >= 0 ? `+${monthlyStats.formTsb}` : monthlyStats.formTsb}
                 </span>
               </div>

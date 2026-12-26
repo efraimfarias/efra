@@ -22,6 +22,7 @@ import AnamnesisView from './AnamnesisView';
 import YesNoToggle, { parseTags, joinTags } from './YesNoToggle';
 import GarminConnectPanel from './GarminConnectPanel';
 import LanguageSelector from './LanguageSelector';
+import ThemeToggle from './ThemeToggle';
 import { useI18n } from '../i18n/I18nContext';
 
 const RUN_TERRAINS = ['Rua / Asfalto', 'Esteira', 'Trilha / Trail', 'Pista de Atletismo'];
@@ -151,11 +152,11 @@ const buildCyclingPowerZones = (ftpRaw, L) => {
   const ftp = parseInt(ftpRaw, 10);
   if (Number.isNaN(ftp) || ftp < 50 || ftp > 700) return [];
   return [
-    { zone: 'Z1', name: L('Recuperação', 'Recovery', 'Recuperación'), range: `≤ ${Math.round(ftp * 0.55)} W`, pct: '<55%', bg: 'bg-slate-100 text-slate-700' },
-    { zone: 'Z2', name: L('Base Aeróbia', 'Aerobic Base', 'Base Aeróbica'), range: `${Math.round(ftp * 0.56)}–${Math.round(ftp * 0.75)} W`, pct: '56–75%', bg: 'bg-emerald-50 text-emerald-800 border border-emerald-200/80' },
-    { zone: 'Z3', name: L('Tempo', 'Tempo', 'Tempo'), range: `${Math.round(ftp * 0.76)}–${Math.round(ftp * 0.90)} W`, pct: '76–90%', bg: 'bg-blue-50 text-blue-800 border border-blue-200/80' },
-    { zone: 'Z4', name: L('Limiar (FTP)', 'Threshold (FTP)', 'Umbral (FTP)'), range: `${Math.round(ftp * 0.91)}–${Math.round(ftp * 1.05)} W`, pct: '91–105%', bg: 'bg-amber-50 text-amber-900 border border-amber-200/80' },
-    { zone: 'Z5', name: L('VO2 Máx', 'VO2 Max', 'VO2 Máx'), range: `> ${Math.round(ftp * 1.05)} W`, pct: '>105%', bg: 'bg-rose-50 text-rose-800 border border-rose-200/80' }
+    { zone: 'Z1', name: L('Recuperação', 'Recovery', 'Recuperación'), range: `≤ ${Math.round(ftp * 0.55)} W`, pct: '<55%', bg: 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-transparent dark:border-slate-700' },
+    { zone: 'Z2', name: L('Base Aeróbia', 'Aerobic Base', 'Base Aeróbica'), range: `${Math.round(ftp * 0.56)}–${Math.round(ftp * 0.75)} W`, pct: '56–75%', bg: 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/60' },
+    { zone: 'Z3', name: L('Tempo', 'Tempo', 'Tempo'), range: `${Math.round(ftp * 0.76)}–${Math.round(ftp * 0.90)} W`, pct: '76–90%', bg: 'bg-blue-50 dark:bg-blue-950/50 text-blue-800 dark:text-blue-300 border border-blue-200/80 dark:border-blue-800/60' },
+    { zone: 'Z4', name: L('Limiar (FTP)', 'Threshold (FTP)', 'Umbral (FTP)'), range: `${Math.round(ftp * 0.91)}–${Math.round(ftp * 1.05)} W`, pct: '91–105%', bg: 'bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60' },
+    { zone: 'Z5', name: L('VO2 Máx', 'VO2 Max', 'VO2 Máx'), range: `> ${Math.round(ftp * 1.05)} W`, pct: '>105%', bg: 'bg-rose-50 dark:bg-rose-950/50 text-rose-800 dark:text-rose-300 border border-rose-200/80 dark:border-rose-800/60' }
   ];
 };
 
@@ -163,11 +164,11 @@ const buildRunningPaceZones = (ltPaceText, L) => {
   const lt = parsePaceSec(ltPaceText);
   if (!lt) return [];
   return [
-    { zone: 'Z1', name: L('Regenerativo', 'Recovery', 'Regenerativo'), range: `> ${formatPaceSec(lt + 70)} /km`, bg: 'bg-slate-100 text-slate-700' },
-    { zone: 'Z2', name: L('Base Aeróbia', 'Aerobic Base', 'Base Aeróbica'), range: `${formatPaceSec(lt + 35)}–${formatPaceSec(lt + 69)} /km`, bg: 'bg-emerald-50 text-emerald-800 border border-emerald-200/80' },
-    { zone: 'Z3', name: L('Ritmo / Tempo', 'Tempo', 'Ritmo / Tempo'), range: `${formatPaceSec(lt + 12)}–${formatPaceSec(lt + 34)} /km`, bg: 'bg-blue-50 text-blue-800 border border-blue-200/80' },
-    { zone: 'Z4', name: L('Limiar', 'Threshold', 'Umbral'), range: `${formatPaceSec(lt - 3)}–${formatPaceSec(lt + 11)} /km`, bg: 'bg-amber-50 text-amber-900 border border-amber-200/80' },
-    { zone: 'Z5', name: L('Tiros / VO2', 'Intervals / VO2', 'Series / VO2'), range: `≤ ${formatPaceSec(lt - 4)} /km`, bg: 'bg-rose-50 text-rose-800 border border-rose-200/80' }
+    { zone: 'Z1', name: L('Regenerativo', 'Recovery', 'Regenerativo'), range: `> ${formatPaceSec(lt + 70)} /km`, bg: 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-transparent dark:border-slate-700' },
+    { zone: 'Z2', name: L('Base Aeróbia', 'Aerobic Base', 'Base Aeróbica'), range: `${formatPaceSec(lt + 35)}–${formatPaceSec(lt + 69)} /km`, bg: 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/60' },
+    { zone: 'Z3', name: L('Ritmo / Tempo', 'Tempo', 'Ritmo / Tempo'), range: `${formatPaceSec(lt + 12)}–${formatPaceSec(lt + 34)} /km`, bg: 'bg-blue-50 dark:bg-blue-950/50 text-blue-800 dark:text-blue-300 border border-blue-200/80 dark:border-blue-800/60' },
+    { zone: 'Z4', name: L('Limiar', 'Threshold', 'Umbral'), range: `${formatPaceSec(lt - 3)}–${formatPaceSec(lt + 11)} /km`, bg: 'bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60' },
+    { zone: 'Z5', name: L('Tiros / VO2', 'Intervals / VO2', 'Series / VO2'), range: `≤ ${formatPaceSec(lt - 4)} /km`, bg: 'bg-rose-50 dark:bg-rose-950/50 text-rose-800 dark:text-rose-300 border border-rose-200/80 dark:border-rose-800/60' }
   ];
 };
 
@@ -685,7 +686,7 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
     athleteForm.height ? <span key="height">{`${Number(athleteForm.height).toFixed(2)}m`}</span> : null,
     athleteForm.weight ? <span key="weight">{`${Number(athleteForm.weight).toFixed(1)} kg`}</span> : null,
     bmi.value ? (
-      <span key="bmi" className="text-[#C2410C] font-bold">
+      <span key="bmi" className="text-[#C2410C] dark:text-orange-400 font-bold">
         {L('IMC', 'BMI', 'IMC')}: {bmi.value} ({bmi.label})
       </span>
     ) : null
@@ -713,7 +714,7 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
     <div className="max-w-[1720px] mx-auto px-3 sm:px-6 py-3 sm:py-5 space-y-3.5 sm:space-y-5 font-sans">
 
       {/* 1. Athlete Header Banner */}
-      <div className="kinetic-card p-4 sm:p-6 bg-white border border-slate-200 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 sm:gap-6">
+      <div className="kinetic-card p-4 sm:p-6 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 sm:gap-6">
         <div className="flex items-start sm:items-center gap-3 sm:gap-4 w-full lg:w-auto">
           <button
             type="button"
@@ -727,26 +728,26 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
               alt={athleteForm.name || L('Atleta', 'Athlete', 'Atleta')}
               className="w-14 h-14 sm:w-18 sm:h-18 rounded-full object-cover border-2 border-[#F97316] group-hover:opacity-90 transition"
             />
-            <span className="absolute -bottom-0.5 -right-0.5 w-6 h-6 bg-[#111827] group-hover:bg-[#F97316] text-white rounded-full ring-2 ring-white flex items-center justify-center shadow-sm transition">
+            <span className="absolute -bottom-0.5 -right-0.5 w-6 h-6 bg-[#111827] dark:bg-[#1E293B] group-hover:bg-[#F97316] text-white rounded-full ring-2 ring-white dark:ring-[#111827] flex items-center justify-center shadow-sm transition">
               <GoogleIcon name="photo_camera" className="w-3.5 h-3.5" />
             </span>
           </button>
 
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap">
-              <h1 className="text-xl sm:text-2xl font-bold font-['Outfit'] text-[#111827]">
+              <h1 className="text-xl sm:text-2xl font-bold font-['Outfit'] text-[#111827] dark:text-white">
                 {athleteForm.name || L('Atleta EFRA', 'EFRA Athlete', 'Atleta EFRA')}
               </h1>
             </div>
 
             {primaryHeaderItems.length > 0 && (
-              <div className="text-xs text-slate-500 font-sans tabular-nums mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+              <div className="text-xs text-slate-500 dark:text-slate-400 font-sans tabular-nums mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
                 {renderDotSeparated(primaryHeaderItems)}
               </div>
             )}
 
             {secondaryHeaderItems.length > 0 && (
-              <div className="text-xs text-slate-600 font-sans tabular-nums mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+              <div className="text-xs text-slate-600 dark:text-slate-300 font-sans tabular-nums mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
                 {renderDotSeparated(secondaryHeaderItems)}
               </div>
             )}
@@ -754,17 +755,17 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
         </div>
 
         <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 w-full lg:w-auto">
-          {/* Preferência de Idioma & Sair da Conta (acessíveis na aba Perfil no mobile) */}
-          <div className="flex items-center justify-between sm:justify-start gap-2 md:hidden bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5">
+          {/* Preferência de Tema, Idioma & Sair da Conta (acessíveis no mobile) */}
+          <div className="flex items-center justify-between sm:justify-start gap-2 md:hidden bg-slate-50 dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-slate-600">{L('Idioma', 'Language', 'Idioma')}</span>
               <LanguageSelector variant="light" />
+              <ThemeToggle variant="surface" showLabel />
             </div>
             {onLogout && (
               <button
                 type="button"
                 onClick={onLogout}
-                className="min-h-[40px] px-3 rounded-lg text-xs font-bold text-rose-600 hover:bg-rose-50 active:bg-rose-100 flex items-center gap-1.5 transition cursor-pointer"
+                className="min-h-[40px] px-3 rounded-lg text-xs font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 active:bg-rose-100 flex items-center gap-1.5 transition cursor-pointer"
               >
                 <LogOut className="w-4 h-4" />
                 <span>{t('nav.logout')}</span>
@@ -801,8 +802,8 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
       </div>
 
       {error && (
-        <div className="p-4 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs font-semibold flex items-center gap-2">
-          <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+        <div className="p-4 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/70 text-rose-700 dark:text-rose-200 rounded-xl text-xs font-semibold flex items-center gap-2">
+          <AlertTriangle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
           <span>{error}</span>
         </div>
       )}
@@ -846,7 +847,7 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
           <>
             {/* Mobile (< 768px): 5 abas distribuídas igualmente, 100% visíveis sem corte */}
             <div
-              className="md:hidden grid grid-cols-5 gap-1 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-xs select-none"
+              className="md:hidden grid grid-cols-5 gap-1 bg-white dark:bg-[#111827] p-1.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs select-none"
               style={{ WebkitTapHighlightColor: 'transparent' }}
             >
               {tabs.map((tab) => {
@@ -858,11 +859,11 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
                     onClick={() => setActiveTab(tab.id)}
                     className={`min-h-[52px] px-1 py-1.5 rounded-xl flex flex-col items-center justify-center gap-1 transition cursor-pointer ${
                       isActive
-                        ? 'bg-[#111827] text-white shadow-xs'
-                        : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
+                        ? 'bg-[#111827] dark:bg-[#F97316] text-white shadow-xs'
+                        : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800'
                     }`}
                   >
-                    <span className={isActive ? 'text-[#F97316]' : 'text-slate-400'}>
+                    <span className={isActive ? 'text-[#F97316] dark:text-white' : 'text-slate-400 dark:text-slate-500'}>
                       {tab.icon}
                     </span>
                     <span className="text-[11px] font-sans font-semibold leading-none truncate max-w-full">
@@ -874,7 +875,7 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
             </div>
 
             {/* Desktop (>= 768px) */}
-            <div className="hidden md:flex items-center gap-2 border-b border-slate-200 pb-2 text-xs font-sans font-semibold">
+            <div className="hidden md:flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2 text-xs font-sans font-semibold">
               {tabs.map((tab) => {
                 const isActive = activeTab === tab.id;
                 return (
@@ -884,8 +885,8 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
                     onClick={() => setActiveTab(tab.id)}
                     className={`px-4 py-2.5 rounded-xl transition whitespace-nowrap flex items-center gap-2 cursor-pointer ${
                       isActive
-                        ? 'bg-[#111827] text-[#F97316] shadow-sm'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                        ? 'bg-[#111827] dark:bg-[#1E293B] text-[#F97316] shadow-sm border border-transparent dark:border-[#F97316]/40'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`}
                   >
                     {tab.icon}
@@ -903,37 +904,55 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
         <AnamnesisView athleteId={athleteId} athleteData={athleteData} onSaved={onAthleteUpdated} embedded={true} />
       ) : activeTab === 'profile' ? (
         <div className="space-y-4 sm:space-y-6">
+            {/* Preferência de Aparência (Tema Claro / Escuro) */}
+            <div className="kinetic-card p-4 sm:p-5 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-[#F97316] flex items-center justify-center shrink-0">
+                  <GoogleIcon name="contrast" className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="font-bold text-sm sm:text-base font-['Outfit'] text-[#111827] dark:text-white">
+                    {L('Aparência & Tema da Interface', 'Appearance & Interface Theme', 'Apariencia y Tema de Interfaz')}
+                  </h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    {L('Alterne entre o modo claro e o Dark Slate moderno a qualquer momento.', 'Switch between Light mode and modern Dark Slate anytime.', 'Alterna entre modo claro y Dark Slate moderno en cualquier momento.')}
+                  </p>
+                </div>
+              </div>
+              <ThemeToggle variant="surface" showLabel />
+            </div>
+
             {/* Card A: Dados Pessoais & Contato */}
-            <div className="kinetic-card p-4 sm:p-6 bg-white border border-slate-200 space-y-4">
-              <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div className="kinetic-card p-4 sm:p-6 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 space-y-4">
+              <div className="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
                 <div className="flex items-center gap-2 min-w-0">
                   <User className="w-5 h-5 text-[#F97316] shrink-0" />
-                  <h3 className="font-bold text-base font-['Outfit'] text-[#111827] truncate">
+                  <h3 className="font-bold text-base font-['Outfit'] text-[#111827] dark:text-white truncate">
                     {L('Dados Pessoais & Contato', 'Personal Data & Contact', 'Datos Personales y Contacto')}
                   </h3>
                 </div>
-                <span className="hidden sm:inline text-[11px] font-sans font-semibold text-slate-400 shrink-0">
+                <span className="hidden sm:inline text-[11px] font-sans font-semibold text-slate-400 dark:text-slate-500 shrink-0">
                   {L('Identificação Civil', 'Personal Info', 'Identificación')}
                 </span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 font-sans">
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">{L('Nome Completo *', 'Full Name *', 'Nombre Completo *')}</label>
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">{L('Nome Completo *', 'Full Name *', 'Nombre Completo *')}</label>
                   <input
                     type="text"
                     value={athleteForm.name}
                     onChange={(e) => setField('name', e.target.value)}
-                    className="w-full min-h-[44px] px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-base sm:text-sm font-semibold text-[#111827] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]"
+                    className="w-full min-h-[44px] px-3.5 py-2 bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-xl text-base sm:text-sm font-semibold text-[#111827] dark:text-white focus:bg-white dark:focus:bg-[#0B1120] focus:outline-none focus:ring-2 focus:ring-[#F97316]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">{L('Sexo / Gênero', 'Gender', 'Sexo / Género')}</label>
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">{L('Sexo / Gênero', 'Gender', 'Sexo / Género')}</label>
                   <select
                     value={athleteForm.gender}
                     onChange={(e) => setField('gender', e.target.value)}
-                    className="w-full min-h-[44px] px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-base sm:text-sm font-semibold text-[#111827] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]"
+                    className="w-full min-h-[44px] px-3 py-2 bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-xl text-base sm:text-sm font-semibold text-[#111827] dark:text-white focus:bg-white dark:focus:bg-[#0B1120] focus:outline-none focus:ring-2 focus:ring-[#F97316]"
                   >
                     <option value="Masculino">{L('Masculino', 'Male', 'Masculino')}</option>
                     <option value="Feminino">{L('Feminino', 'Female', 'Femenino')}</option>
@@ -942,92 +961,92 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">{L('Data de Nascimento', 'Date of Birth', 'Fecha de Nacimiento')}</label>
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">{L('Data de Nascimento', 'Date of Birth', 'Fecha de Nacimiento')}</label>
                   <input
                     type="date"
                     value={athleteForm.birthDate}
                     onChange={(e) => setField('birthDate', e.target.value)}
-                    className="w-full min-h-[44px] px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-base sm:text-sm font-semibold tabular-nums text-[#111827] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]"
+                    className="w-full min-h-[44px] px-3.5 py-2 bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-xl text-base sm:text-sm font-semibold tabular-nums text-[#111827] dark:text-white focus:bg-white dark:focus:bg-[#0B1120] focus:outline-none focus:ring-2 focus:ring-[#F97316]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">{L('Idade (Calculada)', 'Age (Calculated)', 'Edad (Calculada)')}</label>
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">{L('Idade (Calculada)', 'Age (Calculated)', 'Edad (Calculada)')}</label>
                   <input
                     type="text"
                     readOnly
                     value={calculatedAge !== '' ? `${calculatedAge} ${L('anos', 'yrs', 'años')}` : '-'}
-                    className="w-full min-h-[44px] px-3.5 py-2 bg-slate-100 border border-slate-200 rounded-xl text-base sm:text-sm font-semibold tabular-nums text-slate-600"
+                    className="w-full min-h-[44px] px-3.5 py-2 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-base sm:text-sm font-semibold tabular-nums text-slate-600 dark:text-slate-300"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">{L('Telefone / WhatsApp', 'Phone / WhatsApp', 'Teléfono / WhatsApp')}</label>
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">{L('Telefone / WhatsApp', 'Phone / WhatsApp', 'Teléfono / WhatsApp')}</label>
                   <input
                     type="text"
                     value={athleteForm.phone}
                     onChange={(e) => setField('phone', e.target.value)}
                     placeholder="(45) 99999-0000"
-                    className="w-full min-h-[44px] px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-base sm:text-sm font-semibold tabular-nums text-[#111827] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]"
+                    className="w-full min-h-[44px] px-3.5 py-2 bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-xl text-base sm:text-sm font-semibold tabular-nums text-[#111827] dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-[#0B1120] focus:outline-none focus:ring-2 focus:ring-[#F97316]"
                   />
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">{L('E-mail', 'Email', 'Correo electrónico')}</label>
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">{L('E-mail', 'Email', 'Correo electrónico')}</label>
                   <input
                     type="email"
                     value={athleteForm.email}
                     onChange={(e) => setField('email', e.target.value)}
-                    className="w-full min-h-[44px] px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-base sm:text-sm font-semibold text-[#111827] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]"
+                    className="w-full min-h-[44px] px-3.5 py-2 bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-xl text-base sm:text-sm font-semibold text-[#111827] dark:text-white focus:bg-white dark:focus:bg-[#0B1120] focus:outline-none focus:ring-2 focus:ring-[#F97316]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">{L('Cidade', 'City', 'Ciudad')}</label>
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">{L('Cidade', 'City', 'Ciudad')}</label>
                   <input
                     type="text"
                     value={athleteForm.city}
                     onChange={(e) => setField('city', e.target.value)}
                     placeholder="Cascavel"
-                    className="w-full min-h-[44px] px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-base sm:text-sm font-semibold text-[#111827] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]"
+                    className="w-full min-h-[44px] px-3.5 py-2 bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-xl text-base sm:text-sm font-semibold text-[#111827] dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-[#0B1120] focus:outline-none focus:ring-2 focus:ring-[#F97316]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">{L('Estado / UF', 'State / Province', 'Estado / Provincia')}</label>
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">{L('Estado / UF', 'State / Province', 'Estado / Provincia')}</label>
                   <input
                     type="text"
                     value={athleteForm.state}
                     onChange={(e) => setField('state', e.target.value)}
                     placeholder="PR"
-                    className="w-full min-h-[44px] px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-base sm:text-sm font-semibold text-[#111827] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]"
+                    className="w-full min-h-[44px] px-3.5 py-2 bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-xl text-base sm:text-sm font-semibold text-[#111827] dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-[#0B1120] focus:outline-none focus:ring-2 focus:ring-[#F97316]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">{L('País', 'Country', 'País')}</label>
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">{L('País', 'Country', 'País')}</label>
                   <input
                     type="text"
                     value={athleteForm.country}
                     onChange={(e) => setField('country', e.target.value)}
                     placeholder={L('Brasil', 'Brazil', 'Brasil')}
-                    className="w-full min-h-[44px] px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-base sm:text-sm font-semibold text-[#111827] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]"
+                    className="w-full min-h-[44px] px-3.5 py-2 bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-xl text-base sm:text-sm font-semibold text-[#111827] dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-[#0B1120] focus:outline-none focus:ring-2 focus:ring-[#F97316]"
                   />
                 </div>
               </div>
             </div>
 
             {/* Card B: Antropometria & Medidas Físicas */}
-            <div className="kinetic-card p-4 sm:p-6 bg-white border border-slate-200 space-y-4">
-              <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3 flex-wrap">
+            <div className="kinetic-card p-4 sm:p-6 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 space-y-4">
+              <div className="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3 flex-wrap">
                 <div className="flex items-center gap-2">
                   <Ruler className="w-5 h-5 text-[#06B6D4] shrink-0" />
-                  <h3 className="font-bold text-base font-['Outfit'] text-[#111827]">
+                  <h3 className="font-bold text-base font-['Outfit'] text-[#111827] dark:text-white">
                     {L('Antropometria & Medidas Físicas', 'Anthropometry & Body Measurements', 'Antropometría y Medidas Físicas')}
                   </h3>
                 </div>
                 {bmi.value && (
-                  <span className="bg-orange-100 text-[#C2410C] border border-orange-200 text-xs font-sans tabular-nums font-semibold px-2.5 py-0.5 rounded-lg">
+                  <span className="bg-orange-100 dark:bg-orange-500/20 text-[#C2410C] dark:text-orange-300 border border-orange-200 dark:border-orange-500/40 text-xs font-sans tabular-nums font-semibold px-2.5 py-0.5 rounded-lg">
                     {L('IMC', 'BMI', 'IMC')}: {bmi.value} • {bmi.label}
                   </span>
                 )}
@@ -1035,7 +1054,7 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
 
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 font-sans">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">{L('Altura (m)', 'Height (m)', 'Altura (m)')}</label>
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">{L('Altura (m)', 'Height (m)', 'Altura (m)')}</label>
                   <input
                     type="number"
                     step="0.01"
@@ -1044,12 +1063,12 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
                     value={athleteForm.height}
                     onChange={(e) => setField('height', e.target.value)}
                     placeholder="1.80"
-                    className="w-full min-h-[44px] px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-base sm:text-sm font-semibold tabular-nums text-[#111827] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]"
+                    className="w-full min-h-[44px] px-3.5 py-2 bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-xl text-base sm:text-sm font-semibold tabular-nums text-[#111827] dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-[#0B1120] focus:outline-none focus:ring-2 focus:ring-[#F97316]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">{L('Peso Atual (kg)', 'Current Weight (kg)', 'Peso Actual (kg)')}</label>
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">{L('Peso Atual (kg)', 'Current Weight (kg)', 'Peso Actual (kg)')}</label>
                   <input
                     type="number"
                     step="0.1"
@@ -1058,28 +1077,28 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
                     value={athleteForm.weight}
                     onChange={(e) => setField('weight', e.target.value)}
                     placeholder="68.0"
-                    className="w-full min-h-[44px] px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-base sm:text-sm font-semibold tabular-nums text-[#111827] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]"
+                    className="w-full min-h-[44px] px-3.5 py-2 bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-xl text-base sm:text-sm font-semibold tabular-nums text-[#111827] dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-[#0B1120] focus:outline-none focus:ring-2 focus:ring-[#F97316]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">{L('Peso Meta (kg)', 'Target Weight (kg)', 'Peso Objetivo (kg)')}</label>
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">{L('Peso Meta (kg)', 'Target Weight (kg)', 'Peso Objetivo (kg)')}</label>
                   <input
                     type="number"
                     step="0.1"
                     value={athleteForm.targetWeightKg}
                     onChange={(e) => setField('targetWeightKg', e.target.value)}
                     placeholder="67.0"
-                    className="w-full min-h-[44px] px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-base sm:text-sm font-semibold tabular-nums text-[#C2410C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]"
+                    className="w-full min-h-[44px] px-3.5 py-2 bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-xl text-base sm:text-sm font-semibold tabular-nums text-[#C2410C] dark:text-orange-400 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-[#0B1120] focus:outline-none focus:ring-2 focus:ring-[#F97316]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">{L('Lateralidade', 'Dominant Side', 'Lateralidad')}</label>
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">{L('Lateralidade', 'Dominant Side', 'Lateralidad')}</label>
                   <select
                     value={athleteForm.dominantSide}
                     onChange={(e) => setField('dominantSide', e.target.value)}
-                    className="w-full min-h-[44px] px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-base sm:text-sm font-semibold text-[#111827] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]"
+                    className="w-full min-h-[44px] px-3 py-2 bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-xl text-base sm:text-sm font-semibold text-[#111827] dark:text-white focus:bg-white dark:focus:bg-[#0B1120] focus:outline-none focus:ring-2 focus:ring-[#F97316]"
                   >
                     <option value="Destro">{L('Destro', 'Right-handed', 'Diestro')}</option>
                     <option value="Canhoto">{L('Canhoto', 'Left-handed', 'Zurdo')}</option>
@@ -1088,11 +1107,11 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">{L('Tamanho Uniforme', 'Apparel Size', 'Talla de Ropa')}</label>
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">{L('Tamanho Uniforme', 'Apparel Size', 'Talla de Ropa')}</label>
                   <select
                     value={athleteForm.uniformSize}
                     onChange={(e) => setField('uniformSize', e.target.value)}
-                    className="w-full min-h-[44px] px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-base sm:text-sm font-semibold text-[#111827] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]"
+                    className="w-full min-h-[44px] px-3 py-2 bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-xl text-base sm:text-sm font-semibold text-[#111827] dark:text-white focus:bg-white dark:focus:bg-[#0B1120] focus:outline-none focus:ring-2 focus:ring-[#F97316]"
                   >
                     <option value="PP">{L('PP', 'XS', 'XS')}</option>
                     <option value="P">{L('P', 'S', 'S')}</option>
@@ -1107,21 +1126,21 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
       ) : activeTab === 'biometrics' ? (
         <div className="space-y-4 sm:space-y-5 font-sans">
           {/* Bloco 1: Fisiologia & Composição */}
-          <section className="kinetic-card p-4 sm:p-6 bg-white border border-slate-200 space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <section className="kinetic-card p-4 sm:p-6 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
               <div className="flex items-center gap-2">
                 <Activity className="w-5 h-5 text-[#F97316] shrink-0" />
                 <div>
-                  <h3 className="font-bold text-base font-['Outfit'] text-[#111827]">
+                  <h3 className="font-bold text-base font-['Outfit'] text-[#111827] dark:text-white">
                     {L('Fisiologia & Limiares por Modalidade', 'Physiology & Sport Thresholds', 'Fisiología y Umbrales por Modalidad')}
                   </h3>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     {L('Parâmetros usados para calcular zonas, carga (TSS) e ritmos do seu planejamento.', 'Parameters used to calculate training zones, TSS load, and target paces.', 'Parámetros usados para calcular zonas, carga (TSS) y ritmos de tu plan.')}
                   </p>
                 </div>
               </div>
               {wattsPerKg && (
-                <span className="text-xs font-semibold tabular-nums text-cyan-800 bg-cyan-50 border border-cyan-200 px-3 py-1 rounded-xl">
+                <span className="text-xs font-semibold tabular-nums text-cyan-800 dark:text-cyan-300 bg-cyan-50 dark:bg-cyan-950/60 border border-cyan-200 dark:border-cyan-800/60 px-3 py-1 rounded-xl">
                   {L('Potência relativa', 'Power-to-weight', 'Relación peso/potencia')}: {wattsPerKg} W/kg
                 </span>
               )}
@@ -1129,100 +1148,100 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
 
             {/* Linha 1: Cardiopulmonar & Composição Corporal */}
             <div className="space-y-2.5">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                 {L('Cardiopulmonar & Composição', 'Cardiopulmonary & Body Composition', 'Cardiopulmonar y Composición')}
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                <div className="bg-slate-50/80 p-3.5 rounded-2xl border border-slate-200/90 flex flex-col justify-between gap-2">
+                <div className="bg-slate-50/80 dark:bg-[#1E293B] p-3.5 rounded-2xl border border-slate-200/90 dark:border-slate-700 flex flex-col justify-between gap-2">
                   <div className="flex items-center justify-between gap-2">
-                    <label className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                    <label className="text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
                       <Heart className="w-3.5 h-3.5 text-rose-500 shrink-0" />
                       <span>{L('Frequência Cardíaca (bpm)', 'Heart Rate (bpm)', 'Frecuencia Cardíaca (bpm)')}</span>
                     </label>
                     {hrReserve && (
-                      <span className="text-[11px] font-semibold tabular-nums text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-md">
+                      <span className="text-[11px] font-semibold tabular-nums text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800/60 px-2 py-0.5 rounded-md">
                         {L('Reserva', 'Reserve', 'Reserva')} {hrReserve}
                       </span>
                     )}
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <span className="block text-[11px] font-medium text-slate-500 mb-1">{L('Repouso', 'Resting', 'Reposo')}</span>
+                      <span className="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">{L('Repouso', 'Resting', 'Reposo')}</span>
                       <input
                         type="number"
                         value={bioForm.restingHeartRate}
                         onChange={(e) => setBioField('restingHeartRate', e.target.value)}
                         placeholder="55"
-                        className="w-full min-h-[44px] px-3 py-2 bg-white border border-slate-300 rounded-xl text-base sm:text-sm font-semibold tabular-nums text-[#111827] placeholder:text-slate-400 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-[#F97316]"
+                        className="w-full min-h-[44px] px-3 py-2 bg-white dark:bg-[#0B1120] border border-slate-300 dark:border-slate-700 rounded-xl text-base sm:text-sm font-semibold tabular-nums text-[#111827] dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-[#F97316]"
                       />
                     </div>
                     <div>
-                      <span className="block text-[11px] font-medium text-slate-500 mb-1">{L('Máxima', 'Max', 'Máxima')}</span>
+                      <span className="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">{L('Máxima', 'Max', 'Máxima')}</span>
                       <input
                         type="number"
                         value={bioForm.maxHeartRate}
                         onChange={(e) => setBioField('maxHeartRate', e.target.value)}
                         placeholder="185"
-                        className="w-full min-h-[44px] px-3 py-2 bg-white border border-slate-300 rounded-xl text-base sm:text-sm font-semibold tabular-nums text-[#111827] placeholder:text-slate-400 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-[#F97316]"
+                        className="w-full min-h-[44px] px-3 py-2 bg-white dark:bg-[#0B1120] border border-slate-300 dark:border-slate-700 rounded-xl text-base sm:text-sm font-semibold tabular-nums text-[#111827] dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-[#F97316]"
                       />
                     </div>
                   </div>
-                  <p className="text-[11px] text-slate-500 leading-snug">
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
                     {L('Base para cálculo de carga (TSS) e zonas cardíacas.', 'Baseline for training load (TSS) and HR zones.', 'Base para el cálculo de carga (TSS) y zonas cardíacas.')}
                   </p>
                 </div>
 
-                <div className="bg-slate-50/80 p-3.5 rounded-2xl border border-slate-200/90 flex flex-col justify-between gap-2">
-                  <label className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                <div className="bg-slate-50/80 dark:bg-[#1E293B] p-3.5 rounded-2xl border border-slate-200/90 dark:border-slate-700 flex flex-col justify-between gap-2">
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
                     <Activity className="w-3.5 h-3.5 text-[#F97316] shrink-0" />
                     <span>{L('VO2 Máximo (ml/kg/min)', 'VO2 Max (ml/kg/min)', 'VO2 Máximo (ml/kg/min)')}</span>
                   </label>
                   <div>
-                    <span className="block text-[11px] font-medium text-slate-500 mb-1">{L('Estimado / Laboratório', 'Estimated / Lab', 'Estimado / Laboratorio')}</span>
+                    <span className="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">{L('Estimado / Laboratório', 'Estimated / Lab', 'Estimado / Laboratorio')}</span>
                     <input
                       type="number"
                       step="0.1"
                       value={bioForm.vo2Max}
                       onChange={(e) => setBioField('vo2Max', e.target.value)}
                       placeholder={L('Ex.: 52.0', 'e.g. 52.0', 'Ej.: 52.0')}
-                      className="w-full min-h-[44px] px-3 py-2 bg-white border border-slate-300 rounded-xl text-base sm:text-sm font-semibold tabular-nums text-[#111827] placeholder:text-slate-400 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-[#F97316]"
+                      className="w-full min-h-[44px] px-3 py-2 bg-white dark:bg-[#0B1120] border border-slate-300 dark:border-slate-700 rounded-xl text-base sm:text-sm font-semibold tabular-nums text-[#111827] dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-[#F97316]"
                     />
                   </div>
-                  <p className="text-[11px] text-slate-500 leading-snug">
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
                     {L('Capacidade aeróbia máxima (consulte seu relógio GPS ou exame).', 'Peak aerobic capacity (check your GPS watch or lab test).', 'Capacidad aeróbica máxima (consulta tu reloj GPS o prueba).')}
                   </p>
                 </div>
 
-                <div className="bg-slate-50/80 p-3.5 rounded-2xl border border-slate-200/90 sm:col-span-2 lg:col-span-1 flex flex-col justify-between gap-2">
-                  <label className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
-                    <Ruler className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                <div className="bg-slate-50/80 dark:bg-[#1E293B] p-3.5 rounded-2xl border border-slate-200/90 dark:border-slate-700 sm:col-span-2 lg:col-span-1 flex flex-col justify-between gap-2">
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                    <Ruler className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0" />
                     <span>{L('Composição Corporal', 'Body Composition', 'Composición Corporal')}</span>
                   </label>
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <span className="block text-[11px] font-medium text-slate-500 mb-1">{L('% Gordura', 'Body Fat %', '% Grasa')}</span>
+                      <span className="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">{L('% Gordura', 'Body Fat %', '% Grasa')}</span>
                       <input
                         type="number"
                         step="0.1"
                         value={bioForm.bodyFatPercentage}
                         onChange={(e) => setBioField('bodyFatPercentage', e.target.value)}
                         placeholder="14.5"
-                        className="w-full min-h-[44px] px-3 py-2 bg-white border border-slate-300 rounded-xl text-base sm:text-sm font-semibold tabular-nums text-[#111827] placeholder:text-slate-400 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-[#F97316]"
+                        className="w-full min-h-[44px] px-3 py-2 bg-white dark:bg-[#0B1120] border border-slate-300 dark:border-slate-700 rounded-xl text-base sm:text-sm font-semibold tabular-nums text-[#111827] dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-[#F97316]"
                       />
                     </div>
                     <div>
-                      <span className="block text-[11px] font-medium text-slate-500 mb-1">{L('Massa Musc. (kg)', 'Muscle Mass (kg)', 'Masa Musc. (kg)')}</span>
+                      <span className="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">{L('Massa Musc. (kg)', 'Muscle Mass (kg)', 'Masa Musc. (kg)')}</span>
                       <input
                         type="number"
                         step="0.1"
                         value={bioForm.muscleMassKg}
                         onChange={(e) => setBioField('muscleMassKg', e.target.value)}
                         placeholder="34.0"
-                        className="w-full min-h-[44px] px-3 py-2 bg-white border border-slate-300 rounded-xl text-base sm:text-sm font-semibold tabular-nums text-[#111827] placeholder:text-slate-400 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-[#F97316]"
+                        className="w-full min-h-[44px] px-3 py-2 bg-white dark:bg-[#0B1120] border border-slate-300 dark:border-slate-700 rounded-xl text-base sm:text-sm font-semibold tabular-nums text-[#111827] dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-[#F97316]"
                       />
                     </div>
                   </div>
-                  <p className="text-[11px] text-slate-500 leading-snug">
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
                     {L('Opcional para acompanhar sua evolução física.', 'Optional to track physical progression.', 'Opcional para seguir tu evolución física.')}
                   </p>
                 </div>
@@ -1230,13 +1249,13 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
             </div>
 
             {/* Linha 2: Limiares por Modalidade (alinhamento uniforme) */}
-            <div className="space-y-2.5 pt-2 border-t border-slate-100">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            <div className="space-y-2.5 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                 {L('Limiares de Desempenho por Modalidade', 'Performance Thresholds by Sport', 'Umbrales de Rendimiento por Modalidad')}
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                <div className="bg-slate-50/80 p-3.5 rounded-2xl border border-slate-200/90 flex flex-col justify-between gap-2">
-                  <label className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                <div className="bg-slate-50/80 dark:bg-[#1E293B] p-3.5 rounded-2xl border border-slate-200/90 dark:border-slate-700 flex flex-col justify-between gap-2">
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
                     <Footprints className="w-4 h-4 text-[#F97316] shrink-0" />
                     <span>{L('Corrida • Limiar de Lactato', 'Running • Lactate Threshold', 'Carrera • Umbral de Lactato')}</span>
                   </label>
@@ -1245,21 +1264,21 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
                     value={bioForm.lactateThresholdPace}
                     onChange={(e) => setBioField('lactateThresholdPace', e.target.value)}
                     placeholder={L('Ex.: 4:30 min/km', 'e.g. 4:30 min/km', 'Ej.: 4:30 min/km')}
-                    className="w-full min-h-[44px] px-3 py-2 bg-white border border-slate-300 rounded-xl text-base sm:text-sm font-semibold tabular-nums text-[#111827] placeholder:text-slate-400 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-[#F97316]"
+                    className="w-full min-h-[44px] px-3 py-2 bg-white dark:bg-[#0B1120] border border-slate-300 dark:border-slate-700 rounded-xl text-base sm:text-sm font-semibold tabular-nums text-[#111827] dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-[#F97316]"
                   />
-                  <p className="text-[11px] text-slate-500 leading-snug">
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
                     {L('Ritmo firme que você sustenta por ~1h. Define suas zonas de pace.', 'Steady pace sustainable for ~1h. Sets your pace zones.', 'Ritmo firme sostenible por ~1h. Define tus zonas de ritmo.')}
                   </p>
                 </div>
 
-                <div className="bg-slate-50/80 p-3.5 rounded-2xl border border-slate-200/90 flex flex-col justify-between gap-2">
+                <div className="bg-slate-50/80 dark:bg-[#1E293B] p-3.5 rounded-2xl border border-slate-200/90 dark:border-slate-700 flex flex-col justify-between gap-2">
                   <div className="flex items-center justify-between gap-2">
-                    <label className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
-                      <Bike className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <label className="text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                      <Bike className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                       <span>{L('Ciclismo • FTP (Watts)', 'Cycling • FTP (Watts)', 'Ciclismo • FTP (Vatios)')}</span>
                     </label>
                     {wattsPerKg && (
-                      <span className="text-[11px] font-semibold tabular-nums text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
+                      <span className="text-[11px] font-semibold tabular-nums text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/60 px-2 py-0.5 rounded-md">
                         {wattsPerKg} W/kg
                       </span>
                     )}
@@ -1269,16 +1288,16 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
                     value={bioForm.ftpCycling}
                     onChange={(e) => setBioField('ftpCycling', e.target.value)}
                     placeholder={L('Ex.: 220', 'e.g. 220', 'Ej.: 220')}
-                    className="w-full min-h-[44px] px-3 py-2 bg-white border border-slate-300 rounded-xl text-base sm:text-sm font-semibold tabular-nums text-[#111827] placeholder:text-slate-400 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-[#F97316]"
+                    className="w-full min-h-[44px] px-3 py-2 bg-white dark:bg-[#0B1120] border border-slate-300 dark:border-slate-700 rounded-xl text-base sm:text-sm font-semibold tabular-nums text-[#111827] dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-[#F97316]"
                   />
-                  <p className="text-[11px] text-slate-500 leading-snug">
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
                     {L('Potência média sustentada por ~1h. Define suas zonas de watts.', 'Average power sustainable for ~1h. Sets your wattage zones.', 'Potencia media sostenible por ~1h. Define tus zonas de vatios.')}
                   </p>
                 </div>
 
-                <div className="bg-slate-50/80 p-3.5 rounded-2xl border border-slate-200/90 flex flex-col justify-between gap-2">
-                  <label className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
-                    <Waves className="w-4 h-4 text-[#0891B2] shrink-0" />
+                <div className="bg-slate-50/80 dark:bg-[#1E293B] p-3.5 rounded-2xl border border-slate-200/90 dark:border-slate-700 flex flex-col justify-between gap-2">
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                    <Waves className="w-4 h-4 text-[#0891B2] dark:text-cyan-400 shrink-0" />
                     <span>{L('Natação • CSS (/100m)', 'Swimming • CSS (/100m)', 'Natación • CSS (/100m)')}</span>
                   </label>
                   <input
@@ -1286,9 +1305,9 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
                     value={bioForm.cssSwimPace}
                     onChange={(e) => setBioField('cssSwimPace', e.target.value)}
                     placeholder={L('Ex.: 1:50 / 100m', 'e.g. 1:50 / 100m', 'Ej.: 1:50 / 100m')}
-                    className="w-full min-h-[44px] px-3 py-2 bg-white border border-slate-300 rounded-xl text-base sm:text-sm font-semibold tabular-nums text-[#111827] placeholder:text-slate-400 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-[#F97316]"
+                    className="w-full min-h-[44px] px-3 py-2 bg-white dark:bg-[#0B1120] border border-slate-300 dark:border-slate-700 rounded-xl text-base sm:text-sm font-semibold tabular-nums text-[#111827] dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-[#F97316]"
                   />
-                  <p className="text-[11px] text-slate-500 leading-snug">
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
                     {L('Velocidade Crítica de Nado (referência para séries aeróbias na piscina).', 'Critical Swim Speed (baseline for aerobic pool sets).', 'Velocidad Crítica de Nado (referencia para series aeróbicas en piscina).')}
                   </p>
                 </div>
@@ -1296,60 +1315,60 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
             </div>
 
             {/* Zonas Cardíacas Editáveis */}
-            <div className="space-y-3 pt-4 border-t border-slate-100">
+            <div className="space-y-3 pt-4 border-t border-slate-100 dark:border-slate-800">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <div className="text-xs sm:text-sm font-bold text-[#111827] flex items-center gap-1.5">
+                  <div className="text-xs sm:text-sm font-bold text-[#111827] dark:text-white flex items-center gap-1.5">
                     <HeartPulse className="w-4 h-4 text-rose-500 shrink-0" />
                     <span>{L('Zonas de Frequência Cardíaca (bpm)', 'Heart Rate Zones (bpm)', 'Zonas de Frecuencia Cardíaca (bpm)')}</span>
                   </div>
-                  <p className="text-[11px] text-slate-500 mt-0.5">
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                     {L('Usadas nos treinos prescritos e na leitura automática dos arquivos do Garmin.', 'Used in prescribed workouts and automatic Garmin file parsing.', 'Usadas en entrenamientos prescritos y lectura automática de archivos Garmin.')}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={handleCalculateHrZones}
-                  className="min-h-[40px] sm:min-h-[34px] px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition cursor-pointer shrink-0 flex items-center gap-1.5"
+                  className="min-h-[40px] sm:min-h-[34px] px-3.5 py-1.5 rounded-xl bg-slate-900 dark:bg-[#F97316] hover:bg-slate-800 dark:hover:bg-[#EA580C] text-white text-xs font-semibold transition cursor-pointer shrink-0 flex items-center gap-1.5"
                 >
-                  <Zap className="w-3.5 h-3.5 text-[#F97316]" />
+                  <Zap className="w-3.5 h-3.5 text-[#F97316] dark:text-white" />
                   <span>{L('Calcular pelas FCs', 'Calculate from HR', 'Calcular por FC')}</span>
                 </button>
               </div>
 
               {zonesCalcNote && (
-                <div className="rounded-xl border border-orange-200 bg-orange-50/80 px-3 py-2 text-xs text-orange-900">
+                <div className="rounded-xl border border-orange-200 dark:border-orange-500/40 bg-orange-50/80 dark:bg-orange-950/40 px-3 py-2 text-xs text-orange-900 dark:text-orange-200">
                   {zonesCalcNote}
                 </div>
               )}
 
               {hrZoneIssue && (
-                <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900 flex items-center gap-2">
-                  <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+                <div className="rounded-xl border border-amber-200 dark:border-amber-800/60 bg-amber-50 dark:bg-amber-950/40 px-3 py-2 text-xs text-amber-900 dark:text-amber-200 flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
                   <span>{hrZoneIssue}</span>
                 </div>
               )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
-                <div className="bg-slate-100 text-slate-800 p-3 rounded-xl flex sm:flex-col items-center sm:items-stretch justify-between gap-2">
+                <div className="bg-slate-100 dark:bg-[#1E293B] text-slate-800 dark:text-slate-100 border border-transparent dark:border-slate-700 p-3 rounded-xl flex sm:flex-col items-center sm:items-stretch justify-between gap-2">
                   <div className="sm:text-center">
                     <div className="text-xs font-bold">{L('Z1 (≤ máx)', 'Z1 (≤ max)', 'Z1 (≤ máx)')}</div>
-                    <div className="text-[10px] text-slate-500">{L('Recuperação', 'Recovery', 'Recuperación')}</div>
+                    <div className="text-[10px] text-slate-500 dark:text-slate-400">{L('Recuperação', 'Recovery', 'Recuperación')}</div>
                   </div>
                   <input
                     type="number"
                     aria-label={L('Z1 máximo bpm', 'Z1 max bpm', 'Z1 máximo bpm')}
                     value={bioForm.z1MaxBpm}
                     onChange={(e) => setBioField('z1MaxBpm', e.target.value)}
-                    className="min-h-[44px] sm:min-h-[36px] w-24 sm:w-full text-center bg-white border border-slate-300 rounded-lg px-2 py-1 text-base sm:text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-[#F97316]"
+                    className="min-h-[44px] sm:min-h-[36px] w-24 sm:w-full text-center bg-white dark:bg-[#0B1120] border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1 text-base sm:text-sm font-bold tabular-nums text-[#111827] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#F97316]"
                   />
                 </div>
 
                 {[
-                  { label: L('Z2 Base', 'Z2 Base', 'Z2 Base'), sub: L('Aeróbio leve', 'Easy aerobic', 'Aeróbico suave'), bg: 'bg-emerald-100/75 text-emerald-950', subClass: 'text-emerald-700', minKey: 'z2MinBpm', maxKey: 'z2MaxBpm' },
-                  { label: L('Z3 Tempo', 'Z3 Tempo', 'Z3 Tempo'), sub: L('Ritmo moderado', 'Moderate pace', 'Ritmo moderado'), bg: 'bg-blue-100/75 text-blue-950', subClass: 'text-blue-700', minKey: 'z3MinBpm', maxKey: 'z3MaxBpm' },
-                  { label: L('Z4 Limiar', 'Z4 Threshold', 'Z4 Umbral'), sub: L('Esforço firme', 'Hard effort', 'Esfuerzo firme'), bg: 'bg-amber-100/75 text-amber-950', subClass: 'text-amber-700', minKey: 'z4MinBpm', maxKey: 'z4MaxBpm' },
-                  { label: L('Z5 VO2 Max', 'Z5 VO2 Max', 'Z5 VO2 Max'), sub: L('Intensidade alta', 'High intensity', 'Alta intensidad'), bg: 'bg-rose-100/75 text-rose-950', subClass: 'text-rose-700', minKey: 'z5MinBpm', maxKey: 'z5MaxBpm' }
+                  { label: L('Z2 Base', 'Z2 Base', 'Z2 Base'), sub: L('Aeróbio leve', 'Easy aerobic', 'Aeróbico suave'), bg: 'bg-emerald-100/75 dark:bg-emerald-950/50 text-emerald-950 dark:text-emerald-200 border border-transparent dark:border-emerald-800/60', subClass: 'text-emerald-700 dark:text-emerald-400', minKey: 'z2MinBpm', maxKey: 'z2MaxBpm' },
+                  { label: L('Z3 Tempo', 'Z3 Tempo', 'Z3 Tempo'), sub: L('Ritmo moderado', 'Moderate pace', 'Ritmo moderado'), bg: 'bg-blue-100/75 dark:bg-blue-950/50 text-blue-950 dark:text-blue-200 border border-transparent dark:border-blue-800/60', subClass: 'text-blue-700 dark:text-blue-400', minKey: 'z3MinBpm', maxKey: 'z3MaxBpm' },
+                  { label: L('Z4 Limiar', 'Z4 Threshold', 'Z4 Umbral'), sub: L('Esforço firme', 'Hard effort', 'Esfuerzo firme'), bg: 'bg-amber-100/75 dark:bg-amber-950/50 text-amber-950 dark:text-amber-200 border border-transparent dark:border-amber-800/60', subClass: 'text-amber-700 dark:text-amber-400', minKey: 'z4MinBpm', maxKey: 'z4MaxBpm' },
+                  { label: L('Z5 VO2 Max', 'Z5 VO2 Max', 'Z5 VO2 Max'), sub: L('Intensidade alta', 'High intensity', 'Alta intensidad'), bg: 'bg-rose-100/75 dark:bg-rose-950/50 text-rose-950 dark:text-rose-200 border border-transparent dark:border-rose-800/60', subClass: 'text-rose-700 dark:text-rose-400', minKey: 'z5MinBpm', maxKey: 'z5MaxBpm' }
                 ].map((z) => (
                   <div key={z.minKey} className={`${z.bg} p-3 rounded-xl flex sm:flex-col items-center sm:items-stretch justify-between gap-2`}>
                     <div className="sm:text-center shrink-0">
@@ -1362,7 +1381,7 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
                         aria-label={`${z.label} min bpm`}
                         value={bioForm[z.minKey]}
                         onChange={(e) => setBioField(z.minKey, e.target.value)}
-                        className="min-h-[44px] sm:min-h-[36px] w-20 sm:w-full text-center bg-white border border-black/10 rounded-lg px-1.5 py-1 text-base sm:text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-[#F97316]"
+                        className="min-h-[44px] sm:min-h-[36px] w-20 sm:w-full text-center bg-white dark:bg-[#0B1120] border border-black/10 dark:border-slate-700 rounded-lg px-1.5 py-1 text-base sm:text-sm font-bold tabular-nums text-[#111827] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#F97316]"
                       />
                       <span className="text-xs font-bold opacity-60">–</span>
                       <input
@@ -1370,7 +1389,7 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
                         aria-label={`${z.label} max bpm`}
                         value={bioForm[z.maxKey]}
                         onChange={(e) => setBioField(z.maxKey, e.target.value)}
-                        className="min-h-[44px] sm:min-h-[36px] w-20 sm:w-full text-center bg-white border border-black/10 rounded-lg px-1.5 py-1 text-base sm:text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-[#F97316]"
+                        className="min-h-[44px] sm:min-h-[36px] w-20 sm:w-full text-center bg-white dark:bg-[#0B1120] border border-black/10 dark:border-slate-700 rounded-lg px-1.5 py-1 text-base sm:text-sm font-bold tabular-nums text-[#111827] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#F97316]"
                       />
                     </div>
                   </div>
@@ -1381,13 +1400,13 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
 
           {/* Bloco 2: Zonas Calculadas ao Vivo (Watts Bike + Pace Corrida) */}
           {(ftpZones.length > 0 || runPaceZones.length > 0) && (
-            <section className="kinetic-card p-4 sm:p-6 bg-white border border-slate-200 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <section className="kinetic-card p-4 sm:p-6 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
                 <div>
-                  <h4 className="font-bold text-sm sm:text-base font-['Outfit'] text-[#111827]">
+                  <h4 className="font-bold text-sm sm:text-base font-['Outfit'] text-[#111827] dark:text-white">
                     {L('Zonas de Referência Derivadas dos seus Limiares', 'Reference Zones Derived from Your Thresholds', 'Zonas de Referencia Derivadas de tus Umbrales')}
                   </h4>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     {L('Atualizadas em tempo real conforme você ajusta seu FTP ou Limiar de Lactato acima.', 'Updated in real time as you adjust FTP or Lactate Threshold above.', 'Actualizadas en tiempo real según ajustas tu FTP o Umbral de Lactato arriba.')}
                   </p>
                 </div>
@@ -1396,12 +1415,12 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
               <div className={`grid grid-cols-1 ${ftpZones.length > 0 && runPaceZones.length > 0 ? 'lg:grid-cols-2' : ''} gap-4`}>
                 {ftpZones.length > 0 && (
                   <div className="space-y-2">
-                    <div className="flex items-center justify-between text-xs font-bold text-slate-700">
+                    <div className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-200">
                       <span className="flex items-center gap-1.5">
-                        <Bike className="w-4 h-4 text-emerald-600" />
+                        <Bike className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                         <span>{L('Ciclismo • Zonas de Potência', 'Cycling • Power Zones', 'Ciclismo • Zonas de Potencia')}</span>
                       </span>
-                      <span className="text-slate-500 font-semibold tabular-nums">FTP {bioForm.ftpCycling} W</span>
+                      <span className="text-slate-500 dark:text-slate-400 font-semibold tabular-nums">FTP {bioForm.ftpCycling} W</span>
                     </div>
                     <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
                       {ftpZones.map((pz) => (
@@ -1417,12 +1436,12 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
 
                 {runPaceZones.length > 0 && (
                   <div className="space-y-2">
-                    <div className="flex items-center justify-between text-xs font-bold text-slate-700">
+                    <div className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-200">
                       <span className="flex items-center gap-1.5">
                         <Footprints className="w-4 h-4 text-[#F97316]" />
                         <span>{L('Corrida • Zonas de Ritmo', 'Running • Pace Zones', 'Carrera • Zonas de Ritmo')}</span>
                       </span>
-                      <span className="text-slate-500 font-semibold tabular-nums">{L('Limiar', 'Threshold', 'Umbral')} {bioForm.lactateThresholdPace}</span>
+                      <span className="text-slate-500 dark:text-slate-400 font-semibold tabular-nums">{L('Limiar', 'Threshold', 'Umbral')} {bioForm.lactateThresholdPace}</span>
                     </div>
                     <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
                       {runPaceZones.map((rz) => (
@@ -1441,18 +1460,18 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
         </div>
       ) : activeTab === 'availability' ? (
         <div className="space-y-4 sm:space-y-6 font-sans">
-          <section className="kinetic-card p-4 sm:p-6 bg-white border border-slate-200 space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <section className="kinetic-card p-4 sm:p-6 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
               <div>
-                <h3 className="font-bold text-base sm:text-lg font-['Outfit'] text-[#111827] flex items-center gap-2">
+                <h3 className="font-bold text-base sm:text-lg font-['Outfit'] text-[#111827] dark:text-white flex items-center gap-2">
                   <Calendar className="w-5 h-5 text-[#F97316] shrink-0" />
                   <span>{L('Rotina, Disponibilidade e Equipamentos', 'Routine, Availability & Gear', 'Rutina, Disponibilidad y Equipamiento')}</span>
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   {L('Toque no dia para ativar ou liberar folga e defina o tempo disponível. Vale para novos eventos ou ao reajustar o ciclo.', 'Tap a day to toggle training or rest day and set available time. Applies to new events or schedule recalculations.', 'Toca un día para activar o marcar descanso y define tu tiempo disponible. Aplica a nuevos eventos o recálculos.')}
                 </p>
               </div>
-              <div className="bg-orange-50 border border-orange-200 px-3 py-1.5 rounded-xl text-xs font-semibold tabular-nums text-[#EA580C]">
+              <div className="bg-orange-50 dark:bg-orange-500/15 border border-orange-200 dark:border-orange-500/40 px-3 py-1.5 rounded-xl text-xs font-semibold tabular-nums text-[#EA580C] dark:text-orange-300">
                 {scheduleSummary.daysCount} {L('dias', 'days', 'días')} • {scheduleSummary.totalHours}h {L('disponíveis/sem', 'available/wk', 'disponibles/sem')}
               </div>
             </div>
@@ -1476,8 +1495,8 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
                   style={{ WebkitTapHighlightColor: 'transparent' }}
                   className={`p-3 rounded-2xl border transition cursor-pointer select-none flex sm:flex-col items-center sm:items-stretch justify-between gap-3 sm:gap-2 ${
                     item.available
-                      ? 'bg-[#111827] text-white border-[#111827] shadow-xs hover:bg-slate-900'
-                      : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100/80'
+                      ? 'bg-[#111827] dark:bg-[#1E293B] text-white border-[#111827] dark:border-[#F97316]/60 shadow-xs hover:bg-slate-900 dark:hover:bg-slate-800'
+                      : 'bg-slate-50 dark:bg-[#0B1120] text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-800 hover:bg-slate-100/80 dark:hover:bg-slate-800/60'
                   }`}
                 >
                   <div className="flex sm:block items-center gap-2.5 min-w-0 sm:w-full">
@@ -1488,7 +1507,7 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
                       </div>
                       <span
                         className={`w-5 h-5 sm:w-4 sm:h-4 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 ${
-                          item.available ? 'bg-[#F97316] text-white' : 'bg-slate-200 text-slate-400'
+                          item.available ? 'bg-[#F97316] text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-500'
                         }`}
                       >
                         {item.available ? '✓' : ''}
@@ -1503,7 +1522,7 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
                         value={item.minutes}
                         onChange={(e) => handleChangeDayMinutes(idx, e.target.value)}
                         aria-label={`${L('Tempo disponível em', 'Available time on', 'Tiempo disponible el')} ${dayLabels.full}`}
-                        className="min-h-[44px] sm:min-h-[36px] w-28 sm:w-full px-2.5 py-1.5 rounded-xl sm:rounded-lg bg-slate-800 border border-slate-700 text-white text-base sm:text-xs font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-[#F97316] cursor-pointer"
+                        className="min-h-[44px] sm:min-h-[36px] w-28 sm:w-full px-2.5 py-1.5 rounded-xl sm:rounded-lg bg-slate-800 dark:bg-[#0B1120] border border-slate-700 text-white text-base sm:text-xs font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-[#F97316] cursor-pointer"
                       >
                         <option value={30}>30 min</option>
                         <option value={45}>45 min</option>
@@ -1517,7 +1536,7 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
                       </select>
                     </div>
                   ) : (
-                    <div className="text-xs sm:text-[11px] py-1 sm:py-1.5 sm:text-center text-slate-400 font-medium shrink-0">
+                    <div className="text-xs sm:text-[11px] py-1 sm:py-1.5 sm:text-center text-slate-400 dark:text-slate-500 font-medium shrink-0">
                       {L('Dia livre / off', 'Rest / off day', 'Día libre / off')}
                     </div>
                   )}
@@ -1527,10 +1546,10 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
             </div>
 
             {/* Local e Equipamentos */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 pt-3 border-t border-slate-100">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 pt-3 border-t border-slate-100 dark:border-slate-800">
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wide">
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wide">
                     {L('Onde costuma correr?', 'Where do you usually run?', '¿Dónde sueles correr?')}
                   </label>
                   <div className="flex flex-wrap gap-2">
@@ -1544,7 +1563,7 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
                           className={`min-h-[40px] sm:min-h-[34px] px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer select-none ${
                             active
                               ? 'bg-[#F97316] text-white border-[#EA580C]'
-                              : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                              : 'bg-slate-50 dark:bg-[#1E293B] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
                           }`}
                         >
                           {getTerrainLabel(ter, L)}
@@ -1555,7 +1574,7 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
                 </div>
 
                 <div className="space-y-2">
-                  <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wide">
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wide">
                     {L('Relógio GPS / Frequencímetro', 'GPS Watch / Heart Rate Monitor', 'Reloj GPS / Pulsómetro')}
                   </label>
                   <div className="flex flex-wrap gap-2">
@@ -1568,8 +1587,8 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
                           onClick={() => setRoutineField('gpsDeviceBrand', dev)}
                           className={`min-h-[40px] sm:min-h-[34px] px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer select-none ${
                             active
-                              ? 'bg-[#111827] text-white border-[#111827]'
-                              : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                              ? 'bg-[#111827] dark:bg-[#F97316] text-white border-[#111827] dark:border-[#F97316]'
+                              : 'bg-slate-50 dark:bg-[#1E293B] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
                           }`}
                         >
                           {getGpsDeviceLabel(dev, L)}
@@ -1580,29 +1599,29 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
                 </div>
               </div>
 
-              <div className="space-y-3 bg-slate-50/80 p-4 rounded-2xl border border-slate-200">
-                <div className="text-xs font-semibold text-slate-600 uppercase tracking-wide">
+              <div className="space-y-3 bg-slate-50/80 dark:bg-[#1E293B] p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
+                <div className="text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wide">
                   {L('Acesso a Estrutura & Recuperação', 'Facility Access & Recovery', 'Acceso a Instalaciones y Recuperación')}
                 </div>
 
                 <div className="flex items-center justify-between gap-3 py-1">
-                  <span className="text-xs sm:text-sm font-medium text-slate-700">{L('Tem acesso à piscina?', 'Do you have pool access?', '¿Tienes acceso a piscina?')}</span>
+                  <span className="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200">{L('Tem acesso à piscina?', 'Do you have pool access?', '¿Tienes acceso a piscina?')}</span>
                   <YesNoToggle value={routineForm.hasPoolAccess} onChange={(v) => setRoutineField('hasPoolAccess', v)} />
                 </div>
 
-                <div className="flex items-center justify-between gap-3 py-1 border-t border-slate-200/70">
-                  <span className="text-xs sm:text-sm font-medium text-slate-700">{L('Tem acesso à academia / musculação?', 'Do you have gym / strength access?', '¿Tienes acceso a gimnasio / fuerza?')}</span>
+                <div className="flex items-center justify-between gap-3 py-1 border-t border-slate-200/70 dark:border-slate-700">
+                  <span className="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200">{L('Tem acesso à academia / musculação?', 'Do you have gym / strength access?', '¿Tienes acceso a gimnasio / fuerza?')}</span>
                   <YesNoToggle value={routineForm.hasGymAccess} onChange={(v) => setRoutineField('hasGymAccess', v)} />
                 </div>
 
-                <div className="flex items-center justify-between gap-3 py-1 border-t border-slate-200/70">
-                  <span className="text-xs sm:text-sm font-medium text-slate-700">{L('Possui bicicleta / rolo de treino?', 'Do you own a bike / indoor trainer?', '¿Tienes bicicleta / rodillo?')}</span>
+                <div className="flex items-center justify-between gap-3 py-1 border-t border-slate-200/70 dark:border-slate-700">
+                  <span className="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200">{L('Possui bicicleta / rolo de treino?', 'Do you own a bike / indoor trainer?', '¿Tienes bicicleta / rodillo?')}</span>
                   <YesNoToggle value={routineForm.hasBikeOrTrainer} onChange={(v) => setRoutineField('hasBikeOrTrainer', v)} />
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 pt-2 border-t border-slate-200/70">
+                <div className="grid grid-cols-2 gap-3 pt-2 border-t border-slate-200/70 dark:border-slate-700">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-600 mb-1">{L('Sono médio (h/noite)', 'Avg sleep (h/night)', 'Sueño medio (h/noche)')}</label>
+                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">{L('Sono médio (h/noite)', 'Avg sleep (h/night)', 'Sueño medio (h/noche)')}</label>
                     <input
                       type="number"
                       step="0.5"
@@ -1610,15 +1629,15 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
                       max="14"
                       value={routineForm.avgSleepHours}
                       onChange={(e) => setRoutineField('avgSleepHours', e.target.value)}
-                      className="w-full min-h-[44px] px-3 py-2 bg-white border border-slate-300 rounded-xl text-base sm:text-sm font-semibold tabular-nums text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#F97316]"
+                      className="w-full min-h-[44px] px-3 py-2 bg-white dark:bg-[#0B1120] border border-slate-300 dark:border-slate-700 rounded-xl text-base sm:text-sm font-semibold tabular-nums text-[#111827] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#F97316]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-600 mb-1">{L('Estresse Diário', 'Daily Stress', 'Estrés Diario')}</label>
+                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">{L('Estresse Diário', 'Daily Stress', 'Estrés Diario')}</label>
                     <select
                       value={routineForm.dailyStressLevel}
                       onChange={(e) => setRoutineField('dailyStressLevel', e.target.value)}
-                      className="w-full min-h-[44px] px-3 py-2 bg-white border border-slate-300 rounded-xl text-base sm:text-sm font-semibold text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#F97316]"
+                      className="w-full min-h-[44px] px-3 py-2 bg-white dark:bg-[#0B1120] border border-slate-300 dark:border-slate-700 rounded-xl text-base sm:text-sm font-semibold text-[#111827] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#F97316]"
                     >
                       <option value="Baixo">{L('Baixo', 'Low', 'Bajo')}</option>
                       <option value="Moderado">{L('Moderado', 'Moderate', 'Moderado')}</option>
@@ -1631,28 +1650,28 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
           </section>
 
           {availabilityList.length > 0 && (
-            <div className="kinetic-card p-4 sm:p-6 bg-white border border-slate-200 space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div className="kinetic-card p-4 sm:p-6 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 space-y-4">
+              <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
                 <div className="flex items-center gap-2">
                   <Calendar className="w-5 h-5 text-[#06B6D4]" />
-                  <h3 className="font-bold text-base font-['Outfit'] text-[#111827]">
+                  <h3 className="font-bold text-base font-['Outfit'] text-[#111827] dark:text-white">
                     {L('Matriz de Disponibilidade Semanal', 'Weekly Availability Matrix', 'Matriz de Disponibilidad Semanal')}
                   </h3>
                 </div>
-                <span className="text-xs font-semibold tabular-nums text-slate-700 bg-slate-100 px-2.5 py-0.5 rounded-lg">
+                <span className="text-xs font-semibold tabular-nums text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 rounded-lg">
                   {availabilityList.length} {L('janelas configuradas', 'configured windows', 'franjas configuradas')}
                 </span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 {availabilityList.map((slot, idx) => (
-                  <div key={slot.id || idx} className="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
-                    <div className="flex justify-between text-[11px] text-slate-500 font-semibold mb-1">
+                  <div key={slot.id || idx} className="bg-slate-50 dark:bg-[#1E293B] p-3 rounded-xl border border-slate-200 dark:border-slate-700 text-xs">
+                    <div className="flex justify-between text-[11px] text-slate-500 dark:text-slate-400 font-semibold mb-1">
                       <span>{slot.dayOfWeek}</span>
-                      <span className="text-[#C2410C] tabular-nums">{slot.timeSlot}</span>
+                      <span className="text-[#C2410C] dark:text-orange-400 tabular-nums">{slot.timeSlot}</span>
                     </div>
-                    <div className="font-bold text-[#111827]">{slot.modality}</div>
-                    <div className="text-[11px] text-slate-500 mt-0.5 tabular-nums">
+                    <div className="font-bold text-[#111827] dark:text-white">{slot.modality}</div>
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
                       {slot.durationMinutes} min • {slot.notes}
                     </div>
                   </div>
@@ -1671,7 +1690,7 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
 
       {/* 4. Bottom Footer Bar */}
       {activeTab !== 'medical' && activeTab !== 'sensors' && (
-        <div className="kinetic-card p-4 bg-white border border-slate-200 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500">
+        <div className="kinetic-card p-4 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
           <div className="flex items-center gap-2">
             <Info className="w-4 h-4 text-[#F97316] shrink-0" />
             <span>{L('Configurações salvas diretamente no banco de dados da sua conta (LGPD aplicado).', 'Settings saved directly to your account database (GDPR/LGPD compliant).', 'Configuración guardada directamente en la base de datos de tu cuenta.')}</span>
@@ -1692,19 +1711,19 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
       {avatarModalOpen && (
         <div
           onClick={() => !savingAvatar && setAvatarModalOpen(false)}
-          className="fixed inset-0 z-[110] bg-slate-900/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in"
+          className="fixed inset-0 z-[110] bg-slate-900/50 dark:bg-black/75 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in"
           role="dialog"
           aria-modal="true"
           aria-label={L('Alterar foto de perfil', 'Change profile photo', 'Cambiar foto de perfil')}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-2xl border border-slate-200 shadow-2xl p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-5 font-sans space-y-4"
+            className="w-full sm:max-w-md bg-white dark:bg-[#111827] rounded-t-3xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-5 font-sans space-y-4"
           >
-            <div className="w-10 h-1 rounded-full bg-slate-200 mx-auto sm:hidden" />
+            <div className="w-10 h-1 rounded-full bg-slate-200 dark:bg-slate-700 mx-auto sm:hidden" />
 
             <div className="flex items-center justify-between gap-3">
-              <h3 className="text-base font-bold font-['Outfit'] text-[#111827]">
+              <h3 className="text-base font-bold font-['Outfit'] text-[#111827] dark:text-white">
                 {L('Foto de Perfil', 'Profile Photo', 'Foto de Perfil')}
               </h3>
               <button
@@ -1712,7 +1731,7 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
                 onClick={() => setAvatarModalOpen(false)}
                 disabled={savingAvatar}
                 aria-label={L('Fechar', 'Close', 'Cerrar')}
-                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition cursor-pointer"
+                className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-300 flex items-center justify-center transition cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1722,15 +1741,15 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
               <img
                 src={avatarDraft.trim() || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=140&q=80'}
                 alt={athleteForm.name || 'Preview'}
-                className="w-16 h-16 rounded-full object-cover border-2 border-[#F97316] shrink-0 bg-slate-100"
+                className="w-16 h-16 rounded-full object-cover border-2 border-[#F97316] shrink-0 bg-slate-100 dark:bg-slate-800"
               />
-              <div className="text-xs text-slate-500 leading-relaxed">
+              <div className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                 {L('Cole o link de uma foto pública ou remova para voltar ao avatar padrão.', 'Paste a public image URL or remove it to restore the default avatar.', 'Pega el enlace de una foto pública o elimínalo para volver al avatar predeterminado.')}
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1">
+              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
                 {L('URL da Foto', 'Photo URL', 'URL de la Foto')}
               </label>
               <input
@@ -1738,7 +1757,7 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
                 value={avatarDraft}
                 onChange={(e) => setAvatarDraft(e.target.value)}
                 placeholder="https://..."
-                className="w-full min-h-[44px] px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-base sm:text-sm text-[#111827] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]"
+                className="w-full min-h-[44px] px-3.5 py-2 bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-xl text-base sm:text-sm text-[#111827] dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-[#0B1120] focus:outline-none focus:ring-2 focus:ring-[#F97316]"
               />
             </div>
 
@@ -1747,7 +1766,7 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
                 type="button"
                 onClick={() => handleSaveAvatar('')}
                 disabled={savingAvatar || !athleteForm.avatarUrl}
-                className="min-h-[44px] px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 disabled:opacity-40 transition cursor-pointer"
+                className="min-h-[44px] px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 transition cursor-pointer"
               >
                 {L('Usar padrão', 'Use default', 'Usar predeterminada')}
               </button>
@@ -1756,7 +1775,7 @@ export default function AthleteSettingsView({ athleteId = 1, athleteData = null,
                   type="button"
                   onClick={() => setAvatarModalOpen(false)}
                   disabled={savingAvatar}
-                  className="flex-1 sm:flex-none min-h-[44px] px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+                  className="flex-1 sm:flex-none min-h-[44px] px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer"
                 >
                   {L('Cancelar', 'Cancel', 'Cancelar')}
                 </button>

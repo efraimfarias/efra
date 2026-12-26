@@ -135,19 +135,19 @@ export default function ModalitySelector({ value, onChange }) {
               title={mSub || mLabel}
               className={`min-h-[44px] px-3 py-2 rounded-xl border transition flex items-center justify-between sm:justify-start gap-2 cursor-pointer min-w-0 ${
                 isSelected
-                  ? 'bg-[#111827] text-white border-[#F97316] ring-2 ring-[#F97316]/25 shadow-sm'
-                  : 'bg-slate-50/90 hover:bg-white text-slate-700 border-slate-200 hover:border-slate-300 hover:shadow-2xs'
+                  ? 'bg-[#111827] dark:bg-[#F97316] text-white border-[#F97316] ring-2 ring-[#F97316]/25 shadow-sm'
+                  : 'bg-slate-50/90 dark:bg-[#1E293B] hover:bg-white dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 hover:shadow-2xs'
               }`}
             >
               <span className="flex items-center gap-2 min-w-0">
                 <GoogleIcon
                   name={m.icon}
-                  className={`w-4 h-4 shrink-0 ${isSelected ? 'text-[#F97316]' : 'text-slate-500'}`}
+                  className={`w-4 h-4 shrink-0 ${isSelected ? 'text-[#F97316] dark:text-white' : 'text-slate-500 dark:text-slate-400'}`}
                 />
                 <span className="font-sans font-semibold text-xs truncate">{mLabel}</span>
               </span>
               {isSelected && (
-                <span className="w-4 h-4 rounded-full bg-[#F97316] text-white flex items-center justify-center shrink-0">
+                <span className="w-4 h-4 rounded-full bg-[#F97316] dark:bg-white/25 text-white flex items-center justify-center shrink-0">
                   <GoogleIcon name="check" className="w-3 h-3" />
                 </span>
               )}
@@ -161,8 +161,8 @@ export default function ModalitySelector({ value, onChange }) {
           aria-expanded={isExpanded}
           className={`min-h-[44px] sm:ml-auto px-3 py-2 rounded-xl border text-xs font-sans tabular-nums font-semibold transition flex items-center justify-between sm:justify-center gap-1.5 cursor-pointer whitespace-nowrap ${
             isExpanded
-              ? 'bg-[#111827] text-[#F97316] border-[#111827] shadow-xs'
-              : 'bg-white hover:bg-slate-50 text-slate-600 hover:text-[#111827] border-slate-200 hover:border-slate-300'
+              ? 'bg-[#111827] dark:bg-slate-800 text-[#F97316] border-[#111827] dark:border-slate-700 shadow-xs'
+              : 'bg-white dark:bg-[#1E293B] hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-[#111827] dark:hover:text-white border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600'
           }`}
         >
           <span className="flex items-center gap-1.5">
@@ -185,13 +185,13 @@ export default function ModalitySelector({ value, onChange }) {
               setIsExpanded(false);
             }
           }}
-          className="bg-slate-50/90 border border-slate-200 rounded-xl p-3 sm:p-3.5 space-y-3 animate-fade-in"
+          className="bg-slate-50/90 dark:bg-[#0B1120] border border-slate-200 dark:border-slate-800 rounded-xl p-3 sm:p-3.5 space-y-3 animate-fade-in"
         >
           {/* Busca instantânea */}
           <div className="relative">
             <GoogleIcon
               name="search"
-              className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
             />
             <input
               ref={searchInputRef}
@@ -203,14 +203,14 @@ export default function ModalitySelector({ value, onChange }) {
                 'Search sport... e.g. Trail, Gravel, HIIT, CrossFit, Open Water',
                 'Buscar deporte... Ej: Trail, Gravel, HIIT, CrossFit, Aguas Abiertas'
               )}
-              className="w-full pl-9 pr-8 py-2.5 bg-white border border-slate-200 rounded-xl text-base sm:text-xs font-semibold text-[#111827] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#F97316] focus:border-transparent"
+              className="w-full pl-9 pr-8 py-2.5 bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 rounded-xl text-base sm:text-xs font-semibold text-[#111827] dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#F97316] focus:border-transparent"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
                 aria-label={L('Limpar busca', 'Clear search', 'Limpiar búsqueda')}
-                className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
               >
                 <GoogleIcon name="close" className="w-3.5 h-3.5" />
               </button>
@@ -218,7 +218,7 @@ export default function ModalitySelector({ value, onChange }) {
           </div>
 
           {groupedCatalog.length === 0 ? (
-            <div className="py-4 text-center text-xs font-sans text-slate-400">
+            <div className="py-4 text-center text-xs font-sans text-slate-400 dark:text-slate-500">
               {L(
                 `Nenhuma modalidade encontrada para "${searchQuery}".`,
                 `No sports found for "${searchQuery}".`,
@@ -229,7 +229,7 @@ export default function ModalitySelector({ value, onChange }) {
             <div className="space-y-3 max-h-[260px] overflow-y-auto pr-1">
               {groupedCatalog.map((cat) => (
                 <div key={cat.id} className="space-y-1.5">
-                  <div className="flex items-center gap-1.5 text-[11px] font-sans font-semibold uppercase tracking-wider text-slate-500">
+                  <div className="flex items-center gap-1.5 text-[11px] font-sans font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     <GoogleIcon name={cat.icon} className="w-3.5 h-3.5 text-[#F97316]" />
                     <span>{cat.localizedLabel}</span>
                   </div>
@@ -246,13 +246,13 @@ export default function ModalitySelector({ value, onChange }) {
                           onClick={() => handleSelectModality(m.code)}
                           className={`relative px-2.5 py-2.5 sm:py-2 rounded-xl border text-left transition flex items-center gap-2 cursor-pointer ${
                             isSelected
-                              ? 'bg-[#111827] text-white border-[#F97316] shadow-xs'
-                              : 'bg-white hover:bg-orange-50/40 text-slate-800 border-slate-200 hover:border-orange-300'
+                              ? 'bg-[#111827] dark:bg-[#F97316] text-white border-[#F97316] shadow-xs'
+                              : 'bg-white dark:bg-[#111827] hover:bg-orange-50/40 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:border-orange-300 dark:hover:border-orange-500/50'
                           }`}
                         >
                           <GoogleIcon
                             name={m.icon}
-                            className={`w-4 h-4 shrink-0 ${isSelected ? 'text-[#F97316]' : 'text-slate-500'}`}
+                            className={`w-4 h-4 shrink-0 ${isSelected ? 'text-[#F97316] dark:text-white' : 'text-slate-500 dark:text-slate-400'}`}
                           />
                           <div className="min-w-0 flex-1">
                             <div className="font-sans font-semibold text-xs sm:text-[11px] leading-tight truncate">
@@ -261,7 +261,7 @@ export default function ModalitySelector({ value, onChange }) {
                             {mSub && (
                               <div
                                 className={`text-[9px] leading-tight truncate ${
-                                  isSelected ? 'text-slate-300' : 'text-slate-400'
+                                  isSelected ? 'text-slate-300 dark:text-orange-100' : 'text-slate-400 dark:text-slate-500'
                                 }`}
                               >
                                 {mSub}
@@ -269,7 +269,7 @@ export default function ModalitySelector({ value, onChange }) {
                             )}
                           </div>
                           {isSelected && (
-                            <GoogleIcon name="check_circle" filled className="w-3.5 h-3.5 text-[#F97316] shrink-0" />
+                            <GoogleIcon name="check_circle" filled className="w-3.5 h-3.5 text-[#F97316] dark:text-white shrink-0" />
                           )}
                         </button>
                       );

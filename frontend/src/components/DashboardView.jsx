@@ -24,6 +24,7 @@ import GoogleIcon from './GoogleIcon';
 import LoadMetricsInfoButton from './LoadMetricsInfoButton';
 import { getModalityLabel, getModalitySchema, matchesModalityFilter } from '../schemas/modalitySchema';
 import { useI18n } from '../i18n/I18nContext';
+import { useTheme } from '../theme/ThemeContext';
 
 echarts.use([LineChart, GridComponent, TooltipComponent, CanvasRenderer]);
 
@@ -136,7 +137,7 @@ const classifyWorkout = (w, todayIso) => {
 };
 
 // Lightweight Interactive SVG Donut / Pie Chart
-function DonutChart({ segments, centerTop, centerBottom, hoveredIdx, onHover, emptyLabel = 'Sem dados no filtro' }) {
+function DonutChart({ segments, centerTop, centerBottom, hoveredIdx, onHover, emptyLabel = 'Sem dados no filtro', isDark = false }) {
   const total = segments.reduce((acc, s) => acc + s.value, 0);
   const size = 190;
   const strokeWidth = 26;
@@ -145,7 +146,7 @@ function DonutChart({ segments, centerTop, centerBottom, hoveredIdx, onHover, em
 
   if (total <= 0) {
     return (
-      <div className="h-[190px] flex flex-col items-center justify-center text-slate-400 font-sans text-xs">
+      <div className="h-[190px] flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 font-sans text-xs">
         <GoogleIcon name="pie_chart" className="w-8 h-8 mb-1 opacity-40" />
         <span>{emptyLabel}</span>
       </div>
@@ -162,7 +163,7 @@ function DonutChart({ segments, centerTop, centerBottom, hoveredIdx, onHover, em
           cy={size / 2}
           r={radius}
           fill="transparent"
-          stroke="#F1F5F9"
+          stroke={isDark ? '#1E293B' : '#F1F5F9'}
           strokeWidth={strokeWidth}
         />
         {segments.map((seg, idx) => {
@@ -195,12 +196,12 @@ function DonutChart({ segments, centerTop, centerBottom, hoveredIdx, onHover, em
       </svg>
 
       <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center px-4">
-        <span className="text-2xl font-bold font-sans tabular-nums text-[#111827] leading-none">
+        <span className="text-2xl font-bold font-sans tabular-nums text-[#111827] dark:text-white leading-none">
           {hoveredIdx !== null && segments[hoveredIdx]
             ? `${Math.round((segments[hoveredIdx].value / total) * 100)}%`
             : centerTop}
         </span>
-        <span className="text-[11px] font-sans font-semibold text-slate-500 uppercase mt-1 truncate max-w-[110px]">
+        <span className="text-[11px] font-sans font-semibold text-slate-500 dark:text-slate-400 uppercase mt-1 truncate max-w-[110px]">
           {hoveredIdx !== null && segments[hoveredIdx]
             ? segments[hoveredIdx].label
             : centerBottom}
@@ -211,7 +212,7 @@ function DonutChart({ segments, centerTop, centerBottom, hoveredIdx, onHover, em
 }
 
 // Interactive ECharts Evolution Chart (crisp pixel typography & touch tooltips on mobile)
-function EvolutionChart({ series, metricKey, unitLabel, L = (p) => p }) {
+function EvolutionChart({ series, metricKey, unitLabel, L = (p) => p, isDark = false }) {
   const chartHostRef = useRef(null);
   const chartInstanceRef = useRef(null);
 
@@ -294,10 +295,10 @@ function EvolutionChart({ series, metricKey, unitLabel, L = (p) => p }) {
         type: 'category',
         boundaryGap: series.length <= 2,
         data: series.map((pt) => pt.label),
-        axisLine: { lineStyle: { color: '#E2E8F0' } },
+        axisLine: { lineStyle: { color: isDark ? '#334155' : '#E2E8F0' } },
         axisTick: { show: false },
         axisLabel: {
-          color: '#64748B',
+          color: isDark ? '#94A3B8' : '#64748B',
           fontSize: 11,
           fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, sans-serif',
           hideOverlap: true,
@@ -311,13 +312,13 @@ function EvolutionChart({ series, metricKey, unitLabel, L = (p) => p }) {
         axisLine: { show: false },
         axisTick: { show: false },
         axisLabel: {
-          color: '#64748B',
+          color: isDark ? '#94A3B8' : '#64748B',
           fontSize: 11,
           fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, sans-serif',
           formatter: metricKey === 'adherence' ? '{value}%' : undefined
         },
         splitLine: {
-          lineStyle: { color: '#E2E8F0', type: 'dashed' }
+          lineStyle: { color: isDark ? '#1E293B' : '#E2E8F0', type: 'dashed' }
         }
       },
       series: [
@@ -344,7 +345,7 @@ function EvolutionChart({ series, metricKey, unitLabel, L = (p) => p }) {
           symbolSize: 7,
           itemStyle: {
             color: '#F97316',
-            borderColor: '#FFFFFF',
+            borderColor: isDark ? '#111827' : '#FFFFFF',
             borderWidth: 1.5
           },
           lineStyle: {
@@ -369,7 +370,7 @@ function EvolutionChart({ series, metricKey, unitLabel, L = (p) => p }) {
     return () => {
       observer?.disconnect();
     };
-  }, [series, metricKey, unitLabel, L]);
+  }, [series, metricKey, unitLabel, L, isDark]);
 
   useEffect(() => {
     return () => {
@@ -400,6 +401,7 @@ function EvolutionChart({ series, metricKey, unitLabel, L = (p) => p }) {
 
 export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSelectWorkout }) {
   const { t, L, lang, monthsFull, monthsShort } = useI18n();
+  const { isDark } = useTheme();
   const [workouts, setWorkouts] = useState([]);
   const [loadMetrics, setLoadMetrics] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -723,7 +725,7 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
 
   if (loading) {
     return (
-      <div className="p-10 text-center text-slate-500 font-sans text-sm">
+      <div className="p-10 text-center text-slate-500 dark:text-slate-400 font-sans text-sm">
         {L('⟳ Carregando indicadores e gráficos de performance...', '⟳ Loading performance metrics and charts...', '⟳ Cargando indicadores y gráficos de rendimiento...')}
       </div>
     );
@@ -735,21 +737,21 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
   return (
     <div className="max-w-[1720px] mx-auto px-3 sm:px-6 py-3 sm:py-5 space-y-3.5 sm:space-y-5 font-sans">
       {/* 1. Header Banner & Period Switcher */}
-      <div className="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-3 lg:gap-4">
+      <div className="bg-white dark:bg-[#111827] p-3.5 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-3 lg:gap-4">
         <div className="hidden md:flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-[#111827] border-2 border-[#F97316] flex items-center justify-center text-[#F97316] shrink-0">
+          <div className="w-11 h-11 rounded-2xl bg-[#111827] dark:bg-[#1E293B] border-2 border-[#F97316] flex items-center justify-center text-[#F97316] shrink-0">
             <BarChart2 className="w-6 h-6" />
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-xl sm:text-2xl font-bold font-['Outfit'] text-[#111827]">
+              <h1 className="text-xl sm:text-2xl font-bold font-['Outfit'] text-[#111827] dark:text-white">
                 {t('dashboard.title')}
               </h1>
               <span className="bg-[#F97316] text-white text-[11px] font-sans tabular-nums font-semibold px-2.5 py-0.5 rounded-md">
                 {periodRange.label}
               </span>
             </div>
-            <p className="text-xs text-slate-500 font-sans mt-0.5">
+            <p className="text-xs text-slate-500 dark:text-slate-400 font-sans mt-0.5">
               {t('dashboard.subtitle')}
             </p>
           </div>
@@ -758,7 +760,7 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
         {/* Period Granularity & Date Picker (Full-width touch friendly on mobile) */}
         <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full lg:w-auto">
           <div
-            className="grid grid-cols-4 sm:flex bg-slate-100 p-1 rounded-xl font-sans text-xs font-semibold select-none"
+            className="grid grid-cols-4 sm:flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl font-sans text-xs font-semibold select-none"
             style={{ WebkitTapHighlightColor: 'transparent' }}
           >
             {[
@@ -773,8 +775,8 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
                 onClick={() => setPeriodMode(p.id)}
                 className={`px-3 py-2 sm:py-1.5 rounded-lg transition cursor-pointer text-center ${
                   periodMode === p.id
-                    ? 'bg-[#111827] text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-[#111827] dark:bg-[#F97316] text-white shadow-xs'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 {p.label}
@@ -783,11 +785,11 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
           </div>
 
           {periodMode === 'month' && (
-            <div className="flex items-center justify-between sm:justify-start gap-1 bg-slate-50 border border-slate-200 px-2 py-1 rounded-xl min-h-[42px] sm:min-h-0">
+            <div className="flex items-center justify-between sm:justify-start gap-1 bg-slate-50 dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 px-2 py-1 rounded-xl min-h-[42px] sm:min-h-0">
               <button
                 type="button"
                 onClick={() => shiftMonth(-1)}
-                className="p-2 sm:p-1 hover:bg-slate-200 rounded-lg text-slate-600 cursor-pointer"
+                className="p-2 sm:p-1 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-600 dark:text-slate-300 cursor-pointer"
                 title={L('Mês anterior', 'Previous month', 'Mes anterior')}
               >
                 <ChevronLeft className="w-4 h-4" />
@@ -796,12 +798,12 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
                 type="month"
                 value={selectedMonth}
                 onChange={(e) => e.target.value && setSelectedMonth(e.target.value)}
-                className="bg-transparent text-base sm:text-xs font-sans tabular-nums font-semibold text-[#111827] px-1 focus:outline-none cursor-pointer text-center"
+                className="bg-transparent text-base sm:text-xs font-sans tabular-nums font-semibold text-[#111827] dark:text-white px-1 focus:outline-none cursor-pointer text-center"
               />
               <button
                 type="button"
                 onClick={() => shiftMonth(1)}
-                className="p-2 sm:p-1 hover:bg-slate-200 rounded-lg text-slate-600 cursor-pointer"
+                className="p-2 sm:p-1 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-600 dark:text-slate-300 cursor-pointer"
                 title={L('Próximo mês', 'Next month', 'Mes siguiente')}
               >
                 <ChevronRight className="w-4 h-4" />
@@ -810,22 +812,22 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
           )}
 
           {periodMode === 'week' && (
-            <div className="flex items-center justify-between sm:justify-start gap-1 bg-slate-50 border border-slate-200 px-2 py-1 rounded-xl min-h-[42px] sm:min-h-0">
+            <div className="flex items-center justify-between sm:justify-start gap-1 bg-slate-50 dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 px-2 py-1 rounded-xl min-h-[42px] sm:min-h-0">
               <button
                 type="button"
                 onClick={() => setWeekMonday(prev => addDays(prev, -7))}
-                className="p-2 sm:p-1 hover:bg-slate-200 rounded-lg text-slate-600 cursor-pointer"
+                className="p-2 sm:p-1 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-600 dark:text-slate-300 cursor-pointer"
                 title={L('Semana anterior', 'Previous week', 'Semana anterior')}
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
-              <span className="text-sm sm:text-xs font-sans tabular-nums font-semibold text-[#111827] px-2 whitespace-nowrap">
+              <span className="text-sm sm:text-xs font-sans tabular-nums font-semibold text-[#111827] dark:text-white px-2 whitespace-nowrap">
                 {periodRange.label}
               </span>
               <button
                 type="button"
                 onClick={() => setWeekMonday(prev => addDays(prev, 7))}
-                className="p-2 sm:p-1 hover:bg-slate-200 rounded-lg text-slate-600 cursor-pointer"
+                className="p-2 sm:p-1 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-600 dark:text-slate-300 cursor-pointer"
                 title={L('Próxima semana', 'Next week', 'Próxima semana')}
               >
                 <ChevronRight className="w-4 h-4" />
@@ -834,11 +836,11 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
           )}
 
           {periodMode === 'day' && (
-            <div className="flex items-center justify-between sm:justify-start gap-1 bg-slate-50 border border-slate-200 px-2 py-1 rounded-xl min-h-[42px] sm:min-h-0">
+            <div className="flex items-center justify-between sm:justify-start gap-1 bg-slate-50 dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 px-2 py-1 rounded-xl min-h-[42px] sm:min-h-0">
               <button
                 type="button"
                 onClick={() => shiftDay(-1)}
-                className="p-2 sm:p-1 hover:bg-slate-200 rounded-lg text-slate-600 cursor-pointer"
+                className="p-2 sm:p-1 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-600 dark:text-slate-300 cursor-pointer"
                 title={L('Dia anterior', 'Previous day', 'Día anterior')}
               >
                 <ChevronLeft className="w-4 h-4" />
@@ -847,12 +849,12 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
                 type="date"
                 value={selectedDay}
                 onChange={(e) => e.target.value && setSelectedDay(e.target.value)}
-                className="bg-transparent text-base sm:text-xs font-sans tabular-nums font-semibold text-[#111827] px-1 focus:outline-none cursor-pointer text-center"
+                className="bg-transparent text-base sm:text-xs font-sans tabular-nums font-semibold text-[#111827] dark:text-white px-1 focus:outline-none cursor-pointer text-center"
               />
               <button
                 type="button"
                 onClick={() => shiftDay(1)}
-                className="p-2 sm:p-1 hover:bg-slate-200 rounded-lg text-slate-600 cursor-pointer"
+                className="p-2 sm:p-1 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-600 dark:text-slate-300 cursor-pointer"
                 title={L('Próximo dia', 'Next day', 'Día siguiente')}
               >
                 <ChevronRight className="w-4 h-4" />
@@ -861,7 +863,7 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
           )}
 
           {periodMode === 'all' && (
-            <div className="md:hidden text-center text-xs font-semibold text-slate-500 py-1">
+            <div className="md:hidden text-center text-xs font-semibold text-slate-500 dark:text-slate-400 py-1">
               {periodRange.label}
             </div>
           )}
@@ -870,7 +872,7 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
 
       {/* 2. Multi-Filter Bar: sleek 2-pill picker on mobile, inline pills on desktop */}
       <div
-        className="bg-white p-2.5 sm:p-3.5 rounded-2xl border border-slate-200 shadow-xs select-none"
+        className="bg-white dark:bg-[#111827] p-2.5 sm:p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs select-none"
         style={{ WebkitTapHighlightColor: 'transparent' }}
       >
         {/* Mobile (< md): clean 2-button picker with popover menu (zero horizontal scrollbars) */}
@@ -897,14 +899,14 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
                     aria-expanded={mobileFilterOpen === 'modality'}
                     className={`min-h-[40px] px-3 py-1.5 rounded-xl border text-left flex items-center justify-between gap-1.5 transition cursor-pointer ${
                       filterModality !== 'TODOS'
-                        ? 'bg-[#111827] border-[#111827] text-white shadow-2xs'
-                        : 'bg-slate-50 border-slate-200/90 text-slate-800 hover:bg-slate-100'
+                        ? 'bg-[#111827] dark:bg-[#F97316] border-[#111827] dark:border-[#F97316] text-white shadow-2xs'
+                        : 'bg-slate-50 dark:bg-[#1E293B] border-slate-200/90 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`}
                   >
                     <div className="flex items-center gap-2 min-w-0">
                       <span
                         className="w-2 h-2 rounded-full shrink-0"
-                        style={{ backgroundColor: filterModality !== 'TODOS' ? '#F97316' : activeModObj.color }}
+                        style={{ backgroundColor: filterModality !== 'TODOS' ? '#FFFFFF' : activeModObj.color }}
                       />
                       <span className="text-xs font-sans font-semibold truncate">
                         {t(`dashboard.modalities.${activeModObj.id}`)}
@@ -914,7 +916,7 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
                       name="expand_more"
                       className={`w-4 h-4 shrink-0 transition-transform ${
                         mobileFilterOpen === 'modality' ? 'rotate-180' : ''
-                      } ${filterModality !== 'TODOS' ? 'text-slate-300' : 'text-slate-400'}`}
+                      } ${filterModality !== 'TODOS' ? 'text-slate-200' : 'text-slate-400'}`}
                     />
                   </button>
 
@@ -924,8 +926,8 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
                     aria-expanded={mobileFilterOpen === 'status'}
                     className={`min-h-[40px] px-3 py-1.5 rounded-xl border text-left flex items-center justify-between gap-1.5 transition cursor-pointer ${
                       filterStatus !== 'ALL'
-                        ? 'bg-orange-50 border-orange-300 text-[#EA580C] shadow-2xs'
-                        : 'bg-slate-50 border-slate-200/90 text-slate-800 hover:bg-slate-100'
+                        ? 'bg-orange-50 dark:bg-orange-500/20 border-orange-300 dark:border-orange-500/50 text-[#EA580C] dark:text-orange-300 shadow-2xs'
+                        : 'bg-slate-50 dark:bg-[#1E293B] border-slate-200/90 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`}
                   >
                     <div className="flex items-center gap-1.5 min-w-0">
@@ -935,8 +937,8 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
                       <span
                         className={`text-[11px] font-sans font-semibold tabular-nums px-1.5 py-0.2 rounded-full shrink-0 ${
                           filterStatus !== 'ALL'
-                            ? 'bg-orange-100 text-[#EA580C]'
-                            : 'bg-white border border-slate-200 text-slate-600'
+                            ? 'bg-orange-100 dark:bg-orange-500/30 text-[#EA580C] dark:text-orange-200'
+                            : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
                         }`}
                       >
                         {activeStatusCount}
@@ -957,7 +959,7 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
                         clearFilters();
                         setMobileFilterOpen(null);
                       }}
-                      className="w-10 h-10 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-500 hover:text-[#EA580C] flex items-center justify-center transition shrink-0 cursor-pointer"
+                      className="w-10 h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-300 hover:text-[#EA580C] flex items-center justify-center transition shrink-0 cursor-pointer"
                       aria-label={L('Limpar filtros', 'Clear filters', 'Limpiar filtros')}
                       title={L('Limpar filtros', 'Clear filters', 'Limpiar filtros')}
                     >
@@ -967,8 +969,8 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
                 </div>
 
                 {mobileFilterOpen === 'modality' && (
-                  <div className="mt-2 bg-white border border-slate-200 rounded-2xl shadow-lg p-1.5 space-y-0.5 animate-fade-in">
-                    <div className="px-2.5 py-1 text-[10px] font-sans font-semibold uppercase tracking-wider text-slate-400">
+                  <div className="mt-2 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-700 rounded-2xl shadow-lg p-1.5 space-y-0.5 animate-fade-in">
+                    <div className="px-2.5 py-1 text-[10px] font-sans font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                       {t('dashboard.modalityLabel')}
                     </div>
                     {MODALITY_FILTER_OPTIONS.map((m) => {
@@ -983,15 +985,15 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
                           }}
                           className={`w-full min-h-[40px] px-3 py-2 rounded-xl text-xs font-sans flex items-center justify-between gap-2 transition cursor-pointer ${
                             active
-                              ? 'bg-[#111827] text-white font-semibold'
-                              : 'text-slate-700 hover:bg-slate-50 font-medium'
+                              ? 'bg-[#111827] dark:bg-[#F97316] text-white font-semibold'
+                              : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 font-medium'
                           }`}
                         >
                           <span className="flex items-center gap-2">
-                            <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: active ? '#F97316' : m.color }} />
+                            <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: active ? '#FFFFFF' : m.color }} />
                             <span>{t(`dashboard.modalities.${m.id}`)}</span>
                           </span>
-                          {active && <Check className="w-4 h-4 text-[#F97316] shrink-0" />}
+                          {active && <Check className="w-4 h-4 text-white shrink-0" />}
                         </button>
                       );
                     })}
@@ -999,8 +1001,8 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
                 )}
 
                 {mobileFilterOpen === 'status' && (
-                  <div className="mt-2 bg-white border border-slate-200 rounded-2xl shadow-lg p-1.5 space-y-0.5 animate-fade-in">
-                    <div className="px-2.5 py-1 text-[10px] font-sans font-semibold uppercase tracking-wider text-slate-400">
+                  <div className="mt-2 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-700 rounded-2xl shadow-lg p-1.5 space-y-0.5 animate-fade-in">
+                    <div className="px-2.5 py-1 text-[10px] font-sans font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                       {t('dashboard.statusLabel')}
                     </div>
                     {STATUS_FILTER_OPTIONS.map((st) => {
@@ -1023,13 +1025,13 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
                           }}
                           className={`w-full min-h-[40px] px-3 py-2 rounded-xl text-xs font-sans tabular-nums flex items-center justify-between gap-2 transition cursor-pointer ${
                             active
-                              ? 'bg-orange-50 text-[#EA580C] font-semibold'
-                              : 'text-slate-700 hover:bg-slate-50 font-medium'
+                              ? 'bg-orange-50 dark:bg-orange-500/20 text-[#EA580C] dark:text-orange-300 font-semibold'
+                              : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 font-medium'
                           }`}
                         >
                           <span className="flex items-center gap-2">
                             <span>{t(`dashboard.statuses.${st.id}`)}</span>
-                            <span className={`text-[11px] px-1.5 py-0.5 rounded-full ${active ? 'bg-orange-100 text-[#EA580C]' : 'bg-slate-100 text-slate-600'}`}>
+                            <span className={`text-[11px] px-1.5 py-0.5 rounded-full ${active ? 'bg-orange-100 dark:bg-orange-500/30 text-[#EA580C] dark:text-orange-200' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}`}>
                               {count}
                             </span>
                           </span>
@@ -1048,7 +1050,7 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
         <div className="hidden md:flex flex-col xl:flex-row xl:items-center justify-between gap-2.5">
           {/* Modality Filter Pills */}
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-[11px] font-sans font-semibold text-slate-400 mr-0.5 shrink-0">
+            <span className="text-[11px] font-sans font-semibold text-slate-400 dark:text-slate-500 mr-0.5 shrink-0">
               {t('dashboard.modalityLabel')}
             </span>
             {MODALITY_FILTER_OPTIONS.map((m) => {
@@ -1060,11 +1062,11 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
                   onClick={() => setFilterModality(m.id)}
                   className={`px-3 py-1.5 rounded-full text-xs font-sans font-semibold whitespace-nowrap transition flex items-center gap-1.5 shrink-0 cursor-pointer ${
                     active
-                      ? 'bg-[#111827] text-white shadow-2xs'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                      ? 'bg-[#111827] dark:bg-[#F97316] text-white shadow-2xs'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
                   }`}
                 >
-                  <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: active ? '#F97316' : m.color }} />
+                  <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: active ? '#FFFFFF' : m.color }} />
                   {t(`dashboard.modalities.${m.id}`)}
                 </button>
               );
@@ -1072,8 +1074,8 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
           </div>
 
           {/* Status Filter Pills */}
-          <div className="flex items-center gap-1.5 flex-wrap pt-2 xl:pt-0 border-t xl:border-t-0 border-slate-100">
-            <span className="text-[11px] font-sans font-semibold text-slate-400 mr-0.5 shrink-0">
+          <div className="flex items-center gap-1.5 flex-wrap pt-2 xl:pt-0 border-t xl:border-t-0 border-slate-100 dark:border-slate-800">
+            <span className="text-[11px] font-sans font-semibold text-slate-400 dark:text-slate-500 mr-0.5 shrink-0">
               {t('dashboard.statusLabel')}
             </span>
             {STATUS_FILTER_OPTIONS.map((st) => {
@@ -1095,13 +1097,13 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
                   className={`px-3 py-1.5 rounded-full text-xs font-sans tabular-nums font-semibold whitespace-nowrap transition flex items-center gap-1.5 shrink-0 cursor-pointer ${
                     active
                       ? 'bg-[#F97316] text-white shadow-2xs'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
                   }`}
                 >
                   <span>{t(`dashboard.statuses.${st.id}`)}</span>
                   <span
                     className={`text-[11px] px-1.5 py-0.2 rounded-full ${
-                      active ? 'bg-white/20 text-white' : 'bg-white text-slate-700'
+                      active ? 'bg-white/20 text-white' : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300'
                     }`}
                   >
                     {count}
@@ -1127,30 +1129,30 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
       {/* 3. Top KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 font-sans tabular-nums">
         {/* Card 1: Treinado x Não Realizado */}
-        <div className="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-xs space-y-2 min-w-0">
-          <div className="flex items-center justify-between gap-1 text-[11px] font-semibold text-slate-500 uppercase tracking-wide">
+        <div className="bg-white dark:bg-[#111827] p-3.5 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-2 min-w-0">
+          <div className="flex items-center justify-between gap-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">
             <span className="truncate">{L('Adesão', 'Adherence', 'Adhesión')}</span>
             <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
           </div>
           <div className="flex flex-wrap items-baseline justify-between gap-1">
-            <div className="text-xl sm:text-3xl font-bold text-[#111827] leading-tight">
+            <div className="text-xl sm:text-3xl font-bold text-[#111827] dark:text-white leading-tight">
               {kpis.trainedTotal}
-              <span className="text-xs sm:text-sm font-medium text-slate-400"> / {kpis.dueSessions}</span>
+              <span className="text-xs sm:text-sm font-medium text-slate-400 dark:text-slate-500"> / {kpis.dueSessions}</span>
             </div>
-            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
+            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">
               {kpis.adherencePct}%
             </span>
           </div>
-          <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+          <div className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
             <div className="h-full bg-[#10B981] rounded-full transition-all duration-300" style={{ width: `${Math.min(100, kpis.adherencePct)}%` }} />
           </div>
           <div className="space-y-0.5">
-            <div className="text-[11px] text-slate-500 flex items-center justify-between gap-1">
+            <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between gap-1">
               <span className="truncate">{kpis.missedCount} {L('não realizado(s)', 'missed', 'no realizado(s)')}</span>
-              {kpis.overAlertCount > 0 && <span className="text-[#EA580C] font-semibold shrink-0">{kpis.overAlertCount} {L('alerta', 'alert', 'alerta')}</span>}
+              {kpis.overAlertCount > 0 && <span className="text-[#EA580C] dark:text-orange-400 font-semibold shrink-0">{kpis.overAlertCount} {L('alerta', 'alert', 'alerta')}</span>}
             </div>
             {kpis.futureCount > 0 && (
-              <div className="text-[10px] text-slate-400 truncate">
+              <div className="text-[10px] text-slate-400 dark:text-slate-500 truncate">
                 {kpis.total} {L('no período', 'in period', 'en el período')} ({kpis.futureCount} {L('futuros', 'upcoming', 'futuros')})
               </div>
             )}
@@ -1158,72 +1160,72 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
         </div>
 
         {/* Card 2: Volume Total (km) */}
-        <div className="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-xs space-y-2 min-w-0">
-          <div className="flex items-center justify-between gap-1 text-[11px] font-semibold text-slate-500 uppercase tracking-wide">
+        <div className="bg-white dark:bg-[#111827] p-3.5 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-2 min-w-0">
+          <div className="flex items-center justify-between gap-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">
             <span className="truncate">{L('Distância', 'Distance', 'Distancia')}</span>
             <Route className="w-4 h-4 text-[#06B6D4] shrink-0" />
           </div>
           <div className="flex flex-wrap items-baseline gap-x-1">
-            <span className="text-xl sm:text-3xl font-bold text-[#111827] leading-tight">
-              {formatKm(kpis.actualKm)} <span className="text-xs sm:text-sm font-semibold text-slate-500">km</span>
+            <span className="text-xl sm:text-3xl font-bold text-[#111827] dark:text-white leading-tight">
+              {formatKm(kpis.actualKm)} <span className="text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400">km</span>
             </span>
           </div>
-          <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+          <div className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
             <div
               className="h-full bg-[#06B6D4] rounded-full transition-all duration-300"
               style={{ width: `${kpis.plannedKm > 0 ? Math.min(100, (kpis.actualKm / kpis.plannedKm) * 100) : 0}%` }}
             />
           </div>
-          <div className="text-[11px] text-slate-500 truncate">
-            {L('Plan:', 'Plan:', 'Plan:')} <span className="font-semibold text-slate-700">{formatKm(kpis.plannedKm)} km</span>
+          <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+            {L('Plan:', 'Plan:', 'Plan:')} <span className="font-semibold text-slate-700 dark:text-slate-200">{formatKm(kpis.plannedKm)} km</span>
           </div>
         </div>
 
         {/* Card 3: Tempo Total */}
-        <div className="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-xs space-y-2 min-w-0">
-          <div className="flex items-center justify-between gap-1 text-[11px] font-semibold text-slate-500 uppercase tracking-wide">
+        <div className="bg-white dark:bg-[#111827] p-3.5 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-2 min-w-0">
+          <div className="flex items-center justify-between gap-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">
             <span className="truncate">{L('Tempo', 'Time', 'Tiempo')}</span>
             <Clock className="w-4 h-4 text-[#F97316] shrink-0" />
           </div>
-          <div className="text-xl sm:text-3xl font-bold text-[#111827] leading-tight truncate">
+          <div className="text-xl sm:text-3xl font-bold text-[#111827] dark:text-white leading-tight truncate">
             {formatMinutesToHours(kpis.actualMin)}
           </div>
-          <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+          <div className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
             <div
               className="h-full bg-[#F97316] rounded-full transition-all duration-300"
               style={{ width: `${kpis.plannedMin > 0 ? Math.min(100, (kpis.actualMin / kpis.plannedMin) * 100) : 0}%` }}
             />
           </div>
-          <div className="text-[11px] text-slate-500 truncate">
-            {L('Meta:', 'Goal:', 'Meta:')} <span className="font-semibold text-slate-700">{formatMinutesToHours(kpis.plannedMin)}</span>
+          <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+            {L('Meta:', 'Goal:', 'Meta:')} <span className="font-semibold text-slate-700 dark:text-slate-200">{formatMinutesToHours(kpis.plannedMin)}</span>
           </div>
         </div>
 
         {/* Card 4: Carga TSS & FC Média */}
-        <div className="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-xs space-y-2 min-w-0">
-          <div className="flex items-center justify-between gap-1 text-[11px] font-semibold text-slate-500 uppercase tracking-wide">
+        <div className="bg-white dark:bg-[#111827] p-3.5 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-2 min-w-0">
+          <div className="flex items-center justify-between gap-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">
             <span className="truncate">{L('Carga TSS', 'TSS Load', 'Carga TSS')}</span>
             <Flame className="w-4 h-4 text-[#F43F5E] shrink-0" />
           </div>
           <div className="flex flex-wrap items-baseline justify-between gap-1">
-            <div className="text-xl sm:text-3xl font-bold text-[#111827] leading-tight">
+            <div className="text-xl sm:text-3xl font-bold text-[#111827] dark:text-white leading-tight">
               {kpis.actualTss}
-              <span className="text-xs font-medium text-slate-400"> / {kpis.plannedTss}</span>
+              <span className="text-xs font-medium text-slate-400 dark:text-slate-500"> / {kpis.plannedTss}</span>
             </div>
             {kpis.avgHr && (
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full">
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-600 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 px-2 py-0.5 rounded-full">
                 <HeartPulse className="w-3 h-3" />
                 {kpis.avgHr} bpm
               </span>
             )}
           </div>
-          <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+          <div className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
             <div
               className="h-full bg-[#F43F5E] rounded-full transition-all duration-300"
               style={{ width: `${kpis.plannedTss > 0 ? Math.min(100, (kpis.actualTss / kpis.plannedTss) * 100) : 0}%` }}
             />
           </div>
-          <div className="text-[11px] text-slate-500 truncate">
+          <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
             {L('Estresse acumulado', 'Accumulated stress', 'Estrés acumulado')}
           </div>
         </div>
@@ -1234,16 +1236,16 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
         const st = loadMetrics.acwrStatus || 'NO_DATA';
         const ratio = Number(loadMetrics.acwrRatio ?? 0).toFixed(2);
         const cls = st === 'OPTIMAL'
-          ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+          ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
           : st === 'WARNING'
-            ? 'bg-amber-100 text-amber-800 border-amber-200'
+            ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800'
             : st === 'HIGH_RISK'
-              ? 'bg-rose-100 text-rose-800 border-rose-200'
+              ? 'bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 border-rose-200 dark:border-rose-800'
               : st === 'UNDERTRAINING'
-                ? 'bg-sky-100 text-sky-800 border-sky-200'
+                ? 'bg-sky-100 dark:bg-sky-950/60 text-sky-800 dark:text-sky-300 border-sky-200 dark:border-sky-800'
                 : st === 'CALIBRATING'
-                  ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
-                  : 'bg-slate-100 text-slate-600 border-slate-200';
+                  ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700';
         const lbl = st === 'OPTIMAL'
           ? L('Zona Ótima (0.8–1.3)', 'Optimal Zone (0.8–1.3)', 'Zona Óptima (0.8–1.3)')
           : st === 'WARNING'
@@ -1257,11 +1259,11 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
                   : L('Sem histórico 28d', 'No 28d history', 'Sin historial 28d');
 
         return (
-          <div className="bg-white p-3.5 sm:px-4 sm:py-3 rounded-2xl border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-2.5 md:gap-3 font-sans tabular-nums">
+          <div className="bg-white dark:bg-[#111827] p-3.5 sm:px-4 sm:py-3 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-2.5 md:gap-3 font-sans tabular-nums">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 min-w-0">
                 <Activity className="w-4 h-4 text-[#F97316] shrink-0" />
-                <span className="text-xs font-semibold text-slate-700 truncate">
+                <span className="text-xs font-semibold text-slate-700 dark:text-slate-200 truncate">
                   {L('Monitor de Carga & Risco (EWMA)', 'Load & Risk Monitor (EWMA)', 'Monitor de Carga y Riesgo (EWMA)')}
                 </span>
                 <LoadMetricsInfoButton
@@ -1278,17 +1280,17 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
             </div>
 
             <div className="grid grid-cols-3 gap-2 md:flex md:items-center md:gap-5 text-xs">
-              <div className="bg-slate-50 md:bg-transparent rounded-lg p-2 md:p-0 text-center md:text-left">
+              <div className="bg-slate-50 dark:bg-[#1E293B] md:bg-transparent md:dark:bg-transparent rounded-lg p-2 md:p-0 text-center md:text-left">
                 <span className="block md:inline text-[10px] md:text-xs text-slate-400">ATL (7d) </span>
-                <strong className="text-sm md:text-xs font-bold text-[#111827]">{loadMetrics.fatigueAtl ?? 0}</strong>
+                <strong className="text-sm md:text-xs font-bold text-[#111827] dark:text-white">{loadMetrics.fatigueAtl ?? 0}</strong>
               </div>
-              <div className="bg-slate-50 md:bg-transparent rounded-lg p-2 md:p-0 text-center md:text-left">
+              <div className="bg-slate-50 dark:bg-[#1E293B] md:bg-transparent md:dark:bg-transparent rounded-lg p-2 md:p-0 text-center md:text-left">
                 <span className="block md:inline text-[10px] md:text-xs text-slate-400">CTL (28d) </span>
-                <strong className="text-sm md:text-xs font-bold text-[#111827]">{loadMetrics.fitnessCtl ?? 0}</strong>
+                <strong className="text-sm md:text-xs font-bold text-[#111827] dark:text-white">{loadMetrics.fitnessCtl ?? 0}</strong>
               </div>
-              <div className="bg-slate-50 md:bg-transparent rounded-lg p-2 md:p-0 text-center md:text-left">
+              <div className="bg-slate-50 dark:bg-[#1E293B] md:bg-transparent md:dark:bg-transparent rounded-lg p-2 md:p-0 text-center md:text-left">
                 <span className="block md:inline text-[10px] md:text-xs text-slate-400">TSB </span>
-                <strong className={`text-sm md:text-xs font-bold ${(loadMetrics.formTsb ?? 0) < -15 ? 'text-rose-600' : ((loadMetrics.formTsb ?? 0) >= 0 ? 'text-emerald-700' : 'text-amber-700')}`}>
+                <strong className={`text-sm md:text-xs font-bold ${(loadMetrics.formTsb ?? 0) < -15 ? 'text-rose-600 dark:text-rose-400' : ((loadMetrics.formTsb ?? 0) >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400')}`}>
                   {(loadMetrics.formTsb ?? 0) >= 0 ? `+${loadMetrics.formTsb ?? 0}` : loadMetrics.formTsb}
                 </strong>
               </div>
@@ -1297,9 +1299,9 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
               </span>
             </div>
 
-            <div className="md:hidden text-[11px] text-slate-500 flex items-center justify-between border-t border-slate-100 pt-2">
+            <div className="md:hidden text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between border-t border-slate-100 dark:border-slate-800 pt-2">
               <span>{L('Status ACWR:', 'ACWR Status:', 'Estado ACWR:')}</span>
-              <span className="font-semibold text-slate-700">{lbl}</span>
+              <span className="font-semibold text-slate-700 dark:text-slate-200">{lbl}</span>
             </div>
           </div>
         );
@@ -1308,18 +1310,18 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
       {/* 4. Main Charts Grid: Evolution Line/Area + Donut Pie Chart */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
         {/* Left: Evolution Chart (Cols 1-8) */}
-        <div className="lg:col-span-8 bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3 sm:space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-100 pb-3">
+        <div className="lg:col-span-8 bg-white dark:bg-[#111827] p-3.5 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3 sm:space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-100 dark:border-slate-800 pb-3">
             <div>
-              <span className="text-[10px] font-sans font-semibold text-slate-400 uppercase tracking-wider">
+              <span className="text-[10px] font-sans font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
                 {L('Evolução Temporal', 'Timeline Progress', 'Evolución Temporal')}
               </span>
-              <h2 className="text-base sm:text-lg font-bold font-['Outfit'] text-[#111827]">
+              <h2 className="text-base sm:text-lg font-bold font-['Outfit'] text-[#111827] dark:text-white">
                 {L('Planejado vs Realizado', 'Planned vs Actual', 'Planificado vs Realizado')}
               </h2>
             </div>
 
-            <div className="flex bg-slate-100 p-1 rounded-xl font-sans text-xs font-semibold overflow-x-auto max-w-full self-start sm:self-auto">
+            <div className="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl font-sans text-xs font-semibold overflow-x-auto max-w-full self-start sm:self-auto">
               {[
                 { id: 'distance', label: L('Distância', 'Distance', 'Distancia') },
                 { id: 'duration', label: L('Duração', 'Duration', 'Duración') },
@@ -1332,8 +1334,8 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
                   onClick={() => setEvolutionMetric(m.id)}
                   className={`px-2.5 py-1.5 rounded-lg whitespace-nowrap transition cursor-pointer ${
                     evolutionMetric === m.id
-                      ? 'bg-[#111827] text-white shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-[#111827] dark:bg-[#F97316] text-white shadow-2xs'
+                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
                   {m.label}
@@ -1342,18 +1344,18 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
             </div>
           </div>
 
-          <div className="flex items-center justify-between gap-3 text-xs font-sans text-slate-500">
+          <div className="flex items-center justify-between gap-3 text-xs font-sans text-slate-500 dark:text-slate-400">
             <div className="flex items-center gap-4">
               <span className="flex items-center gap-1.5">
                 <span className="w-3 h-0.5 bg-[#F97316] inline-block" />
-                <strong className="text-[#111827] font-semibold">{L('Realizado', 'Actual', 'Realizado')}</strong>
+                <strong className="text-[#111827] dark:text-white font-semibold">{L('Realizado', 'Actual', 'Realizado')}</strong>
               </span>
               <span className="flex items-center gap-1.5">
                 <span className="w-3 h-0.5 border-t-2 border-dashed border-slate-400 inline-block" />
                 {L('Planejado', 'Planned', 'Planificado')}
               </span>
             </div>
-            <span className="md:hidden text-[11px] text-slate-400">{L('Toque no ponto', 'Tap point', 'Toca el punto')}</span>
+            <span className="md:hidden text-[11px] text-slate-400 dark:text-slate-500">{L('Toque no ponto', 'Tap point', 'Toca el punto')}</span>
           </div>
 
           <EvolutionChart
@@ -1361,27 +1363,28 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
             metricKey={evolutionMetric}
             unitLabel={evolutionUnit}
             L={L}
+            isDark={isDark}
           />
         </div>
 
         {/* Right: Pie / Donut Chart (Cols 9-12) */}
-        <div className="lg:col-span-4 bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between space-y-3 sm:space-y-4">
-          <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <div className="lg:col-span-4 bg-white dark:bg-[#111827] p-3.5 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col justify-between space-y-3 sm:space-y-4">
+          <div className="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
             <div>
-              <span className="text-[10px] font-sans font-semibold text-slate-400 uppercase tracking-wider">
+              <span className="text-[10px] font-sans font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
                 {L('Proporção', 'Breakdown', 'Proporción')}
               </span>
-              <h2 className="text-base font-bold font-['Outfit'] text-[#111827]">
+              <h2 className="text-base font-bold font-['Outfit'] text-[#111827] dark:text-white">
                 {donutMode === 'status' ? L('Treinado x Não Realizado', 'Trained vs Missed', 'Entrenado vs No Realizado') : L('Por Modalidade', 'By Modality', 'Por Modalidad')}
               </h2>
             </div>
 
-            <div className="flex bg-slate-100 p-0.5 rounded-lg font-sans text-xs font-semibold shrink-0">
+            <div className="flex bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg font-sans text-xs font-semibold shrink-0">
               <button
                 type="button"
                 onClick={() => { setDonutMode('status'); setHoveredDonutIdx(null); }}
                 className={`px-2.5 py-1 rounded-md transition cursor-pointer ${
-                  donutMode === 'status' ? 'bg-[#111827] text-white' : 'text-slate-600'
+                  donutMode === 'status' ? 'bg-[#111827] dark:bg-[#F97316] text-white' : 'text-slate-600 dark:text-slate-300'
                 }`}
               >
                 {L('Status', 'Status', 'Estado')}
@@ -1390,7 +1393,7 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
                 type="button"
                 onClick={() => { setDonutMode('modality'); setHoveredDonutIdx(null); }}
                 className={`px-2.5 py-1 rounded-md transition cursor-pointer ${
-                  donutMode === 'modality' ? 'bg-[#111827] text-white' : 'text-slate-600'
+                  donutMode === 'modality' ? 'bg-[#111827] dark:bg-[#F97316] text-white' : 'text-slate-600 dark:text-slate-300'
                 }`}
               >
                 {L('Esporte', 'Sport', 'Deporte')}
@@ -1405,9 +1408,10 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
             emptyLabel={L('Sem dados no filtro', 'No data in filter', 'Sin datos en el filtro')}
             hoveredIdx={hoveredDonutIdx}
             onHover={setHoveredDonutIdx}
+            isDark={isDark}
           />
 
-          <div className="space-y-1 font-sans tabular-nums text-xs pt-2 border-t border-slate-100">
+          <div className="space-y-1 font-sans tabular-nums text-xs pt-2 border-t border-slate-100 dark:border-slate-800">
             {donutSegments.map((seg, idx) => {
               const total = donutSegments.reduce((s, x) => s + x.value, 0) || 1;
               const pct = Math.round((seg.value / total) * 100);
@@ -1418,15 +1422,15 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
                   onMouseLeave={() => setHoveredDonutIdx(null)}
                   onClick={() => setHoveredDonutIdx(hoveredDonutIdx === idx ? null : idx)}
                   className={`flex items-center justify-between px-2 py-1.5 rounded-lg transition cursor-pointer ${
-                    hoveredDonutIdx === idx ? 'bg-slate-100' : ''
+                    hoveredDonutIdx === idx ? 'bg-slate-100 dark:bg-slate-800' : ''
                   }`}
                 >
-                  <span className="flex items-center gap-2 text-slate-700 font-medium">
+                  <span className="flex items-center gap-2 text-slate-700 dark:text-slate-300 font-medium">
                     <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: seg.color }} />
                     {seg.label}
                   </span>
-                  <span className="text-slate-900 font-semibold">
-                    {seg.value} <span className="text-slate-400 font-normal">({pct}%)</span>
+                  <span className="text-slate-900 dark:text-white font-semibold">
+                    {seg.value} <span className="text-slate-400 dark:text-slate-500 font-normal">({pct}%)</span>
                   </span>
                 </div>
               );
@@ -1438,18 +1442,18 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
       {/* 5. Bottom Grid: Grouped Bar Chart by Modality + Recent Filtered Workouts List */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
         {/* Grouped Bar Chart (Cols 1-5) */}
-        <div className="lg:col-span-5 bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
-          <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <div className="lg:col-span-5 bg-white dark:bg-[#111827] p-3.5 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
+          <div className="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
             <div>
-              <span className="text-[10px] font-sans font-semibold text-slate-400 uppercase tracking-wider">
+              <span className="text-[10px] font-sans font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
                 {L('Comparativo por Modalidade', 'Comparison by Modality', 'Comparativa por Modalidad')}
               </span>
-              <h2 className="text-base font-bold font-['Outfit'] text-[#111827]">
+              <h2 className="text-base font-bold font-['Outfit'] text-[#111827] dark:text-white">
                 {L('Planejado vs Realizado', 'Planned vs Actual', 'Planificado vs Realizado')}
               </h2>
             </div>
 
-            <div className="flex bg-slate-100 p-0.5 rounded-lg font-sans text-xs font-semibold shrink-0">
+            <div className="flex bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg font-sans text-xs font-semibold shrink-0">
               {[
                 { id: 'distance', label: 'km' },
                 { id: 'duration', label: 'min' },
@@ -1460,7 +1464,7 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
                   type="button"
                   onClick={() => setBarMetric(m.id)}
                   className={`px-2.5 py-1 rounded-md transition cursor-pointer ${
-                    barMetric === m.id ? 'bg-[#111827] text-white' : 'text-slate-600'
+                    barMetric === m.id ? 'bg-[#111827] dark:bg-[#F97316] text-white' : 'text-slate-600 dark:text-slate-300'
                   }`}
                 >
                   {m.label}
@@ -1470,7 +1474,7 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
           </div>
 
           {modalityBars.length === 0 ? (
-            <div className="py-10 text-center text-slate-400 font-sans text-xs">
+            <div className="py-10 text-center text-slate-400 dark:text-slate-500 font-sans text-xs">
               {L('Sem sessões para comparar no período.', 'No sessions to compare in period.', 'Sin sesiones para comparar en el período.')}
             </div>
           ) : (
@@ -1485,25 +1489,25 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
                 return (
                   <div key={g.id} className="space-y-1.5 font-sans tabular-nums text-xs">
                     <div className="flex items-center justify-between">
-                      <span className="font-semibold text-[#111827] flex items-center gap-2">
+                      <span className="font-semibold text-[#111827] dark:text-white flex items-center gap-2">
                         <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: g.color }} />
                         {g.label}
                       </span>
-                      <span className="text-xs text-slate-400">
-                        <strong className="text-[#111827] font-semibold">{formatKm(actVal)}{unit}</strong> / {formatKm(planVal)}{unit}
+                      <span className="text-xs text-slate-400 dark:text-slate-500">
+                        <strong className="text-[#111827] dark:text-white font-semibold">{formatKm(actVal)}{unit}</strong> / {formatKm(planVal)}{unit}
                       </span>
                     </div>
 
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] text-slate-400 w-9 font-medium">{L('Plan', 'Plan', 'Plan')}</span>
-                        <div className="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
-                          <div className="h-full bg-slate-300 rounded-full transition-all duration-300" style={{ width: `${planPct}%` }} />
+                        <span className="text-[10px] text-slate-400 dark:text-slate-500 w-9 font-medium">{L('Plan', 'Plan', 'Plan')}</span>
+                        <div className="flex-1 h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                          <div className="h-full bg-slate-300 dark:bg-slate-600 rounded-full transition-all duration-300" style={{ width: `${planPct}%` }} />
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
                         <span className="text-[10px] text-[#F97316] font-semibold w-9">{L('Real', 'Actual', 'Real')}</span>
-                        <div className="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
+                        <div className="flex-1 h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                           <div
                             className="h-full rounded-full transition-all duration-300"
                             style={{ width: `${actPct}%`, backgroundColor: g.color }}
@@ -1519,57 +1523,57 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
         </div>
 
         {/* Filtered Workouts List (Cols 6-12) */}
-        <div className="lg:col-span-7 bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div className="lg:col-span-7 bg-white dark:bg-[#111827] p-3.5 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
+          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
             <div>
-              <span className="text-[10px] font-sans font-semibold text-slate-400 uppercase tracking-wider">
+              <span className="text-[10px] font-sans font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
                 {L('Detalhamento do Filtro', 'Filter Breakdown', 'Detalle del Filtro')}
               </span>
-              <h2 className="text-base font-bold font-['Outfit'] text-[#111827]">
+              <h2 className="text-base font-bold font-['Outfit'] text-[#111827] dark:text-white">
                 {L(`Sessões no Período (${filteredWorkouts.length})`, `Sessions in Period (${filteredWorkouts.length})`, `Sesiones en el Período (${filteredWorkouts.length})`)}
               </h2>
             </div>
-            <span className="text-xs font-sans text-slate-400 hidden sm:inline">
+            <span className="text-xs font-sans text-slate-400 dark:text-slate-500 hidden sm:inline">
               {L('Clique para abrir detalhes', 'Click to view details', 'Haz clic para ver detalles')}
             </span>
           </div>
 
           {filteredWorkouts.length === 0 ? (
-            <div className="py-10 text-center text-slate-400 font-sans text-xs">
+            <div className="py-10 text-center text-slate-400 dark:text-slate-500 font-sans text-xs">
               {L('Nenhuma sessão encontrada com os filtros atuais.', 'No sessions found with current filters.', 'No se encontraron sesiones con los filtros actuales.')}
             </div>
           ) : (
             <>
-              <div className="divide-y divide-slate-100 md:max-h-[380px] md:overflow-y-auto md:pr-1">
+              <div className="divide-y divide-slate-100 dark:divide-slate-800 md:max-h-[380px] md:overflow-y-auto md:pr-1">
                 {(showAllSessions ? filteredWorkouts : filteredWorkouts.slice(0, 8)).map((w) => {
                   const schema = getModalitySchema(w.modality);
                   const st = w._cls.state;
                   const pill =
                     st === 'COMPLETED'
-                      ? { text: L('Cumprido', 'Completed', 'Completado'), cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' }
+                      ? { text: L('Cumprido', 'Completed', 'Completado'), cls: 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800' }
                       : st === 'PARTIAL'
-                        ? { text: L('Parcial', 'Partial', 'Parcial'), cls: 'bg-amber-50 text-amber-700 border-amber-200' }
+                        ? { text: L('Parcial', 'Partial', 'Parcial'), cls: 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800' }
                         : st === 'OVER_ALERT'
-                          ? { text: L('Alerta +20%', 'Alert +20%', 'Alerta +20%'), cls: 'bg-orange-50 text-[#EA580C] border-orange-300' }
+                          ? { text: L('Alerta +20%', 'Alert +20%', 'Alerta +20%'), cls: 'bg-orange-50 dark:bg-orange-950/60 text-[#EA580C] dark:text-orange-300 border-orange-300 dark:border-orange-700' }
                           : st === 'MISSED'
-                            ? { text: L('Não realizado', 'Missed', 'No realizado'), cls: 'bg-rose-50 text-rose-700 border-rose-200' }
-                            : { text: L('Planejado', 'Planned', 'Planificado'), cls: 'bg-slate-100 text-slate-600 border-slate-200' };
+                            ? { text: L('Não realizado', 'Missed', 'No realizado'), cls: 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800' }
+                            : { text: L('Planejado', 'Planned', 'Planificado'), cls: 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700' };
 
                   return (
                     <div
                       key={w.id}
                       onClick={() => onSelectWorkout?.(w)}
-                      className="py-3 px-2 flex items-center justify-between gap-2.5 hover:bg-slate-50 active:bg-slate-100 rounded-xl transition cursor-pointer"
+                      className="py-3 px-2 flex items-center justify-between gap-2.5 hover:bg-slate-50 dark:hover:bg-slate-800/60 active:bg-slate-100 dark:active:bg-slate-800 rounded-xl transition cursor-pointer"
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <div className={`w-10 h-10 rounded-xl ${schema.categoryMeta.accentBg} border ${schema.categoryMeta.accentBorder} flex items-center justify-center shrink-0`}>
                           <GoogleIcon name={schema.modality.icon} className={`w-5 h-5 ${schema.categoryMeta.accentText}`} />
                         </div>
                         <div className="min-w-0">
-                          <div className="text-sm font-semibold font-sans text-[#111827] truncate">
+                          <div className="text-sm font-semibold font-sans text-[#111827] dark:text-white truncate">
                             {w.title}
                           </div>
-                          <div className="text-xs font-sans tabular-nums text-slate-500 flex items-center gap-1.5 flex-wrap mt-0.5">
+                          <div className="text-xs font-sans tabular-nums text-slate-500 dark:text-slate-400 flex items-center gap-1.5 flex-wrap mt-0.5">
                             <span>{formatDateBr(w.date)}</span>
                             <span>•</span>
                             <span>{getModalityLabel(schema.modality, lang)}</span>
@@ -1577,7 +1581,7 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
                               <>
                                 <span>•</span>
                                 <span>
-                                  <strong className="text-[#111827] font-semibold">{w.actualDistanceKm ?? 0}</strong> / {w.plannedDistanceKm ?? 0} km
+                                  <strong className="text-[#111827] dark:text-white font-semibold">{w.actualDistanceKm ?? 0}</strong> / {w.plannedDistanceKm ?? 0} km
                                 </span>
                               </>
                             ) : null}
@@ -1599,7 +1603,7 @@ export default function DashboardView({ athleteId = 1, refreshTrigger = 0, onSel
                 <button
                   type="button"
                   onClick={() => setShowAllSessions((prev) => !prev)}
-                  className="w-full py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-sans font-semibold text-slate-700 transition cursor-pointer"
+                  className="w-full py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#1E293B] hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-sans font-semibold text-slate-700 dark:text-slate-200 transition cursor-pointer"
                 >
                   {showAllSessions
                     ? L('Mostrar menos', 'Show less', 'Mostrar menos')

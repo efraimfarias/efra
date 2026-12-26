@@ -35,45 +35,45 @@ const getFeedbackFaces = (L) => [
     label: L('Ruim', 'Poor', 'Malo'),
     shortLabel: L('Ruim', 'Poor', 'Malo'),
     icon: 'sentiment_very_dissatisfied',
-    idleCls: 'bg-rose-50/45 border-rose-200/70 text-rose-400 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-300',
-    activeCls: 'bg-rose-100 border-rose-400 text-rose-600 ring-2 ring-rose-300/70',
-    badgeCls: 'bg-rose-50 text-rose-700 border-rose-200'
+    idleCls: 'bg-rose-50/45 dark:bg-rose-950/30 border-rose-200/70 dark:border-rose-800/50 text-rose-400 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 hover:text-rose-600 dark:hover:text-rose-300 hover:border-rose-300 dark:hover:border-rose-700',
+    activeCls: 'bg-rose-100 dark:bg-rose-950/70 border-rose-400 dark:border-rose-500 text-rose-600 dark:text-rose-300 ring-2 ring-rose-300/70 dark:ring-rose-500/40',
+    badgeCls: 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800/60'
   },
   {
     value: 2,
     label: L('Mais ou menos', 'Fair', 'Regular'),
     shortLabel: L('Médio', 'Fair', 'Reg.'),
     icon: 'sentiment_dissatisfied',
-    idleCls: 'bg-orange-50/45 border-orange-200/70 text-orange-400 hover:bg-orange-50 hover:text-orange-600 hover:border-orange-300',
-    activeCls: 'bg-orange-100 border-orange-400 text-orange-600 ring-2 ring-orange-300/70',
-    badgeCls: 'bg-orange-50 text-orange-700 border-orange-200'
+    idleCls: 'bg-orange-50/45 dark:bg-orange-950/30 border-orange-200/70 dark:border-orange-800/50 text-orange-400 dark:text-orange-400 hover:bg-orange-50 dark:hover:bg-orange-950/50 hover:text-orange-600 dark:hover:text-orange-300 hover:border-orange-300 dark:hover:border-orange-700',
+    activeCls: 'bg-orange-100 dark:bg-orange-950/70 border-orange-400 dark:border-orange-500 text-orange-600 dark:text-orange-300 ring-2 ring-orange-300/70 dark:ring-orange-500/40',
+    badgeCls: 'bg-orange-50 dark:bg-orange-950/50 text-orange-700 dark:text-orange-300 border-orange-200 dark:border-orange-800/60'
   },
   {
     value: 3,
     label: 'Ok',
     shortLabel: 'Ok',
     icon: 'sentiment_neutral',
-    idleCls: 'bg-amber-50/45 border-amber-200/70 text-amber-500 hover:bg-amber-50 hover:text-amber-600 hover:border-amber-300',
-    activeCls: 'bg-amber-100 border-amber-400 text-amber-600 ring-2 ring-amber-300/70',
-    badgeCls: 'bg-amber-50 text-amber-700 border-amber-200'
+    idleCls: 'bg-amber-50/45 dark:bg-amber-950/30 border-amber-200/70 dark:border-amber-800/50 text-amber-500 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/50 hover:text-amber-600 dark:hover:text-amber-300 hover:border-amber-300 dark:hover:border-amber-700',
+    activeCls: 'bg-amber-100 dark:bg-amber-950/70 border-amber-400 dark:border-amber-500 text-amber-600 dark:text-amber-300 ring-2 ring-amber-300/70 dark:ring-amber-500/40',
+    badgeCls: 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800/60'
   },
   {
     value: 4,
     label: L('Bom', 'Good', 'Bueno'),
     shortLabel: L('Bom', 'Good', 'Bien'),
     icon: 'sentiment_satisfied',
-    idleCls: 'bg-emerald-50/45 border-emerald-200/70 text-emerald-500 hover:bg-emerald-50 hover:text-emerald-600 hover:border-emerald-300',
-    activeCls: 'bg-emerald-100 border-emerald-400 text-emerald-600 ring-2 ring-emerald-300/70',
-    badgeCls: 'bg-emerald-50 text-emerald-700 border-emerald-200'
+    idleCls: 'bg-emerald-50/45 dark:bg-emerald-950/30 border-emerald-200/70 dark:border-emerald-800/50 text-emerald-500 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 hover:text-emerald-600 dark:hover:text-emerald-300 hover:border-emerald-300 dark:hover:border-emerald-700',
+    activeCls: 'bg-emerald-100 dark:bg-emerald-950/70 border-emerald-400 dark:border-emerald-500 text-emerald-600 dark:text-emerald-300 ring-2 ring-emerald-300/70 dark:ring-emerald-500/40',
+    badgeCls: 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60'
   },
   {
     value: 5,
     label: L('Muito bom', 'Great', 'Muy bueno'),
     shortLabel: L('Ótimo', 'Great', 'Genial'),
     icon: 'sentiment_very_satisfied',
-    idleCls: 'bg-teal-50/50 border-teal-200/70 text-teal-600 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300',
-    activeCls: 'bg-emerald-100 border-emerald-500 text-emerald-700 ring-2 ring-emerald-400/70',
-    badgeCls: 'bg-emerald-50 text-emerald-800 border-emerald-200'
+    idleCls: 'bg-teal-50/50 dark:bg-teal-950/30 border-teal-200/70 dark:border-teal-800/50 text-teal-600 dark:text-teal-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 hover:text-emerald-700 dark:hover:text-emerald-300 hover:border-emerald-300 dark:hover:border-emerald-700',
+    activeCls: 'bg-emerald-100 dark:bg-emerald-950/70 border-emerald-500 text-emerald-700 dark:text-emerald-300 ring-2 ring-emerald-400/70 dark:ring-emerald-500/40',
+    badgeCls: 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60'
   }
 ];
 
@@ -417,7 +417,7 @@ export default function WorkoutEditModal({ workout, athleteId, athleteName, onCl
 
   return (
     <div className="fixed inset-0 z-[60] overflow-hidden bg-slate-900/80 backdrop-blur-xs flex items-end md:items-center justify-center p-0 md:p-6 animate-fade-in">
-      <div className="bg-[#F4F6F9] border border-slate-300 w-full max-w-[1400px] rounded-t-3xl md:rounded-2xl shadow-2xl overflow-hidden flex flex-col mt-auto md:my-auto max-h-[92dvh] md:max-h-[95dvh] efra-bottom-sheet pb-[env(safe-area-inset-bottom)] md:pb-0">
+      <div className="bg-[#F4F6F9] dark:bg-[#0B1120] border border-slate-300 dark:border-slate-800 w-full max-w-[1400px] rounded-t-3xl md:rounded-2xl shadow-2xl overflow-hidden flex flex-col mt-auto md:my-auto max-h-[92dvh] md:max-h-[95dvh] efra-bottom-sheet pb-[env(safe-area-inset-bottom)] md:pb-0">
         {/* Mobile Sheet Drag Handle */}
         <div className="md:hidden bg-[#111827] pt-2.5 pb-1 flex justify-center shrink-0">
           <span className="w-10 h-1 rounded-full bg-slate-600" />
@@ -540,38 +540,38 @@ export default function WorkoutEditModal({ workout, athleteId, athleteName, onCl
         {/* Scrollable Body */}
         <div className="flex-1 min-h-0 p-4 sm:p-6 overflow-y-auto overscroll-contain space-y-5 sm:space-y-6">
           {error && (
-            <div className="p-3.5 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs font-semibold flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+            <div className="p-3.5 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 rounded-xl text-xs font-semibold flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
           {saveSuccess && (
-            <div className="p-3.5 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-xs font-semibold flex items-center gap-2">
-              <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+            <div className="p-3.5 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 rounded-xl text-xs font-semibold flex items-center gap-2">
+              <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
               <span>{L('Treino atualizado com sucesso no PostgreSQL!', 'Workout updated successfully!', '¡Entrenamiento actualizado con éxito!')}</span>
             </div>
           )}
 
           {deleteSuccess && (
-            <div className="p-3.5 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl text-xs font-semibold flex items-center gap-2">
-              <Trash2 className="w-4 h-4 text-amber-600 shrink-0" />
+            <div className="p-3.5 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 rounded-xl text-xs font-semibold flex items-center gap-2">
+              <Trash2 className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
               <span>{L('Treino excluído com sucesso do banco de dados.', 'Workout permanently deleted.', 'Entrenamiento eliminado con éxito.')}</span>
             </div>
           )}
 
           {/* 1. Seleção de Modalidade & Data */}
-          <div className="kinetic-card p-4 bg-white border border-slate-200 space-y-3 rounded-xl shadow-xs">
-            <div className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500 uppercase tracking-wider flex items-center justify-between flex-wrap gap-2">
+          <div className="kinetic-card p-4 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 space-y-3 rounded-xl shadow-xs">
+            <div className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center justify-between flex-wrap gap-2">
               <span>{L('1. SELEÇÃO DE MODALIDADE', '1. SPORT SELECTION', '1. SELECCIÓN DE MODALIDAD')} ({categoryLabel.toUpperCase()}) & {L('DATA', 'DATE', 'FECHA')}</span>
-              <div className="flex items-center gap-2 text-slate-600">
+              <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300">
                 <Calendar className="w-3.5 h-3.5 text-[#F97316]" />
-                <span className="text-xs font-bold font-['IBM_Plex_Mono'] text-slate-700">{L('Data', 'Date', 'Fecha')}:</span>
+                <span className="text-xs font-bold font-['IBM_Plex_Mono'] text-slate-700 dark:text-slate-200">{L('Data', 'Date', 'Fecha')}:</span>
                 <input
                   type="date"
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
-                  className="px-2.5 py-1 bg-slate-50 border border-slate-300 rounded-md text-xs font-bold text-slate-900 focus:outline-none focus:ring-1 focus:ring-[#F97316]"
+                  className="px-2.5 py-1 bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-md text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-[#F97316]"
                 />
               </div>
             </div>
@@ -579,8 +579,8 @@ export default function WorkoutEditModal({ workout, athleteId, athleteName, onCl
             <ModalitySelector value={activeSport} onChange={setActiveSport} />
 
             {/* Session Type Pills */}
-            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 text-xs">
-              <span className="text-slate-400 font-['IBM_Plex_Mono'] text-[11px] font-bold">{L('TIPO DE SESSÃO:', 'SESSION TYPE:', 'TIPO DE SESIÓN:')}</span>
+            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
+              <span className="text-slate-400 dark:text-slate-500 font-['IBM_Plex_Mono'] text-[11px] font-bold">{L('TIPO DE SESSÃO:', 'SESSION TYPE:', 'TIPO DE SESIÓN:')}</span>
               {sessionTypesList.map((type) => (
                 <button
                   type="button"
@@ -588,8 +588,8 @@ export default function WorkoutEditModal({ workout, athleteId, athleteName, onCl
                   onClick={() => setActiveSessionType(type.id)}
                   className={`px-3 py-1.5 rounded-full font-['IBM_Plex_Mono'] text-[11px] font-bold transition cursor-pointer ${
                     activeSessionType === type.id
-                      ? 'bg-[#111827] text-[#F97316] shadow-xs'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                      ? 'bg-[#111827] dark:bg-[#F97316] text-[#F97316] dark:text-white shadow-xs'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
                   }`}
                 >
                   {type.label}
@@ -610,9 +610,9 @@ export default function WorkoutEditModal({ workout, athleteId, athleteName, onCl
           {/* 2. Side-by-Side Comparative Panels (Planejado x Executado) */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Panel A (Left): Prescrição / Alvo */}
-            <div className="kinetic-card p-5 bg-white border border-slate-200 rounded-xl space-y-4 shadow-xs">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                <div className="flex items-center gap-2 text-xs font-['IBM_Plex_Mono'] font-bold text-slate-700">
+            <div className="kinetic-card p-5 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-xl space-y-4 shadow-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+                <div className="flex items-center gap-2 text-xs font-['IBM_Plex_Mono'] font-bold text-slate-700 dark:text-slate-200">
                   <Cpu className="w-4 h-4 text-[#F97316]" />
                   {L('PRESCRIÇÃO', 'PRESCRIPTION', 'PRESCRIPCIÓN')} ({groupLabel.toUpperCase()})
                 </div>
@@ -637,7 +637,7 @@ export default function WorkoutEditModal({ workout, athleteId, athleteName, onCl
                     strengthBlocks={strengthBlocks}
                     systemDiagnosis={systemDiagnosis}
                   />
-                  <span className="hidden sm:inline-block bg-slate-100 text-slate-600 text-[10px] font-['IBM_Plex_Mono'] font-bold px-2 py-0.5 rounded">
+                  <span className="hidden sm:inline-block bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-['IBM_Plex_Mono'] font-bold px-2 py-0.5 rounded">
                     TARGET LOAD
                   </span>
                 </div>
@@ -652,9 +652,9 @@ export default function WorkoutEditModal({ workout, athleteId, athleteName, onCl
 
               {/* Borg Scale Gauge */}
               {schema.id !== 'GYM_STRENGTH' && (
-                <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
+                <div className="bg-slate-50 dark:bg-[#1E293B] p-3 rounded-lg border border-slate-200 dark:border-slate-700">
                   <div className="flex justify-between items-center text-xs font-['IBM_Plex_Mono'] mb-1.5">
-                    <span className="font-semibold text-slate-600">{L('PSE ALVO (ESCALA DE BORG 1-10):', 'TARGET RPE (BORG SCALE 1-10):', 'RPE OBJETIVO (ESCALA BORG 1-10):')}</span>
+                    <span className="font-semibold text-slate-600 dark:text-slate-300">{L('PSE ALVO (ESCALA DE BORG 1-10):', 'TARGET RPE (BORG SCALE 1-10):', 'RPE OBJETIVO (ESCALA BORG 1-10):')}</span>
                     <div className="flex items-center gap-2">
                       <input
                         type="number"
@@ -662,12 +662,12 @@ export default function WorkoutEditModal({ workout, athleteId, athleteName, onCl
                         max="10"
                         value={plannedValues.borgScale}
                         onChange={(e) => handlePlannedChange('borgScale', e.target.value)}
-                        className="w-12 text-center font-bold text-[#111827] bg-white border border-slate-300 rounded py-0.5 text-xs"
+                        className="w-12 text-center font-bold text-[#111827] dark:text-white bg-white dark:bg-[#0B1120] border border-slate-300 dark:border-slate-700 rounded py-0.5 text-xs"
                       />
-                      <span className="font-bold text-[#111827]">/ 10</span>
+                      <span className="font-bold text-[#111827] dark:text-white">/ 10</span>
                     </div>
                   </div>
-                  <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden flex">
+                  <div className="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden flex">
                     <div
                       className="h-full bg-[#F97316] transition-all duration-300"
                       style={{ width: `${Math.min(100, (parseInt(plannedValues.borgScale, 10) || 7) * 10)}%` }}
@@ -678,53 +678,53 @@ export default function WorkoutEditModal({ workout, athleteId, athleteName, onCl
 
               {/* Session Stages (when not GYM_STRENGTH) */}
               {schema.id !== 'GYM_STRENGTH' && (
-                <div className="space-y-2.5 pt-2 border-t border-slate-100">
-                  <div className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500 uppercase">
+                <div className="space-y-2.5 pt-2 border-t border-slate-100 dark:border-slate-800">
+                  <div className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500 dark:text-slate-400 uppercase">
                     {L('ESTRUTURA DETALHADA DA SESSÃO', 'DETAILED SESSION STRUCTURE', 'ESTRUCTURA DETALLADA DE LA SESIÓN')}
                   </div>
 
-                  <div className="bg-slate-50 p-3 rounded-lg border border-slate-200 text-xs space-y-1">
+                  <div className="bg-slate-50 dark:bg-[#1E293B] p-3 rounded-lg border border-slate-200 dark:border-slate-700 text-xs space-y-1">
                     <input
                       type="text"
                       value={stage1Title}
                       onChange={(e) => setStage1Title(e.target.value)}
-                      className="w-full font-bold text-slate-800 font-['Outfit'] bg-white px-2 py-1 rounded border border-slate-300"
+                      className="w-full font-bold text-slate-800 dark:text-white font-['Outfit'] bg-white dark:bg-[#0B1120] px-2 py-1 rounded border border-slate-300 dark:border-slate-700"
                     />
                     <textarea
                       rows="2"
                       value={stage1Desc}
                       onChange={(e) => setStage1Desc(e.target.value)}
-                      className="w-full text-slate-600 leading-relaxed font-['Inter'] bg-white p-2 rounded border border-slate-300"
+                      className="w-full text-slate-600 dark:text-slate-300 leading-relaxed font-['Inter'] bg-white dark:bg-[#0B1120] p-2 rounded border border-slate-300 dark:border-slate-700"
                     />
                   </div>
 
-                  <div className="bg-orange-50/50 p-3 rounded-lg border border-[#F97316]/40 text-xs space-y-1">
+                  <div className="bg-orange-50/50 dark:bg-orange-950/30 p-3 rounded-lg border border-[#F97316]/40 text-xs space-y-1">
                     <input
                       type="text"
                       value={stage2Title}
                       onChange={(e) => setStage2Title(e.target.value)}
-                      className="w-full font-bold text-orange-900 font-['Outfit'] bg-white px-2 py-1 rounded border border-orange-300"
+                      className="w-full font-bold text-orange-900 dark:text-orange-300 font-['Outfit'] bg-white dark:bg-[#0B1120] px-2 py-1 rounded border border-orange-300 dark:border-orange-700/70"
                     />
                     <textarea
                       rows="2"
                       value={stage2Desc}
                       onChange={(e) => setStage2Desc(e.target.value)}
-                      className="w-full text-slate-700 leading-relaxed font-['Inter'] bg-white p-2 rounded border border-orange-300"
+                      className="w-full text-slate-700 dark:text-slate-200 leading-relaxed font-['Inter'] bg-white dark:bg-[#0B1120] p-2 rounded border border-orange-300 dark:border-orange-700/70"
                     />
                   </div>
 
-                  <div className="bg-slate-50 p-3 rounded-lg border border-slate-200 text-xs space-y-1">
+                  <div className="bg-slate-50 dark:bg-[#1E293B] p-3 rounded-lg border border-slate-200 dark:border-slate-700 text-xs space-y-1">
                     <input
                       type="text"
                       value={stage3Title}
                       onChange={(e) => setStage3Title(e.target.value)}
-                      className="w-full font-bold text-slate-800 font-['Outfit'] bg-white px-2 py-1 rounded border border-slate-300"
+                      className="w-full font-bold text-slate-800 dark:text-white font-['Outfit'] bg-white dark:bg-[#0B1120] px-2 py-1 rounded border border-slate-300 dark:border-slate-700"
                     />
                     <textarea
                       rows="2"
                       value={stage3Desc}
                       onChange={(e) => setStage3Desc(e.target.value)}
-                      className="w-full text-slate-600 leading-relaxed font-['Inter'] bg-white p-2 rounded border border-slate-300"
+                      className="w-full text-slate-600 dark:text-slate-300 leading-relaxed font-['Inter'] bg-white dark:bg-[#0B1120] p-2 rounded border border-slate-300 dark:border-slate-700"
                     />
                   </div>
                 </div>
@@ -732,9 +732,9 @@ export default function WorkoutEditModal({ workout, athleteId, athleteName, onCl
             </div>
 
             {/* Panel B (Right): Telemetria Real Executada */}
-            <div className="kinetic-card p-5 bg-white border border-slate-200 rounded-xl space-y-4 shadow-xs">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                <div className="flex items-center gap-2 text-xs font-['IBM_Plex_Mono'] font-bold text-slate-700">
+            <div className="kinetic-card p-5 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-xl space-y-4 shadow-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+                <div className="flex items-center gap-2 text-xs font-['IBM_Plex_Mono'] font-bold text-slate-700 dark:text-slate-200">
                   <Activity className="w-4 h-4 text-[#06B6D4]" />
                   {L('TELEMETRIA REAL: Executado / Sensores', 'ACTUAL TELEMETRY: Executed / Sensors', 'TELEMETRÍA REAL: Ejecutado / Sensores')}
                 </div>
@@ -763,7 +763,7 @@ export default function WorkoutEditModal({ workout, athleteId, athleteName, onCl
                     <Check className="w-3.5 h-3.5 stroke-[3]" />
                     {L('Realizei (= Planejado)', 'Completed (= Planned)', 'Completado (= Plan)')}
                   </button>
-                  <span className="bg-cyan-50 text-cyan-800 border border-cyan-200 text-[10px] font-['IBM_Plex_Mono'] font-bold px-2 py-0.5 rounded">
+                  <span className="bg-cyan-50 dark:bg-cyan-950/60 text-cyan-800 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800 text-[10px] font-['IBM_Plex_Mono'] font-bold px-2 py-0.5 rounded">
                     {syncSource}
                   </span>
                 </div>
@@ -777,9 +777,9 @@ export default function WorkoutEditModal({ workout, athleteId, athleteName, onCl
               />
 
               {/* RPE Gauge */}
-              <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
+              <div className="bg-slate-50 dark:bg-[#1E293B] p-3 rounded-lg border border-slate-200 dark:border-slate-700">
                 <div className="flex justify-between items-center text-xs font-['IBM_Plex_Mono'] mb-1.5">
-                  <span className="font-semibold text-slate-600">{L('RPE INFORMADO PELO ATLETA:', 'ATHLETE REPORTED RPE:', 'RPE REPORTADO POR EL ATLETA:')}</span>
+                  <span className="font-semibold text-slate-600 dark:text-slate-300">{L('RPE INFORMADO PELO ATLETA:', 'ATHLETE REPORTED RPE:', 'RPE REPORTADO POR EL ATLETA:')}</span>
                   <div className="flex items-center gap-2">
                     <input
                       type="number"
@@ -788,12 +788,12 @@ export default function WorkoutEditModal({ workout, athleteId, athleteName, onCl
                       value={actualValues.rpe}
                       onChange={(e) => handleActualChange('rpe', e.target.value)}
                       placeholder="8"
-                      className="w-12 text-center font-bold text-rose-600 bg-white border border-slate-300 rounded py-0.5 text-xs"
+                      className="w-12 text-center font-bold text-rose-600 dark:text-rose-400 bg-white dark:bg-[#0B1120] border border-slate-300 dark:border-slate-700 rounded py-0.5 text-xs"
                     />
-                    <span className="font-bold text-rose-600">/ 10</span>
+                    <span className="font-bold text-rose-600 dark:text-rose-400">/ 10</span>
                   </div>
                 </div>
-                <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden flex">
+                <div className="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden flex">
                   <div
                     className="h-full bg-rose-500 transition-all duration-300"
                     style={{ width: `${Math.min(100, (parseInt(actualValues.rpe, 10) || 8) * 10)}%` }}
@@ -802,8 +802,8 @@ export default function WorkoutEditModal({ workout, athleteId, athleteName, onCl
               </div>
 
               {/* Subjective Report + 5-Level Feedback Faces */}
-              <div className="space-y-2.5 pt-2.5 border-t border-slate-100 font-sans">
-                <div className="flex items-center justify-between gap-2 text-xs text-slate-600">
+              <div className="space-y-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-800 font-sans">
+                <div className="flex items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-300">
                   <span className="font-semibold tracking-tight">{L('Como foi o treino?', 'How did it feel?', '¿Cómo te sentiste?')}</span>
                   {(() => {
                     const selectedFace = feedbackFaces.find((f) => f.value === feedbackRating);
@@ -840,7 +840,7 @@ export default function WorkoutEditModal({ workout, athleteId, athleteName, onCl
                   })}
                 </div>
 
-                <div className="flex items-center justify-between text-[10px] font-['IBM_Plex_Mono'] text-slate-500 pt-1">
+                <div className="flex items-center justify-between text-[10px] font-['IBM_Plex_Mono'] text-slate-500 dark:text-slate-400 pt-1">
                   <span className="font-bold uppercase">{L('RELATO SUBJETIVO & FEEDBACK DO ATLETA', 'ATHLETE SUBJECTIVE REPORT & NOTES', 'RELATO SUBJETIVO Y FEEDBACK DEL ATLETA')}</span>
                 </div>
 
@@ -849,12 +849,12 @@ export default function WorkoutEditModal({ workout, athleteId, athleteName, onCl
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder={L('Relato de sensações, dor, esforço percebido, suplementação ou intercorrências durante a sessão...', 'How you felt, soreness, perceived effort, nutrition or notes from the session...', 'Sensaciones, dolor, esfuerzo percibido, hidratación o notas de la sesión...')}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 leading-relaxed font-['Inter'] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]"
+                  className="w-full px-3 py-2 bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 leading-relaxed font-['Inter'] focus:bg-white dark:focus:bg-[#0B1120] focus:outline-none focus:ring-2 focus:ring-[#F97316]"
                 />
               </div>
 
-              <div className="text-[10px] font-['IBM_Plex_Mono'] text-slate-500 pt-2 flex items-center justify-between border-t border-slate-100">
-                <span>{L('Dispositivo', 'Device', 'Dispositivo')}: <strong>{deviceName}</strong></span>
+              <div className="text-[10px] font-['IBM_Plex_Mono'] text-slate-500 dark:text-slate-400 pt-2 flex items-center justify-between border-t border-slate-100 dark:border-slate-800">
+                <span>{L('Dispositivo', 'Device', 'Dispositivo')}: <strong className="dark:text-slate-200">{deviceName}</strong></span>
                 <span className="text-[#06B6D4] font-semibold">{L('Sincronizado via Telemetria EFRA', 'Synced via EFRA Telemetry', 'Sincronizado vía Telemetría EFRA')}</span>
               </div>
             </div>
@@ -867,7 +867,7 @@ export default function WorkoutEditModal({ workout, athleteId, athleteName, onCl
 
           {/* 2.5 Mapa GPS (OpenFreeMap) & Gráficos Interativos ECharts (Garmin FIT) */}
           {id && (
-            <Suspense fallback={<div className="h-24 rounded-xl bg-white border border-slate-200 animate-pulse" />}>
+            <Suspense fallback={<div className="h-24 rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 animate-pulse" />}>
               <WorkoutTelemetryCharts
                 workoutId={id}
                 modality={activeSport}
@@ -909,16 +909,16 @@ export default function WorkoutEditModal({ workout, athleteId, athleteName, onCl
             };
 
             return (
-              <div className="kinetic-card p-5 bg-white border border-slate-200 rounded-xl space-y-4 shadow-xs">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+              <div className="kinetic-card p-5 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-xl space-y-4 shadow-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2">
                   <div>
-                    <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500 uppercase">{L('BIOFEEDBACK & FISIOLOGIA', 'BIOFEEDBACK & PHYSIOLOGY', 'BIOFEEDBACK Y FISIOLOGÍA')}</span>
-                    <h3 className="text-base font-bold font-['Outfit'] text-[#111827]">
+                    <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500 dark:text-slate-400 uppercase">{L('BIOFEEDBACK & FISIOLOGIA', 'BIOFEEDBACK & PHYSIOLOGY', 'BIOFEEDBACK Y FISIOLOGÍA')}</span>
+                    <h3 className="text-base font-bold font-['Outfit'] text-[#111827] dark:text-white">
                       {L('Distribuição por Zonas Cardíacas (Z1 a Z5)', 'Heart Rate Zone Distribution (Z1–Z5)', 'Distribución por Zonas Cardíacas (Z1–Z5)')}
                     </h3>
                   </div>
                   <div className="flex flex-wrap items-center gap-3 text-xs font-['IBM_Plex_Mono']">
-                    <span className="flex items-center gap-1.5 text-slate-600">
+                    <span className="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
                       <span className="w-3 h-2 rounded bg-emerald-500"></span>
                       {hasAnyZoneData ? L('Tempo Executado Real (FIT / FC)', 'Actual Executed Time (FIT / HR)', 'Tiempo Ejecutado Real (FIT / FC)') : L('Aguardando leitura de FC', 'Awaiting HR data', 'Esperando datos de FC')}
                     </span>
@@ -933,11 +933,11 @@ export default function WorkoutEditModal({ workout, athleteId, athleteName, onCl
                       <div key={z.zone}>
                         <div className="flex justify-between mb-1 gap-2">
                           <span className={`font-bold ${st.text}`}>{z.label}</span>
-                          <span className="text-slate-600 shrink-0">
+                          <span className="text-slate-600 dark:text-slate-300 shrink-0">
                             <strong>{fmtZoneTime(z.seconds)}</strong> ({pct}%)
                           </span>
                         </div>
-                        <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden flex">
+                        <div className="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden flex">
                           <div className={`${st.bar} h-full rounded-full transition-all duration-300`} style={{ width: `${pct}%` }}></div>
                         </div>
                       </div>
@@ -949,12 +949,12 @@ export default function WorkoutEditModal({ workout, athleteId, athleteName, onCl
           })()}
 
           {/* 4. Bottom Actions Bar */}
-          <div className="pt-3 border-t border-slate-200 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+          <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
             <button
               type="button"
               onClick={handleDelete}
               disabled={loading}
-              className="text-xs font-semibold text-rose-600 hover:text-rose-800 transition flex items-center justify-center sm:justify-start gap-1.5 cursor-pointer py-1.5"
+              className="text-xs font-semibold text-rose-600 dark:text-rose-400 hover:text-rose-800 dark:hover:text-rose-300 transition flex items-center justify-center sm:justify-start gap-1.5 cursor-pointer py-1.5"
             >
               <Trash2 className="w-4 h-4" />
               {L('Excluir este treino permanentemente', 'Delete this workout permanently', 'Eliminar este entrenamiento permanentemente')}
@@ -964,7 +964,7 @@ export default function WorkoutEditModal({ workout, athleteId, athleteName, onCl
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-bold text-xs transition cursor-pointer text-center"
+                className="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#1E293B] hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-xs transition cursor-pointer text-center"
               >
                 {L('Descartar', 'Discard', 'Descartar')}
               </button>

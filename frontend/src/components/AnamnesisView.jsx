@@ -111,7 +111,7 @@ const createEmptyInjury = () => ({
 });
 
 const inputBaseClass =
-  'w-full min-h-[44px] px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-base sm:text-sm font-semibold text-[#111827] placeholder:text-slate-400 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-[#F97316]';
+  'w-full min-h-[44px] px-3.5 py-2 bg-white dark:bg-[#0B1120] border border-slate-300 dark:border-slate-700 rounded-xl text-base sm:text-sm font-semibold text-[#111827] dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-[#F97316]';
 
 export default function AnamnesisView({ athleteId = 1, athleteData = null, embedded = false, onSaved }) {
   const { L } = useI18n();
@@ -346,9 +346,9 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
         title: L('Alerta Clínico • Avaliação médica recomendada antes de treinos intensos', 'Clinical Alert • Medical evaluation recommended before intense sessions', 'Alerta Clínica • Evaluación médica recomendada antes de sesiones intensas'),
         badge: L('RESTRIÇÃO PREVENTIVA Z4/Z5', 'Z4/Z5 PREVENTIVE RESTRICTION', 'RESTRICCIÓN PREVENTIVA Z4/Z5'),
         items: [...redFlags, ...warnings],
-        containerClass: 'bg-rose-50 border-rose-200 text-rose-950',
+        containerClass: 'bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-800/70 text-rose-950 dark:text-rose-200',
         badgeClass: 'bg-rose-600 text-white',
-        iconColor: 'text-rose-600'
+        iconColor: 'text-rose-600 dark:text-rose-400'
       };
     }
 
@@ -358,9 +358,9 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
         title: L('Atenção Clínica • Prescrição adaptada ativa no planejador', 'Clinical Attention • Adaptive prescription active in planner', 'Atención Clínica • Prescripción adaptada activa en el planificador'),
         badge: L('MONITORADO', 'MONITORED', 'MONITOREADO'),
         items: warnings,
-        containerClass: 'bg-amber-50 border-amber-200 text-amber-950',
+        containerClass: 'bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-800/70 text-amber-950 dark:text-amber-200',
         badgeClass: 'bg-amber-600 text-white',
-        iconColor: 'text-amber-600'
+        iconColor: 'text-amber-600 dark:text-amber-400'
       };
     }
 
@@ -369,9 +369,9 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
       title: L('Triagem Limpa • Apto para prescrição personalizada', 'Clear Screening • Ready for personalized training', 'Evaluación Limpia • Apto para prescripción personalizada'),
       badge: L('PAR-Q+ LIBERADO', 'PAR-Q+ CLEARED', 'PAR-Q+ APROBADO'),
       items: [L('Sem sinais impeditivos. O planejador dosará carga e intensidades normalmente com base no seu histórico.', 'No contraindications. The planner will calibrate load and intensity based on your history.', 'Sin señales restrictivas. El planificador dosificará carga e intensidad según tu historial.')],
-      containerClass: 'bg-emerald-50/90 border-emerald-200 text-emerald-950',
+      containerClass: 'bg-emerald-50/90 dark:bg-emerald-950/45 border-emerald-200 dark:border-emerald-800/70 text-emerald-950 dark:text-emerald-200',
       badgeClass: 'bg-emerald-600 text-white',
-      iconColor: 'text-emerald-600'
+      iconColor: 'text-emerald-600 dark:text-emerald-400'
     };
   }, [L, form]);
 
@@ -493,23 +493,23 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
     : 'max-w-[1380px] mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5 font-sans';
 
   const evaScore = Number(form.currentPainScoreEva || 0);
-  const evaTone = evaScore >= 7 ? 'text-rose-600' : evaScore >= 4 ? 'text-amber-600' : 'text-emerald-600';
+  const evaTone = evaScore >= 7 ? 'text-rose-600 dark:text-rose-400' : evaScore >= 4 ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400';
 
   return (
     <form onSubmit={handleSave} className={wrapperClass}>
       {/* 1. Cabeçalho standalone (quando fora de Configurações) */}
       {!embedded && (
-        <div className="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-xs">
+        <div className="bg-white dark:bg-[#111827] p-4 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="flex items-start sm:items-center gap-3.5">
-              <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-[#111827] border-2 border-[#F97316] flex items-center justify-center text-[#F97316] shrink-0">
+              <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-[#111827] dark:bg-[#1E293B] border-2 border-[#F97316] flex items-center justify-center text-[#F97316] shrink-0">
                 <Stethoscope className="w-6 h-6" />
               </div>
               <div>
-                <h1 className="text-xl sm:text-2xl font-bold font-['Outfit'] text-[#111827]">
+                <h1 className="text-xl sm:text-2xl font-bold font-['Outfit'] text-[#111827] dark:text-white">
                   {L('Anamnese Esportiva & Histórico Médico', 'Sports Health Intake & Medical History', 'Anamnesis Deportiva e Historial Médico')}
                 </h1>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   {L('Calibra a progressão de carga e garante segurança clínica no seu planejamento', 'Calibrates load progression and ensures clinical safety in your training plan', 'Calibra la progresión de carga y garantiza seguridad clínica en tu plan')}
                 </p>
               </div>
@@ -573,32 +573,32 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
 
       {/* Alerts */}
       {error && (
-        <div className="p-3.5 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs font-semibold flex items-center gap-2">
-          <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+        <div className="p-3.5 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/70 text-rose-700 dark:text-rose-200 rounded-xl text-xs font-semibold flex items-center gap-2">
+          <AlertTriangle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
           <span>{error}</span>
         </div>
       )}
       {saveSuccess && (
-        <div className="p-3.5 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-xs font-semibold flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+        <div className="p-3.5 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/70 text-emerald-800 dark:text-emerald-200 rounded-xl text-xs font-semibold flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
           <span>{L('Anamnese salva e aplicada às recomendações do planejador!', 'Health intake saved and applied to planner recommendations!', '¡Anamnesis guardada y aplicada a las recomendaciones del planificador!')}</span>
         </div>
       )}
 
       {/* ==================== BLOCO 1: EXPERIÊNCIA & OBJETIVO ==================== */}
-      <section className="kinetic-card bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 space-y-5">
-        <div className="border-b border-slate-100 pb-3">
-          <h2 className="text-base sm:text-lg font-bold font-['Outfit'] text-[#111827] flex items-center gap-2">
+      <section className="kinetic-card bg-white dark:bg-[#111827] p-4 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-5">
+        <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
+          <h2 className="text-base sm:text-lg font-bold font-['Outfit'] text-[#111827] dark:text-white flex items-center gap-2">
             <Trophy className="w-5 h-5 text-[#F97316] shrink-0" />
             <span>{L('Experiência Esportiva & Foco de Treino', 'Athletic Experience & Training Focus', 'Experiencia Deportiva y Enfoque')}</span>
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             {L('Define o ponto de partida da progressão de carga e a prioridade fisiológica dos ciclos.', 'Sets the starting point for load progression and physiological priority of training cycles.', 'Define el punto de partida para progresión de carga y prioridad fisiológica.')}
           </p>
         </div>
 
         <div className="space-y-2">
-          <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wide">
+          <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wide">
             {L('Nível de Experiência Atual', 'Current Experience Level', 'Nivel de Experiencia Actual')}
           </label>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -611,15 +611,15 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
                   onClick={() => setField('experienceLevel', lvl.id)}
                   className={`p-4 rounded-2xl border text-left transition cursor-pointer select-none ${
                     active
-                      ? 'bg-[#111827] text-white border-[#111827] ring-2 ring-[#F97316] shadow-xs'
-                      : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
+                      ? 'bg-[#111827] dark:bg-[#1E293B] text-white border-[#111827] dark:border-[#F97316] ring-2 ring-[#F97316] shadow-xs'
+                      : 'bg-slate-50 dark:bg-[#1E293B]/60 hover:bg-slate-100 dark:hover:bg-[#1E293B] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-['Outfit'] font-bold text-base">{lvl.title}</span>
                     {active && <CheckCircle2 className="w-4 h-4 text-[#F97316] shrink-0" />}
                   </div>
-                  <p className={`text-xs mt-1 leading-relaxed ${active ? 'text-slate-300' : 'text-slate-500'}`}>
+                  <p className={`text-xs mt-1 leading-relaxed ${active ? 'text-slate-300' : 'text-slate-500 dark:text-slate-400'}`}>
                     {lvl.desc}
                   </p>
                 </button>
@@ -628,8 +628,8 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
           </div>
         </div>
 
-        <div className="space-y-2 pt-2 border-t border-slate-100">
-          <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wide">
+        <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wide">
             {L('Objetivo Principal', 'Primary Goal', 'Objetivo Principal')}
           </label>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
@@ -643,7 +643,7 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
                   className={`p-3.5 rounded-2xl border text-left transition flex flex-col gap-2 cursor-pointer select-none ${
                     active
                       ? 'bg-[#F97316] text-white border-[#EA580C] shadow-xs'
-                      : 'bg-slate-50 hover:bg-orange-50/50 text-slate-700 border-slate-200'
+                      : 'bg-slate-50 dark:bg-[#1E293B]/60 hover:bg-orange-50/50 dark:hover:bg-orange-500/15 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
                   }`}
                 >
                   <GoogleIcon name={g.icon} filled={active} className={`w-5 h-5 ${active ? 'text-white' : 'text-[#F97316]'}`} />
@@ -656,8 +656,8 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">
-              {L('Meta de Tempo ou Foco', 'Time or Focus Goal', 'Meta de Tiempo o Enfoque')} <span className="text-slate-400 font-normal">({L('opcional', 'optional', 'opcional')})</span>
+            <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+              {L('Meta de Tempo ou Foco', 'Time or Focus Goal', 'Meta de Tiempo o Enfoque')} <span className="text-slate-400 dark:text-slate-500 font-normal">({L('opcional', 'optional', 'opcional')})</span>
             </label>
             <input
               type="text"
@@ -669,8 +669,8 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">
-              {L('Contexto / Rotina Pessoal', 'Context / Personal Routine', 'Contexto / Rutina Personal')} <span className="text-slate-400 font-normal">({L('opcional', 'optional', 'opcional')})</span>
+            <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+              {L('Contexto / Rotina Pessoal', 'Context / Personal Routine', 'Contexto / Rutina Personal')} <span className="text-slate-400 dark:text-slate-500 font-normal">({L('opcional', 'optional', 'opcional')})</span>
             </label>
             <input
               type="text"
@@ -682,7 +682,7 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
           </div>
         </div>
 
-        <div className="rounded-xl bg-slate-50 border border-slate-200/80 px-3.5 py-2.5 text-xs text-slate-600 flex items-center gap-2">
+        <div className="rounded-xl bg-slate-50 dark:bg-[#1E293B] border border-slate-200/80 dark:border-slate-700 px-3.5 py-2.5 text-xs text-slate-600 dark:text-slate-300 flex items-center gap-2">
           <Info className="w-4 h-4 text-[#F97316] shrink-0" />
           <span>
             {L(
@@ -695,19 +695,19 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
       </section>
 
       {/* ==================== BLOCO 2: HISTÓRICO E VOLUME ATUAL ==================== */}
-      <section className="kinetic-card bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 space-y-5">
-        <div className="border-b border-slate-100 pb-3">
-          <h2 className="text-base sm:text-lg font-bold font-['Outfit'] text-[#111827] flex items-center gap-2">
+      <section className="kinetic-card bg-white dark:bg-[#111827] p-4 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-5">
+        <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
+          <h2 className="text-base sm:text-lg font-bold font-['Outfit'] text-[#111827] dark:text-white flex items-center gap-2">
             <Activity className="w-5 h-5 text-[#F97316] shrink-0" />
             <span>{L('Histórico de Treino & Volume Recente', 'Training History & Recent Volume', 'Historial de Entrenamiento y Volumen Reciente')}</span>
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             {L('Referência do que você já executa nas últimas 4 semanas para evitar saltos bruscos de carga.', 'Reference of what you completed in the last 4 weeks to avoid sudden load spikes.', 'Referencia de las últimas 4 semanas para evitar aumentos bruscos de carga.')}
           </p>
         </div>
 
         <div className="space-y-2">
-          <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wide">
+          <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wide">
             {L('Modalidades que pratica atualmente', 'Sports you currently practice', 'Modalidades que practicas actualmente')}
           </label>
           <div className="flex flex-wrap gap-2">
@@ -723,8 +723,8 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
                   }}
                   className={`min-h-[40px] sm:min-h-[36px] px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer select-none ${
                     active
-                      ? 'bg-[#111827] text-white border-[#111827]'
-                      : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                      ? 'bg-[#111827] dark:bg-[#F97316] text-white border-[#111827] dark:border-[#F97316]'
+                      : 'bg-slate-50 dark:bg-[#1E293B] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
                   }`}
                 >
                   {mod.label}
@@ -735,9 +735,9 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
         </div>
 
         {/* Volume nas últimas 4 semanas */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 bg-slate-50/80 p-4 rounded-2xl border border-slate-200">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 bg-slate-50/80 dark:bg-[#1E293B] p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">
+            <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
               {L('Tempo de prática contínua', 'Continuous training history', 'Tiempo de práctica continua')}
             </label>
             <select
@@ -754,7 +754,7 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">
+            <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
               {L('Dias/semana atuais', 'Current days/week', 'Días/semana actuales')}
             </label>
             <input
@@ -768,7 +768,7 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">
+            <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
               {L('Km médios/semana (4 sem)', 'Avg km/week (4 wks)', 'Km medios/semana (4 sem)')}
             </label>
             <input
@@ -783,7 +783,7 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">
+            <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
               {L('Horas médias/semana (4 sem)', 'Avg hours/week (4 wks)', 'Horas medias/semana (4 sem)')}
             </label>
             <input
@@ -801,10 +801,10 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
         {/* Melhores marcas recentes de corrida */}
         <div className="space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-slate-600 uppercase tracking-wide">
-              {L('Melhores Marcas Recentes de Corrida', 'Recent Running PBs', 'Mejores Marcas Recientes de Carrera')} <span className="normal-case font-normal text-slate-400">({L('opcional', 'optional', 'opcional')})</span>
+            <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wide">
+              {L('Melhores Marcas Recentes de Corrida', 'Recent Running PBs', 'Mejores Marcas Recientes de Carrera')} <span className="normal-case font-normal text-slate-400 dark:text-slate-500">({L('opcional', 'optional', 'opcional')})</span>
             </span>
-            <span className="text-[11px] text-slate-500">
+            <span className="text-[11px] text-slate-500 dark:text-slate-400">
               {L(
                 <>FTP, CSS e Zonas de FC são ajustados na aba <strong>Biometria, Limiares & Zonas</strong>.</>,
                 <>FTP, CSS and HR Zones are configured under <strong>Biometrics, Thresholds & Zones</strong>.</>,
@@ -814,7 +814,7 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1">{L('Melhor 5 km', 'Best 5 km', 'Mejor 5 km')}</label>
+              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">{L('Melhor 5 km', 'Best 5 km', 'Mejor 5 km')}</label>
               <input
                 type="text"
                 value={form.pr5k}
@@ -824,7 +824,7 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1">{L('Melhor 10 km', 'Best 10 km', 'Mejor 10 km')}</label>
+              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">{L('Melhor 10 km', 'Best 10 km', 'Mejor 10 km')}</label>
               <input
                 type="text"
                 value={form.pr10k}
@@ -834,7 +834,7 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1">{L('Melhor 21,1 km', 'Best Half Marathon', 'Mejor 21,1 km')}</label>
+              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">{L('Melhor 21,1 km', 'Best Half Marathon', 'Mejor 21,1 km')}</label>
               <input
                 type="text"
                 value={form.pr21k}
@@ -848,25 +848,25 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
       </section>
 
       {/* ==================== BLOCO 3: TRIAGEM CLÍNICA, LESÕES E SEGURANÇA (PAR-Q+) ==================== */}
-      <section className="kinetic-card bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 space-y-4">
-        <div className="border-b border-slate-100 pb-3">
-          <h2 className="text-base sm:text-lg font-bold font-['Outfit'] text-[#111827] flex items-center gap-2">
+      <section className="kinetic-card bg-white dark:bg-[#111827] p-4 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+        <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
+          <h2 className="text-base sm:text-lg font-bold font-['Outfit'] text-[#111827] dark:text-white flex items-center gap-2">
             <HeartPulse className="w-5 h-5 text-rose-500 shrink-0" />
             <span>{L('Saúde, Lesões & Segurança Clínica (PAR-Q+)', 'Health, Injuries & Clinical Safety (PAR-Q+)', 'Salud, Lesiones y Seguridad Clínica (PAR-Q+)')}</span>
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             {L('Protege suas articulações e sistema cardiovascular antes de liberar sessões intensas (Z4/Z5).', 'Protects your joints and cardiovascular system before unlocking intense sessions (Z4/Z5).', 'Protege tus articulaciones y sistema cardiovascular antes de habilitar sesiones intensas (Z4/Z5).')}
           </p>
         </div>
 
         {/* 3.1 Lesões últimos 12 meses */}
-        <div className="bg-slate-50/80 p-4 rounded-2xl border border-slate-200 space-y-3">
+        <div className="bg-slate-50/80 dark:bg-[#1E293B] p-4 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h3 className="text-sm font-bold text-[#111827]">
+              <h3 className="text-sm font-bold text-[#111827] dark:text-white">
                 {L('Lesões musculares ou articulares nos últimos 12 meses?', 'Muscle or joint injuries in the last 12 months?', '¿Lesiones musculares o articulares en los últimos 12 meses?')}
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 {L('Ex.: joelho, canelite, fascite plantar, tendinite ou dor lombar.', 'e.g. knee, shin splints, plantar fasciitis, tendinitis, or lower back pain.', 'Ej.: rodilla, periostitis, fascitis plantar, tendinitis o dolor lumbar.')}
               </p>
             </div>
@@ -882,7 +882,7 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
           </div>
 
           {form.hadRecentInjury12m && (
-            <div className="space-y-2.5 pt-3 border-t border-slate-200">
+            <div className="space-y-2.5 pt-3 border-t border-slate-200 dark:border-slate-700">
               <div className="flex justify-end">
                 <button
                   type="button"
@@ -894,11 +894,11 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
                 </button>
               </div>
               {form.recentInjuries.map((inj, idx) => (
-                <div key={inj.id || idx} className="bg-white p-3 rounded-xl border border-slate-200 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+                <div key={inj.id || idx} className="bg-white dark:bg-[#0B1120] p-3 rounded-xl border border-slate-200 dark:border-slate-700 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
                   <select
                     value={inj.type}
                     onChange={(e) => handleUpdateInjury(idx, 'type', e.target.value)}
-                    className="sm:col-span-4 min-h-[44px] px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-base sm:text-xs font-semibold text-[#111827]"
+                    className="sm:col-span-4 min-h-[44px] px-3 py-2 bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-xl text-base sm:text-xs font-semibold text-[#111827] dark:text-white"
                   >
                     {getInjuryTypes(L).map((typeOpt) => (
                       <option key={typeOpt.value} value={typeOpt.value}>
@@ -909,7 +909,7 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
                   <select
                     value={inj.side}
                     onChange={(e) => handleUpdateInjury(idx, 'side', e.target.value)}
-                    className="sm:col-span-3 min-h-[44px] px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-base sm:text-xs font-semibold text-[#111827]"
+                    className="sm:col-span-3 min-h-[44px] px-3 py-2 bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-xl text-base sm:text-xs font-semibold text-[#111827] dark:text-white"
                   >
                     <option value="Esquerdo">{L('Lado Esquerdo', 'Left Side', 'Lado Izquierdo')}</option>
                     <option value="Direito">{L('Lado Direito', 'Right Side', 'Lado Derecho')}</option>
@@ -919,7 +919,7 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
                   <select
                     value={inj.recoveryStatus}
                     onChange={(e) => handleUpdateInjury(idx, 'recoveryStatus', e.target.value)}
-                    className="sm:col-span-4 min-h-[44px] px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-base sm:text-xs font-semibold text-[#111827]"
+                    className="sm:col-span-4 min-h-[44px] px-3 py-2 bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-xl text-base sm:text-xs font-semibold text-[#111827] dark:text-white"
                   >
                     <option value="Recuperado">{L('Totalmente Recuperado', 'Fully Recovered', 'Totalmente Recuperado')}</option>
                     <option value="Em Reabilitação">{L('Em Reabilitação / Fisioterapia', 'In Rehab / Physical Therapy', 'En Rehabilitación / Fisioterapia')}</option>
@@ -929,7 +929,7 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
                     type="button"
                     onClick={() => handleRemoveInjury(idx)}
                     aria-label={L('Remover lesão', 'Remove injury', 'Eliminar lesión')}
-                    className="sm:col-span-1 min-h-[40px] p-2 text-rose-500 hover:bg-rose-50 rounded-xl justify-self-end cursor-pointer flex items-center justify-center"
+                    className="sm:col-span-1 min-h-[40px] p-2 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50 rounded-xl justify-self-end cursor-pointer flex items-center justify-center"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -940,20 +940,20 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
         </div>
 
         {/* 3.2 Dor atual + EVA */}
-        <div className="bg-slate-50/80 p-4 rounded-2xl border border-slate-200 space-y-3">
+        <div className="bg-slate-50/80 dark:bg-[#1E293B] p-4 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h3 className="text-sm font-bold text-[#111827]">{L('Sente alguma dor ou rigidez atualmente?', 'Currently feeling any pain or stiffness?', '¿Sientes algún dolor o rigidez actualmente?')}</h3>
-              <p className="text-xs text-slate-500">{L('Ao correr, pedalar, nadar ou realizar atividades diárias.', 'When running, cycling, swimming, or during daily activities.', 'Al correr, pedalear, nadar o realizar actividades diarias.')}</p>
+              <h3 className="text-sm font-bold text-[#111827] dark:text-white">{L('Sente alguma dor ou rigidez atualmente?', 'Currently feeling any pain or stiffness?', '¿Sientes algún dolor o rigidez actualmente?')}</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{L('Ao correr, pedalar, nadar ou realizar atividades diárias.', 'When running, cycling, swimming, or during daily activities.', 'Al correr, pedalear, nadar o realizar actividades diarias.')}</p>
             </div>
             <YesNoToggle value={form.hasCurrentDiscomfort} onChange={(v) => setField('hasCurrentDiscomfort', v)} />
           </div>
 
           {form.hasCurrentDiscomfort && (
-            <div className="space-y-2.5 pt-3 border-t border-slate-200">
-              <div className="bg-white p-3.5 rounded-xl border border-slate-200 space-y-2">
+            <div className="space-y-2.5 pt-3 border-t border-slate-200 dark:border-slate-700">
+              <div className="bg-white dark:bg-[#0B1120] p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 space-y-2">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-slate-700">{L('Escala de dor (EVA 0–10)', 'Pain Scale (VAS 0–10)', 'Escala de dolor (EVA 0–10)')}</span>
+                  <span className="font-semibold text-slate-700 dark:text-slate-200">{L('Escala de dor (EVA 0–10)', 'Pain Scale (VAS 0–10)', 'Escala de dolor (EVA 0–10)')}</span>
                   <span className={`font-bold text-sm tabular-nums ${evaTone}`}>{evaScore} / 10</span>
                 </div>
                 <input
@@ -964,7 +964,7 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
                   onChange={(e) => setField('currentPainScoreEva', parseInt(e.target.value, 10))}
                   className="w-full accent-[#F97316] cursor-pointer"
                 />
-                <div className="flex justify-between text-[10px] text-slate-400">
+                <div className="flex justify-between text-[10px] text-slate-400 dark:text-slate-500">
                   <span>{L('0 (Sem dor)', '0 (No pain)', '0 (Sin dolor)')}</span>
                   <span>{L('5 (Moderada)', '5 (Moderate)', '5 (Moderado)')}</span>
                   <span>{L('10 (Insuportável)', '10 (Unbearable)', '10 (Insoportable)')}</span>
@@ -975,7 +975,7 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
                 value={form.currentDiscomfortDetails}
                 onChange={(e) => setField('currentDiscomfortDetails', e.target.value)}
                 placeholder={L('Onde dói e em qual movimento aparece...', 'Where it hurts and which movement triggers it...', 'Dónde duele y en qué movimiento aparece...')}
-                className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-base sm:text-sm text-[#111827] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#F97316]"
+                className="w-full min-h-[44px] px-3.5 py-2.5 bg-white dark:bg-[#0B1120] border border-slate-300 dark:border-slate-700 rounded-xl text-base sm:text-sm text-[#111827] dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#F97316]"
               />
             </div>
           )}
@@ -983,13 +983,13 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
 
         {/* 3.3 Condições Médicas & Sintomas em Esforço */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div className="bg-slate-50/80 p-4 rounded-2xl border border-slate-200 space-y-3">
+          <div className="bg-slate-50/80 dark:bg-[#1E293B] p-4 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h3 className="text-sm font-bold text-[#111827]">
+                <h3 className="text-sm font-bold text-[#111827] dark:text-white">
                   {L('Condição cardiovascular, respiratória ou metabólica?', 'Cardiovascular, respiratory or metabolic condition?', '¿Condición cardiovascular, respiratoria o metabólica?')}
                 </h3>
-                <p className="text-xs text-slate-500">{L('Ex.: pressão alta, asma, diabetes, arritmia.', 'e.g. high blood pressure, asthma, diabetes, arrhythmia.', 'Ej.: presión alta, asma, diabetes, arritmia.')}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{L('Ex.: pressão alta, asma, diabetes, arritmia.', 'e.g. high blood pressure, asthma, diabetes, arrhythmia.', 'Ej.: presión alta, asma, diabetes, arritmia.')}</p>
               </div>
               <YesNoToggle
                 value={form.hasCardiacOrChronicCondition}
@@ -999,7 +999,7 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
             </div>
 
             {form.hasCardiacOrChronicCondition && (
-              <div className="space-y-2.5 pt-3 border-t border-slate-200">
+              <div className="space-y-2.5 pt-3 border-t border-slate-200 dark:border-slate-700">
                 <div className="flex flex-wrap gap-1.5">
                   {getCardiacTags(L).map((tag) => {
                     const active = parseTags(form.cardiacConditionsList).includes(tag.value);
@@ -1011,7 +1011,7 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
                         className={`min-h-[36px] px-3 py-1 rounded-full text-xs font-semibold border transition cursor-pointer ${
                           active
                             ? 'bg-rose-600 text-white border-rose-600'
-                            : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                            : 'bg-white dark:bg-[#0B1120] text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'
                         }`}
                       >
                         {tag.label}
@@ -1030,13 +1030,13 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
             )}
           </div>
 
-          <div className="bg-slate-50/80 p-4 rounded-2xl border border-slate-200 space-y-3">
+          <div className="bg-slate-50/80 dark:bg-[#1E293B] p-4 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h3 className="text-sm font-bold text-[#111827]">
+                <h3 className="text-sm font-bold text-[#111827] dark:text-white">
                   {L('Sintomas em esforço (dor no peito, tontura ou desmaio)?', 'Symptoms on exertion (chest pain, dizziness or fainting)?', '¿Síntomas en esfuerzo (dolor en pecho, mareo o desmayo)?')}
                 </h3>
-                <p className="text-xs text-slate-500">{L('Triagem de segurança cardiovascular PAR-Q+.', 'PAR-Q+ cardiovascular safety screening.', 'Evaluación de seguridad cardiovascular PAR-Q+.')}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{L('Triagem de segurança cardiovascular PAR-Q+.', 'PAR-Q+ cardiovascular safety screening.', 'Evaluación de seguridad cardiovascular PAR-Q+.')}</p>
               </div>
               <YesNoToggle
                 value={form.hasExertionSymptoms}
@@ -1046,7 +1046,7 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
             </div>
 
             {form.hasExertionSymptoms && (
-              <div className="space-y-2.5 pt-3 border-t border-rose-200">
+              <div className="space-y-2.5 pt-3 border-t border-rose-200 dark:border-rose-800/60">
                 <div className="flex flex-wrap gap-1.5">
                   {getSymptomTags(L).map((tag) => {
                     const active = parseTags(form.exertionSymptomsList).includes(tag.value);
@@ -1058,7 +1058,7 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
                         className={`min-h-[36px] px-3 py-1 rounded-full text-xs font-semibold border transition cursor-pointer ${
                           active
                             ? 'bg-rose-600 text-white border-rose-600'
-                            : 'bg-white text-rose-700 border-rose-200 hover:bg-rose-50'
+                            : 'bg-white dark:bg-[#0B1120] text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800/60 hover:bg-rose-50 dark:hover:bg-rose-950/50'
                         }`}
                       >
                         {tag.label}
@@ -1071,7 +1071,7 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
                   value={form.exertionSymptomsDetails}
                   onChange={(e) => setField('exertionSymptomsDetails', e.target.value)}
                   placeholder={L('Quando ocorreu...', 'When did it happen...', 'Cuándo ocurrió...')}
-                  className="w-full min-h-[44px] px-3.5 py-2 bg-white border border-rose-300 rounded-xl text-base sm:text-sm text-[#111827] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500"
+                  className="w-full min-h-[44px] px-3.5 py-2 bg-white dark:bg-[#0B1120] border border-rose-300 dark:border-rose-800/70 rounded-xl text-base sm:text-sm text-[#111827] dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-rose-500"
                 />
               </div>
             )}
@@ -1080,13 +1080,13 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
 
         {/* 3.4 Histórico Familiar & Medicação / Betabloqueadores */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div className="bg-slate-50/80 p-4 rounded-2xl border border-slate-200 space-y-3">
+          <div className="bg-slate-50/80 dark:bg-[#1E293B] p-4 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h3 className="text-sm font-bold text-[#111827]">
+                <h3 className="text-sm font-bold text-[#111827] dark:text-white">
                   {L('Histórico familiar cardíaco precoce?', 'Early family cardiac history?', '¿Antecedentes familiares cardíacos precoces?')}
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   {L('Infarto ou morte súbita em parentes de 1º grau antes dos 50 anos.', 'Heart attack or sudden death in first-degree relatives under 50.', 'Infarto o muerte súbita en familiares de 1.er grado antes de los 50 años.')}
                 </p>
               </div>
@@ -1098,7 +1098,7 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
             </div>
 
             {form.hasFamilyCardiacHistory && (
-              <div className="pt-2 border-t border-slate-200">
+              <div className="pt-2 border-t border-slate-200 dark:border-slate-700">
                 <input
                   type="text"
                   value={form.familyHistoryDetails}
@@ -1110,13 +1110,13 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
             )}
           </div>
 
-          <div className="bg-slate-50/80 p-4 rounded-2xl border border-slate-200 space-y-3">
+          <div className="bg-slate-50/80 dark:bg-[#1E293B] p-4 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h3 className="text-sm font-bold text-[#111827]">
+                <h3 className="text-sm font-bold text-[#111827] dark:text-white">
                   {L('Uso contínuo de medicação ou betabloqueador?', 'Continuous medication or beta-blocker use?', '¿Uso continuo de medicación o betabloqueantes?')}
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   {L('Betabloqueadores reduzem a FC; a IA ajusta os treinos por ritmo/watts/PSE.', 'Beta-blockers lower HR; AI adjusts workouts by pace/watts/RPE.', 'Los betabloqueantes reducen la FC; la IA ajusta por ritmo/vatios/RPE.')}
                 </p>
               </div>
@@ -1130,9 +1130,9 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
             </div>
 
             {form.usesContinuousMedication && (
-              <div className="space-y-2.5 pt-3 border-t border-slate-200">
-                <div className="flex items-center justify-between gap-3 bg-white px-3.5 py-2.5 rounded-xl border border-slate-200">
-                  <span className="text-xs font-semibold text-slate-700">
+              <div className="space-y-2.5 pt-3 border-t border-slate-200 dark:border-slate-700">
+                <div className="flex items-center justify-between gap-3 bg-white dark:bg-[#0B1120] px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700">
+                  <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
                     {L('Inclui betabloqueador? (ex.: propranolol, atenolol, bisoprolol)', 'Includes beta-blocker? (e.g. propranolol, atenolol, bisoprolol)', '¿Incluye betabloqueante? (ej.: propranolol, atenolol, bisoprolol)')}
                   </span>
                   <YesNoToggle
@@ -1155,12 +1155,12 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
         {/* 3.5 Liberação Médica + Termo de Responsabilidade */}
         <div
           ref={declarationRef}
-          className="bg-orange-50/60 p-4 rounded-2xl border border-orange-200 space-y-3"
+          className="bg-orange-50/60 dark:bg-orange-950/30 p-4 rounded-2xl border border-orange-200 dark:border-orange-500/40 space-y-3"
         >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h3 className="text-sm font-bold text-[#111827]">{L('Já possui liberação médica para treinos intensos?', 'Do you have medical clearance for intense workouts?', '¿Tienes autorización médica para entrenamientos intensos?')}</h3>
-              <p className="text-xs text-slate-600">
+              <h3 className="text-sm font-bold text-[#111827] dark:text-white">{L('Já possui liberação médica para treinos intensos?', 'Do you have medical clearance for intense workouts?', '¿Tienes autorización médica para entrenamientos intensos?')}</h3>
+              <p className="text-xs text-slate-600 dark:text-slate-300">
                 {L('Check-up cardiológico / liberação clínica para prática esportiva vigorosa.', 'Cardiac check-up / clinical clearance for vigorous sports.', 'Chequeo cardiológico / alta clínica para práctica deportiva vigorosa.')}
               </p>
             </div>
@@ -1170,14 +1170,14 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
             />
           </div>
 
-          <label className="flex items-start gap-2.5 pt-3 border-t border-orange-200/80 cursor-pointer">
+          <label className="flex items-start gap-2.5 pt-3 border-t border-orange-200/80 dark:border-orange-500/30 cursor-pointer">
             <input
               type="checkbox"
               checked={form.parqDeclarationAccepted}
               onChange={(e) => setField('parqDeclarationAccepted', e.target.checked)}
               className="w-4 h-4 mt-0.5 accent-[#F97316] shrink-0 cursor-pointer"
             />
-            <span className="text-xs text-slate-700 leading-relaxed">
+            <span className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
               {L(
                 <><strong>Termo de Responsabilidade & Recomendação Médica:</strong> Declaro que as informações acima são verdadeiras. Estou ciente de que é recomendada avaliação médica prévia antes de iniciar treinos intensos (Z4/Z5), especialmente se houver qualquer resposta positiva nesta triagem.</>,
                 <><strong>Liability Waiver & Medical Recommendation:</strong> I declare that the information above is true. I acknowledge that prior medical evaluation is recommended before starting intense workouts (Z4/Z5), especially if any answer in this screening is affirmative.</>,
@@ -1189,7 +1189,7 @@ export default function AnamnesisView({ athleteId = 1, athleteData = null, embed
       </section>
 
       {/* Botão Salvar no rodapé (útil ao concluir preenchimento longo) */}
-      <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex justify-end">
+      <div className="bg-white dark:bg-[#111827] p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex justify-end">
         <button
           type="submit"
           disabled={saving}

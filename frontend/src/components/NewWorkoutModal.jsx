@@ -596,34 +596,34 @@ export default function NewWorkoutModal({ isOpen = true, onClose, onWorkoutCreat
   return (
     <div className="max-w-[1720px] mx-auto px-3 sm:px-6 py-3 sm:py-5 space-y-3.5 sm:space-y-5 font-sans animate-fade-in">
       {/* Top Page Header (Desktop — no mobile o Top App Bar já exibe Novo Treino e Voltar) */}
-      <div className="hidden md:flex bg-white p-5 rounded-2xl border border-slate-200 shadow-xs items-center justify-between gap-3">
+      <div className="hidden md:flex bg-white dark:bg-[#111827] p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs font-semibold text-slate-700 hover:text-slate-900 transition cursor-pointer shrink-0"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white transition cursor-pointer shrink-0"
             title={L('Voltar', 'Back', 'Volver')}
           >
             <ArrowLeft className="w-4 h-4" />
             <span>{L('Voltar', 'Back', 'Volver')}</span>
           </button>
-          <div className="w-11 h-11 rounded-2xl bg-[#111827] border-2 border-[#F97316] flex items-center justify-center text-[#F97316] shrink-0">
+          <div className="w-11 h-11 rounded-2xl bg-[#111827] dark:bg-[#1E293B] border-2 border-[#F97316] flex items-center justify-center text-[#F97316] shrink-0">
             <GoogleIcon name={schema.modality.icon} className="w-6 h-6" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-2xl font-bold font-['Outfit'] text-[#111827]">
+              <h1 className="text-2xl font-bold font-['Outfit'] text-[#111827] dark:text-white">
                 {L('Criar Novo Treino', 'Create New Workout', 'Crear Nuevo Entrenamiento')}
               </h1>
               <span className="text-[11px] font-sans font-semibold bg-[#F97316] text-white px-2.5 py-0.5 rounded-md">
                 {modalityLabel}
               </span>
-              <span className="inline-flex items-center gap-1 text-[11px] font-sans tabular-nums font-semibold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-md border border-slate-200">
+              <span className="inline-flex items-center gap-1 text-[11px] font-sans tabular-nums font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 px-2.5 py-0.5 rounded-md border border-slate-200 dark:border-slate-700">
                 <Calendar className="w-3.5 h-3.5 text-[#F97316]" />
                 {formatDateShort(date, monthsShort)}
               </span>
             </div>
-            <p className="text-xs text-slate-500 font-sans mt-0.5">
+            <p className="text-xs text-slate-500 dark:text-slate-400 font-sans mt-0.5">
               {L('Use um modelo rápido ou personalize métricas, zonas e etapas', 'Use a quick template or customize metrics, zones, and stages', 'Usa una plantilla rápida o personaliza métricas, zonas y etapas')}
             </p>
           </div>
@@ -632,7 +632,7 @@ export default function NewWorkoutModal({ isOpen = true, onClose, onWorkoutCreat
         <button
           type="button"
           onClick={handleResetForm}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-sans font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition cursor-pointer shrink-0"
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-sans font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition cursor-pointer shrink-0"
           title={L('Limpar campos', 'Clear fields', 'Limpiar campos')}
         >
           <Repeat className="w-3.5 h-3.5" />
@@ -644,15 +644,15 @@ export default function NewWorkoutModal({ isOpen = true, onClose, onWorkoutCreat
       <form onSubmit={handleSubmit} className="space-y-3.5 sm:space-y-4">
         <div className="space-y-3.5 sm:space-y-4">
             {error && (
-              <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs font-semibold flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+              <div className="p-3 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/70 text-rose-700 dark:text-rose-200 rounded-xl text-xs font-semibold flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
                 <span>{error}</span>
               </div>
             )}
 
             {success && (
-              <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-xs font-semibold flex items-center gap-2">
-                <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+              <div className="p-3 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/70 text-emerald-800 dark:text-emerald-200 rounded-xl text-xs font-semibold flex items-center gap-2">
+                <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                 <span>{L('Treino salvo no calendário! Atualizando visualização...', 'Workout saved to calendar! Updating view...', '¡Entrenamiento guardado! Actualizando vista...')}</span>
               </div>
             )}
@@ -661,16 +661,16 @@ export default function NewWorkoutModal({ isOpen = true, onClose, onWorkoutCreat
               {/* MAIN BUILDER COLUMN */}
               <div className="space-y-3.5 sm:space-y-4">
                 {/* 1. Modalidade & Modelos Rápidos */}
-                <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 space-y-3 shadow-xs">
+                <div className="bg-white dark:bg-[#111827] p-3.5 sm:p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3 shadow-xs">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="text-xs font-sans font-semibold text-slate-700 flex items-center gap-1.5">
+                    <div className="text-xs font-sans font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
                       <Activity className="w-4 h-4 text-[#F97316]" />
                       <span>{L('1. Modalidade', '1. Sport / Modality', '1. Modalidad')}</span>
                     </div>
                     <button
                       type="button"
                       onClick={handleResetForm}
-                      className="md:hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-sans font-semibold text-slate-500 hover:text-slate-900 bg-slate-100 active:bg-slate-200 transition cursor-pointer"
+                      className="md:hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-sans font-semibold text-slate-500 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-slate-800 active:bg-slate-200 dark:active:bg-slate-700 transition cursor-pointer"
                       title={L('Limpar campos', 'Clear fields', 'Limpiar campos')}
                     >
                       <Repeat className="w-3 h-3" />
@@ -681,8 +681,8 @@ export default function NewWorkoutModal({ isOpen = true, onClose, onWorkoutCreat
                   <ModalitySelector value={modality} onChange={handleModalityChange} />
 
                   {presets.length > 0 && (
-                    <div className="pt-3 border-t border-slate-100 space-y-2">
-                      <div className="text-[11px] font-sans font-semibold text-slate-500 flex items-center gap-1.5">
+                    <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
+                      <div className="text-[11px] font-sans font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                         <Sparkles className="w-3.5 h-3.5 text-[#F97316]" />
                         <span>{L('Modelos rápidos (1 clique)', 'Quick templates (1-click)', 'Plantillas rápidas (1 clic)')}</span>
                       </div>
@@ -700,13 +700,13 @@ export default function NewWorkoutModal({ isOpen = true, onClose, onWorkoutCreat
                               className={`shrink-0 sm:shrink px-3 py-2 rounded-xl border text-left transition flex flex-col justify-center gap-0.5 min-w-[144px] sm:min-w-0 cursor-pointer ${
                                 isSelected
                                   ? 'bg-[#F97316] text-white border-[#EA580C] shadow-xs'
-                                  : 'bg-slate-50 hover:bg-orange-50/60 text-slate-800 border-slate-200 hover:border-[#F97316]/50'
+                                  : 'bg-slate-50 dark:bg-[#1E293B] hover:bg-orange-50/60 dark:hover:bg-orange-500/15 text-slate-800 dark:text-slate-100 border-slate-200 dark:border-slate-700 hover:border-[#F97316]/50'
                               }`}
                             >
                               <span className="font-sans font-semibold text-xs leading-tight">{p.label}</span>
                               <span
                                 className={`text-[11px] font-sans tabular-nums leading-tight ${
-                                  isSelected ? 'text-orange-100' : 'text-slate-500'
+                                  isSelected ? 'text-orange-100' : 'text-slate-500 dark:text-slate-400'
                                 }`}
                               >
                                 {p.tag}
@@ -720,15 +720,15 @@ export default function NewWorkoutModal({ isOpen = true, onClose, onWorkoutCreat
                 </div>
 
                 {/* 2. Identificação, Data & Status */}
-                <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 space-y-3.5 shadow-xs">
-                  <div className="text-xs font-sans font-semibold text-slate-700 flex items-center gap-1.5">
+                <div className="bg-white dark:bg-[#111827] p-3.5 sm:p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3.5 shadow-xs">
+                  <div className="text-xs font-sans font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
                     <FileText className="w-4 h-4 text-[#06B6D4]" />
                     <span>{L('2. Identificação, Data & Status', '2. Title, Date & Status', '2. Título, Fecha y Estado')}</span>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
                     <div className="sm:col-span-7">
-                      <label className="block text-xs font-semibold text-slate-600 mb-1.5">
+                      <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
                         {L('Título do Treino *', 'Workout Title *', 'Título del Entrenamiento *')}
                       </label>
                       <div className="relative">
@@ -737,14 +737,14 @@ export default function NewWorkoutModal({ isOpen = true, onClose, onWorkoutCreat
                           value={title}
                           onChange={(e) => setTitle(e.target.value)}
                           placeholder={`${L('ex', 'e.g.', 'ej')}: ${modalityLabel} — ${L('Série Principal', 'Main Session', 'Serie Principal')}`}
-                          className="w-full min-h-[44px] px-3.5 py-2.5 pr-9 bg-slate-50 border border-slate-300 rounded-xl text-base sm:text-sm font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]"
+                          className="w-full min-h-[44px] px-3.5 py-2.5 pr-9 bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-xl text-base sm:text-sm font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-[#0B1120] focus:outline-none focus:ring-2 focus:ring-[#F97316]"
                           required
                         />
                         {title && (
                           <button
                             type="button"
                             onClick={() => setTitle('')}
-                            className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
                             title={L('Limpar título', 'Clear title', 'Limpiar título')}
                           >
                             <X className="w-4 h-4" />
@@ -755,7 +755,7 @@ export default function NewWorkoutModal({ isOpen = true, onClose, onWorkoutCreat
 
                     <div className="sm:col-span-5">
                       <div className="flex items-center justify-between mb-1.5">
-                        <label className="text-xs font-semibold text-slate-600">
+                        <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                           {L('Data *', 'Date *', 'Fecha *')}
                         </label>
                         <div className="flex items-center gap-1 font-sans tabular-nums text-[11px]">
@@ -770,8 +770,8 @@ export default function NewWorkoutModal({ isOpen = true, onClose, onWorkoutCreat
                               onClick={() => setDate(shortcut.val)}
                               className={`px-2 py-0.5 rounded-md font-semibold transition cursor-pointer ${
                                 date === shortcut.val
-                                  ? 'bg-[#111827] text-white'
-                                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                                  ? 'bg-[#111827] dark:bg-[#F97316] text-white'
+                                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
                               }`}
                             >
                               {shortcut.label}
@@ -783,7 +783,7 @@ export default function NewWorkoutModal({ isOpen = true, onClose, onWorkoutCreat
                         type="date"
                         value={date}
                         onChange={(e) => setDate(e.target.value)}
-                        className="w-full min-h-[44px] px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-base sm:text-sm font-semibold text-slate-900 tabular-nums focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]"
+                        className="w-full min-h-[44px] px-3 py-2.5 bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-xl text-base sm:text-sm font-semibold text-slate-900 dark:text-white tabular-nums focus:bg-white dark:focus:bg-[#0B1120] focus:outline-none focus:ring-2 focus:ring-[#F97316]"
                         required
                       />
                     </div>
@@ -792,11 +792,11 @@ export default function NewWorkoutModal({ isOpen = true, onClose, onWorkoutCreat
                   {/* Status + Session Type */}
                   <div className="grid grid-cols-1 sm:grid-cols-12 gap-3.5 pt-1">
                     <div className="sm:col-span-5">
-                      <label className="block text-xs font-semibold text-slate-600 mb-1.5">
+                      <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
                         {L('Situação do Treino', 'Workout Status', 'Estado del Entrenamiento')}
                       </label>
                       <div
-                        className="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl font-sans text-xs font-semibold select-none"
+                        className="grid grid-cols-3 gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl font-sans text-xs font-semibold select-none"
                         style={{ WebkitTapHighlightColor: 'transparent' }}
                       >
                         {[
@@ -810,8 +810,8 @@ export default function NewWorkoutModal({ isOpen = true, onClose, onWorkoutCreat
                             onClick={() => setStatus(st.id)}
                             className={`py-2 sm:py-1.5 px-2 rounded-lg transition cursor-pointer text-center ${
                               status === st.id
-                                ? 'bg-[#111827] text-white shadow-xs'
-                                : 'text-slate-600 hover:text-slate-900'
+                                ? 'bg-[#111827] dark:bg-[#F97316] text-white shadow-xs'
+                                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                             }`}
                           >
                             {st.label}
@@ -821,7 +821,7 @@ export default function NewWorkoutModal({ isOpen = true, onClose, onWorkoutCreat
                     </div>
 
                     <div className="sm:col-span-7">
-                      <label className="block text-xs font-semibold text-slate-600 mb-1.5">
+                      <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
                         {L('Foco / Tipo de Sessão', 'Focus / Session Type', 'Enfoque / Tipo de Sesión')}
                       </label>
                       <div
@@ -836,7 +836,7 @@ export default function NewWorkoutModal({ isOpen = true, onClose, onWorkoutCreat
                             className={`px-3 py-2 sm:py-1.5 rounded-full font-sans text-xs font-semibold whitespace-nowrap shrink-0 transition cursor-pointer ${
                               sessionType === type.id
                                 ? 'bg-[#F97316] text-white shadow-xs'
-                                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
                             }`}
                           >
                             {type.label}
@@ -855,9 +855,9 @@ export default function NewWorkoutModal({ isOpen = true, onClose, onWorkoutCreat
                     showActual={status === 'COMPLETED' || status === 'PARTIAL'}
                   />
                 ) : (
-                  <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 space-y-3.5 shadow-xs">
+                  <div className="bg-white dark:bg-[#111827] p-3.5 sm:p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3.5 shadow-xs">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-xs font-sans font-semibold text-slate-700 flex items-center gap-1.5">
+                      <span className="text-xs font-sans font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
                         <Sliders className="w-4 h-4 text-[#F97316]" />
                         <span>{L('3. Metas & Telemetria', '3. Targets & Telemetry', '3. Metas y Telemetría')} ({groupLabel})</span>
                       </span>
@@ -869,7 +869,7 @@ export default function NewWorkoutModal({ isOpen = true, onClose, onWorkoutCreat
                             <button
                               type="button"
                               onClick={handleAutoCalcDuration}
-                              className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-orange-50 text-slate-700 hover:text-[#EA580C] border border-slate-200 font-semibold transition cursor-pointer flex items-center gap-1"
+                              className="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-orange-50 dark:hover:bg-orange-500/15 text-slate-700 dark:text-slate-200 hover:text-[#EA580C] dark:hover:text-orange-300 border border-slate-200 dark:border-slate-700 font-semibold transition cursor-pointer flex items-center gap-1"
                               title={L('Calcula Duração a partir de Distância + Pace/Velocidade', 'Calculates Duration from Distance + Pace/Speed', 'Calcula Duración desde Distancia + Ritmo/Velocidad')}
                             >
                               <Clock className="w-3.5 h-3.5" />
@@ -878,7 +878,7 @@ export default function NewWorkoutModal({ isOpen = true, onClose, onWorkoutCreat
                             <button
                               type="button"
                               onClick={handleAutoCalcPace}
-                              className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-orange-50 text-slate-700 hover:text-[#EA580C] border border-slate-200 font-semibold transition cursor-pointer"
+                              className="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-orange-50 dark:hover:bg-orange-500/15 text-slate-700 dark:text-slate-200 hover:text-[#EA580C] dark:hover:text-orange-300 border border-slate-200 dark:border-slate-700 font-semibold transition cursor-pointer"
                               title={L('Calcula Pace/Velocidade a partir de Distância + Duração', 'Calculates Pace/Speed from Distance + Duration', 'Calcula Ritmo/Velocidad desde Distancia + Duración')}
                             >
                               {schema.id === 'CYCLING' ? L('Calc. Vel.', 'Calc. Speed', 'Calc. Vel.') : L('Calc. Pace', 'Calc. Pace', 'Calc. Ritmo')}
@@ -888,7 +888,7 @@ export default function NewWorkoutModal({ isOpen = true, onClose, onWorkoutCreat
                         <button
                           type="button"
                           onClick={handleEstimateTss}
-                          className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-orange-50 text-slate-700 hover:text-[#EA580C] border border-slate-200 font-semibold transition cursor-pointer flex items-center gap-1"
+                          className="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-orange-50 dark:hover:bg-orange-500/15 text-slate-700 dark:text-slate-200 hover:text-[#EA580C] dark:hover:text-orange-300 border border-slate-200 dark:border-slate-700 font-semibold transition cursor-pointer flex items-center gap-1"
                           title={L('Estima carga TSS com base em Duração e Zona de FC', 'Estimates TSS based on Duration and HR Zone', 'Estima carga TSS según Duración y Zona de FC')}
                         >
                           <Flame className="w-3.5 h-3.5 text-[#F97316]" />
@@ -906,16 +906,16 @@ export default function NewWorkoutModal({ isOpen = true, onClose, onWorkoutCreat
 
                     {/* Conditional Actual Execution Inputs when COMPLETED or PARTIAL */}
                     {(status === 'COMPLETED' || status === 'PARTIAL') && (
-                      <div className="pt-4 mt-2 border-t border-emerald-200 space-y-3">
+                      <div className="pt-4 mt-2 border-t border-emerald-200 dark:border-emerald-800/60 space-y-3">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="text-xs font-sans font-semibold text-emerald-700 flex items-center gap-1.5">
+                          <span className="text-xs font-sans font-semibold text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
                             <Check className="w-4 h-4" />
                             <span>{L('Registro Executado', 'Logged Results', 'Registro Ejecutado')} ({status === 'COMPLETED' ? L('Realizado', 'Completed', 'Completado') : L('Parcial', 'Partial', 'Parcial')})</span>
                           </span>
                           <button
                             type="button"
                             onClick={copyPlannedToActual}
-                            className="text-xs font-sans font-semibold px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition cursor-pointer"
+                            className="text-xs font-sans font-semibold px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/70 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800/70 transition cursor-pointer"
                           >
                             {L('Copiar valores do planejado', 'Copy planned values', 'Copiar valores planificados')}
                           </button>
@@ -936,16 +936,16 @@ export default function NewWorkoutModal({ isOpen = true, onClose, onWorkoutCreat
                 {schema.id === 'GYM_STRENGTH' ? (
                   <StrengthBlocksEditor blocks={strengthBlocks} onChange={setStrengthBlocks} />
                 ) : schema.id !== 'MULTISPORT' ? (
-                  <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 space-y-3 shadow-xs">
+                  <div className="bg-white dark:bg-[#111827] p-3.5 sm:p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3 shadow-xs">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-sans font-semibold text-slate-700 flex items-center gap-1.5">
+                      <span className="text-xs font-sans font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
                         <Layers className="w-4 h-4 text-[#F97316]" />
                         <span>{L('4. Etapas da Sessão (opcional)', '4. Session Stages (optional)', '4. Etapas de la Sesión (opcional)')}</span>
                       </span>
                       <button
                         type="button"
                         onClick={() => setShowStages(prev => !prev)}
-                        className="text-xs font-sans font-semibold text-[#EA580C] hover:underline flex items-center gap-1 cursor-pointer"
+                        className="text-xs font-sans font-semibold text-[#EA580C] dark:text-orange-400 hover:underline flex items-center gap-1 cursor-pointer"
                       >
                         <GoogleIcon name={showStages ? 'expand_less' : 'expand_more'} className="w-4 h-4" />
                         {showStages ? L('Recolher', 'Collapse', 'Ocultar') : L('Detalhar etapas', 'Detail stages', 'Detallar etapas')}
@@ -954,54 +954,54 @@ export default function NewWorkoutModal({ isOpen = true, onClose, onWorkoutCreat
 
                     {showStages && (
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
-                        <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1.5">
-                          <div className="text-xs font-sans font-semibold text-slate-500">{L('Aquecimento', 'Warmup', 'Calentamiento')}</div>
+                        <div className="bg-slate-50 dark:bg-[#1E293B] p-3 rounded-xl border border-slate-200 dark:border-slate-700 space-y-1.5">
+                          <div className="text-xs font-sans font-semibold text-slate-500 dark:text-slate-400">{L('Aquecimento', 'Warmup', 'Calentamiento')}</div>
                           <input
                             type="text"
                             value={stage1Title}
                             onChange={(e) => setStage1Title(e.target.value)}
-                            className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-base sm:text-xs font-semibold text-slate-900"
+                            className="w-full px-3 py-2 bg-white dark:bg-[#0B1120] border border-slate-300 dark:border-slate-700 rounded-lg text-base sm:text-xs font-semibold text-slate-900 dark:text-white"
                           />
                           <textarea
                             value={stage1Desc}
                             onChange={(e) => setStage1Desc(e.target.value)}
                             rows="3"
                             placeholder={L('Ex: 10 min trote leve Z1 + mobilidade...', 'e.g. 10 min easy Z1 jog + mobility...', 'Ej: 10 min trote suave Z1 + movilidad...')}
-                            className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-base sm:text-xs text-slate-700"
+                            className="w-full px-3 py-2 bg-white dark:bg-[#0B1120] border border-slate-300 dark:border-slate-700 rounded-lg text-base sm:text-xs text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                           />
                         </div>
 
-                        <div className="bg-orange-50/60 p-3 rounded-xl border border-orange-200 space-y-1.5">
-                          <div className="text-xs font-sans font-semibold text-[#EA580C]">{L('Bloco Principal', 'Main Set', 'Bloque Principal')}</div>
+                        <div className="bg-orange-50/60 dark:bg-orange-950/30 p-3 rounded-xl border border-orange-200 dark:border-orange-500/40 space-y-1.5">
+                          <div className="text-xs font-sans font-semibold text-[#EA580C] dark:text-orange-400">{L('Bloco Principal', 'Main Set', 'Bloque Principal')}</div>
                           <input
                             type="text"
                             value={stage2Title}
                             onChange={(e) => setStage2Title(e.target.value)}
-                            className="w-full px-3 py-2 bg-white border border-orange-300 rounded-lg text-base sm:text-xs font-semibold text-orange-950"
+                            className="w-full px-3 py-2 bg-white dark:bg-[#0B1120] border border-orange-300 dark:border-orange-500/50 rounded-lg text-base sm:text-xs font-semibold text-orange-950 dark:text-orange-200"
                           />
                           <textarea
                             value={stage2Desc}
                             onChange={(e) => setStage2Desc(e.target.value)}
                             rows="3"
                             placeholder={L('Ex: 8x400m Z5 com 1min recuperação...', 'e.g. 8x400m Z5 with 1min recovery...', 'Ej: 8x400m Z5 con 1min recuperación...')}
-                            className="w-full px-3 py-2 bg-white border border-orange-300 rounded-lg text-base sm:text-xs text-slate-700"
+                            className="w-full px-3 py-2 bg-white dark:bg-[#0B1120] border border-orange-300 dark:border-orange-500/50 rounded-lg text-base sm:text-xs text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                           />
                         </div>
 
-                        <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1.5">
-                          <div className="text-xs font-sans font-semibold text-slate-500">{L('Desaquecimento', 'Cooldown', 'Vuelta a la Calma')}</div>
+                        <div className="bg-slate-50 dark:bg-[#1E293B] p-3 rounded-xl border border-slate-200 dark:border-slate-700 space-y-1.5">
+                          <div className="text-xs font-sans font-semibold text-slate-500 dark:text-slate-400">{L('Desaquecimento', 'Cooldown', 'Vuelta a la Calma')}</div>
                           <input
                             type="text"
                             value={stage3Title}
                             onChange={(e) => setStage3Title(e.target.value)}
-                            className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-base sm:text-xs font-semibold text-slate-900"
+                            className="w-full px-3 py-2 bg-white dark:bg-[#0B1120] border border-slate-300 dark:border-slate-700 rounded-lg text-base sm:text-xs font-semibold text-slate-900 dark:text-white"
                           />
                           <textarea
                             value={stage3Desc}
                             onChange={(e) => setStage3Desc(e.target.value)}
                             rows="3"
                             placeholder={L('Ex: 5 min solto + hidratação...', 'e.g. 5 min easy + hydration...', 'Ej: 5 min suave + hidratación...')}
-                            className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-base sm:text-xs text-slate-700"
+                            className="w-full px-3 py-2 bg-white dark:bg-[#0B1120] border border-slate-300 dark:border-slate-700 rounded-lg text-base sm:text-xs text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                           />
                         </div>
                       </div>
@@ -1010,8 +1010,8 @@ export default function NewWorkoutModal({ isOpen = true, onClose, onWorkoutCreat
                 ) : null}
 
                 {/* Observações */}
-                <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-xs">
-                  <label className="block text-xs font-sans font-semibold text-slate-600 mb-1.5">
+                <div className="bg-white dark:bg-[#111827] p-3.5 sm:p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
+                  <label className="block text-xs font-sans font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
                     {L('Orientações / Observações do Treinador', 'Coach Notes / Instructions', 'Indicaciones / Notas del Entrenador')}
                   </label>
                   <textarea
@@ -1019,7 +1019,7 @@ export default function NewWorkoutModal({ isOpen = true, onClose, onWorkoutCreat
                     onChange={(e) => setNotes(e.target.value)}
                     rows="2"
                     placeholder={L('Hidratação, foco técnico, terreno ou observações clínicas...', 'Hydration, technique focus, terrain, or clinical notes...', 'Hidratación, enfoque técnico, terreno u observaciones clínicas...')}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-base sm:text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-xl text-base sm:text-xs text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-[#0B1120] focus:outline-none focus:ring-2 focus:ring-[#F97316]"
                   />
                 </div>
               </div>
@@ -1027,9 +1027,9 @@ export default function NewWorkoutModal({ isOpen = true, onClose, onWorkoutCreat
           </div>
 
           {/* Form Actions Footer */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-3.5 sm:px-6 sm:py-3.5 shadow-sm flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 md:sticky md:bottom-4 md:z-20">
-            <div className="hidden md:flex items-center gap-2 text-xs font-sans tabular-nums text-slate-500">
-              <span className="font-semibold text-[#111827]">{modalityLabel}</span>
+          <div className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 sm:px-6 sm:py-3.5 shadow-sm flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 md:sticky md:bottom-4 md:z-20">
+            <div className="hidden md:flex items-center gap-2 text-xs font-sans tabular-nums text-slate-500 dark:text-slate-400">
+              <span className="font-semibold text-[#111827] dark:text-white">{modalityLabel}</span>
               <span>•</span>
               <span>{formatDateShort(date, monthsShort)}</span>
               <span>•</span>
@@ -1043,7 +1043,7 @@ export default function NewWorkoutModal({ isOpen = true, onClose, onWorkoutCreat
                 type="button"
                 onClick={onClose}
                 disabled={loading}
-                className="w-full sm:w-auto px-5 py-3 sm:py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-semibold text-sm sm:text-xs transition cursor-pointer text-center"
+                className="w-full sm:w-auto px-5 py-3 sm:py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#1E293B] hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-sm sm:text-xs transition cursor-pointer text-center"
               >
                 {L('Cancelar', 'Cancel', 'Cancelar')}
               </button>

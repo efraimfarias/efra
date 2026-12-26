@@ -79,19 +79,19 @@ export default function RegisterView({ onNavigateToLogin, onNavigateToLanding })
       }
     >
       {error && (
-        <div className="mb-4 p-3.5 bg-rose-50 border border-rose-200 text-rose-700 rounded-2xl text-xs font-semibold">
+        <div className="mb-4 p-3.5 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/70 text-rose-700 dark:text-rose-300 rounded-2xl text-xs font-semibold">
           {error}
         </div>
       )}
       {success && (
-        <div className="mb-4 p-3.5 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-2xl text-xs font-semibold">
+        <div className="mb-4 p-3.5 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/70 text-emerald-800 dark:text-emerald-300 rounded-2xl text-xs font-semibold">
           {t('auth.registerView.successMsg')}
         </div>
       )}
 
       <form onSubmit={handleRegister} className="space-y-4">
         <div>
-          <label className="block text-xs font-semibold text-slate-600 mb-1.5">
+          <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
             {t('auth.registerView.nameLabel')}
           </label>
           <input
@@ -100,13 +100,13 @@ export default function RegisterView({ onNavigateToLogin, onNavigateToLanding })
             onChange={(e) => setName(e.target.value)}
             placeholder={t('auth.registerView.namePlaceholder')}
             autoComplete="name"
-            className="w-full min-h-[48px] px-4 py-3 bg-[#F8FAFC] border border-slate-200 rounded-xl sm:rounded-2xl text-[#111827] text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316] focus:border-transparent transition"
+            className="w-full min-h-[48px] px-4 py-3 bg-[#F8FAFC] dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl sm:rounded-2xl text-[#111827] dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 text-base sm:text-sm focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-[#F97316] focus:border-transparent transition"
             required
           />
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-600 mb-1.5">
+          <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
             {t('auth.emailLabel')}
           </label>
           <input
@@ -115,13 +115,13 @@ export default function RegisterView({ onNavigateToLogin, onNavigateToLanding })
             onChange={(e) => setEmail(e.target.value)}
             placeholder={t('auth.emailPlaceholder')}
             autoComplete="email"
-            className="w-full min-h-[48px] px-4 py-3 bg-[#F8FAFC] border border-slate-200 rounded-xl sm:rounded-2xl text-[#111827] text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316] focus:border-transparent transition"
+            className="w-full min-h-[48px] px-4 py-3 bg-[#F8FAFC] dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl sm:rounded-2xl text-[#111827] dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 text-base sm:text-sm focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-[#F97316] focus:border-transparent transition"
             required
           />
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-600 mb-1.5">
+          <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
             {t('auth.passwordLabel')}
           </label>
           <div className="relative">
@@ -131,14 +131,14 @@ export default function RegisterView({ onNavigateToLogin, onNavigateToLanding })
               onChange={(e) => setPassword(e.target.value)}
               placeholder={t('auth.registerView.passwordPlaceholder')}
               autoComplete="new-password"
-              className="w-full min-h-[48px] px-4 py-3 pr-12 bg-[#F8FAFC] border border-slate-200 rounded-xl sm:rounded-2xl text-[#111827] text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316] focus:border-transparent transition"
+              className="w-full min-h-[48px] px-4 py-3 pr-12 bg-[#F8FAFC] dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl sm:rounded-2xl text-[#111827] dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 text-base sm:text-sm focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-[#F97316] focus:border-transparent transition"
               required
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
               aria-label={showPassword ? t('auth.passwordHide') : t('auth.passwordShow')}
-              className="absolute right-1.5 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-600 active:bg-slate-200/60 cursor-pointer [-webkit-tap-highlight-color:transparent]"
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 active:bg-slate-200/60 dark:active:bg-slate-700 cursor-pointer [-webkit-tap-highlight-color:transparent]"
             >
               {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>

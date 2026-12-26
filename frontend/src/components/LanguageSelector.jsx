@@ -29,7 +29,7 @@ export default function LanguageSelector({ variant = 'dark', compact = false }) 
       ? 'text-slate-300 hover:text-white hover:bg-slate-800 border-transparent'
       : variant === 'transparent'
         ? 'text-white/90 hover:text-white hover:bg-white/15 border-white/20'
-        : 'text-slate-600 hover:text-[#111827] hover:bg-slate-100 border-slate-200/80 bg-white/80';
+        : 'text-slate-600 hover:text-[#111827] hover:bg-slate-100 border-slate-200/80 bg-white/80 dark:text-slate-200 dark:hover:text-white dark:bg-slate-800/90 dark:hover:bg-slate-800 dark:border-slate-700';
 
   return (
     <div ref={containerRef} className="relative">
@@ -46,8 +46,8 @@ export default function LanguageSelector({ variant = 'dark', compact = false }) 
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full mt-2 z-[60] w-44 bg-white border border-slate-200 rounded-2xl shadow-2xl p-1.5 space-y-0.5 text-[#111827] animate-fade-in">
-          <div className="px-2.5 py-1 text-[10px] font-['IBM_Plex_Mono'] font-bold uppercase tracking-wider text-slate-400">
+        <div className="absolute right-0 top-full mt-2 z-[60] w-44 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl p-1.5 space-y-0.5 text-[#111827] dark:text-slate-100 animate-fade-in">
+          <div className="px-2.5 py-1 text-[10px] font-['IBM_Plex_Mono'] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
             {t('lang.title')}
           </div>
           {languages.map((item) => {
@@ -62,8 +62,8 @@ export default function LanguageSelector({ variant = 'dark', compact = false }) 
                 }}
                 className={`w-full px-2.5 py-2 rounded-xl flex items-center justify-between gap-2 text-xs font-['Outfit'] font-semibold transition cursor-pointer ${
                   isSelected
-                    ? 'bg-orange-50 text-[#EA580C] font-bold'
-                    : 'text-slate-700 hover:bg-slate-100'
+                    ? 'bg-orange-50 dark:bg-orange-500/15 text-[#EA580C] dark:text-[#FB923C] font-bold'
+                    : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                 }`}
               >
                 <span className="flex items-center gap-2">

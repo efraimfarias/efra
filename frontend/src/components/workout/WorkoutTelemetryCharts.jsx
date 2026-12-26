@@ -14,6 +14,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import { Activity, Compass, HeartPulse, Layers, TrendingUp, Zap } from '../GoogleIcon';
 import { api } from '../../services/api';
 import { useI18n } from '../../i18n/I18nContext';
+import { useTheme } from '../../theme/ThemeContext';
 
 echarts.use([
   LineChart,
@@ -110,10 +111,11 @@ function isSwimmingModality(modality) {
 
 export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource, onZonesLoaded }) {
   const { L } = useI18n();
+  const { isDark } = useTheme();
   const [telemetry, setTelemetry] = useState(null);
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState('');
-  const [mapTheme, setMapTheme] = useState('positron');
+  const [mapTheme, setMapTheme] = useState(() => (isDark ? 'dark' : 'positron'));
   const [activeMetrics, setActiveMetrics] = useState({
     hr: true,
     paceOrSpeed: true,
@@ -334,16 +336,18 @@ export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource
         type: 'value',
         name: L('FC', 'HR', 'FC'),
         position: 'left',
+        nameTextStyle: { color: isDark ? '#94A3B8' : '#64748B', fontSize: 10 },
         axisLabel: { color: '#F43F5E', fontSize: 10, formatter: '{value}' },
-        splitLine: { lineStyle: { color: '#F1F5F9' } }
+        splitLine: { lineStyle: { color: isDark ? '#1E293B' : '#F1F5F9' } }
       },
       {
         type: 'value',
         name: isCycling ? 'km/h' : isSwim ? 'min/100m' : 'min/km',
         position: 'right',
         inverse: !isCycling,
+        nameTextStyle: { color: isDark ? '#94A3B8' : '#64748B', fontSize: 10 },
         axisLabel: {
-          color: '#0891B2',
+          color: isDark ? '#22D3EE' : '#0891B2',
           fontSize: 10,
           formatter: (val) => {
             if (isCycling) return `${val}`;
@@ -470,8 +474,8 @@ export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource
         type: 'category',
         data: xLabels,
         boundaryGap: false,
-        axisLabel: { color: '#64748B', fontSize: 10 },
-        axisLine: { lineStyle: { color: '#CBD5E1' } }
+        axisLabel: { color: isDark ? '#94A3B8' : '#64748B', fontSize: 10 },
+        axisLine: { lineStyle: { color: isDark ? '#334155' : '#CBD5E1' } }
       },
       yAxis: yAxes,
       dataZoom: [
@@ -481,7 +485,9 @@ export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource
           xAxisIndex: 0,
           height: 20,
           bottom: 10,
-          borderColor: '#E2E8F0',
+          borderColor: isDark ? '#334155' : '#E2E8F0',
+          backgroundColor: isDark ? 'rgba(15, 23, 42, 0.6)' : undefined,
+          textStyle: { color: isDark ? '#94A3B8' : '#64748B' },
           fillerColor: 'rgba(249, 115, 22, 0.16)',
           handleStyle: { color: '#F97316' }
         }
@@ -511,7 +517,7 @@ export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource
       chart.dispose();
       mainChartInstance.current = null;
     };
-  }, [telemetry?.available, series, activeMetrics, isCycling, isSwim]);
+  }, [telemetry?.available, series, activeMetrics, isCycling, isSwim, isDark]);
 
   // Initialize Laps ECharts bar comparison
   useEffect(() => {
@@ -551,32 +557,34 @@ export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource
       },
       legend: {
         top: 0,
-        textStyle: { fontSize: 10, color: '#475569' }
+        textStyle: { fontSize: 10, color: isDark ? '#CBD5E1' : '#475569' }
       },
       xAxis: {
         type: 'category',
         data: labels,
-        axisLabel: { fontSize: 10, color: '#64748B' }
+        axisLabel: { fontSize: 10, color: isDark ? '#94A3B8' : '#64748B' }
       },
       yAxis: [
         {
           type: 'value',
           name: isCycling ? 'km/h' : 'min/km',
           inverse: !isCycling,
+          nameTextStyle: { color: isDark ? '#94A3B8' : '#64748B', fontSize: 10 },
           axisLabel: {
             fontSize: 10,
-            color: '#0891B2',
+            color: isDark ? '#22D3EE' : '#0891B2',
             formatter: (v) => {
               if (isCycling) return `${v}`;
               const sec = Math.round(v * 60);
               return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
             }
           },
-          splitLine: { lineStyle: { color: '#F1F5F9' } }
+          splitLine: { lineStyle: { color: isDark ? '#1E293B' : '#F1F5F9' } }
         },
         {
           type: 'value',
           name: L('FC', 'HR', 'FC'),
+          nameTextStyle: { color: isDark ? '#94A3B8' : '#64748B', fontSize: 10 },
           axisLabel: { fontSize: 10, color: '#F43F5E' },
           splitLine: { show: false }
         }
@@ -610,20 +618,20 @@ export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource
       chart.dispose();
       lapsChartInstance.current = null;
     };
-  }, [telemetry?.available, laps, isCycling]);
+  }, [telemetry?.available, laps, isCycling, isDark]);
 
   if (loading) {
     return (
-      <div className="kinetic-card p-5 bg-white border border-slate-200 rounded-xl space-y-3 animate-pulse">
-        <div className="h-4 w-52 bg-slate-200 rounded"></div>
-        <div className="h-56 w-full bg-slate-100 rounded-xl"></div>
+      <div className="kinetic-card p-5 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-xl space-y-3 animate-pulse">
+        <div className="h-4 w-52 bg-slate-200 dark:bg-slate-800 rounded"></div>
+        <div className="h-56 w-full bg-slate-100 dark:bg-slate-800/60 rounded-xl"></div>
       </div>
     );
   }
 
   if (loadError) {
     return (
-      <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-600 font-['IBM_Plex_Mono']">
+      <div className="p-4 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-600 dark:text-slate-300 font-['IBM_Plex_Mono']">
         {loadError}
       </div>
     );
@@ -639,14 +647,14 @@ export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource
 
   return (
     <div className="space-y-4">
-      <div className="kinetic-card p-5 bg-white border border-slate-200 rounded-xl space-y-4 shadow-xs">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+      <div className="kinetic-card p-5 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-xl space-y-4 shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
           <div>
             <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-[#06B6D4] uppercase flex items-center gap-1.5">
               <Zap className="w-3.5 h-3.5" />
               {L('GARMIN FIT TELEMETRIA', 'GARMIN FIT TELEMETRY', 'TELEMETRÍA GARMIN FIT')} • {telemetry.rawPointCount || series.length} {L('PONTOS GRAVADOS', 'RECORDED POINTS', 'PUNTOS GRABADOS')}
             </span>
-            <h3 className="text-base sm:text-lg font-bold font-['Outfit'] text-[#111827] mt-0.5">
+            <h3 className="text-base sm:text-lg font-bold font-['Outfit'] text-[#111827] dark:text-white mt-0.5">
               {L('Mapa da Rota & Gráficos Interativos (ECharts)', 'Route Map & Interactive Charts (ECharts)', 'Mapa de Ruta y Gráficos Interactivos (ECharts)')}
             </h3>
           </div>
@@ -656,7 +664,7 @@ export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource
               type="button"
               onClick={() => setActiveMetrics((m) => ({ ...m, hr: !m.hr }))}
               className={`px-2.5 py-1 rounded-lg border transition cursor-pointer ${
-                activeMetrics.hr ? 'bg-rose-50 border-rose-300 text-rose-700' : 'bg-slate-50 border-slate-200 text-slate-400'
+                activeMetrics.hr ? 'bg-rose-50 dark:bg-rose-950/60 border-rose-300 dark:border-rose-700 text-rose-700 dark:text-rose-300' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-500'
               }`}
             >
               {L('FC', 'HR', 'FC')}
@@ -665,7 +673,7 @@ export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource
               type="button"
               onClick={() => setActiveMetrics((m) => ({ ...m, paceOrSpeed: !m.paceOrSpeed }))}
               className={`px-2.5 py-1 rounded-lg border transition cursor-pointer ${
-                activeMetrics.paceOrSpeed ? 'bg-cyan-50 border-cyan-300 text-cyan-700' : 'bg-slate-50 border-slate-200 text-slate-400'
+                activeMetrics.paceOrSpeed ? 'bg-cyan-50 dark:bg-cyan-950/60 border-cyan-300 dark:border-cyan-700 text-cyan-700 dark:text-cyan-300' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-500'
               }`}
             >
               {isCycling ? L('Velocidade', 'Speed', 'Velocidad') : L('Pace', 'Pace', 'Ritmo')}
@@ -675,7 +683,7 @@ export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource
                 type="button"
                 onClick={() => setActiveMetrics((m) => ({ ...m, alt: !m.alt }))}
                 className={`px-2.5 py-1 rounded-lg border transition cursor-pointer ${
-                  activeMetrics.alt ? 'bg-emerald-50 border-emerald-300 text-emerald-700' : 'bg-slate-50 border-slate-200 text-slate-400'
+                  activeMetrics.alt ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-500'
                 }`}
               >
                 {L('Altimetria', 'Elevation', 'Altimetría')}
@@ -686,7 +694,7 @@ export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource
                 type="button"
                 onClick={() => setActiveMetrics((m) => ({ ...m, cad: !m.cad }))}
                 className={`px-2.5 py-1 rounded-lg border transition cursor-pointer ${
-                  activeMetrics.cad ? 'bg-amber-50 border-amber-300 text-amber-700' : 'bg-slate-50 border-slate-200 text-slate-400'
+                  activeMetrics.cad ? 'bg-amber-50 dark:bg-amber-950/60 border-amber-300 dark:border-amber-700 text-amber-700 dark:text-amber-300' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-500'
                 }`}
               >
                 {L('Cadência', 'Cadence', 'Cadencia')}
@@ -697,7 +705,7 @@ export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource
                 type="button"
                 onClick={() => setActiveMetrics((m) => ({ ...m, pwr: !m.pwr }))}
                 className={`px-2.5 py-1 rounded-lg border transition cursor-pointer ${
-                  activeMetrics.pwr ? 'bg-violet-50 border-violet-300 text-violet-700' : 'bg-slate-50 border-slate-200 text-slate-400'
+                  activeMetrics.pwr ? 'bg-violet-50 dark:bg-violet-950/60 border-violet-300 dark:border-violet-700 text-violet-700 dark:text-violet-300' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-500'
                 }`}
               >
                 {L('Potência', 'Power', 'Potencia')}
@@ -710,7 +718,7 @@ export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource
           {/* GPS Map (OpenFreeMap + MapLibre GL) */}
           {gpsCoords.length >= 2 && (
             <div className="lg:col-span-5 flex flex-col gap-2">
-              <div className="flex items-center justify-between text-[11px] font-['IBM_Plex_Mono'] text-slate-500">
+              <div className="flex items-center justify-between text-[11px] font-['IBM_Plex_Mono'] text-slate-500 dark:text-slate-400">
                 <span className="font-bold flex items-center gap-1.5">
                   <Compass className="w-3.5 h-3.5 text-[#F97316]" />
                   {L('Percurso GPS (MapLibre)', 'GPS Route (MapLibre)', 'Recorrido GPS (MapLibre)')}
@@ -728,8 +736,8 @@ export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource
                       onClick={() => setMapTheme(st.id)}
                       className={`px-2 py-0.5 rounded border cursor-pointer transition ${
                         mapTheme === st.id
-                          ? 'bg-[#111827] text-white border-[#111827]'
-                          : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                          ? 'bg-[#111827] dark:bg-[#F97316] text-white border-[#111827] dark:border-[#F97316]'
+                          : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
                       }`}
                     >
                       {st.label}
@@ -739,20 +747,20 @@ export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource
               </div>
               <div
                 ref={mapContainerRef}
-                className="w-full h-[270px] sm:h-[310px] rounded-xl overflow-hidden border border-slate-200 bg-slate-100 relative"
+                className="w-full h-[270px] sm:h-[310px] rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 relative"
               />
             </div>
           )}
 
           {/* Main ECharts Telemetry Graph */}
           <div className={gpsCoords.length >= 2 ? 'lg:col-span-7' : 'w-full'}>
-            <div className="flex items-center justify-between text-[11px] font-['IBM_Plex_Mono'] text-slate-500 mb-1.5">
+            <div className="flex items-center justify-between text-[11px] font-['IBM_Plex_Mono'] text-slate-500 dark:text-slate-400 mb-1.5">
               <span className="font-bold flex items-center gap-1.5">
                 <TrendingUp className="w-3.5 h-3.5 text-[#06B6D4]" />
                 {L('Curvas Sincronizadas (arraste ou dê zoom na barra abaixo)', 'Synced Curves (drag or zoom on the slider below)', 'Curvas Sincronizadas (arrastra o haz zoom abajo)')}
               </span>
               {gpsCoords.length >= 2 && (
-                <span className="hidden sm:inline text-slate-400">{L('Passe o mouse para rastrear no mapa', 'Hover to track on map', 'Pasa el cursor para seguir en el mapa')}</span>
+                <span className="hidden sm:inline text-slate-400 dark:text-slate-500">{L('Passe o mouse para rastrear no mapa', 'Hover to track on map', 'Pasa el cursor para seguir en el mapa')}</span>
               )}
             </div>
             <div ref={mainChartRef} className="w-full h-[270px] sm:h-[310px]" />
@@ -762,14 +770,14 @@ export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource
 
       {/* Laps / Splits Section */}
       {laps.length > 0 && (
-        <div className="kinetic-card p-5 bg-white border border-slate-200 rounded-xl space-y-4 shadow-xs">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
+        <div className="kinetic-card p-5 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-xl space-y-4 shadow-xs">
+          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
             <div>
-              <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500 uppercase flex items-center gap-1.5">
+              <span className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-slate-500 dark:text-slate-400 uppercase flex items-center gap-1.5">
                 <Layers className="w-3.5 h-3.5 text-[#F97316]" />
                 {L(`PARCIAIS DO RELÓGIO (${laps.length} VOLTAS)`, `WATCH SPLITS (${laps.length} LAPS)`, `PARCIALES DEL RELOJ (${laps.length} VUELTAS)`)}
               </span>
-              <h3 className="text-base font-bold font-['Outfit'] text-[#111827]">
+              <h3 className="text-base font-bold font-['Outfit'] text-[#111827] dark:text-white">
                 {L('Análise Volta a Volta (Splits)', 'Lap-by-Lap Splits Analysis', 'Análisis Vuelta a Vuelta (Splits)')}
               </h3>
             </div>
@@ -790,27 +798,27 @@ export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource
                   return (
                     <div
                       key={l.lap}
-                      className="p-3 rounded-xl border border-slate-200 bg-slate-50/70 flex items-center justify-between gap-3 text-xs font-['IBM_Plex_Mono']"
+                      className="p-3 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-[#1E293B] flex items-center justify-between gap-3 text-xs font-['IBM_Plex_Mono']"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="w-7 h-7 rounded-lg bg-[#111827] text-white font-bold flex items-center justify-center shrink-0">
+                        <span className="w-7 h-7 rounded-lg bg-[#111827] dark:bg-slate-800 text-white font-bold flex items-center justify-center shrink-0">
                           #{l.lap}
                         </span>
                         <div>
-                          <div className="font-bold text-slate-800">{l.distanceKm} km</div>
-                          <div className="text-[11px] text-slate-500">{formatDurationSec(l.durationSec)}</div>
+                          <div className="font-bold text-slate-800 dark:text-slate-100">{l.distanceKm} km</div>
+                          <div className="text-[11px] text-slate-500 dark:text-slate-400">{formatDurationSec(l.durationSec)}</div>
                         </div>
                       </div>
                       <div className="text-right space-y-0.5 shrink-0">
-                        <div className="font-bold text-[#0891B2]">{paceOrSpd}</div>
+                        <div className="font-bold text-[#0891B2] dark:text-[#22D3EE]">{paceOrSpd}</div>
                         <div className="flex items-center justify-end gap-2 text-[11px]">
                           {l.avgHr && (
-                            <span className="inline-flex items-center gap-0.5 text-rose-600 font-bold">
+                            <span className="inline-flex items-center gap-0.5 text-rose-600 dark:text-rose-400 font-bold">
                               <HeartPulse className="w-3 h-3" />
                               {l.avgHr}
                             </span>
                           )}
-                          {l.ascentM != null && <span className="text-emerald-700 font-semibold">+{l.ascentM}m</span>}
+                          {l.ascentM != null && <span className="text-emerald-700 dark:text-emerald-400 font-semibold">+{l.ascentM}m</span>}
                         </div>
                       </div>
                     </div>
@@ -819,9 +827,9 @@ export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource
               </div>
 
               {/* Desktop / Tablet Laps Table */}
-              <div className="hidden sm:block max-h-[230px] overflow-y-auto border border-slate-200 rounded-xl">
+              <div className="hidden sm:block max-h-[230px] overflow-y-auto border border-slate-200 dark:border-slate-800 rounded-xl">
                 <table className="w-full text-left text-[11px] font-['IBM_Plex_Mono']">
-                  <thead className="bg-slate-50 text-slate-500 uppercase sticky top-0 border-b border-slate-200">
+                  <thead className="bg-slate-50 dark:bg-[#1E293B] text-slate-500 dark:text-slate-400 uppercase sticky top-0 border-b border-slate-200 dark:border-slate-800">
                     <tr>
                       <th className="py-2 px-2.5">{L('Volta', 'Lap', 'Vuelta')}</th>
                       <th className="py-2 px-2.5">Dist</th>
@@ -831,18 +839,18 @@ export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource
                       <th className="py-2 px-2.5">{L('Elev+', 'Elev+', 'Elev+')}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                     {laps.map((l) => {
                       const paceOrSpd = l.avgSpeedMps
                         ? (isCycling ? `${(l.avgSpeedMps * 3.6).toFixed(1)} km/h` : `${formatPaceMinPerKm(l.avgSpeedMps)} /km`)
                         : '—';
                       return (
-                        <tr key={l.lap} className="hover:bg-slate-50/70">
-                          <td className="py-1.5 px-2.5 font-bold text-slate-700">#{l.lap}</td>
-                          <td className="py-1.5 px-2.5 text-slate-700">{l.distanceKm} km</td>
-                          <td className="py-1.5 px-2.5 text-slate-600">{formatDurationSec(l.durationSec)}</td>
-                          <td className="py-1.5 px-2.5 font-bold text-[#0891B2]">{paceOrSpd}</td>
-                          <td className="py-1.5 px-2.5 text-rose-600 font-bold">
+                        <tr key={l.lap} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/50">
+                          <td className="py-1.5 px-2.5 font-bold text-slate-700 dark:text-slate-200">#{l.lap}</td>
+                          <td className="py-1.5 px-2.5 text-slate-700 dark:text-slate-300">{l.distanceKm} km</td>
+                          <td className="py-1.5 px-2.5 text-slate-600 dark:text-slate-400">{formatDurationSec(l.durationSec)}</td>
+                          <td className="py-1.5 px-2.5 font-bold text-[#0891B2] dark:text-[#22D3EE]">{paceOrSpd}</td>
+                          <td className="py-1.5 px-2.5 text-rose-600 dark:text-rose-400 font-bold">
                             {l.avgHr ? (
                               <span className="inline-flex items-center gap-1">
                                 <HeartPulse className="w-3 h-3" />
@@ -850,7 +858,7 @@ export default function WorkoutTelemetryCharts({ workoutId, modality, syncSource
                               </span>
                             ) : '—'}
                           </td>
-                          <td className="py-1.5 px-2.5 text-emerald-700">{l.ascentM != null ? `+${l.ascentM}m` : '—'}</td>
+                          <td className="py-1.5 px-2.5 text-emerald-700 dark:text-emerald-400">{l.ascentM != null ? `+${l.ascentM}m` : '—'}</td>
                         </tr>
                       );
                     })}

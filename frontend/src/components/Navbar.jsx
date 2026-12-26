@@ -11,6 +11,7 @@ import {
   ChevronLeft
 } from './GoogleIcon';
 import LanguageSelector from './LanguageSelector';
+import ThemeToggle from './ThemeToggle';
 import { useI18n } from '../i18n/I18nContext';
 
 export default function Navbar({
@@ -65,7 +66,8 @@ export default function Navbar({
             </h1>
           </div>
 
-          <div className="flex items-center shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
+            <ThemeToggle variant="dark" className="w-9 h-9 bg-[#1F2937]/90 border-slate-700/80" />
             {onOpenEventPlanner && activeTab !== 'event-planner' && activeTab !== 'new-workout' && (
               <button
                 type="button"
@@ -190,6 +192,7 @@ export default function Navbar({
               </button>
             )}
 
+            <ThemeToggle variant="dark" />
             <LanguageSelector variant="dark" />
 
             <button

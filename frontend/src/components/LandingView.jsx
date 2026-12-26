@@ -4,6 +4,8 @@ import {
   ArrowRight,
   BarChart2,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Compass,
   HeartPulse,
   Lock,
@@ -16,6 +18,7 @@ import {
 } from './GoogleIcon';
 import GoogleIcon from './GoogleIcon';
 import LanguageSelector from './LanguageSelector';
+import ThemeToggle from './ThemeToggle';
 import { useI18n } from '../i18n/I18nContext';
 
 function Reveal({ children, variant = 'up', delayMs = 0, className = '' }) {
@@ -131,6 +134,7 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
   const { t, L } = useI18n();
   const [activeCoachTab, setActiveCoachTab] = useState('planner');
   const [selectedSport, setSelectedSport] = useState('RUN_WALK');
+  const [selectedTelemetryZone, setSelectedTelemetryZone] = useState('Z2');
   const [openFaqIdx, setOpenFaqIdx] = useState(-1);
   const [scrollY, setScrollY] = useState(0);
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -213,7 +217,8 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
       badge: t('landing.tabs.garminBadge'),
       title: t('landing.tabs.garminTitle'),
       desc: t('landing.tabs.garminDesc'),
-      image: '/images/coach-cycling.jpg',
+      image: '/images/bike-real.jpg',
+      imgClass: 'object-[50%_54%]',
       imageAlt: t('landing.tabs.garminTitle'),
       highlightTitle: t('landing.tabs.garminHiTitle'),
       highlightSub: t('landing.tabs.garminHiSub'),
@@ -304,7 +309,7 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
       eyebrow: L('205 BADGES • RECORDES PESSOAIS', '205 BADGES • PERSONAL RECORDS', '205 INSIGNIAS • RÉCORDS'),
       title: L('Da primeira volta aos 226 km.', 'From your first lap to 226 km.', 'Desde tu primera vuelta hasta los 226 km.'),
       subtitle: L('Conquiste medalhas, quebre recordes e acompanhe o Dashboard.', 'Unlock badges, beat PRs and track progress in your Dashboard.', 'Desbloquea insignias, rompe marcas y sigue tu Dashboard.'),
-      chip: L('205 Conquistas • 46 RPs', '205 Badges • 46 PRs', '205 Logros • 46 Récords')
+      chip: L('205 Conquistas • RPs Auto', '205 Badges • Auto PRs', '205 Logros • Récords')
     }
   ];
 
@@ -342,7 +347,7 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
   const activeMobileSlide = mobileSlides[mobileSlide] || mobileSlides[0];
 
   return (
-    <div className="min-h-[100dvh] bg-white text-[#111827] font-['Inter'] overflow-x-clip selection:bg-orange-100 selection:text-[#EA580C]">
+    <div className="min-h-[100dvh] bg-white dark:bg-[#0B1120] text-[#111827] dark:text-slate-100 font-['Inter'] overflow-x-clip selection:bg-orange-100 dark:selection:bg-orange-500/30 selection:text-[#EA580C] dark:selection:text-orange-300 transition-colors">
       {/* Mobile Native-App Onboarding (< md, unless user expands full presentation) */}
       {!mobileFullLanding && (
         <section
@@ -368,51 +373,88 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-[#0B1120] via-[#0B1120]/82 to-transparent" />
 
           {/* Top Bar: Clean Brand + Language Selector */}
-          <div className="relative z-10 px-4 pt-[calc(0.9rem+env(safe-area-inset-top))] flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-[#111827]/90 backdrop-blur-md border border-white/20 flex items-center justify-center font-bold font-['Outfit'] text-[#F97316] text-lg shadow-sm">
-                E
-              </div>
-              <div className="leading-tight">
-                <div className="font-['Outfit'] font-extrabold tracking-tight text-lg leading-none flex items-baseline text-white">
-                  efr
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#F97316] to-[#FDBA74] font-black">
-                    a
-                  </span>
-                </div>
-                <div className="text-[10px] font-medium tracking-[0.12em] text-white/75">
-                  HEALTH &amp; SPORTS
-                </div>
-              </div>
+          <div className="relative z-10 px-4 pt-[calc(0.75rem+env(safe-area-inset-top))] space-y-2.5">
+            {/* Stories-style 4-segment progress track */}
+            <div className="grid grid-cols-4 gap-1.5">
+              {mobileSlides.map((slide, idx) => (
+                <button
+                  key={slide.id}
+                  type="button"
+                  aria-label={`${idx + 1}`}
+                  onClick={() => {
+                    setMobileAutoPlay(false);
+                    setMobileSlide(idx);
+                  }}
+                  className="h-1 rounded-full bg-white/25 overflow-hidden cursor-pointer"
+                >
+                  {idx < mobileSlide && <div className="h-full w-full bg-[#F97316]" />}
+                  {idx === mobileSlide && (
+                    <div
+                      key={`${slide.id}-${mobileAutoPlay ? 'play' : 'pause'}`}
+                      className={`h-full w-full bg-[#F97316] ${mobileAutoPlay ? 'story-progress-fill' : ''}`}
+                    />
+                  )}
+                </button>
+              ))}
             </div>
 
-            <LanguageSelector variant="transparent" />
-          </div>
-
-          {/* Bottom Onboarding Dock (Thumb Zone) */}
-          <div className="relative z-10 px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-4">
-            {/* Slide Progress Indicators + Discreet Chip */}
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5">
-                {mobileSlides.map((slide, idx) => (
-                  <button
-                    key={slide.id}
-                    type="button"
-                    aria-label={`${idx + 1}`}
-                    onClick={() => {
-                      setMobileAutoPlay(false);
-                      setMobileSlide(idx);
-                    }}
-                    className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
-                      idx === mobileSlide ? 'w-7 bg-[#F97316]' : 'w-2 bg-white/35 hover:bg-white/60'
-                    }`}
-                  />
-                ))}
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-[#111827]/90 backdrop-blur-md border border-white/20 flex items-center justify-center font-bold font-['Outfit'] text-[#F97316] text-lg shadow-sm">
+                  E
+                </div>
+                <div className="leading-tight">
+                  <div className="font-['Outfit'] font-extrabold tracking-tight text-lg leading-none flex items-baseline text-white">
+                    efr
+                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#F97316] to-[#FDBA74] font-black">
+                      a
+                    </span>
+                  </div>
+                  <div className="text-[10px] font-medium tracking-[0.12em] text-white/75">
+                    HEALTH &amp; SPORTS
+                  </div>
+                </div>
               </div>
 
-              <span className="text-[11px] font-medium px-2.5 py-1 rounded-full bg-white/12 backdrop-blur-md border border-white/15 text-white/90 tabular-nums">
+              <div className="flex items-center gap-1.5">
+                <ThemeToggle variant="transparent" className="w-8 h-8" />
+                <LanguageSelector variant="transparent" />
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom Onboarding Dock (Thumb Zone — clean CTA with room for athlete photo) */}
+          <div className="relative z-10 px-5 pb-[calc(1.1rem+env(safe-area-inset-bottom))] space-y-3.5">
+            {/* Metric Chip + Subtle Prev/Next Slide Controls */}
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-medium px-2.5 py-1 rounded-full bg-white/14 backdrop-blur-md border border-white/20 text-white/95 tabular-nums">
                 {activeMobileSlide.chip}
               </span>
+
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  aria-label={L('Anterior', 'Previous', 'Anterior')}
+                  onClick={() => {
+                    setMobileAutoPlay(false);
+                    setMobileSlide((prev) => (prev - 1 + mobileSlides.length) % mobileSlides.length);
+                  }}
+                  className="w-7 h-7 rounded-full bg-white/12 hover:bg-white/25 border border-white/20 flex items-center justify-center text-white/90 transition cursor-pointer"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  aria-label={L('Próximo', 'Next', 'Siguiente')}
+                  onClick={() => {
+                    setMobileAutoPlay(false);
+                    setMobileSlide((prev) => (prev + 1) % mobileSlides.length);
+                  }}
+                  className="w-7 h-7 rounded-full bg-white/12 hover:bg-white/25 border border-white/20 flex items-center justify-center text-white/90 transition cursor-pointer"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
             </div>
 
             {/* Concise Headline & Single-Line Subtitle */}
@@ -428,8 +470,8 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
               </p>
             </div>
 
-            {/* Primary Thumb Actions */}
-            <div className="space-y-2.5 pt-1">
+            {/* Primary CTA + Compact Secondary Action */}
+            <div className="space-y-2 pt-0.5">
               <button
                 type="button"
                 onClick={onNavigateToLogin}
@@ -439,27 +481,26 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
                 <ArrowRight className="w-4 h-4" />
               </button>
 
-              <button
-                type="button"
-                onClick={onNavigateToRegister}
-                className="w-full min-h-[46px] bg-white/12 hover:bg-white/20 backdrop-blur-md active:scale-[0.99] text-white font-medium font-['Outfit'] text-[15px] px-6 py-2.5 rounded-2xl border border-white/25 transition cursor-pointer"
-              >
-                {t('landing.ctaSecondary')}
-              </button>
-            </div>
+              <div className="flex items-center justify-between gap-2 pt-0.5">
+                <button
+                  type="button"
+                  onClick={onNavigateToRegister}
+                  className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/18 border border-white/20 text-[13px] font-medium text-white transition cursor-pointer"
+                >
+                  {L('Criar conta grátis', 'Free account', 'Cuenta gratis')}
+                </button>
 
-            {/* Subtle Link to Expand Full Presentation if Desired */}
-            <div className="pt-0.5 text-center">
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileFullLanding(true);
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                className="text-xs font-medium text-white/70 hover:text-white transition cursor-pointer py-1 px-2"
-              >
-                {L('Ver apresentação completa ↓', 'View full presentation ↓', 'Ver presentación completa ↓')}
-              </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileFullLanding(true);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  className="text-xs font-medium text-white/75 hover:text-white transition cursor-pointer py-2 px-2"
+                >
+                  {L('Apresentação completa ↓', 'Full overview ↓', 'Ver completo ↓')}
+                </button>
+              </div>
             </div>
           </div>
         </section>
@@ -485,7 +526,7 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
       <header
         className={`fixed top-0 left-0 right-0 z-50 pt-[env(safe-area-inset-top)] transition-all duration-300 ${
           scrolledHeader
-            ? 'bg-white/88 backdrop-blur-xl border-b border-slate-200/75 shadow-xs text-[#111827]'
+            ? 'bg-white/88 dark:bg-[#0B1120]/90 backdrop-blur-xl border-b border-slate-200/75 dark:border-slate-800/80 shadow-xs text-[#111827] dark:text-white'
             : 'bg-gradient-to-b from-black/50 via-black/20 to-transparent border-b border-transparent text-white'
         }`}
       >
@@ -500,7 +541,7 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
             </div>
             <div className="leading-tight">
               <div className={`font-['Outfit'] font-extrabold tracking-tight text-base sm:text-lg leading-none flex items-baseline transition-colors ${
-                scrolledHeader ? 'text-[#111827]' : 'text-white'
+                scrolledHeader ? 'text-[#111827] dark:text-white' : 'text-white'
               }`}>
                 efr
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#F97316] to-[#FDBA74] font-black">
@@ -508,7 +549,7 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
                 </span>
               </div>
               <div className={`hidden min-[380px]:block text-[10px] font-medium tracking-[0.12em] transition-colors ${
-                scrolledHeader ? 'text-slate-500' : 'text-white/80'
+                scrolledHeader ? 'text-slate-500 dark:text-slate-400' : 'text-white/80'
               }`}>
                 HEALTH &amp; SPORTS
               </div>
@@ -516,16 +557,17 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
           </div>
 
           <nav className={`hidden md:flex items-center gap-6 text-sm font-medium transition-colors ${
-            scrolledHeader ? 'text-slate-600' : 'text-white/90'
+            scrolledHeader ? 'text-slate-600 dark:text-slate-300' : 'text-white/90'
           }`}>
-            <a href="#treinador" className={scrolledHeader ? 'hover:text-[#111827] transition' : 'hover:text-white transition'}>{t('landing.navCoach')}</a>
-            <a href="#telemetria" className={scrolledHeader ? 'hover:text-[#111827] transition' : 'hover:text-white transition'}>{t('landing.navTelemetry')}</a>
-            <a href="#saude-banner" className={scrolledHeader ? 'hover:text-[#111827] transition' : 'hover:text-white transition'}>{t('landing.navHealth')}</a>
-            <a href="#modalidades" className={scrolledHeader ? 'hover:text-[#111827] transition' : 'hover:text-white transition'}>{t('landing.navSports')}</a>
-            <a href="#duvidas" className={scrolledHeader ? 'hover:text-[#111827] transition' : 'hover:text-white transition'}>{t('landing.navFaq')}</a>
+            <a href="#treinador" className={scrolledHeader ? 'hover:text-[#111827] dark:hover:text-white transition' : 'hover:text-white transition'}>{t('landing.navCoach')}</a>
+            <a href="#telemetria" className={scrolledHeader ? 'hover:text-[#111827] dark:hover:text-white transition' : 'hover:text-white transition'}>{t('landing.navTelemetry')}</a>
+            <a href="#saude-banner" className={scrolledHeader ? 'hover:text-[#111827] dark:hover:text-white transition' : 'hover:text-white transition'}>{t('landing.navHealth')}</a>
+            <a href="#modalidades" className={scrolledHeader ? 'hover:text-[#111827] dark:hover:text-white transition' : 'hover:text-white transition'}>{t('landing.navSports')}</a>
+            <a href="#duvidas" className={scrolledHeader ? 'hover:text-[#111827] dark:hover:text-white transition' : 'hover:text-white transition'}>{t('landing.navFaq')}</a>
           </nav>
 
           <div className="flex items-center gap-1.5 sm:gap-2 select-none [-webkit-tap-highlight-color:transparent]">
+            <ThemeToggle variant={scrolledHeader ? 'light' : 'transparent'} className="w-8 h-8" />
             <LanguageSelector variant={scrolledHeader ? 'light' : 'transparent'} />
 
             <button
@@ -533,7 +575,7 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
               onClick={onNavigateToRegister}
               className={`min-h-[38px] px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full text-[13px] sm:text-sm font-medium sm:font-semibold transition active:scale-[0.98] cursor-pointer whitespace-nowrap ${
                 scrolledHeader
-                  ? 'text-slate-700 hover:bg-slate-100'
+                  ? 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
                   : 'text-white/95 hover:bg-white/15'
               }`}
             >
@@ -544,7 +586,7 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
               onClick={onNavigateToLogin}
               className={`min-h-[38px] text-[13px] sm:text-sm font-semibold font-['Outfit'] px-3.5 sm:px-5 py-2 rounded-full transition-all duration-200 active:scale-[0.98] flex items-center gap-1.5 shadow-xs cursor-pointer whitespace-nowrap ${
                 scrolledHeader
-                  ? 'bg-[#111827] hover:bg-[#F97316] text-white'
+                  ? 'bg-[#111827] dark:bg-[#F97316] hover:bg-[#F97316] dark:hover:bg-[#EA580C] text-white'
                   : 'bg-[#F97316] hover:bg-[#EA580C] text-white'
               }`}
             >
@@ -630,15 +672,15 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
             className="lg:col-span-5 flex flex-col gap-3 items-stretch sm:items-end transition-transform duration-150 max-sm:!transform-none max-w-md mx-auto w-full lg:max-w-none"
             style={{ transform: `translate3d(0, ${heroCardParallaxY.toFixed(1)}px, 0)` }}
           >
-            <div className="hidden sm:block sm:animate-float-slow w-full sm:max-w-[310px] bg-white/95 backdrop-blur-xl rounded-2xl p-3.5 sm:p-4 border border-white/80 shadow-2xl">
+            <div className="hidden sm:block sm:animate-float-slow w-full sm:max-w-[310px] bg-white/95 dark:bg-[#111827]/95 backdrop-blur-xl rounded-2xl p-3.5 sm:p-4 border border-white/80 dark:border-slate-700/90 shadow-2xl">
               <div className="flex items-center justify-between gap-2 mb-2">
-                <span className="inline-flex items-center gap-1.5 text-[13px] font-['Outfit'] font-semibold text-[#111827] truncate">
+                <span className="inline-flex items-center gap-1.5 text-[13px] font-['Outfit'] font-semibold text-[#111827] dark:text-white truncate">
                   <Trophy className="w-4 h-4 text-[#F97316] shrink-0" />
                   {t('landing.demoEvent')}
                 </span>
                 <span className="font-sans tabular-nums text-xs font-bold text-[#EA580C]">68%</span>
               </div>
-              <div className="relative h-2 w-full bg-slate-200/80 rounded-full overflow-hidden">
+              <div className="relative h-2 w-full bg-slate-200/80 dark:bg-slate-800 rounded-full overflow-hidden">
                 <div
                   className="h-full rounded-full bg-gradient-to-r from-[#F97316] via-amber-500 to-emerald-500 relative overflow-hidden"
                   style={{ width: '68%' }}
@@ -646,42 +688,75 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
                   <div className="absolute inset-0 w-1/2 bg-gradient-to-r from-transparent via-white/50 to-transparent event-loading-shimmer" />
                 </div>
               </div>
-              <div className="mt-2 flex items-center justify-between text-xs font-medium text-slate-600 tabular-nums">
+              <div className="mt-2 flex items-center justify-between text-xs font-medium text-slate-600 dark:text-slate-300 tabular-nums">
                 <span>{t('landing.demoEventWorkouts')}</span>
-                <span className="font-sans font-semibold text-slate-800">84 / 120 km</span>
+                <span className="font-sans font-semibold text-slate-800 dark:text-slate-100">84 / 120 km</span>
               </div>
             </div>
 
-            <div className="w-full sm:max-w-[290px] bg-white/95 backdrop-blur-xl rounded-2xl overflow-hidden border border-white/80 shadow-2xl">
-              <div className="bg-gradient-to-r from-[#6EE7B7] to-[#A7F3D0] text-[#064E3B] px-3.5 py-2 grid grid-cols-3 items-center">
-                <GoogleIcon name="check_circle" filled className="w-4 h-4 text-[#15803D]" />
-                <div className="flex justify-center">
-                  <div className="w-7 h-7 rounded-full bg-white/95 border border-emerald-200 flex items-center justify-center shadow-2xs">
-                    <GoogleIcon name="directions_run" className="w-4 h-4 text-[#064E3B]" />
-                  </div>
+            <div className="w-full sm:max-w-[300px] bg-white/95 dark:bg-[#111827]/95 backdrop-blur-xl rounded-2xl overflow-hidden border border-white/80 dark:border-slate-700/90 shadow-2xl">
+              <div className="bg-gradient-to-br from-emerald-100 via-emerald-200/70 to-teal-100 dark:from-emerald-950/85 dark:via-emerald-900/60 dark:to-teal-950/80 text-emerald-950 dark:text-emerald-100 border-b border-emerald-200/90 dark:border-emerald-800/70 px-3 py-2 grid grid-cols-[1fr_auto_1fr] items-center">
+                <div className="flex items-center justify-start">
+                  <span className="p-1 rounded-lg bg-white/85 dark:bg-slate-900/80 border border-emerald-300/80 dark:border-emerald-700/70 text-emerald-800 dark:text-emerald-300 inline-flex items-center justify-center shadow-2xs">
+                    <GoogleIcon name="done_all" className="w-3.5 h-3.5" />
+                  </span>
                 </div>
-                <div className="flex justify-end">
-                  <GoogleIcon name="sentiment_satisfied" filled className="w-4 h-4 text-[#047857]" />
+                <div className="flex justify-center">
+                  <GoogleIcon name="directions_run" className="w-9 h-9 text-[34px]! text-emerald-700 dark:text-emerald-400" style={{ lineHeight: 1 }} />
+                </div>
+                <div className="flex items-center justify-end gap-1">
+                  <span className="p-1 rounded-lg bg-white/85 dark:bg-slate-900/80 border border-emerald-300/80 dark:border-emerald-700/70 text-emerald-800 dark:text-emerald-300 inline-flex items-center justify-center shadow-2xs">
+                    <GoogleIcon name="info" className="w-3.5 h-3.5" />
+                  </span>
+                  <span className="p-1 rounded-lg bg-white/95 dark:bg-slate-900/85 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-200 dark:ring-emerald-700/60 inline-flex items-center justify-center shadow-2xs">
+                    <GoogleIcon name="sentiment_satisfied" filled className="w-3.5 h-3.5" />
+                  </span>
                 </div>
               </div>
-              <div className="px-3 py-2 border-b border-slate-100 text-[13px] font-semibold font-['Outfit'] text-center text-[#111827]">
+              <div className="px-3 py-2 border-b border-slate-100 dark:border-slate-800 text-[13px] font-semibold font-sans tracking-tight text-center text-[#111827] dark:text-white truncate">
                 {t('landing.demoCardTitle')}
               </div>
-              <div className="p-3.5 space-y-1.5 font-sans text-[13px] tabular-nums">
-                <div className="grid grid-cols-[1fr_24px_1fr] items-center text-center">
-                  <span className="font-medium text-slate-700">8.0 km</span>
-                  <GoogleIcon name="add_road" filled className="w-4 h-4 mx-auto text-slate-400" />
-                  <span className="text-[#15803D] font-semibold">8.2 km</span>
+              <div className="px-3 pt-2 pb-2.5 space-y-1.5 font-sans text-[12px] tabular-nums">
+                <div className="grid grid-cols-[1fr_24px_1fr] items-center text-center pb-0.5 border-b border-slate-100/80 dark:border-slate-800">
+                  <span className="text-[9px] font-normal uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                    {L('Planejado', 'Planned', 'Planeado')}
+                  </span>
+                  <span />
+                  <span className="text-[9px] font-normal uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                    {L('Realizado', 'Actual', 'Realizado')}
+                  </span>
                 </div>
                 <div className="grid grid-cols-[1fr_24px_1fr] items-center text-center">
-                  <span className="font-medium text-slate-700">04:15/km</span>
-                  <GoogleIcon name="bolt" filled className="w-4 h-4 mx-auto text-amber-500" />
-                  <span className="text-[#15803D] font-semibold">04:08/km</span>
+                  <span className="font-normal text-slate-700 dark:text-slate-300">8.0 km</span>
+                  <GoogleIcon name="add_road" filled className="w-4 h-4 mx-auto text-[#8B4513] dark:text-amber-500" />
+                  <span className="text-[#15803D] dark:text-emerald-400 font-bold">8.2 km</span>
                 </div>
                 <div className="grid grid-cols-[1fr_24px_1fr] items-center text-center">
-                  <span className="font-medium text-slate-700">{t('landing.demoIntensity')}</span>
-                  <GoogleIcon name="favorite" filled className="w-4 h-4 mx-auto text-rose-500" />
-                  <span className="font-semibold text-[#111827]">168 bpm</span>
+                  <span className="font-normal text-slate-700 dark:text-slate-300">0:34:00</span>
+                  <GoogleIcon name="timer" className="w-4 h-4 mx-auto text-blue-600 dark:text-sky-400" />
+                  <span className="text-[#15803D] dark:text-emerald-400 font-bold">33:45</span>
+                </div>
+                <div className="grid grid-cols-[1fr_24px_1fr] items-center text-center">
+                  <span className="font-normal text-slate-700 dark:text-slate-300">04:15/km</span>
+                  <GoogleIcon name="bolt" filled className="w-4 h-4 mx-auto text-yellow-500" />
+                  <span className="text-[#15803D] dark:text-emerald-400 font-bold">04:08/km</span>
+                </div>
+                <div className="grid grid-cols-[1fr_24px_1fr] items-center text-center">
+                  <span className="font-normal text-slate-700 dark:text-slate-300">{t('landing.demoIntensity')}</span>
+                  <GoogleIcon name="favorite" filled className="w-4 h-4 mx-auto text-red-500" />
+                  <span className="font-semibold text-[#111827] dark:text-white">168 bpm</span>
+                </div>
+              </div>
+              <div className="bg-slate-50/90 dark:bg-slate-800/70 border-t border-slate-100 dark:border-slate-800 px-3 py-1.5 space-y-1">
+                <div className="w-full h-1 bg-slate-200/80 dark:bg-slate-700 rounded-full overflow-hidden">
+                  <div className="h-full w-full bg-[#16A34A] rounded-full" />
+                </div>
+                <div className="flex items-center justify-between text-[10px] font-sans tabular-nums text-slate-500 dark:text-slate-400">
+                  <span className="inline-flex items-center gap-0.5 font-bold text-[#111827] dark:text-slate-100">
+                    <GoogleIcon name="bolt" filled className="w-3 h-3 text-[#F97316]" />
+                    64 TSS <span className="text-[#15803D] dark:text-emerald-400 font-semibold">(+200m)</span>
+                  </span>
+                  <span className="font-semibold">3 {L('etapas', 'stages', 'etapas')}</span>
                 </div>
               </div>
             </div>
@@ -690,13 +765,13 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
       </section>
 
       {/* 3. Modular Feature Tabs */}
-      <section id="treinador" className="py-14 sm:py-24 px-4 sm:px-6 bg-white">
+      <section id="treinador" className="py-14 sm:py-24 px-4 sm:px-6 bg-white dark:bg-[#0B1120] transition-colors">
         <div className="max-w-6xl mx-auto space-y-8 sm:space-y-10">
           <Reveal className="max-w-2xl space-y-2.5">
             <span className="text-xs font-bold text-[#EA580C] uppercase tracking-[0.08em]">
               {t('landing.coachSectionEyebrow')}
             </span>
-            <h2 className="text-[26px] sm:text-4xl font-extrabold font-['Outfit'] tracking-tight text-[#111827] leading-[1.15] text-balance">
+            <h2 className="text-[26px] sm:text-4xl font-extrabold font-['Outfit'] tracking-tight text-[#111827] dark:text-white leading-[1.15] text-balance">
               {t('landing.coachSectionTitle')}
             </h2>
           </Reveal>
@@ -713,8 +788,8 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
                     onClick={() => setActiveCoachTab(tab.id)}
                     className={`shrink-0 min-h-[38px] px-3.5 py-2 rounded-full text-xs font-semibold font-['Outfit'] border transition cursor-pointer ${
                       isActive
-                        ? 'bg-[#111827] text-white border-[#111827] shadow-xs'
-                        : 'bg-[#F6F5F1] text-slate-700 border-slate-200'
+                        ? 'bg-[#111827] dark:bg-[#F97316] text-white border-[#111827] dark:border-[#F97316] shadow-xs'
+                        : 'bg-[#F6F5F1] dark:bg-[#111827] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800'
                     }`}
                   >
                     {tab.badge}
@@ -722,14 +797,14 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
                 );
               })}
             </div>
-            <div className="bg-[#F6F5F1] rounded-2xl p-4 border border-slate-200/80 space-y-1.5">
+            <div className="bg-[#F6F5F1] dark:bg-[#111827] rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 space-y-1.5">
               <div className="text-xs font-bold text-[#EA580C] uppercase tracking-wider">
                 {currentTab.badge}
               </div>
-              <h3 className="text-lg font-bold font-['Outfit'] text-[#111827] leading-snug">
+              <h3 className="text-lg font-bold font-['Outfit'] text-[#111827] dark:text-white leading-snug">
                 {currentTab.title}
               </h3>
-              <p className="text-[15px] text-slate-700 leading-[1.6] text-pretty">
+              <p className="text-[15px] text-slate-700 dark:text-slate-300 leading-[1.6] text-pretty">
                 {currentTab.desc}
               </p>
             </div>
@@ -746,31 +821,31 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
                     onClick={() => setActiveCoachTab(tab.id)}
                     className={`w-full text-left p-4 sm:p-5 rounded-3xl border transition-all duration-200 cursor-pointer ${
                       isActive
-                        ? 'bg-[#F6F5F1] border-slate-300/90 shadow-sm'
-                        : 'bg-white border-transparent hover:bg-slate-50/80 hover:border-slate-200/70'
+                        ? 'bg-[#F6F5F1] dark:bg-[#111827] border-slate-300/90 dark:border-slate-700 shadow-sm'
+                        : 'bg-white dark:bg-transparent border-transparent hover:bg-slate-50/80 dark:hover:bg-[#111827]/60 hover:border-slate-200/70 dark:hover:border-slate-800'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 mb-1">
                       <span className={`text-[11px] font-bold tracking-wider uppercase ${
-                        isActive ? 'text-[#EA580C]' : 'text-slate-400'
+                        isActive ? 'text-[#EA580C]' : 'text-slate-400 dark:text-slate-500'
                       }`}>
                         {tab.badge}
                       </span>
                       {tab.id === 'replan' && (
-                        <RefreshCw className={`w-3.5 h-3.5 ${isActive ? 'text-[#F97316]' : 'text-slate-300'}`} />
+                        <RefreshCw className={`w-3.5 h-3.5 ${isActive ? 'text-[#F97316]' : 'text-slate-300 dark:text-slate-600'}`} />
                       )}
                       {tab.id === 'load' && (
-                        <Activity className={`w-3.5 h-3.5 ${isActive ? 'text-[#F97316]' : 'text-slate-300'}`} />
+                        <Activity className={`w-3.5 h-3.5 ${isActive ? 'text-[#F97316]' : 'text-slate-300 dark:text-slate-600'}`} />
                       )}
                       {tab.id === 'garmin' && (
-                        <Zap className={`w-3.5 h-3.5 ${isActive ? 'text-[#06B6D4]' : 'text-slate-300'}`} />
+                        <Zap className={`w-3.5 h-3.5 ${isActive ? 'text-[#06B6D4]' : 'text-slate-300 dark:text-slate-600'}`} />
                       )}
                     </div>
-                    <h3 className="text-lg font-bold font-['Outfit'] text-[#111827] leading-snug">
+                    <h3 className="text-lg font-bold font-['Outfit'] text-[#111827] dark:text-white leading-snug">
                       {tab.title}
                     </h3>
                     <p className={`text-sm leading-relaxed mt-1.5 transition-colors ${
-                      isActive ? 'text-slate-600' : 'text-slate-500 line-clamp-2'
+                      isActive ? 'text-slate-600 dark:text-slate-300' : 'text-slate-500 dark:text-slate-400 line-clamp-2'
                     }`}>
                       {tab.desc}
                     </p>
@@ -782,30 +857,30 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
             <Reveal variant="right" delayMs={80} className="lg:col-span-7">
               <div
                 key={currentTab.id}
-                className="animate-fade-in bg-[#F6F5F1] rounded-[28px] sm:rounded-[32px] p-3 sm:p-4 border border-slate-200/70 shadow-sm space-y-3"
+                className="animate-fade-in bg-[#F6F5F1] dark:bg-[#111827] rounded-[28px] sm:rounded-[32px] p-3 sm:p-4 border border-slate-200/70 dark:border-slate-800 shadow-sm space-y-3"
               >
                 <div className="relative h-60 sm:h-80 rounded-[20px] sm:rounded-[24px] overflow-hidden group">
                   <img
                     src={currentTab.image}
                     alt={currentTab.imageAlt}
-                    className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
+                    className={`w-full h-full object-cover ${currentTab.imgClass || 'object-center'} transition-transform duration-700 group-hover:scale-105`}
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-slate-900/65 via-transparent to-transparent" />
-                  <div className="absolute bottom-3 left-3 right-3 sm:bottom-3.5 sm:left-3.5 sm:right-3.5 bg-white/95 backdrop-blur-md rounded-2xl p-3.5 border border-slate-200/80 shadow-md">
+                  <div className="absolute bottom-3 left-3 right-3 sm:bottom-3.5 sm:left-3.5 sm:right-3.5 bg-white/95 dark:bg-[#0B1120]/92 backdrop-blur-md rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-700/80 shadow-md">
                     <div className="flex items-center justify-between gap-2 mb-2">
                       <div className="min-w-0">
-                        <div className="text-[13px] sm:text-sm font-bold font-['Outfit'] text-[#111827] truncate">
+                        <div className="text-[13px] sm:text-sm font-bold font-['Outfit'] text-[#111827] dark:text-white truncate">
                           {currentTab.highlightTitle}
                         </div>
-                        <div className="text-xs text-slate-600 truncate">
+                        <div className="text-xs text-slate-600 dark:text-slate-300 truncate">
                           {currentTab.highlightSub}
                         </div>
                       </div>
-                      <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-orange-100 text-[#EA580C] shrink-0 tabular-nums">
+                      <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-orange-100 dark:bg-orange-500/20 text-[#EA580C] dark:text-orange-300 shrink-0 tabular-nums">
                         {currentTab.highlightTag}
                       </span>
                     </div>
-                    <div className="h-2 w-full bg-slate-200/80 rounded-full overflow-hidden">
+                    <div className="h-2 w-full bg-slate-200/80 dark:bg-slate-800 rounded-full overflow-hidden">
                       <div
                         className="h-full rounded-full bg-gradient-to-r from-[#F97316] via-amber-500 to-emerald-500 transition-all duration-700"
                         style={{ width: `${currentTab.progressDemo}%` }}
@@ -818,9 +893,9 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
                   {currentTab.statusItems.map((item) => (
                     <div
                       key={item.label}
-                      className="bg-white rounded-xl sm:rounded-2xl px-2.5 sm:px-3.5 py-2 sm:py-2.5 border border-slate-200/70 flex flex-col items-start justify-between gap-1"
+                      className="bg-white dark:bg-[#1E293B] rounded-xl sm:rounded-2xl px-2.5 sm:px-3.5 py-2 sm:py-2.5 border border-slate-200/70 dark:border-slate-700/70 flex flex-col items-start justify-between gap-1"
                     >
-                      <span className="text-[10px] sm:text-[11px] uppercase text-slate-500 font-semibold tracking-wide truncate w-full">
+                      <span className="text-[10px] sm:text-[11px] uppercase text-slate-500 dark:text-slate-400 font-semibold tracking-wide truncate w-full">
                         {item.label}
                       </span>
                       <span className={`text-[11px] sm:text-[13px] font-bold px-2 py-0.5 rounded-full tabular-nums truncate max-w-full ${item.tone}`}>
@@ -835,30 +910,30 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
 
           {/* Updated System Capabilities Strip */}
           {highlightItems.length > 0 && (
-            <div className="pt-4 sm:pt-6 border-t border-slate-100 space-y-4">
+            <div className="pt-4 sm:pt-6 border-t border-slate-100 dark:border-slate-800 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-1">
                 <div>
                   <span className="text-xs font-bold text-[#EA580C] uppercase tracking-[0.08em]">
                     {t('landing.highlightsEyebrow')}
                   </span>
-                  <h3 className="text-xl sm:text-2xl font-bold font-['Outfit'] text-[#111827]">
+                  <h3 className="text-xl sm:text-2xl font-bold font-['Outfit'] text-[#111827] dark:text-white">
                     {t('landing.highlightsTitle')}
                   </h3>
                 </div>
               </div>
-              <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3.5">
+              <div className="flex overflow-x-auto snap-x snap-mandatory gap-2.5 pb-2 -mx-4 px-4 lg:grid lg:grid-cols-3 lg:gap-3.5 lg:overflow-visible lg:mx-0 lg:px-0 lg:pb-0 no-scrollbar">
                 {highlightItems.map((item) => (
                   <div
                     key={item.title}
-                    className="bg-[#F6F5F1]/80 hover:bg-white rounded-2xl p-3 sm:p-5 border border-slate-200/75 transition hover:shadow-sm space-y-1.5 sm:space-y-2"
+                    className="shrink-0 w-[215px] snap-start lg:w-auto bg-[#F6F5F1]/80 dark:bg-[#111827] hover:bg-white dark:hover:bg-[#1E293B] rounded-2xl p-3.5 sm:p-5 border border-slate-200/75 dark:border-slate-800 transition hover:shadow-sm space-y-1.5 sm:space-y-2"
                   >
-                    <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-[#F97316] shadow-2xs">
+                    <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-[#F97316] shadow-2xs">
                       <GoogleIcon name={item.icon} className="w-4 h-4 sm:w-5 sm:h-5" />
                     </div>
-                    <h4 className="text-sm sm:text-base font-bold font-['Outfit'] text-[#111827] leading-snug">
+                    <h4 className="text-sm sm:text-base font-bold font-['Outfit'] text-[#111827] dark:text-white leading-snug">
                       {item.title}
                     </h4>
-                    <p className="text-xs sm:text-sm text-slate-600 leading-snug sm:leading-relaxed line-clamp-2 sm:line-clamp-none">
+                    <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-snug sm:leading-relaxed line-clamp-2 sm:line-clamp-none">
                       {item.desc}
                     </p>
                   </div>
@@ -870,20 +945,20 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
       </section>
 
       {/* 3.5 Garmin Connect + Mapas GPS + ECharts Showcase */}
-      <section id="telemetria" className="py-12 sm:py-20 px-4 sm:px-6 bg-[#F6F5F1]/70 border-y border-slate-200/70">
+      <section id="telemetria" className="py-12 sm:py-20 px-4 sm:px-6 bg-[#F6F5F1]/70 dark:bg-[#0F172A] border-y border-slate-200/70 dark:border-slate-800 transition-colors">
         <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <Reveal variant="left" className="lg:col-span-5 space-y-4">
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0891B2] uppercase tracking-[0.08em]">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0891B2] dark:text-[#22D3EE] uppercase tracking-[0.08em]">
               <Compass className="w-4 h-4 text-[#06B6D4]" />
               {t('landing.telemetrySection.eyebrow')}
             </span>
-            <h2 className="text-[26px] sm:text-4xl font-extrabold font-['Outfit'] tracking-tight text-[#111827] leading-[1.15] text-balance">
+            <h2 className="text-[26px] sm:text-4xl font-extrabold font-['Outfit'] tracking-tight text-[#111827] dark:text-white leading-[1.15] text-balance">
               {t('landing.telemetrySection.title')}
             </h2>
-            <p className="text-[15px] sm:text-base text-slate-600 leading-[1.6] text-pretty">
+            <p className="text-[15px] sm:text-base text-slate-600 dark:text-slate-300 leading-[1.6] text-pretty">
               {t('landing.telemetrySection.desc')}
             </p>
-            <div className="space-y-2.5 pt-1 text-sm text-slate-700 font-medium">
+            <div className="space-y-2.5 pt-1 text-sm text-slate-700 dark:text-slate-200 font-medium">
               <div className="flex items-start gap-2.5">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
                 <span>{t('landing.telemetrySection.cardPoint1')}</span>
@@ -900,28 +975,58 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
           </Reveal>
 
           <Reveal variant="right" delayMs={80} className="lg:col-span-7">
-            <div className="bg-white rounded-[28px] p-4 sm:p-6 border border-slate-200/90 shadow-md space-y-4">
+            {(() => {
+              const telemetryZones = {
+                Z1: { name: L('Z1 Recuperação', 'Z1 Recovery', 'Z1 Recuperación'), pct: '12%', hr: '112–128 bpm', pace: '05:45 /km', pill: 'bg-slate-200/90 text-slate-800 border-slate-300', bar: '#94A3B8' },
+                Z2: { name: L('Z2 Base Aeróbia', 'Z2 Aerobic Base', 'Z2 Base Aeróbica'), pct: '52%', hr: '129–144 bpm', pace: '04:48 /km', pill: 'bg-emerald-100 text-emerald-800 border-emerald-300', bar: '#10B981' },
+                Z3: { name: L('Z3 Tempo / Ritmo', 'Z3 Tempo', 'Z3 Tempo'), pct: '21%', hr: '145–158 bpm', pace: '04:22 /km', pill: 'bg-blue-100 text-blue-800 border-blue-300', bar: '#06B6D4' },
+                Z4: { name: L('Z4 Limiar Anaeróbio', 'Z4 Threshold', 'Z4 Umbral'), pct: '11%', hr: '159–171 bpm', pace: '04:02 /km', pill: 'bg-amber-100 text-amber-800 border-amber-300', bar: '#F59E0B' },
+                Z5: { name: L('Z5 VO2 Máx', 'Z5 VO2 Max', 'Z5 VO2 Máx'), pct: '4%', hr: '172–185 bpm', pace: '03:42 /km', pill: 'bg-rose-100 text-rose-800 border-rose-300', bar: '#F43F5E' }
+              };
+              const activeZ = telemetryZones[selectedTelemetryZone] || telemetryZones.Z2;
+  return (
+            <div className="bg-white dark:bg-[#111827] rounded-[28px] p-4 sm:p-6 border border-slate-200/90 dark:border-slate-800 shadow-md space-y-4">
+              {/* Live ACWR & Training Load Micro-Strip */}
+              <div className="grid grid-cols-4 gap-1.5 sm:gap-2.5 text-center font-sans tabular-nums">
+                <div className="rounded-xl bg-slate-50 dark:bg-[#1E293B] border border-slate-200/75 dark:border-slate-700/70 py-2 px-1">
+                  <div className="text-[10px] font-semibold uppercase text-slate-400 dark:text-slate-400">CTL (28d)</div>
+                  <div className="text-sm sm:text-base font-bold text-[#111827] dark:text-white">59</div>
+                </div>
+                <div className="rounded-xl bg-slate-50 dark:bg-[#1E293B] border border-slate-200/75 dark:border-slate-700/70 py-2 px-1">
+                  <div className="text-[10px] font-semibold uppercase text-slate-400 dark:text-slate-400">ATL (7d)</div>
+                  <div className="text-sm sm:text-base font-bold text-[#111827] dark:text-white">64</div>
+                </div>
+                <div className="rounded-xl bg-slate-50 dark:bg-[#1E293B] border border-slate-200/75 dark:border-slate-700/70 py-2 px-1">
+                  <div className="text-[10px] font-semibold uppercase text-slate-400 dark:text-slate-400">TSB</div>
+                  <div className="text-sm sm:text-base font-bold text-emerald-600 dark:text-emerald-400">+5</div>
+                </div>
+                <div className="rounded-xl bg-emerald-50/70 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-800/70 py-2 px-1">
+                  <div className="text-[10px] font-semibold uppercase text-emerald-700 dark:text-emerald-400">ACWR</div>
+                  <div className="text-sm sm:text-base font-bold text-emerald-700 dark:text-emerald-300">1.08</div>
+                </div>
+              </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
                 {/* Visual Map Card Preview */}
-                <div className="sm:col-span-5 rounded-2xl border border-slate-200 bg-slate-50 p-3 space-y-2 flex flex-col justify-between">
-                  <div className="flex items-center justify-between text-[11px] font-sans font-semibold text-slate-500">
+                <div className="sm:col-span-5 rounded-2xl border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-[#1E293B] p-3 space-y-2 flex flex-col justify-between">
+                  <div className="flex items-center justify-between text-[11px] font-sans font-semibold text-slate-500 dark:text-slate-400">
                     <span>{t('landing.telemetrySection.cardMapLabel')}</span>
-                    <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-bold text-[10px]">FREE</span>
+                    <span className="px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-bold text-[10px]">FREE</span>
                   </div>
-                  <svg viewBox="0 0 220 140" className="w-full h-32 rounded-xl bg-[#EEF2F6] border border-slate-200/80">
-                    <path d="M0 32 H220 M0 74 H220 M0 112 H220 M45 0 V140 M112 0 V140 M176 0 V140" stroke="#DCE3EC" strokeWidth="1.2" />
+                  <svg viewBox="0 0 220 140" className="w-full h-32 rounded-xl bg-[#EEF2F6] dark:bg-[#0B1120] border border-slate-200/80 dark:border-slate-700">
+                    <path d="M0 32 H220 M0 74 H220 M0 112 H220 M45 0 V140 M112 0 V140 M176 0 V140" stroke="currentColor" className="text-slate-300 dark:text-slate-800" strokeWidth="1.2" />
                     <path
                       d="M34 112 C48 92, 36 58, 66 44 C94 31, 118 68, 142 52 C164 38, 152 20, 184 30 C196 34, 198 76, 174 96 C152 114, 96 104, 62 114 Z"
                       fill="none"
-                      stroke="#F97316"
-                      strokeOpacity="0.22"
+                      stroke={activeZ.bar}
+                      strokeOpacity="0.24"
                       strokeWidth="9"
                       strokeLinecap="round"
                     />
                     <path
                       d="M34 112 C48 92, 36 58, 66 44 C94 31, 118 68, 142 52 C164 38, 152 20, 184 30 C196 34, 198 76, 174 96 C152 114, 96 104, 62 114 Z"
                       fill="none"
-                      stroke="#F97316"
+                      stroke={activeZ.bar}
                       strokeWidth="3.2"
                       strokeLinecap="round"
                     />
@@ -929,19 +1034,19 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
                     <circle cx="142" cy="52" r="6" fill="#06B6D4" stroke="#FFFFFF" strokeWidth="2.5" />
                     <circle cx="62" cy="114" r="6" fill="#111827" stroke="#FFFFFF" strokeWidth="2" />
                   </svg>
-                  <div className="flex items-center justify-between text-[11px] font-sans tabular-nums text-slate-600">
+                  <div className="flex items-center justify-between text-[11px] font-sans tabular-nums text-slate-600 dark:text-slate-300">
                     <span>GPS 1s (.FIT)</span>
-                    <span className="font-semibold text-[#111827]">534 pts</span>
+                    <span className="font-semibold text-[#111827] dark:text-white">534 pts</span>
                   </div>
                 </div>
 
                 {/* Visual ECharts Curve Preview */}
-                <div className="sm:col-span-7 rounded-2xl border border-slate-200 bg-slate-50 p-3 space-y-2 flex flex-col justify-between">
-                  <div className="flex items-center justify-between text-[11px] font-sans font-semibold text-slate-500">
+                <div className="sm:col-span-7 rounded-2xl border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-[#1E293B] p-3 space-y-2 flex flex-col justify-between">
+                  <div className="flex items-center justify-between text-[11px] font-sans font-semibold text-slate-500 dark:text-slate-400">
                     <span>{t('landing.telemetrySection.cardChartLabel')}</span>
-                    <span className="px-1.5 py-0.5 rounded bg-cyan-100 text-cyan-700 font-bold text-[10px]">ZOOM</span>
+                    <span className="px-1.5 py-0.5 rounded bg-cyan-100 dark:bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 font-bold text-[10px]">ZOOM</span>
                   </div>
-                  <svg viewBox="0 0 300 140" className="w-full h-32 rounded-xl bg-white border border-slate-200/80 p-1">
+                  <svg viewBox="0 0 300 140" className="w-full h-32 rounded-xl bg-white dark:bg-[#0B1120] border border-slate-200/80 dark:border-slate-700 p-1">
                     <path d="M12 115 L52 96 L98 84 L145 98 L196 64 L245 78 L288 106 L288 128 L12 128 Z" fill="rgba(16,185,129,0.16)" />
                     <path d="M12 115 L52 96 L98 84 L145 98 L196 64 L245 78 L288 106" fill="none" stroke="#10B981" strokeWidth="1.6" />
                     <path d="M12 72 Q52 54, 98 60 T196 42 T288 52" fill="none" stroke="#06B6D4" strokeWidth="2.4" />
@@ -951,22 +1056,138 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
                     <circle cx="196" cy="42" r="4" fill="#06B6D4" />
                   </svg>
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-sans tabular-nums">
-                    <span className="text-rose-600 font-semibold">FC 152 bpm</span>
-                    <span className="text-[#0891B2] font-semibold">Pace 04:08 /km</span>
-                    <span className="text-emerald-700 font-semibold">+84 m</span>
+                    <span className="text-rose-600 dark:text-rose-400 font-semibold">{activeZ.hr}</span>
+                    <span className="text-[#0891B2] dark:text-[#22D3EE] font-semibold">{activeZ.pace}</span>
+                    <span className="text-emerald-700 dark:text-emerald-400 font-semibold">{activeZ.pct}</span>
                   </div>
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 bg-[#F6F5F1] rounded-2xl px-4 py-2.5 text-xs font-sans tabular-nums text-slate-700">
-                <span className="font-semibold">{t('landing.telemetrySection.cardLapsLabel')}</span>
-                <div className="flex items-center gap-1.5">
-                  <span className="px-2 py-0.5 rounded bg-slate-200/80 text-slate-700 font-semibold">Z1</span>
-                  <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 font-semibold">Z2</span>
-                  <span className="px-2 py-0.5 rounded bg-blue-100 text-blue-700 font-semibold">Z3</span>
-                  <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-700 font-semibold">Z4</span>
-                  <span className="px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-semibold">Z5</span>
+              {/* Interactive Zone Selector Strip */}
+              <div className="bg-[#F6F5F1] dark:bg-[#1E293B] rounded-2xl px-3.5 py-2.5 space-y-2 text-xs font-sans tabular-nums text-slate-700 dark:text-slate-200">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-semibold text-slate-700 dark:text-slate-200">{activeZ.name}</span>
+                  <div className="flex items-center gap-1.5">
+                    {Object.keys(telemetryZones).map((zKey) => {
+                      const isSel = selectedTelemetryZone === zKey;
+                      const zObj = telemetryZones[zKey];
+  return (
+                        <button
+                          key={zKey}
+                          type="button"
+                          onClick={() => setSelectedTelemetryZone(zKey)}
+                          className={`px-2 py-0.5 rounded-md font-semibold border transition cursor-pointer ${
+                            isSel
+                              ? `${zObj.pill} ring-2 ring-[#111827]/15 dark:ring-white/25 shadow-2xs`
+                              : 'bg-white/80 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:text-[#111827] dark:hover:text-white'
+                          }`}
+                        >
+                          {zKey}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
+              </div>
+            </div>
+              );
+            })()}
+          </Reveal>
+        </div>
+      </section>
+
+      {/* 3.8 AI Workout Guide + 205 Badges Progression Showcase */}
+      <section className="py-10 sm:py-16 px-4 sm:px-6 bg-white dark:bg-[#0B1120] border-b border-slate-100 dark:border-slate-800 transition-colors">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+          {/* Card A: Por que este treino existe? */}
+          <Reveal variant="left" className="bg-[#F6F5F1]/75 dark:bg-[#111827] rounded-[24px] p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between space-y-4">
+            <div className="space-y-2">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#EA580C]">
+                <GoogleIcon name="psychology" className="w-4 h-4" />
+                {L('ENTENDA CADA PRESCRIÇÃO', 'UNDERSTAND EVERY WORKOUT', 'ENTIENDE CADA SESIÓN')}
+              </span>
+              <h3 className="text-xl sm:text-2xl font-extrabold font-['Outfit'] text-[#111827] dark:text-white leading-snug">
+                {L('Por que este treino existe?', 'Why does this workout exist?', '¿Por qué existe esta sesión?')}
+              </h3>
+              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                {L(
+                  'Cada sessão traz a explicação fisiológica adaptada à sua fase, evento-alvo e carga recente — sem treinar no escuro.',
+                  'Every session explains its physiological purpose based on your phase, race goal, and recent load.',
+                  'Cada sesión explica su objetivo fisiológico según tu fase, prueba objetivo y carga reciente.'
+                )}
+              </p>
+            </div>
+
+            <div className="bg-white dark:bg-[#1E293B] rounded-2xl p-4 border border-slate-200/90 dark:border-slate-700/80 shadow-xs space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="w-7 h-7 rounded-lg bg-orange-50 dark:bg-orange-500/20 border border-orange-200 dark:border-orange-500/30 text-[#EA580C] dark:text-orange-300 flex items-center justify-center shrink-0">
+                    <GoogleIcon name="directions_bike" className="w-4 h-4" />
+                  </span>
+                  <span className="font-semibold text-sm text-[#111827] dark:text-white truncate">
+                    {L('Ciclismo Sprints 6×15s + Z2', 'Cycling 6×15s Sprints + Z2', 'Ciclismo Sprints 6×15s + Z2')}
+                  </span>
+                </div>
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 shrink-0 tabular-nums">
+                  56 TSS
+                </span>
+              </div>
+              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                {L(
+                  'Ativação neuromuscular alática antes do longão: recruta fibras rápidas com recuperação de 3 min sem gerar fadiga para o dia seguinte.',
+                  'Alactic neuromuscular activation before your long ride: wakes up fast fibers with 3 min recovery and minimal fatigue.',
+                  'Activación neuromuscular aláctica previa al rodaje largo: activa fibras rápidas sin acumular fatiga.'
+                )}
+              </p>
+              <div className="flex flex-wrap gap-1.5 text-[11px] font-medium text-slate-700 dark:text-slate-200">
+                <span className="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800">Base 140W (Z2)</span>
+                <span className="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800">6×15s {L('alta cadência', 'high cadence', 'alta cadencia')}</span>
+                <span className="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800">3 min Z1</span>
+              </div>
+            </div>
+          </Reveal>
+
+          {/* Card B: 205 Badges Bronze -> Lendário & Recordes Pessoais */}
+          <Reveal variant="right" delayMs={80} className="bg-[#0F172A] text-white rounded-[24px] p-5 sm:p-6 border border-slate-800 flex flex-col justify-between space-y-4">
+            <div className="space-y-2">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#FDBA74]">
+                <Trophy className="w-4 h-4 text-[#F97316]" />
+                {L('205 BADGES • PROGRESSÃO REAL', '205 BADGES • REAL PROGRESSION', '205 INSIGNIAS • PROGRESO REAL')}
+              </span>
+              <h3 className="text-xl sm:text-2xl font-extrabold font-['Outfit'] leading-snug">
+                {L('Do primeiro km ao Centurião EFRA.', 'From your first mile to EFRA Centurion.', 'Del primer km al Centurión EFRA.')}
+              </h3>
+              <p className="text-sm text-slate-300 leading-relaxed">
+                {L(
+                  'Conquistas organizadas em famílias de evolução (Bronze, Prata, Ouro e Lendário) + detecção automática de Recordes Pessoais.',
+                  'Achievements grouped by progression tiers (Bronze, Silver, Gold, Legendary) plus automatic PR detection.',
+                  'Logros agrupados por nivel (Bronce, Plata, Oro y Legendario) más detección automática de récords.'
+                )}
+              </p>
+            </div>
+
+            <div className="space-y-2.5">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {[
+                  { tier: 'Bronze', title: L('Primeiro 5K', 'First 5K', 'Primer 5K'), icon: 'directions_run', cls: 'from-amber-900/40 to-amber-800/20 border-amber-700/50 text-amber-300' },
+                  { tier: L('Prata', 'Silver', 'Plata'), title: L('Maratonista', 'Marathoner', 'Maratonista'), icon: 'military_tech', cls: 'from-slate-700/60 to-slate-800/40 border-slate-500/50 text-slate-200' },
+                  { tier: L('Ouro', 'Gold', 'Oro'), title: 'Finisher 226 km', icon: 'emoji_events', cls: 'from-yellow-500/25 to-amber-600/15 border-yellow-500/50 text-yellow-300' },
+                  { tier: L('Lendário', 'Legendary', 'Legendario'), title: 'Centurião EFRA', icon: 'diamond', cls: 'from-orange-500/30 to-rose-500/20 border-orange-400/60 text-orange-200' }
+                ].map((b) => (
+                  <div key={b.title} className={`rounded-xl p-2.5 bg-gradient-to-br border flex flex-col items-center text-center gap-1 ${b.cls}`}>
+                    <GoogleIcon name={b.icon} filled className="w-5 h-5" />
+                    <span className="text-[11px] font-bold text-white leading-tight">{b.title}</span>
+                    <span className="text-[9px] uppercase tracking-wider opacity-85">{b.tier}</span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="rounded-xl bg-gradient-to-r from-amber-300 via-amber-400 to-[#F97316] text-[#111827] px-3 py-1.5 flex items-center justify-between text-xs font-bold tabular-nums">
+                <span className="inline-flex items-center gap-1.5">
+                  <Trophy className="w-3.5 h-3.5" />
+                  {L('NOVO RP • 10K 41:18', 'NEW PR • 10K 41:18', 'NUEVO RP • 10K 41:18')}
+                </span>
+                <span className="text-[10px] uppercase tracking-wide">Garmin (.FIT)</span>
               </div>
             </div>
           </Reveal>
@@ -1025,16 +1246,16 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
       </ParallaxPhotoBand>
 
       {/* 5. Sport Switcher */}
-      <section id="modalidades" className="py-14 sm:py-24 px-4 sm:px-6 bg-[#F6F5F1]/80 border-b border-slate-200/60">
+      <section id="modalidades" className="py-14 sm:py-24 px-4 sm:px-6 bg-[#F6F5F1]/80 dark:bg-[#0F172A] border-b border-slate-200/60 dark:border-slate-800 transition-colors">
         <div className="max-w-6xl mx-auto space-y-7 sm:space-y-8">
           <Reveal className="text-center max-w-2xl mx-auto space-y-2.5">
             <span className="text-xs font-bold text-[#EA580C] uppercase tracking-[0.08em]">
               {t('landing.sportsEyebrow')}
             </span>
-            <h2 className="text-[26px] sm:text-4xl font-extrabold font-['Outfit'] tracking-tight text-[#111827] leading-[1.15] text-balance">
+            <h2 className="text-[26px] sm:text-4xl font-extrabold font-['Outfit'] tracking-tight text-[#111827] dark:text-white leading-[1.15] text-balance">
               {t('landing.sportsTitle')}
             </h2>
-            <p className="text-slate-600 text-[15px] sm:text-base leading-relaxed">
+            <p className="text-slate-600 dark:text-slate-300 text-[15px] sm:text-base leading-relaxed">
               {t('landing.sportsSubtitle')}
             </p>
           </Reveal>
@@ -1049,11 +1270,11 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
                   onClick={() => setSelectedSport(m.id)}
                   className={`shrink-0 min-h-[40px] px-4 py-2 rounded-full text-[13px] sm:text-sm font-semibold font-['Outfit'] flex items-center gap-2 border transition-all duration-200 active:scale-[0.98] cursor-pointer ${
                     active
-                      ? 'bg-[#111827] text-white border-[#111827] shadow-sm sm:scale-[1.02]'
-                      : 'bg-white text-slate-700 border-slate-200/90 hover:border-slate-300'
+                      ? 'bg-[#111827] dark:bg-[#F97316] text-white border-[#111827] dark:border-[#F97316] shadow-sm sm:scale-[1.02]'
+                      : 'bg-white dark:bg-[#111827] text-slate-700 dark:text-slate-300 border-slate-200/90 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
                   }`}
                 >
-                  <GoogleIcon name={m.icon} className={`w-4 h-4 ${active ? 'text-[#F97316]' : 'text-slate-500'}`} />
+                  <GoogleIcon name={m.icon} className={`w-4 h-4 ${active ? 'text-[#F97316] dark:text-white' : 'text-slate-500 dark:text-slate-400'}`} />
                   {m.label}
                 </button>
               );
@@ -1063,7 +1284,7 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
           <Reveal delayMs={110}>
             <div
               key={activeSport.id}
-              className="animate-fade-in bg-white border border-slate-200/80 rounded-[28px] sm:rounded-[32px] overflow-hidden shadow-sm grid grid-cols-1 lg:grid-cols-12 max-w-5xl mx-auto"
+              className="animate-fade-in bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-slate-800 rounded-[28px] sm:rounded-[32px] overflow-hidden shadow-sm grid grid-cols-1 lg:grid-cols-12 max-w-5xl mx-auto"
             >
               <div className="lg:col-span-5 relative h-52 sm:h-72 lg:h-auto overflow-hidden group">
                 <img
@@ -1080,10 +1301,10 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
 
               <div className="lg:col-span-7 p-5 sm:p-10 flex flex-col justify-center space-y-4 sm:space-y-5">
                 <div className="space-y-2">
-                  <h3 className="text-xl sm:text-3xl font-bold font-['Outfit'] text-[#111827] leading-snug text-balance">
+                  <h3 className="text-xl sm:text-3xl font-bold font-['Outfit'] text-[#111827] dark:text-white leading-snug text-balance">
                     {activeSport.headline}
                   </h3>
-                  <p className="text-[15px] sm:text-base text-slate-600 leading-[1.6] text-pretty">
+                  <p className="text-[15px] sm:text-base text-slate-600 dark:text-slate-300 leading-[1.6] text-pretty">
                     {activeSport.desc}
                   </p>
                 </div>
@@ -1092,7 +1313,7 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
                   {activeSport.metrics.map((metric) => (
                     <span
                       key={metric}
-                      className="inline-flex items-center gap-1.5 bg-[#F6F5F1] border border-slate-200/80 rounded-full px-3.5 py-1.5 text-[13px] font-semibold text-[#111827] tabular-nums"
+                      className="inline-flex items-center gap-1.5 bg-[#F6F5F1] dark:bg-[#1E293B] border border-slate-200/80 dark:border-slate-700 rounded-full px-3.5 py-1.5 text-[13px] font-semibold text-[#111827] dark:text-slate-100 tabular-nums"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5 text-[#F97316] shrink-0" />
                       {metric}
@@ -1106,13 +1327,13 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
       </section>
 
       {/* 6. FAQ Accordion */}
-      <section id="duvidas" className="py-14 sm:py-22 px-4 sm:px-6 bg-white">
+      <section id="duvidas" className="py-14 sm:py-22 px-4 sm:px-6 bg-white dark:bg-[#0B1120] transition-colors">
         <div className="max-w-3xl mx-auto space-y-7">
           <Reveal className="text-center space-y-2">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-[0.08em]">
+            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-[0.08em]">
               {t('landing.faqEyebrow')}
             </span>
-            <h2 className="text-[26px] sm:text-3xl font-extrabold font-['Outfit'] text-[#111827] leading-tight">
+            <h2 className="text-[26px] sm:text-3xl font-extrabold font-['Outfit'] text-[#111827] dark:text-white leading-tight">
               {t('landing.faqTitle')}
             </h2>
           </Reveal>
@@ -1123,19 +1344,19 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
               return (
                 <div
                   key={item.q}
-                  className="bg-[#F6F5F1]/75 rounded-2xl border border-slate-200/80 overflow-hidden transition-shadow hover:shadow-xs"
+                  className="bg-[#F6F5F1]/75 dark:bg-[#111827] rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden transition-shadow hover:shadow-xs"
                 >
                   <button
                     type="button"
                     onClick={() => setOpenFaqIdx(isOpen ? -1 : idx)}
                     className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left cursor-pointer"
                   >
-                    <span className="font-['Outfit'] font-bold text-[15px] sm:text-base text-[#111827] leading-snug">
+                    <span className="font-['Outfit'] font-bold text-[15px] sm:text-base text-[#111827] dark:text-white leading-snug">
                       {item.q}
                     </span>
                     <GoogleIcon
                       name="expand_more"
-                      className={`w-5 h-5 text-slate-500 shrink-0 transition-transform duration-300 ${isOpen ? 'rotate-180 text-[#F97316]' : ''}`}
+                      className={`w-5 h-5 text-slate-500 dark:text-slate-400 shrink-0 transition-transform duration-300 ${isOpen ? 'rotate-180 text-[#F97316]' : ''}`}
                     />
                   </button>
                   <div
@@ -1144,7 +1365,7 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
                     }`}
                   >
                     <div className="overflow-hidden">
-                      <p className="px-5 pb-4 text-[15px] text-slate-600 leading-[1.6] border-t border-slate-200/60 pt-3 text-pretty">
+                      <p className="px-5 pb-4 text-[15px] text-slate-600 dark:text-slate-300 leading-[1.6] border-t border-slate-200/60 dark:border-slate-800 pt-3 text-pretty">
                         {item.a}
                       </p>
                     </div>
@@ -1158,7 +1379,7 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
 
       {/* 7. Full-Bleed Closing Photo CTA */}
       <ParallaxPhotoBand
-        imageSrc="/images/coach-cycling.jpg"
+        imageSrc="/images/swim-endurance.jpg"
         imageAlt={t('landing.finalTitle')}
         minHeightClass="min-h-[420px] sm:min-h-[500px]"
         overlayClass="bg-gradient-to-t from-[#0B1120]/88 via-[#0B1120]/60 to-[#0B1120]/45"
@@ -1208,20 +1429,20 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
       </ParallaxPhotoBand>
 
       {/* 8. Minimalist Footer */}
-      <footer className="bg-[#F6F5F1] border-t border-slate-200/80 py-7 px-4 sm:px-6">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-[13px] text-slate-600">
+      <footer className="bg-[#F6F5F1] dark:bg-[#0F172A] border-t border-slate-200/80 dark:border-slate-800 py-7 px-4 sm:px-6 transition-colors">
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-[13px] text-slate-600 dark:text-slate-400">
           <div className="font-medium text-center sm:text-left">
-            <span className="font-['Outfit'] font-extrabold text-[#111827]">
+            <span className="font-['Outfit'] font-extrabold text-[#111827] dark:text-white">
               efr<span className="text-[#EA580C]">a</span>
             </span>{' '}
             • {t('landing.footerTag')}
           </div>
           <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-5 font-medium">
-            <a href="#treinador" className="hover:text-[#111827] transition">{t('landing.navCoach')}</a>
-            <a href="#telemetria" className="hover:text-[#111827] transition">{t('landing.navTelemetry')}</a>
-            <a href="#saude-banner" className="hover:text-[#111827] transition">{t('landing.navHealth')}</a>
-            <a href="#modalidades" className="hover:text-[#111827] transition">{t('landing.navSports')}</a>
-            <button type="button" onClick={onNavigateToLogin} className="hover:text-[#111827] transition cursor-pointer">
+            <a href="#treinador" className="hover:text-[#111827] dark:hover:text-white transition">{t('landing.navCoach')}</a>
+            <a href="#telemetria" className="hover:text-[#111827] dark:hover:text-white transition">{t('landing.navTelemetry')}</a>
+            <a href="#saude-banner" className="hover:text-[#111827] dark:hover:text-white transition">{t('landing.navHealth')}</a>
+            <a href="#modalidades" className="hover:text-[#111827] dark:hover:text-white transition">{t('landing.navSports')}</a>
+            <button type="button" onClick={onNavigateToLogin} className="hover:text-[#111827] dark:hover:text-white transition cursor-pointer">
               {t('landing.signIn')}
             </button>
           </div>

@@ -45,10 +45,10 @@ const COPY = {
     ],
     zonesTitle: 'Zonas do ACWR (Carga da Semana ÷ Base do Mês)',
     zones: [
-      { id: 'UNDERTRAINING', range: '< 0.8', label: 'Leve', tone: 'bg-sky-50 border-sky-200 text-sky-800' },
-      { id: 'OPTIMAL', range: '0.8–1.3', label: 'Ótima', tone: 'bg-emerald-50 border-emerald-200 text-emerald-800' },
-      { id: 'WARNING', range: '1.3–1.5', label: 'Atenção', tone: 'bg-amber-50 border-amber-200 text-amber-800' },
-      { id: 'HIGH_RISK', range: '> 1.5', label: 'Risco', tone: 'bg-rose-50 border-rose-200 text-rose-800' }
+      { id: 'UNDERTRAINING', range: '< 0.8', label: 'Leve', tone: 'bg-sky-50 dark:bg-sky-950/50 border-sky-200 dark:border-sky-800 text-sky-800 dark:text-sky-300' },
+      { id: 'OPTIMAL', range: '0.8–1.3', label: 'Ótima', tone: 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300' },
+      { id: 'WARNING', range: '1.3–1.5', label: 'Atenção', tone: 'bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300' },
+      { id: 'HIGH_RISK', range: '> 1.5', label: 'Risco', tone: 'bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-300' }
     ]
   },
   en: {
@@ -92,10 +92,10 @@ const COPY = {
     ],
     zonesTitle: 'ACWR Zones (7-Day Load ÷ 28-Day Base)',
     zones: [
-      { id: 'UNDERTRAINING', range: '< 0.8', label: 'Light', tone: 'bg-sky-50 border-sky-200 text-sky-800' },
-      { id: 'OPTIMAL', range: '0.8–1.3', label: 'Optimal', tone: 'bg-emerald-50 border-emerald-200 text-emerald-800' },
-      { id: 'WARNING', range: '1.3–1.5', label: 'Caution', tone: 'bg-amber-50 border-amber-200 text-amber-800' },
-      { id: 'HIGH_RISK', range: '> 1.5', label: 'Risk', tone: 'bg-rose-50 border-rose-200 text-rose-800' }
+      { id: 'UNDERTRAINING', range: '< 0.8', label: 'Light', tone: 'bg-sky-50 dark:bg-sky-950/50 border-sky-200 dark:border-sky-800 text-sky-800 dark:text-sky-300' },
+      { id: 'OPTIMAL', range: '0.8–1.3', label: 'Optimal', tone: 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300' },
+      { id: 'WARNING', range: '1.3–1.5', label: 'Caution', tone: 'bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300' },
+      { id: 'HIGH_RISK', range: '> 1.5', label: 'Risk', tone: 'bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-300' }
     ]
   },
   es: {
@@ -139,10 +139,10 @@ const COPY = {
     ],
     zonesTitle: 'Zonas ACWR (Carga 7d ÷ Base 28d)',
     zones: [
-      { id: 'UNDERTRAINING', range: '< 0.8', label: 'Baja', tone: 'bg-sky-50 border-sky-200 text-sky-800' },
-      { id: 'OPTIMAL', range: '0.8–1.3', label: 'Óptima', tone: 'bg-emerald-50 border-emerald-200 text-emerald-800' },
-      { id: 'WARNING', range: '1.3–1.5', label: 'Atención', tone: 'bg-amber-50 border-amber-200 text-amber-800' },
-      { id: 'HIGH_RISK', range: '> 1.5', label: 'Riesgo', tone: 'bg-rose-50 border-rose-200 text-rose-800' }
+      { id: 'UNDERTRAINING', range: '< 0.8', label: 'Baja', tone: 'bg-sky-50 dark:bg-sky-950/50 border-sky-200 dark:border-sky-800 text-sky-800 dark:text-sky-300' },
+      { id: 'OPTIMAL', range: '0.8–1.3', label: 'Óptima', tone: 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300' },
+      { id: 'WARNING', range: '1.3–1.5', label: 'Atención', tone: 'bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300' },
+      { id: 'HIGH_RISK', range: '> 1.5', label: 'Riesgo', tone: 'bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-300' }
     ]
   }
 };
@@ -177,16 +177,16 @@ export default function LoadMetricsInfoButton({
   const summaryFn = c.statusSummaries[acwrStatus] || c.statusSummaries.NO_DATA;
 
   const summaryBannerCls = acwrStatus === 'OPTIMAL'
-    ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+    ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200'
     : acwrStatus === 'WARNING'
-      ? 'bg-amber-50 border-amber-200 text-amber-900'
+      ? 'bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200'
       : acwrStatus === 'HIGH_RISK'
-        ? 'bg-rose-50 border-rose-200 text-rose-900'
+        ? 'bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-800 text-rose-900 dark:text-rose-200'
         : acwrStatus === 'UNDERTRAINING'
-          ? 'bg-sky-50 border-sky-200 text-sky-900'
+          ? 'bg-sky-50 dark:bg-sky-950/50 border-sky-200 dark:border-sky-800 text-sky-900 dark:text-sky-200'
           : acwrStatus === 'CALIBRATING'
-            ? 'bg-indigo-50 border-indigo-200 text-indigo-900'
-            : 'bg-slate-50 border-slate-200 text-slate-700';
+            ? 'bg-indigo-50 dark:bg-indigo-950/50 border-indigo-200 dark:border-indigo-800 text-indigo-900 dark:text-indigo-200'
+            : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200';
 
   const resolveMetricBadge = (key) => {
     if (key === 'atl' && atl != null) return String(atl);
@@ -208,7 +208,7 @@ export default function LoadMetricsInfoButton({
         style={{ WebkitTapHighlightColor: 'transparent' }}
         className={`${
           compact ? 'w-5 h-5' : 'w-6 h-6 sm:w-5 sm:h-5'
-        } rounded-full inline-flex items-center justify-center text-slate-400 hover:text-[#F97316] hover:bg-orange-50 active:scale-95 transition shrink-0 cursor-pointer select-none`}
+        } rounded-full inline-flex items-center justify-center text-slate-400 hover:text-[#F97316] hover:bg-orange-50 dark:hover:bg-orange-500/20 active:scale-95 transition shrink-0 cursor-pointer select-none`}
       >
         <Info className={compact ? 'w-3.5 h-3.5' : 'w-4 h-4 sm:w-3.5 sm:h-3.5'} />
       </button>
@@ -216,27 +216,27 @@ export default function LoadMetricsInfoButton({
       {open && typeof document !== 'undefined' && createPortal(
         <div
           onClick={() => setOpen(false)}
-          className="fixed inset-0 z-[120] bg-slate-900/45 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in"
+          className="fixed inset-0 z-[120] bg-slate-900/45 dark:bg-black/70 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in"
           role="dialog"
           aria-modal="true"
           aria-label={c.title}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-2xl border border-slate-200 shadow-2xl p-4 sm:p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-5 font-sans max-h-[88dvh] overflow-y-auto"
+            className="w-full sm:max-w-md bg-white dark:bg-[#111827] rounded-t-3xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl p-4 sm:p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-5 font-sans max-h-[88dvh] overflow-y-auto"
           >
-            <div className="w-10 h-1 rounded-full bg-slate-200 mx-auto mb-3 sm:hidden" />
+            <div className="w-10 h-1 rounded-full bg-slate-200 dark:bg-slate-700 mx-auto mb-3 sm:hidden" />
 
             <div className="flex items-start justify-between gap-3 mb-3">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-9 h-9 rounded-xl bg-orange-50 border border-orange-200/70 flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-xl bg-orange-50 dark:bg-orange-500/20 border border-orange-200/70 dark:border-orange-500/30 flex items-center justify-center shrink-0">
                   <Activity className="w-4 h-4 text-[#F97316]" />
                 </div>
                 <div className="min-w-0">
-                  <h3 className="text-base font-bold font-['Outfit'] text-[#111827] leading-tight">
+                  <h3 className="text-base font-bold font-['Outfit'] text-[#111827] dark:text-white leading-tight">
                     {c.title}
                   </h3>
-                  <p className="text-xs text-slate-500 leading-snug">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 leading-snug">
                     {c.subtitle}
                   </p>
                 </div>
@@ -245,7 +245,7 @@ export default function LoadMetricsInfoButton({
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label={c.close}
-                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center shrink-0 transition cursor-pointer"
+                className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-300 flex items-center justify-center shrink-0 transition cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -261,25 +261,25 @@ export default function LoadMetricsInfoButton({
                 return (
                   <div
                     key={m.key}
-                    className="rounded-xl border border-slate-200/90 bg-slate-50/70 p-2.5 space-y-1"
+                    className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-[#1E293B] p-2.5 space-y-1"
                   >
                     <div className="flex items-center justify-between gap-1.5">
-                      <span className="text-[11px] font-bold text-[#111827]">{m.code}</span>
+                      <span className="text-[11px] font-bold text-[#111827] dark:text-white">{m.code}</span>
                       {liveVal !== null && (
-                        <span className="px-1.5 py-0.5 rounded-md bg-white border border-slate-200 text-[11px] font-bold tabular-nums text-[#EA580C]">
+                        <span className="px-1.5 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-bold tabular-nums text-[#EA580C] dark:text-orange-400">
                           {liveVal}
                         </span>
                       )}
                     </div>
-                    <div className="text-[11px] font-semibold text-slate-700">{m.name}</div>
-                    <p className="text-[11px] text-slate-500 leading-relaxed">{m.desc}</p>
+                    <div className="text-[11px] font-semibold text-slate-700 dark:text-slate-200">{m.name}</div>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">{m.desc}</p>
                   </div>
                 );
               })}
             </div>
 
             <div className="space-y-1.5">
-              <div className="text-[11px] font-semibold text-slate-600">{c.zonesTitle}</div>
+              <div className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">{c.zonesTitle}</div>
               <div className="grid grid-cols-4 gap-1.5 text-center tabular-nums">
                 {c.zones.map((z) => {
                   const isActive = acwrStatus === z.id;
@@ -287,7 +287,7 @@ export default function LoadMetricsInfoButton({
                     <div
                       key={z.id}
                       className={`rounded-xl border px-1.5 py-2 transition ${z.tone} ${
-                        isActive ? 'ring-2 ring-[#111827]/70 shadow-xs font-bold' : 'opacity-80'
+                        isActive ? 'ring-2 ring-[#111827]/70 dark:ring-white/60 shadow-xs font-bold' : 'opacity-80'
                       }`}
                     >
                       <div className="text-[11px] font-bold leading-tight">{z.range}</div>

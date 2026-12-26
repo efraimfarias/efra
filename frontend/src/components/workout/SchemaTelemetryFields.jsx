@@ -157,8 +157,8 @@ export function SchemaTelemetryFields({
     return (
       <div className="space-y-3">
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 font-['IBM_Plex_Mono']">
-          <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
-            <div className="text-[10px] text-slate-500 font-bold uppercase">
+          <div className="bg-slate-50 dark:bg-[#1E293B] p-3 rounded-lg border border-slate-200 dark:border-slate-700">
+            <div className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase">
               {isPlanned ? L('Distância Alvo (km)', 'Target Distance (km)', 'Distancia Objetivo (km)') : L('Distância Real (km)', 'Actual Distance (km)', 'Distancia Real (km)')}
             </div>
             <div className="flex items-center gap-1 mt-1">
@@ -168,14 +168,14 @@ export function SchemaTelemetryFields({
                 value={values.distanceKm}
                 onChange={(e) => setField('distanceKm', e.target.value)}
                 placeholder="10.0"
-                className="w-full text-base font-bold text-[#111827] bg-white px-2 py-1 border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-[#F97316]"
+                className="w-full text-base font-bold text-[#111827] dark:text-white bg-white dark:bg-[#0B1120] px-2 py-1 border border-slate-300 dark:border-slate-700 rounded focus:outline-none focus:ring-1 focus:ring-[#F97316]"
               />
-              <span className="text-xs font-semibold text-slate-500">km</span>
+              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">km</span>
             </div>
           </div>
 
-          <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
-            <div className="text-[10px] text-slate-500 font-bold uppercase">
+          <div className="bg-slate-50 dark:bg-[#1E293B] p-3 rounded-lg border border-slate-200 dark:border-slate-700">
+            <div className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase">
               {isPlanned ? L('Duração Estimada', 'Estimated Duration', 'Duración Estimada') : L('Tempo Real', 'Actual Time', 'Tiempo Real')}
             </div>
             <div className="flex items-center gap-1 mt-1">
@@ -184,16 +184,16 @@ export function SchemaTelemetryFields({
                 value={values.durationMinutes}
                 onChange={(e) => setField('durationMinutes', e.target.value)}
                 placeholder="50"
-                className="w-full text-base font-bold text-[#111827] bg-white px-2 py-1 border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-[#F97316]"
+                className="w-full text-base font-bold text-[#111827] dark:text-white bg-white dark:bg-[#0B1120] px-2 py-1 border border-slate-300 dark:border-slate-700 rounded focus:outline-none focus:ring-1 focus:ring-[#F97316]"
               />
-              <span className="text-xs font-semibold text-slate-500">min</span>
+              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">min</span>
             </div>
           </div>
 
-          <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
-            <div className="text-[10px] text-slate-500 font-bold uppercase flex items-center justify-between gap-1">
+          <div className="bg-slate-50 dark:bg-[#1E293B] p-3 rounded-lg border border-slate-200 dark:border-slate-700">
+            <div className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase flex items-center justify-between gap-1">
               <span>{isPlanned ? L('Pace Alvo (min/km)', 'Target Pace (min/km)', 'Ritmo Objetivo (min/km)') : L('Pace Real (min/km)', 'Actual Pace (min/km)', 'Ritmo Real (min/km)')}</span>
-              <span className="text-[9px] text-cyan-600 font-bold">AUTO ⇄</span>
+              <span className="text-[9px] text-cyan-600 dark:text-cyan-400 font-bold">AUTO ⇄</span>
             </div>
             <input
               type="text"
@@ -201,17 +201,17 @@ export function SchemaTelemetryFields({
               onChange={(e) => setField('pace', e.target.value)}
               onBlur={handlePaceBlur}
               placeholder="04:30 /km"
-              className="w-full mt-1 text-sm font-bold text-[#06B6D4] bg-white px-2 py-1.5 border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-[#F97316]"
+              className="w-full mt-1 text-sm font-bold text-[#06B6D4] bg-white dark:bg-[#0B1120] px-2 py-1.5 border border-slate-300 dark:border-slate-700 rounded focus:outline-none focus:ring-1 focus:ring-[#F97316]"
             />
           </div>
 
           {isPlanned ? (
-            <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
-              <div className="text-[10px] text-slate-500 font-bold uppercase">{L('Zona de FC', 'HR Zone', 'Zona de FC')}</div>
+            <div className="bg-slate-50 dark:bg-[#1E293B] p-3 rounded-lg border border-slate-200 dark:border-slate-700">
+              <div className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase">{L('Zona de FC', 'HR Zone', 'Zona de FC')}</div>
               <select
                 value={values.heartRateZone}
                 onChange={(e) => setField('heartRateZone', e.target.value)}
-                className="w-full mt-1 text-xs font-bold text-[#F43F5E] bg-white px-2 py-1.5 border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-[#F97316]"
+                className="w-full mt-1 text-xs font-bold text-[#F43F5E] bg-white dark:bg-[#0B1120] px-2 py-1.5 border border-slate-300 dark:border-slate-700 rounded focus:outline-none focus:ring-1 focus:ring-[#F97316]"
               >
                 <option value="ZONA 1">{L('ZONA 1 (< 130 bpm)', 'ZONE 1 (< 130 bpm)', 'ZONA 1 (< 130 bpm)')}</option>
                 <option value="ZONA 2">{L('ZONA 2 (130 - 144 bpm)', 'ZONE 2 (130 - 144 bpm)', 'ZONA 2 (130 - 144 bpm)')}</option>
@@ -221,37 +221,37 @@ export function SchemaTelemetryFields({
               </select>
             </div>
           ) : (
-            <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
-              <div className="text-[10px] text-slate-500 font-bold uppercase">{L('FC Média Real', 'Actual Avg HR', 'FC Media Real')}</div>
+            <div className="bg-slate-50 dark:bg-[#1E293B] p-3 rounded-lg border border-slate-200 dark:border-slate-700">
+              <div className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase">{L('FC Média Real', 'Actual Avg HR', 'FC Media Real')}</div>
               <div className="flex items-center gap-1 mt-1">
                 <input
                   type="number"
                   value={values.heartRateBpm}
                   onChange={(e) => setField('heartRateBpm', e.target.value)}
                   placeholder="165"
-                  className="w-full text-base font-bold text-rose-600 bg-white px-2 py-1 border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-[#F97316]"
+                  className="w-full text-base font-bold text-rose-600 dark:text-rose-400 bg-white dark:bg-[#0B1120] px-2 py-1 border border-slate-300 dark:border-slate-700 rounded focus:outline-none focus:ring-1 focus:ring-[#F97316]"
                 />
-                <span className="text-[10px] text-slate-500">bpm</span>
+                <span className="text-[10px] text-slate-500 dark:text-slate-400">bpm</span>
               </div>
             </div>
           )}
 
-          <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
-            <div className="text-[10px] text-slate-500 font-bold uppercase">{L('Cadência (spm)', 'Cadence (spm)', 'Cadencia (spm)')}</div>
+          <div className="bg-slate-50 dark:bg-[#1E293B] p-3 rounded-lg border border-slate-200 dark:border-slate-700">
+            <div className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase">{L('Cadência (spm)', 'Cadence (spm)', 'Cadencia (spm)')}</div>
             <div className="flex items-center gap-1 mt-1">
               <input
                 type="number"
                 value={values.cadence}
                 onChange={(e) => setField('cadence', e.target.value)}
                 placeholder="180"
-                className="w-full text-base font-bold text-[#111827] bg-white px-2 py-1 border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-[#F97316]"
+                className="w-full text-base font-bold text-[#111827] dark:text-white bg-white dark:bg-[#0B1120] px-2 py-1 border border-slate-300 dark:border-slate-700 rounded focus:outline-none focus:ring-1 focus:ring-[#F97316]"
               />
-              <span className="text-[10px] font-semibold text-slate-500">spm</span>
+              <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">spm</span>
             </div>
           </div>
 
-          <div className={`p-3 rounded-lg border ${schema.highlightElevation ? 'bg-rose-50/70 border-rose-300' : 'bg-slate-50 border-slate-200'}`}>
-            <div className="text-[10px] text-slate-600 font-bold uppercase flex items-center gap-1">
+          <div className={`p-3 rounded-lg border ${schema.highlightElevation ? 'bg-rose-50/70 dark:bg-rose-950/40 border-rose-300 dark:border-rose-800' : 'bg-slate-50 dark:bg-[#1E293B] border-slate-200 dark:border-slate-700'}`}>
+            <div className="text-[10px] text-slate-600 dark:text-slate-300 font-bold uppercase flex items-center gap-1">
               <Mountain className="w-3 h-3 text-rose-500" />
               {schema.highlightElevation ? L('Elevação (Trail/Hike)', 'Elevation (Trail/Hike)', 'Elevación (Trail/Hike)') : L('Elevação (m)', 'Elevation (m)', 'Elevación (m)')}
             </div>
@@ -261,28 +261,28 @@ export function SchemaTelemetryFields({
                 value={values.elevationGainM}
                 onChange={(e) => setField('elevationGainM', e.target.value)}
                 placeholder={schema.highlightElevation ? '450' : '80'}
-                className="w-full text-base font-bold text-[#111827] bg-white px-2 py-1 border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-[#F97316]"
+                className="w-full text-base font-bold text-[#111827] dark:text-white bg-white dark:bg-[#0B1120] px-2 py-1 border border-slate-300 dark:border-slate-700 rounded focus:outline-none focus:ring-1 focus:ring-[#F97316]"
               />
-              <span className="text-xs font-semibold text-slate-500">m</span>
+              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">m</span>
             </div>
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-3 font-['IBM_Plex_Mono']">
           {isPlanned && (
-            <div className="bg-slate-50 p-2.5 rounded-lg border border-slate-200 flex items-center justify-between gap-2">
-              <span className="text-[10px] text-slate-500 font-bold uppercase">{L('FC Alvo (bpm)', 'Target HR (bpm)', 'FC Objetivo (bpm)')}</span>
+            <div className="bg-slate-50 dark:bg-[#1E293B] p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
+              <span className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase">{L('FC Alvo (bpm)', 'Target HR (bpm)', 'FC Objetivo (bpm)')}</span>
               <input
                 type="number"
                 value={values.heartRateBpm}
                 onChange={(e) => setField('heartRateBpm', e.target.value)}
                 placeholder="165"
-                className="w-24 text-right text-sm font-bold text-rose-600 bg-white px-2 py-1 border border-slate-300 rounded"
+                className="w-24 text-right text-sm font-bold text-rose-600 dark:text-rose-400 bg-white dark:bg-[#0B1120] px-2 py-1 border border-slate-300 dark:border-slate-700 rounded"
               />
             </div>
           )}
-          <div className="bg-slate-50 p-2.5 rounded-lg border border-slate-200 flex items-center justify-between gap-2">
-            <span className="text-[10px] text-slate-500 font-bold uppercase">
+          <div className="bg-slate-50 dark:bg-[#1E293B] p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
+            <span className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase">
               {isPlanned ? L('TSS Estimado', 'Estimated TSS', 'TSS Estimado') : L('TSS Real', 'Actual TSS', 'TSS Real')}
             </span>
             <input
@@ -290,7 +290,7 @@ export function SchemaTelemetryFields({
               value={values.tss}
               onChange={(e) => setField('tss', e.target.value)}
               placeholder="70"
-              className="w-24 text-right text-sm font-bold text-[#F97316] bg-white px-2 py-1 border border-slate-300 rounded"
+              className="w-24 text-right text-sm font-bold text-[#F97316] bg-white dark:bg-[#0B1120] px-2 py-1 border border-slate-300 dark:border-slate-700 rounded"
             />
           </div>
         </div>
@@ -303,8 +303,8 @@ export function SchemaTelemetryFields({
     return (
       <div className="space-y-3 font-['IBM_Plex_Mono']">
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
-            <div className="text-[10px] text-slate-500 font-bold uppercase">
+          <div className="bg-slate-50 dark:bg-[#1E293B] p-3 rounded-lg border border-slate-200 dark:border-slate-700">
+            <div className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase">
               {isPlanned ? L('Distância Alvo (km)', 'Target Distance (km)', 'Distancia Objetivo (km)') : L('Distância Real (km)', 'Actual Distance (km)', 'Distancia Real (km)')}
             </div>
             <div className="flex items-center gap-1 mt-1">
@@ -314,14 +314,14 @@ export function SchemaTelemetryFields({
                 value={values.distanceKm}
                 onChange={(e) => setField('distanceKm', e.target.value)}
                 placeholder="60.0"
-                className="w-full text-base font-bold text-[#111827] bg-white px-2 py-1 border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-[#F97316]"
+                className="w-full text-base font-bold text-[#111827] dark:text-white bg-white dark:bg-[#0B1120] px-2 py-1 border border-slate-300 dark:border-slate-700 rounded focus:outline-none focus:ring-1 focus:ring-[#F97316]"
               />
-              <span className="text-xs font-semibold text-slate-500">km</span>
+              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">km</span>
             </div>
           </div>
 
-          <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
-            <div className="text-[10px] text-slate-500 font-bold uppercase">
+          <div className="bg-slate-50 dark:bg-[#1E293B] p-3 rounded-lg border border-slate-200 dark:border-slate-700">
+            <div className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase">
               {isPlanned ? L('Duração Estimada', 'Estimated Duration', 'Duración Estimada') : L('Tempo Real', 'Actual Time', 'Tiempo Real')}
             </div>
             <div className="flex items-center gap-1 mt-1">
@@ -330,19 +330,19 @@ export function SchemaTelemetryFields({
                 value={values.durationMinutes}
                 onChange={(e) => setField('durationMinutes', e.target.value)}
                 placeholder="120"
-                className="w-full text-base font-bold text-[#111827] bg-white px-2 py-1 border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-[#F97316]"
+                className="w-full text-base font-bold text-[#111827] dark:text-white bg-white dark:bg-[#0B1120] px-2 py-1 border border-slate-300 dark:border-slate-700 rounded focus:outline-none focus:ring-1 focus:ring-[#F97316]"
               />
-              <span className="text-xs font-semibold text-slate-500">min</span>
+              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">min</span>
             </div>
           </div>
 
-          <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
-            <div className="text-[10px] text-slate-500 font-bold uppercase flex items-center justify-between gap-1">
+          <div className="bg-slate-50 dark:bg-[#1E293B] p-3 rounded-lg border border-slate-200 dark:border-slate-700">
+            <div className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase flex items-center justify-between gap-1">
               <span className="flex items-center gap-1">
-                <Gauge className="w-3 h-3 text-cyan-600" />
+                <Gauge className="w-3 h-3 text-cyan-600 dark:text-cyan-400" />
                 {L('Velocidade Média', 'Avg Speed', 'Velocidad Media')}
               </span>
-              <span className="text-[9px] text-cyan-600 font-bold">AUTO ⇄</span>
+              <span className="text-[9px] text-cyan-600 dark:text-cyan-400 font-bold">AUTO ⇄</span>
             </div>
             <div className="flex items-center gap-1 mt-1">
               <input
@@ -351,14 +351,14 @@ export function SchemaTelemetryFields({
                 value={values.avgSpeedKmh}
                 onChange={(e) => setField('avgSpeedKmh', e.target.value)}
                 placeholder="32.5"
-                className="w-full text-base font-bold text-[#06B6D4] bg-white px-2 py-1 border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-[#F97316]"
+                className="w-full text-base font-bold text-[#06B6D4] bg-white dark:bg-[#0B1120] px-2 py-1 border border-slate-300 dark:border-slate-700 rounded focus:outline-none focus:ring-1 focus:ring-[#F97316]"
               />
-              <span className="text-[10px] font-semibold text-slate-500">km/h</span>
+              <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">km/h</span>
             </div>
           </div>
 
-          <div className="bg-orange-50/70 p-3 rounded-lg border border-orange-300">
-            <div className="text-[10px] text-orange-900 font-bold uppercase flex items-center gap-1">
+          <div className="bg-orange-50/70 dark:bg-orange-950/35 p-3 rounded-lg border border-orange-300 dark:border-orange-700/70">
+            <div className="text-[10px] text-orange-900 dark:text-orange-300 font-bold uppercase flex items-center gap-1">
               <Zap className="w-3 h-3 text-[#F97316]" />
               {isPlanned ? L('Potência Alvo (W)', 'Target Power (W)', 'Potencia Objetivo (W)') : L('Potência Média (W)', 'Avg Power (W)', 'Potencia Media (W)')}
             </div>
@@ -368,61 +368,61 @@ export function SchemaTelemetryFields({
                 value={values.powerWatts}
                 onChange={(e) => setField('powerWatts', e.target.value)}
                 placeholder="235"
-                className="w-full text-base font-bold text-[#C2410C] bg-white px-2 py-1 border border-orange-300 rounded focus:outline-none focus:ring-1 focus:ring-[#F97316]"
+                className="w-full text-base font-bold text-[#C2410C] dark:text-orange-300 bg-white dark:bg-[#0B1120] px-2 py-1 border border-orange-300 dark:border-orange-700/70 rounded focus:outline-none focus:ring-1 focus:ring-[#F97316]"
               />
-              <span className="text-xs font-semibold text-orange-800">W</span>
+              <span className="text-xs font-semibold text-orange-800 dark:text-orange-300">W</span>
             </div>
           </div>
 
           {isPlanned ? (
-            <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
-              <div className="text-[10px] text-slate-500 font-bold uppercase">{L('Intensidade (% FTP)', 'Intensity (% FTP)', 'Intensidad (% FTP)')}</div>
+            <div className="bg-slate-50 dark:bg-[#1E293B] p-3 rounded-lg border border-slate-200 dark:border-slate-700">
+              <div className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase">{L('Intensidade (% FTP)', 'Intensity (% FTP)', 'Intensidad (% FTP)')}</div>
               <div className="flex items-center gap-1 mt-1">
                 <input
                   type="number"
                   value={values.ftpPercent}
                   onChange={(e) => setField('ftpPercent', e.target.value)}
                   placeholder="85"
-                  className="w-full text-base font-bold text-[#111827] bg-white px-2 py-1 border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-[#F97316]"
+                  className="w-full text-base font-bold text-[#111827] dark:text-white bg-white dark:bg-[#0B1120] px-2 py-1 border border-slate-300 dark:border-slate-700 rounded focus:outline-none focus:ring-1 focus:ring-[#F97316]"
                 />
-                <span className="text-xs font-semibold text-slate-500">%</span>
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">%</span>
               </div>
             </div>
           ) : (
-            <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
-              <div className="text-[10px] text-slate-500 font-bold uppercase">{L('FC Média Real', 'Actual Avg HR', 'FC Media Real')}</div>
+            <div className="bg-slate-50 dark:bg-[#1E293B] p-3 rounded-lg border border-slate-200 dark:border-slate-700">
+              <div className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase">{L('FC Média Real', 'Actual Avg HR', 'FC Media Real')}</div>
               <div className="flex items-center gap-1 mt-1">
                 <input
                   type="number"
                   value={values.heartRateBpm}
                   onChange={(e) => setField('heartRateBpm', e.target.value)}
                   placeholder="148"
-                  className="w-full text-base font-bold text-rose-600 bg-white px-2 py-1 border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-[#F97316]"
+                  className="w-full text-base font-bold text-rose-600 dark:text-rose-400 bg-white dark:bg-[#0B1120] px-2 py-1 border border-slate-300 dark:border-slate-700 rounded focus:outline-none focus:ring-1 focus:ring-[#F97316]"
                 />
-                <span className="text-[10px] text-slate-500">bpm</span>
+                <span className="text-[10px] text-slate-500 dark:text-slate-400">bpm</span>
               </div>
             </div>
           )}
 
-          <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
-            <div className="text-[10px] text-slate-500 font-bold uppercase">{L('Cadência (rpm)', 'Cadence (rpm)', 'Cadencia (rpm)')}</div>
+          <div className="bg-slate-50 dark:bg-[#1E293B] p-3 rounded-lg border border-slate-200 dark:border-slate-700">
+            <div className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase">{L('Cadência (rpm)', 'Cadence (rpm)', 'Cadencia (rpm)')}</div>
             <div className="flex items-center gap-1 mt-1">
               <input
                 type="number"
                 value={values.cadence}
                 onChange={(e) => setField('cadence', e.target.value)}
                 placeholder="90"
-                className="w-full text-base font-bold text-[#111827] bg-white px-2 py-1 border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-[#F97316]"
+                className="w-full text-base font-bold text-[#111827] dark:text-white bg-white dark:bg-[#0B1120] px-2 py-1 border border-slate-300 dark:border-slate-700 rounded focus:outline-none focus:ring-1 focus:ring-[#F97316]"
               />
-              <span className="text-[10px] font-semibold text-slate-500">rpm</span>
+              <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">rpm</span>
             </div>
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-3">
-          <div className="bg-slate-50 p-2.5 rounded-lg border border-slate-200 flex items-center justify-between gap-2">
-            <span className="text-[10px] text-slate-500 font-bold uppercase flex items-center gap-1">
-              <Mountain className="w-3 h-3 text-lime-700" />
+          <div className="bg-slate-50 dark:bg-[#1E293B] p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
+            <span className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase flex items-center gap-1">
+              <Mountain className="w-3 h-3 text-lime-700 dark:text-emerald-400" />
               {L('Altimetria (m)', 'Elevation (m)', 'Altimetría (m)')}
             </span>
             <input
@@ -430,12 +430,12 @@ export function SchemaTelemetryFields({
               value={values.elevationGainM}
               onChange={(e) => setField('elevationGainM', e.target.value)}
               placeholder="850"
-              className="w-24 text-right text-sm font-bold text-[#111827] bg-white px-2 py-1 border border-slate-300 rounded"
+              className="w-24 text-right text-sm font-bold text-[#111827] dark:text-white bg-white dark:bg-[#0B1120] px-2 py-1 border border-slate-300 dark:border-slate-700 rounded"
             />
           </div>
 
-          <div className="bg-slate-50 p-2.5 rounded-lg border border-slate-200 flex items-center justify-between gap-2">
-            <span className="text-[10px] text-slate-500 font-bold uppercase">
+          <div className="bg-slate-50 dark:bg-[#1E293B] p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
+            <span className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase">
               {isPlanned ? L('TSS Estimado', 'Estimated TSS', 'TSS Estimado') : L('TSS Real', 'Actual TSS', 'TSS Real')}
             </span>
             <input
@@ -443,7 +443,7 @@ export function SchemaTelemetryFields({
               value={values.tss}
               onChange={(e) => setField('tss', e.target.value)}
               placeholder="95"
-              className="w-24 text-right text-sm font-bold text-[#F97316] bg-white px-2 py-1 border border-slate-300 rounded"
+              className="w-24 text-right text-sm font-bold text-[#F97316] bg-white dark:bg-[#0B1120] px-2 py-1 border border-slate-300 dark:border-slate-700 rounded"
             />
           </div>
         </div>
@@ -455,14 +455,14 @@ export function SchemaTelemetryFields({
   if (group === 'GYM_STRENGTH') {
     return (
       <div className="space-y-3 font-['IBM_Plex_Mono']">
-        <div className="bg-amber-50/70 border border-amber-200 rounded-lg px-3 py-2 flex items-center gap-2 text-[11px] text-amber-900">
-          <MapPinOff className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+        <div className="bg-amber-50/70 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 rounded-lg px-3 py-2 flex items-center gap-2 text-[11px] text-amber-900 dark:text-amber-200">
+          <MapPinOff className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
           <span>{L('Modo Academia/Condicionamento: mapa GPS e pace ocultos. Foco em blocos, carga e RPE.', 'Gym/Conditioning Mode: GPS map and pace hidden. Focus on sets, load, and RPE.', 'Modo Gimnasio/Acondicionamiento: mapa GPS y ritmo ocultos. Enfoque en bloques, carga y RPE.')}</span>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
-            <div className="text-[10px] text-slate-500 font-bold uppercase">
+          <div className="bg-slate-50 dark:bg-[#1E293B] p-3 rounded-lg border border-slate-200 dark:border-slate-700">
+            <div className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase">
               {isPlanned ? L('Duração Estimada', 'Estimated Duration', 'Duración Estimada') : L('Tempo Real', 'Actual Time', 'Tiempo Real')}
             </div>
             <div className="flex items-center gap-1 mt-1">
@@ -471,14 +471,14 @@ export function SchemaTelemetryFields({
                 value={values.durationMinutes}
                 onChange={(e) => setField('durationMinutes', e.target.value)}
                 placeholder="50"
-                className="w-full text-base font-bold text-[#111827] bg-white px-2 py-1 border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-[#F97316]"
+                className="w-full text-base font-bold text-[#111827] dark:text-white bg-white dark:bg-[#0B1120] px-2 py-1 border border-slate-300 dark:border-slate-700 rounded focus:outline-none focus:ring-1 focus:ring-[#F97316]"
               />
-              <span className="text-xs font-semibold text-slate-500">min</span>
+              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">min</span>
             </div>
           </div>
 
-          <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
-            <div className="text-[10px] text-slate-500 font-bold uppercase">
+          <div className="bg-slate-50 dark:bg-[#1E293B] p-3 rounded-lg border border-slate-200 dark:border-slate-700">
+            <div className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase">
               {isPlanned ? L('RPE Alvo (1-10)', 'Target RPE (1-10)', 'RPE Objetivo (1-10)') : L('RPE Real (1-10)', 'Actual RPE (1-10)', 'RPE Real (1-10)')}
             </div>
             <div className="flex items-center gap-1 mt-1">
@@ -489,14 +489,14 @@ export function SchemaTelemetryFields({
                 value={isPlanned ? values.borgScale : values.rpe}
                 onChange={(e) => setField(isPlanned ? 'borgScale' : 'rpe', e.target.value)}
                 placeholder="8"
-                className="w-full text-base font-bold text-amber-700 bg-white px-2 py-1 border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-[#F97316]"
+                className="w-full text-base font-bold text-amber-700 dark:text-amber-400 bg-white dark:bg-[#0B1120] px-2 py-1 border border-slate-300 dark:border-slate-700 rounded focus:outline-none focus:ring-1 focus:ring-[#F97316]"
               />
-              <span className="text-xs font-semibold text-slate-500">/10</span>
+              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">/10</span>
             </div>
           </div>
 
-          <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
-            <div className="text-[10px] text-slate-500 font-bold uppercase">
+          <div className="bg-slate-50 dark:bg-[#1E293B] p-3 rounded-lg border border-slate-200 dark:border-slate-700">
+            <div className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase">
               {isPlanned ? L('TSS / Carga Est.', 'Est. TSS / Load', 'TSS / Carga Est.') : L('FC Média Real', 'Actual Avg HR', 'FC Media Real')}
             </div>
             <div className="flex items-center gap-1 mt-1">
@@ -505,9 +505,9 @@ export function SchemaTelemetryFields({
                 value={isPlanned ? values.tss : values.heartRateBpm}
                 onChange={(e) => setField(isPlanned ? 'tss' : 'heartRateBpm', e.target.value)}
                 placeholder={isPlanned ? '55' : '132'}
-                className="w-full text-base font-bold text-[#111827] bg-white px-2 py-1 border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-[#F97316]"
+                className="w-full text-base font-bold text-[#111827] dark:text-white bg-white dark:bg-[#0B1120] px-2 py-1 border border-slate-300 dark:border-slate-700 rounded focus:outline-none focus:ring-1 focus:ring-[#F97316]"
               />
-              <span className="text-[10px] font-semibold text-slate-500">{isPlanned ? 'pts' : 'bpm'}</span>
+              <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">{isPlanned ? 'pts' : 'bpm'}</span>
             </div>
           </div>
         </div>
@@ -520,9 +520,9 @@ export function SchemaTelemetryFields({
     return (
       <div className="space-y-3 font-['IBM_Plex_Mono']">
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          <div className="bg-cyan-50/70 p-3 rounded-lg border border-cyan-200">
-            <div className="text-[10px] text-cyan-900 font-bold uppercase flex items-center gap-1">
-              <Waves className="w-3 h-3 text-cyan-600" />
+          <div className="bg-cyan-50/70 dark:bg-cyan-950/35 p-3 rounded-lg border border-cyan-200 dark:border-cyan-800/70">
+            <div className="text-[10px] text-cyan-900 dark:text-cyan-300 font-bold uppercase flex items-center gap-1">
+              <Waves className="w-3 h-3 text-cyan-600 dark:text-cyan-400" />
               {isPlanned ? L('Distância (m)', 'Distance (m)', 'Distancia (m)') : L('Distância Real (m)', 'Actual Distance (m)', 'Distancia Real (m)')}
             </div>
             <div className="flex items-center gap-1 mt-1">
@@ -532,19 +532,19 @@ export function SchemaTelemetryFields({
                 value={swimDistanceMeters}
                 onChange={(e) => handleSwimMetersChange(e.target.value)}
                 placeholder="2000"
-                className="w-full text-base font-bold text-[#111827] bg-white px-2 py-1 border border-cyan-300 rounded focus:outline-none focus:ring-1 focus:ring-[#F97316]"
+                className="w-full text-base font-bold text-[#111827] dark:text-white bg-white dark:bg-[#0B1120] px-2 py-1 border border-cyan-300 dark:border-cyan-700 rounded focus:outline-none focus:ring-1 focus:ring-[#F97316]"
               />
-              <span className="text-xs font-semibold text-cyan-800">m</span>
+              <span className="text-xs font-semibold text-cyan-800 dark:text-cyan-300">m</span>
             </div>
           </div>
 
           {schema.showPoolLength && isPlanned && (
-            <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
-              <div className="text-[10px] text-slate-500 font-bold uppercase">{L('Tamanho da Piscina', 'Pool Length', 'Largo de Piscina')}</div>
+            <div className="bg-slate-50 dark:bg-[#1E293B] p-3 rounded-lg border border-slate-200 dark:border-slate-700">
+              <div className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase">{L('Tamanho da Piscina', 'Pool Length', 'Largo de Piscina')}</div>
               <select
                 value={values.poolLengthMeters || '25'}
                 onChange={(e) => setField('poolLengthMeters', e.target.value)}
-                className="w-full mt-1 text-xs font-bold text-[#111827] bg-white px-2 py-1.5 border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-[#F97316]"
+                className="w-full mt-1 text-xs font-bold text-[#111827] dark:text-white bg-white dark:bg-[#0B1120] px-2 py-1.5 border border-slate-300 dark:border-slate-700 rounded focus:outline-none focus:ring-1 focus:ring-[#F97316]"
               >
                 <option value="25">{L('Piscina 25m', '25m Pool', 'Piscina 25m')}</option>
                 <option value="50">{L('Piscina 50m (Olímpica)', '50m Pool (Olympic)', 'Piscina 50m (Olímpica)')}</option>
@@ -552,10 +552,10 @@ export function SchemaTelemetryFields({
             </div>
           )}
 
-          <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
-            <div className="text-[10px] text-slate-500 font-bold uppercase flex items-center justify-between gap-1">
+          <div className="bg-slate-50 dark:bg-[#1E293B] p-3 rounded-lg border border-slate-200 dark:border-slate-700">
+            <div className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase flex items-center justify-between gap-1">
               <span>{isPlanned ? L('Pace / 100m', 'Pace / 100m', 'Ritmo / 100m') : L('Pace Real / 100m', 'Actual Pace / 100m', 'Ritmo Real / 100m')}</span>
-              <span className="text-[9px] text-cyan-600 font-bold">AUTO ⇄</span>
+              <span className="text-[9px] text-cyan-600 dark:text-cyan-400 font-bold">AUTO ⇄</span>
             </div>
             <input
               type="text"
@@ -563,12 +563,12 @@ export function SchemaTelemetryFields({
               onChange={(e) => setField('pace', e.target.value)}
               onBlur={handlePaceBlur}
               placeholder="01:45 /100m"
-              className="w-full mt-1 text-sm font-bold text-[#06B6D4] bg-white px-2 py-1.5 border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-[#F97316]"
+              className="w-full mt-1 text-sm font-bold text-[#06B6D4] bg-white dark:bg-[#0B1120] px-2 py-1.5 border border-slate-300 dark:border-slate-700 rounded focus:outline-none focus:ring-1 focus:ring-[#F97316]"
             />
           </div>
 
-          <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
-            <div className="text-[10px] text-slate-500 font-bold uppercase">
+          <div className="bg-slate-50 dark:bg-[#1E293B] p-3 rounded-lg border border-slate-200 dark:border-slate-700">
+            <div className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase">
               {isPlanned ? L('Duração Estimada', 'Estimated Duration', 'Duración Estimada') : L('Tempo Real', 'Actual Time', 'Tiempo Real')}
             </div>
             <div className="flex items-center gap-1 mt-1">
@@ -577,19 +577,19 @@ export function SchemaTelemetryFields({
                 value={values.durationMinutes}
                 onChange={(e) => setField('durationMinutes', e.target.value)}
                 placeholder="45"
-                className="w-full text-base font-bold text-[#111827] bg-white px-2 py-1 border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-[#F97316]"
+                className="w-full text-base font-bold text-[#111827] dark:text-white bg-white dark:bg-[#0B1120] px-2 py-1 border border-slate-300 dark:border-slate-700 rounded focus:outline-none focus:ring-1 focus:ring-[#F97316]"
               />
-              <span className="text-xs font-semibold text-slate-500">min</span>
+              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">min</span>
             </div>
           </div>
 
           {isPlanned && (
-            <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
-              <div className="text-[10px] text-slate-500 font-bold uppercase">{L('Estilo de Nado', 'Swim Stroke', 'Estilo de Nado')}</div>
+            <div className="bg-slate-50 dark:bg-[#1E293B] p-3 rounded-lg border border-slate-200 dark:border-slate-700">
+              <div className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase">{L('Estilo de Nado', 'Swim Stroke', 'Estilo de Nado')}</div>
               <select
                 value={values.swimStroke || 'Crawl / Livre'}
                 onChange={(e) => setField('swimStroke', e.target.value)}
-                className="w-full mt-1 text-xs font-bold text-[#111827] bg-white px-2 py-1.5 border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-[#F97316]"
+                className="w-full mt-1 text-xs font-bold text-[#111827] dark:text-white bg-white dark:bg-[#0B1120] px-2 py-1.5 border border-slate-300 dark:border-slate-700 rounded focus:outline-none focus:ring-1 focus:ring-[#F97316]"
               >
                 <option value="Crawl / Livre">{L('Crawl / Livre', 'Freestyle', 'Crol / Libre')}</option>
                 <option value="Costas">{L('Costas', 'Backstroke', 'Espalda')}</option>
@@ -601,8 +601,8 @@ export function SchemaTelemetryFields({
             </div>
           )}
 
-          <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
-            <div className="text-[10px] text-slate-500 font-bold uppercase">
+          <div className="bg-slate-50 dark:bg-[#1E293B] p-3 rounded-lg border border-slate-200 dark:border-slate-700">
+            <div className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase">
               {isPlanned ? L('TSS Estimado', 'Estimated TSS', 'TSS Estimado') : L('FC Média Real', 'Actual Avg HR', 'FC Media Real')}
             </div>
             <div className="flex items-center gap-1 mt-1">
@@ -611,9 +611,9 @@ export function SchemaTelemetryFields({
                 value={isPlanned ? values.tss : values.heartRateBpm}
                 onChange={(e) => setField(isPlanned ? 'tss' : 'heartRateBpm', e.target.value)}
                 placeholder={isPlanned ? '45' : '142'}
-                className="w-full text-base font-bold text-[#111827] bg-white px-2 py-1 border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-[#F97316]"
+                className="w-full text-base font-bold text-[#111827] dark:text-white bg-white dark:bg-[#0B1120] px-2 py-1 border border-slate-300 dark:border-slate-700 rounded focus:outline-none focus:ring-1 focus:ring-[#F97316]"
               />
-              <span className="text-[10px] font-semibold text-slate-500">{isPlanned ? 'pts' : 'bpm'}</span>
+              <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">{isPlanned ? 'pts' : 'bpm'}</span>
             </div>
           </div>
         </div>
@@ -624,8 +624,8 @@ export function SchemaTelemetryFields({
   // 5. Fallback / Multisport summary fields
   return (
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 font-['IBM_Plex_Mono']">
-      <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
-        <div className="text-[10px] text-slate-500 font-bold uppercase">
+      <div className="bg-slate-50 dark:bg-[#1E293B] p-3 rounded-lg border border-slate-200 dark:border-slate-700">
+        <div className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase">
           {isPlanned ? L('Distância Total (km)', 'Total Distance (km)', 'Distancia Total (km)') : L('Dist. Real (km)', 'Actual Dist. (km)', 'Dist. Real (km)')}
         </div>
         <input
@@ -634,11 +634,11 @@ export function SchemaTelemetryFields({
           value={values.distanceKm}
           onChange={(e) => setField('distanceKm', e.target.value)}
           placeholder="0.0"
-          className="w-full mt-1 text-base font-bold text-[#111827] bg-white px-2 py-1 border border-slate-300 rounded"
+          className="w-full mt-1 text-base font-bold text-[#111827] dark:text-white bg-white dark:bg-[#0B1120] px-2 py-1 border border-slate-300 dark:border-slate-700 rounded"
         />
       </div>
-      <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
-        <div className="text-[10px] text-slate-500 font-bold uppercase">
+      <div className="bg-slate-50 dark:bg-[#1E293B] p-3 rounded-lg border border-slate-200 dark:border-slate-700">
+        <div className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase">
           {isPlanned ? L('Duração Total (min)', 'Total Duration (min)', 'Duración Total (min)') : L('Tempo Real (min)', 'Actual Time (min)', 'Tiempo Real (min)')}
         </div>
         <input
@@ -646,11 +646,11 @@ export function SchemaTelemetryFields({
           value={values.durationMinutes}
           onChange={(e) => setField('durationMinutes', e.target.value)}
           placeholder="0"
-          className="w-full mt-1 text-base font-bold text-[#111827] bg-white px-2 py-1 border border-slate-300 rounded"
+          className="w-full mt-1 text-base font-bold text-[#111827] dark:text-white bg-white dark:bg-[#0B1120] px-2 py-1 border border-slate-300 dark:border-slate-700 rounded"
         />
       </div>
-      <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
-        <div className="text-[10px] text-slate-500 font-bold uppercase">
+      <div className="bg-slate-50 dark:bg-[#1E293B] p-3 rounded-lg border border-slate-200 dark:border-slate-700">
+        <div className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase">
           {isPlanned ? L('FC Alvo (bpm)', 'Target HR (bpm)', 'FC Objetivo (bpm)') : L('FC Média (bpm)', 'Avg HR (bpm)', 'FC Media (bpm)')}
         </div>
         <input
@@ -658,11 +658,11 @@ export function SchemaTelemetryFields({
           value={values.heartRateBpm}
           onChange={(e) => setField('heartRateBpm', e.target.value)}
           placeholder="155"
-          className="w-full mt-1 text-base font-bold text-rose-600 bg-white px-2 py-1 border border-slate-300 rounded"
+          className="w-full mt-1 text-base font-bold text-rose-600 dark:text-rose-400 bg-white dark:bg-[#0B1120] px-2 py-1 border border-slate-300 dark:border-slate-700 rounded"
         />
       </div>
-      <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
-        <div className="text-[10px] text-slate-500 font-bold uppercase">
+      <div className="bg-slate-50 dark:bg-[#1E293B] p-3 rounded-lg border border-slate-200 dark:border-slate-700">
+        <div className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase">
           {isPlanned ? L('TSS Estimado', 'Estimated TSS', 'TSS Estimado') : L('TSS Real', 'Actual TSS', 'TSS Real')}
         </div>
         <input
@@ -670,7 +670,7 @@ export function SchemaTelemetryFields({
           value={values.tss}
           onChange={(e) => setField('tss', e.target.value)}
           placeholder="140"
-          className="w-full mt-1 text-base font-bold text-[#F97316] bg-white px-2 py-1 border border-slate-300 rounded"
+          className="w-full mt-1 text-base font-bold text-[#F97316] bg-white dark:bg-[#0B1120] px-2 py-1 border border-slate-300 dark:border-slate-700 rounded"
         />
       </div>
     </div>
@@ -696,10 +696,10 @@ export function StrengthBlocksEditor({ blocks = [], onChange }) {
   };
 
   return (
-    <div className="bg-white p-4 rounded-xl border border-amber-200/80 space-y-3 shadow-xs">
+    <div className="bg-white dark:bg-[#111827] p-4 rounded-xl border border-amber-200/80 dark:border-amber-700/50 space-y-3 shadow-xs">
       <div className="flex items-center justify-between flex-wrap gap-2">
-        <div className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-amber-800 uppercase tracking-wider flex items-center gap-1.5">
-          <Dumbbell className="w-4 h-4 text-amber-600" />
+        <div className="text-[10px] font-['IBM_Plex_Mono'] font-bold text-amber-800 dark:text-amber-300 uppercase tracking-wider flex items-center gap-1.5">
+          <Dumbbell className="w-4 h-4 text-amber-600 dark:text-amber-400" />
           {L('ESTRUTURA DE BLOCOS / EXERCÍCIOS (SÉRIES • REPS • CARGA • DESCANSO)', 'EXERCISE BLOCKS (SETS • REPS • LOAD • REST)', 'ESTRUCTURA DE BLOQUES / EJERCICIOS (SERIES • REPS • CARGA • DESCANSO)')}
         </div>
         <button
@@ -713,32 +713,32 @@ export function StrengthBlocksEditor({ blocks = [], onChange }) {
       </div>
 
       {blocks.length === 0 ? (
-        <div className="p-4 border-2 border-dashed border-amber-200 rounded-xl text-center text-xs text-slate-500">
+        <div className="p-4 border-2 border-dashed border-amber-200 dark:border-amber-700/50 rounded-xl text-center text-xs text-slate-500 dark:text-slate-400">
           {L('Nenhum bloco adicionado. Clique em "Adicionar Exercício / Bloco" para estruturar séries, repetições e carga.', 'No blocks added yet. Click "Add Exercise / Block" to structure sets, reps, and load.', 'Sin bloques añadidos. Haz clic en "Agregar Ejercicio / Bloque" para definir series, repeticiones y carga.')}
         </div>
       ) : (
         <div className="space-y-2.5">
           {blocks.map((blk, idx) => (
-            <div key={blk.id || idx} className="bg-amber-50/40 p-3 rounded-xl border border-amber-200/70 space-y-2">
+            <div key={blk.id || idx} className="bg-amber-50/40 dark:bg-amber-950/25 p-3 rounded-xl border border-amber-200/70 dark:border-amber-800/50 space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <input
                   type="text"
                   value={blk.blockName || ''}
                   onChange={(e) => handleUpdate(idx, 'blockName', e.target.value)}
                   placeholder={`${L('Bloco', 'Block', 'Bloque')} ${idx + 1}`}
-                  className="text-xs font-bold font-['IBM_Plex_Mono'] text-amber-900 bg-white px-2.5 py-1 rounded border border-amber-200 w-36"
+                  className="text-xs font-bold font-['IBM_Plex_Mono'] text-amber-900 dark:text-amber-200 bg-white dark:bg-[#0B1120] px-2.5 py-1 rounded border border-amber-200 dark:border-amber-800/60 w-36"
                 />
                 <input
                   type="text"
                   value={blk.exerciseName || ''}
                   onChange={(e) => handleUpdate(idx, 'exerciseName', e.target.value)}
                   placeholder={L('Nome do exercício (ex: Agachamento Livre, Kettlebell Swing)', 'Exercise name (e.g. Back Squat, Kettlebell Swing)', 'Nombre del ejercicio (ej: Sentadilla, Kettlebell Swing)')}
-                  className="flex-1 text-xs font-bold text-[#111827] bg-white px-2.5 py-1 rounded border border-slate-300"
+                  className="flex-1 text-xs font-bold text-[#111827] dark:text-white bg-white dark:bg-[#0B1120] px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700"
                 />
                 <button
                   type="button"
                   onClick={() => handleRemove(idx)}
-                  className="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg transition cursor-pointer"
+                  className="p-1.5 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50 rounded-lg transition cursor-pointer"
                   title={L('Remover exercício', 'Remove exercise', 'Eliminar ejercicio')}
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -747,43 +747,43 @@ export function StrengthBlocksEditor({ blocks = [], onChange }) {
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-['IBM_Plex_Mono']">
                 <div>
-                  <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">{L('Séries', 'Sets', 'Series')}</label>
+                  <label className="block text-[9px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-0.5">{L('Séries', 'Sets', 'Series')}</label>
                   <input
                     type="text"
                     value={blk.sets || ''}
                     onChange={(e) => handleUpdate(idx, 'sets', e.target.value)}
                     placeholder="4"
-                    className="w-full px-2 py-1 bg-white border border-slate-300 rounded text-xs font-bold text-[#111827]"
+                    className="w-full px-2 py-1 bg-white dark:bg-[#0B1120] border border-slate-300 dark:border-slate-700 rounded text-xs font-bold text-[#111827] dark:text-white"
                   />
                 </div>
                 <div>
-                  <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">{L('Repetições / Tempo', 'Reps / Time', 'Repeticiones / Tiempo')}</label>
+                  <label className="block text-[9px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-0.5">{L('Repetições / Tempo', 'Reps / Time', 'Repeticiones / Tiempo')}</label>
                   <input
                     type="text"
                     value={blk.reps || ''}
                     onChange={(e) => handleUpdate(idx, 'reps', e.target.value)}
                     placeholder="10-12"
-                    className="w-full px-2 py-1 bg-white border border-slate-300 rounded text-xs font-bold text-[#111827]"
+                    className="w-full px-2 py-1 bg-white dark:bg-[#0B1120] border border-slate-300 dark:border-slate-700 rounded text-xs font-bold text-[#111827] dark:text-white"
                   />
                 </div>
                 <div>
-                  <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">{L('Carga (kg)', 'Load (kg)', 'Carga (kg)')}</label>
+                  <label className="block text-[9px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-0.5">{L('Carga (kg)', 'Load (kg)', 'Carga (kg)')}</label>
                   <input
                     type="text"
                     value={blk.loadKg || ''}
                     onChange={(e) => handleUpdate(idx, 'loadKg', e.target.value)}
                     placeholder="60"
-                    className="w-full px-2 py-1 bg-white border border-slate-300 rounded text-xs font-bold text-amber-800"
+                    className="w-full px-2 py-1 bg-white dark:bg-[#0B1120] border border-slate-300 dark:border-slate-700 rounded text-xs font-bold text-amber-800 dark:text-amber-300"
                   />
                 </div>
                 <div>
-                  <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">{L('Descanso (seg)', 'Rest (sec)', 'Descanso (seg)')}</label>
+                  <label className="block text-[9px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-0.5">{L('Descanso (seg)', 'Rest (sec)', 'Descanso (seg)')}</label>
                   <input
                     type="text"
                     value={blk.restSeconds || ''}
                     onChange={(e) => handleUpdate(idx, 'restSeconds', e.target.value)}
                     placeholder="60s"
-                    className="w-full px-2 py-1 bg-white border border-slate-300 rounded text-xs font-bold text-[#111827]"
+                    className="w-full px-2 py-1 bg-white dark:bg-[#0B1120] border border-slate-300 dark:border-slate-700 rounded text-xs font-bold text-[#111827] dark:text-white"
                   />
                 </div>
               </div>

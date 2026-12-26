@@ -689,7 +689,7 @@ function resolveWorkoutExplanation({
     if (actualValues?.pace) doneBits.push(`${L('pace', 'pace', 'ritmo')} ${actualValues.pace}`);
     if (actualValues?.heartRateBpm) doneBits.push(`${L('FC média', 'avg HR', 'FC media')} ${actualValues.heartRateBpm} bpm`);
     statusSummary = {
-      tone: 'bg-emerald-50 border-emerald-200 text-emerald-900',
+      tone: 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800/70 text-emerald-900 dark:text-emerald-200',
       title: isRaceDay ? L('Prova concluída!', 'Race completed!', '¡Carrera completada!') : L('Treino concluído!', 'Workout completed!', '¡Entrenamiento completado!'),
       text:
         doneBits.length > 0
@@ -706,7 +706,7 @@ function resolveWorkoutExplanation({
     };
   } else if (normalizedStatus === 'OVER_ALERT') {
     statusSummary = {
-      tone: 'bg-amber-50 border-amber-200 text-amber-950',
+      tone: 'bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-800/70 text-amber-950 dark:text-amber-200',
       title: L('Atenção: acima de 120% do planejado', 'Alert: over 120% of planned load', 'Atención: más del 120% de lo planificado'),
       text: L(
         'Você entregou mais volume ou tempo do que o prescrito. Capriche na hidratação, alimentação e sono antes de forçar a próxima sessão forte.',
@@ -716,7 +716,7 @@ function resolveWorkoutExplanation({
     };
   } else if (normalizedStatus === 'PARTIAL') {
     statusSummary = {
-      tone: 'bg-amber-50 border-amber-200 text-amber-950',
+      tone: 'bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-800/70 text-amber-950 dark:text-amber-200',
       title: L('Sessão parcial registrada', 'Partial session logged', 'Sesión parcial registrada'),
       text: L(
         'Mesmo parcial, esse estímulo já gerou adaptação válida. Não tente “dobrar” o treino de amanhã para compensar.',
@@ -726,7 +726,7 @@ function resolveWorkoutExplanation({
     };
   } else if (normalizedStatus === 'MISSED') {
     statusSummary = {
-      tone: 'bg-rose-50 border-rose-200 text-rose-900',
+      tone: 'bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-800/70 text-rose-900 dark:text-rose-200',
       title: L('Treino não realizado', 'Workout missed', 'Entrenamiento no realizado'),
       text: L(
         'Não tente compensar acumulando carga nos próximos dias. Siga o ciclo daqui para frente ou use Redefinir no seu Evento.',
@@ -958,7 +958,7 @@ export default function WorkoutGuideButton({
             setOpen(true);
           }}
           style={{ WebkitTapHighlightColor: 'transparent' }}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-orange-50 hover:bg-orange-100 border border-orange-200 text-[#EA580C] text-[11px] font-sans font-semibold transition active:scale-95 cursor-pointer select-none"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-orange-50 dark:bg-orange-500/15 hover:bg-orange-100 dark:hover:bg-orange-500/25 border border-orange-200 dark:border-orange-500/40 text-[#EA580C] dark:text-orange-300 text-[11px] font-sans font-semibold transition active:scale-95 cursor-pointer select-none"
           title={L('Explicação: por que este treino existe e como executar', 'Explanation: why this workout exists and how to run it', 'Explicación: por qué existe este entreno y cómo hacerlo')}
         >
           <Info className="w-3.5 h-3.5 text-[#F97316] shrink-0" />
@@ -969,21 +969,21 @@ export default function WorkoutGuideButton({
       {open && typeof document !== 'undefined' && createPortal(
         <div
           onClick={() => setOpen(false)}
-          className="fixed inset-0 z-[120] bg-slate-900/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in"
+          className="fixed inset-0 z-[120] bg-slate-900/50 dark:bg-black/70 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in"
           role="dialog"
           aria-modal="true"
           aria-label={L('Explicação do Treino', 'Workout Explanation', 'Explicación del Entrenamiento')}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full sm:max-w-lg bg-white rounded-t-3xl sm:rounded-2xl border border-slate-200 shadow-2xl p-4 sm:p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-5 font-sans max-h-[88dvh] overflow-y-auto space-y-3"
+            className="w-full sm:max-w-lg bg-white dark:bg-[#111827] rounded-t-3xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl p-4 sm:p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-5 font-sans max-h-[88dvh] overflow-y-auto space-y-3"
           >
-            <div className="w-10 h-1 rounded-full bg-slate-200 mx-auto sm:hidden" />
+            <div className="w-10 h-1 rounded-full bg-slate-200 dark:bg-slate-700 mx-auto sm:hidden" />
 
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-2.5 min-w-0">
                 <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                  guide.isRaceDay ? 'bg-gradient-to-br from-[#F97316] to-[#EA580C]' : 'bg-[#111827]'
+                  guide.isRaceDay ? 'bg-gradient-to-br from-[#F97316] to-[#EA580C]' : 'bg-[#111827] dark:bg-[#1E293B]'
                 }`}>
                   {guide.isRaceDay ? (
                     <Trophy className="w-4.5 h-4.5 text-white" />
@@ -994,12 +994,12 @@ export default function WorkoutGuideButton({
                 <div className="min-w-0">
                   <span className={`inline-block text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md mb-1 ${
                     guide.isRaceDay
-                      ? 'bg-[#111827] text-[#FB923C]'
-                      : 'text-[#EA580C] bg-orange-50'
+                      ? 'bg-[#111827] dark:bg-[#1E293B] text-[#FB923C]'
+                      : 'text-[#EA580C] dark:text-orange-300 bg-orange-50 dark:bg-orange-500/15'
                   }`}>
                     {guide.category}
                   </span>
-                  <h3 className="text-base font-bold font-['Outfit'] text-[#111827] leading-snug">
+                  <h3 className="text-base font-bold font-['Outfit'] text-[#111827] dark:text-white leading-snug">
                     {title || schema?.label || L('Explicação do Treino', 'Workout Guide', 'Guía del Entrenamiento')}
                   </h3>
                 </div>
@@ -1008,7 +1008,7 @@ export default function WorkoutGuideButton({
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label={L('Fechar', 'Close', 'Cerrar')}
-                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center shrink-0 transition cursor-pointer"
+                className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-300 flex items-center justify-center shrink-0 transition cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1016,7 +1016,7 @@ export default function WorkoutGuideButton({
 
             {/* Evento em Andamento (somente se vinculado) OU aviso de Treino Avulso fora da planilha */}
             {!guide.isRaceDay && guide.eventMatch?.isLinked && guide.eventMatch?.event && guide.eventNote && (
-              <div className="rounded-xl border border-slate-200 bg-[#111827] text-white p-3 space-y-1.5">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-[#111827] dark:bg-[#1E293B] text-white p-3 space-y-1.5">
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <span className="inline-flex items-center gap-1.5 font-semibold text-[#FB923C] truncate">
                     <Trophy className="w-3.5 h-3.5 shrink-0" />
@@ -1035,16 +1035,16 @@ export default function WorkoutGuideButton({
             )}
 
             {!guide.isRaceDay && guide.isStandalone && (
-              <div className="rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2.5 text-xs space-y-1 text-amber-950">
+              <div className="rounded-xl border border-amber-200 dark:border-amber-800/60 bg-amber-50/70 dark:bg-amber-950/40 px-3 py-2.5 text-xs space-y-1 text-amber-950 dark:text-amber-200">
                 <div className="font-bold flex items-center justify-between gap-2">
                   <span>{L('Treino avulso • Fora da planilha', 'Standalone workout • Off-plan', 'Entreno libre • Fuera del plan')}</span>
                   {guide.eventMatch?.upcomingEvent && (
-                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 shrink-0">
+                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/60 text-amber-900 dark:text-amber-200 shrink-0">
                       {L('Evento ativo:', 'Active event:', 'Evento activo:')} {guide.eventMatch.upcomingEvent.title}
                     </span>
                   )}
                 </div>
-                <p className="leading-relaxed text-amber-900/90">
+                <p className="leading-relaxed text-amber-900/90 dark:text-amber-200/90">
                   {guide.eventMatch?.upcomingEvent
                     ? L(
                         `Esta sessão não pertence a "${guide.eventMatch.upcomingEvent.title}" (${guide.eventMatch.upcomingEvent.daysRemaining != null && guide.eventMatch.upcomingEvent.daysRemaining >= 0 ? `faltam ${guide.eventMatch.upcomingEvent.daysRemaining}d` : 'em andamento'}). Treinos extras fora do plano somam cansaço real no corpo — controle o ritmo e o descanso para não atrapalhar os treinos principais do evento.`,
@@ -1075,11 +1075,11 @@ export default function WorkoutGuideButton({
             {!guide.isStandalone && (
               <div className={`rounded-xl border p-3 space-y-1.5 ${
                 guide.isRaceDay
-                  ? 'border-orange-300 bg-gradient-to-br from-[#111827] to-[#1E293B] text-white'
-                  : 'border-orange-200/80 bg-orange-50/55'
+                  ? 'border-orange-300 dark:border-orange-500/40 bg-gradient-to-br from-[#111827] to-[#1E293B] text-white'
+                  : 'border-orange-200/80 dark:border-orange-500/35 bg-orange-50/55 dark:bg-orange-950/35'
               }`}>
                 <div className={`flex items-center gap-1.5 text-xs font-bold ${
-                  guide.isRaceDay ? 'text-[#FB923C]' : 'text-[#9A3412]'
+                  guide.isRaceDay ? 'text-[#FB923C]' : 'text-[#9A3412] dark:text-orange-300'
                 }`}>
                   {guide.isRaceDay ? (
                     <Trophy className="w-3.5 h-3.5 text-[#F97316]" />
@@ -1089,7 +1089,7 @@ export default function WorkoutGuideButton({
                   <span>{guide.whyHeading}</span>
                 </div>
                 <p className={`text-xs leading-relaxed ${
-                  guide.isRaceDay ? 'text-slate-200' : 'text-slate-700'
+                  guide.isRaceDay ? 'text-slate-200' : 'text-slate-700 dark:text-slate-200'
                 }`}>
                   {guide.whyText}
                 </p>
@@ -1098,8 +1098,8 @@ export default function WorkoutGuideButton({
 
             {/* Como executar / Estrategia */}
             {(guide.targets.length > 0 || guide.effortText) && (
-              <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-3 space-y-2">
-                <div className="text-xs font-bold text-[#111827]">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-[#1E293B] p-3 space-y-2">
+                <div className="text-xs font-bold text-[#111827] dark:text-white">
                   {guide.isRaceDay
                     ? L('Estratégia do Dia de Prova', 'Race Day Strategy', 'Estrategia del Día de Carrera')
                     : guide.isStandalone
@@ -1109,7 +1109,7 @@ export default function WorkoutGuideButton({
                         : L('Parâmetros prescritos da sessão', 'Prescribed session targets', 'Parámetros prescritos')}
                 </div>
                 {guide.targets.length > 0 && (
-                  <ul className="space-y-1 text-xs text-slate-700">
+                  <ul className="space-y-1 text-xs text-slate-700 dark:text-slate-200">
                     {guide.targets.map((item, idx) => (
                       <li key={idx} className="flex items-start gap-2">
                         <span className="w-1.5 h-1.5 rounded-full bg-[#F97316] mt-1.5 shrink-0" />
@@ -1119,7 +1119,7 @@ export default function WorkoutGuideButton({
                   </ul>
                 )}
                 {guide.effortText && (
-                  <div className="pt-1.5 border-t border-slate-200/80 text-xs text-slate-600 leading-relaxed">
+                  <div className="pt-1.5 border-t border-slate-200/80 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                     {guide.effortText}
                   </div>
                 )}
@@ -1129,17 +1129,17 @@ export default function WorkoutGuideButton({
             {/* Etapas / Blocos */}
             {guide.stages.length > 0 && (
               <div className="space-y-1.5">
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   {L('Passo a passo da sessão', 'Session step-by-step', 'Paso a paso de la sesión')}
                 </div>
                 <div className="space-y-1.5">
                   {guide.stages.map((st, idx) => (
                     <div
                       key={idx}
-                      className="rounded-xl border border-slate-200/90 bg-white px-3 py-2 text-xs space-y-0.5"
+                      className="rounded-xl border border-slate-200/90 dark:border-slate-700/80 bg-white dark:bg-[#1E293B] px-3 py-2 text-xs space-y-0.5"
                     >
-                      <div className="font-semibold text-[#111827]">{st.title}</div>
-                      <div className="text-slate-600 leading-relaxed">{st.desc}</div>
+                      <div className="font-semibold text-[#111827] dark:text-white">{st.title}</div>
+                      <div className="text-slate-600 dark:text-slate-300 leading-relaxed">{st.desc}</div>
                     </div>
                   ))}
                 </div>
@@ -1148,7 +1148,7 @@ export default function WorkoutGuideButton({
 
             {/* Diagnostico do Planejador */}
             {guide.systemDiagnosis && (
-              <div className="rounded-xl border border-cyan-200 bg-cyan-50/60 px-3 py-2 text-[11px] text-cyan-900 leading-relaxed">
+              <div className="rounded-xl border border-cyan-200 dark:border-cyan-800/70 bg-cyan-50/60 dark:bg-cyan-950/40 px-3 py-2 text-[11px] text-cyan-900 dark:text-cyan-200 leading-relaxed">
                 <strong className="font-semibold">{L('Nota do planejador:', 'Planner note:', 'Nota del planificador:')}</strong> {guide.systemDiagnosis}
               </div>
             )}

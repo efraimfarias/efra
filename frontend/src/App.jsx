@@ -155,17 +155,17 @@ export default function App() {
 
   if (!currentAthleteId) {
     return (
-      <div className="min-h-[100dvh] bg-[#F4F6F9] flex flex-col items-center justify-center p-6 text-center">
+      <div className="min-h-[100dvh] bg-[#F4F6F9] dark:bg-[#0B1120] flex flex-col items-center justify-center p-6 text-center transition-colors">
         <div className="w-12 h-12 rounded-xl bg-[#111827] border border-[#1F2937] flex items-center justify-center font-bold font-['Outfit'] text-[#F97316] text-2xl mb-4 animate-pulse">
           E
         </div>
-        <div className="font-['Outfit'] font-bold text-slate-800 text-base">
+        <div className="font-['Outfit'] font-bold text-slate-800 dark:text-slate-100 text-base">
           {loadingSession ? t('app.validatingSession') : t('app.connecting')}
         </div>
         <button
           type="button"
           onClick={handleLogout}
-          className="mt-4 text-xs font-['IBM_Plex_Mono'] text-slate-500 hover:text-[#EA580C] underline cursor-pointer"
+          className="mt-4 text-xs font-['IBM_Plex_Mono'] text-slate-500 dark:text-slate-400 hover:text-[#EA580C] underline cursor-pointer"
         >
           {t('app.backToLogin')}
         </button>
@@ -174,7 +174,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-[100dvh] bg-[#F4F6F9] flex flex-col font-['Inter'] text-[#111827] overflow-x-clip">
+    <div className="min-h-[100dvh] bg-[#F4F6F9] dark:bg-[#0B1120] flex flex-col font-['Inter'] text-[#111827] dark:text-slate-100 overflow-x-clip transition-colors">
       {/* Top Navigation */}
       <Navbar
         activeTab={activeTab}

@@ -305,9 +305,9 @@ const FEEDBACK_FACES = [
     shortLabelEn: 'Poor',
     shortLabelEs: 'Malo',
     icon: 'sentiment_very_dissatisfied',
-    idleClass: 'text-rose-400 bg-rose-50/45 hover:text-rose-600 hover:bg-rose-50',
-    colorClass: 'text-rose-600 bg-rose-100 ring-2 ring-rose-300',
-    cornerClass: 'text-rose-700 bg-white/95 ring-1 ring-rose-200 shadow-xs'
+    idleClass: 'text-rose-400 bg-rose-50/45 dark:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-500/20',
+    colorClass: 'text-rose-600 dark:text-rose-300 bg-rose-100 dark:bg-rose-500/25 ring-2 ring-rose-300 dark:ring-rose-500/50',
+    cornerClass: 'text-rose-700 dark:text-rose-300 bg-white/95 dark:bg-slate-900/90 ring-1 ring-rose-200 dark:ring-rose-700/60 shadow-xs'
   },
   {
     value: 2,
@@ -318,9 +318,9 @@ const FEEDBACK_FACES = [
     shortLabelEn: 'So-so',
     shortLabelEs: 'Reg.',
     icon: 'sentiment_dissatisfied',
-    idleClass: 'text-orange-400 bg-orange-50/45 hover:text-orange-600 hover:bg-orange-50',
-    colorClass: 'text-orange-600 bg-orange-100 ring-2 ring-orange-300',
-    cornerClass: 'text-orange-700 bg-white/95 ring-1 ring-orange-200 shadow-xs'
+    idleClass: 'text-orange-400 bg-orange-50/45 dark:bg-orange-500/10 hover:text-orange-600 dark:hover:text-orange-300 hover:bg-orange-50 dark:hover:bg-orange-500/20',
+    colorClass: 'text-orange-600 dark:text-orange-300 bg-orange-100 dark:bg-orange-500/25 ring-2 ring-orange-300 dark:ring-orange-500/50',
+    cornerClass: 'text-orange-700 dark:text-orange-300 bg-white/95 dark:bg-slate-900/90 ring-1 ring-orange-200 dark:ring-orange-700/60 shadow-xs'
   },
   {
     value: 3,
@@ -331,9 +331,9 @@ const FEEDBACK_FACES = [
     shortLabelEn: 'Ok',
     shortLabelEs: 'Ok',
     icon: 'sentiment_neutral',
-    idleClass: 'text-amber-500 bg-amber-50/45 hover:text-amber-600 hover:bg-amber-50',
-    colorClass: 'text-amber-600 bg-amber-100 ring-2 ring-amber-300',
-    cornerClass: 'text-amber-700 bg-white/95 ring-1 ring-amber-200 shadow-xs'
+    idleClass: 'text-amber-500 dark:text-amber-400 bg-amber-50/45 dark:bg-amber-500/10 hover:text-amber-600 dark:hover:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-500/20',
+    colorClass: 'text-amber-600 dark:text-amber-300 bg-amber-100 dark:bg-amber-500/25 ring-2 ring-amber-300 dark:ring-amber-500/50',
+    cornerClass: 'text-amber-700 dark:text-amber-300 bg-white/95 dark:bg-slate-900/90 ring-1 ring-amber-200 dark:ring-amber-700/60 shadow-xs'
   },
   {
     value: 4,
@@ -344,9 +344,9 @@ const FEEDBACK_FACES = [
     shortLabelEn: 'Good',
     shortLabelEs: 'Bien',
     icon: 'sentiment_satisfied',
-    idleClass: 'text-emerald-500 bg-emerald-50/45 hover:text-emerald-600 hover:bg-emerald-50',
-    colorClass: 'text-emerald-600 bg-emerald-100 ring-2 ring-emerald-300',
-    cornerClass: 'text-emerald-700 bg-white/95 ring-1 ring-emerald-200 shadow-xs'
+    idleClass: 'text-emerald-500 dark:text-emerald-400 bg-emerald-50/45 dark:bg-emerald-500/10 hover:text-emerald-600 dark:hover:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-500/20',
+    colorClass: 'text-emerald-600 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-500/25 ring-2 ring-emerald-300 dark:ring-emerald-500/50',
+    cornerClass: 'text-emerald-700 dark:text-emerald-300 bg-white/95 dark:bg-slate-900/90 ring-1 ring-emerald-200 dark:ring-emerald-700/60 shadow-xs'
   },
   {
     value: 5,
@@ -357,47 +357,47 @@ const FEEDBACK_FACES = [
     shortLabelEn: 'Great',
     shortLabelEs: 'Genial',
     icon: 'sentiment_very_satisfied',
-    idleClass: 'text-teal-600 bg-teal-50/50 hover:text-emerald-700 hover:bg-emerald-50',
-    colorClass: 'text-emerald-700 bg-emerald-100 ring-2 ring-emerald-400',
-    cornerClass: 'text-emerald-800 bg-white/95 ring-1 ring-emerald-200 shadow-xs'
+    idleClass: 'text-teal-600 dark:text-teal-400 bg-teal-50/50 dark:bg-teal-500/10 hover:text-emerald-700 dark:hover:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-500/20',
+    colorClass: 'text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-500/25 ring-2 ring-emerald-400 dark:ring-emerald-500/60',
+    cornerClass: 'text-emerald-800 dark:text-emerald-300 bg-white/95 dark:bg-slate-900/90 ring-1 ring-emerald-200 dark:ring-emerald-700/60 shadow-xs'
   }
 ];
 
 const CARD_STATE_THEMES = {
   COMPLETED: {
-    headerBg: 'bg-gradient-to-br from-emerald-100 via-emerald-200/70 to-teal-100 text-emerald-950 border-b border-emerald-200/90',
-    medallionRing: 'ring-emerald-300/80',
-    medallionIcon: 'text-emerald-700',
-    cornerBtn: 'bg-white/80 hover:bg-white text-emerald-800 border border-emerald-300/80 shadow-2xs',
-    unratedFeedbackBtn: 'bg-white/80 hover:bg-white text-emerald-700/80 hover:text-emerald-900 border border-emerald-300/80 shadow-2xs'
+    headerBg: 'bg-gradient-to-br from-emerald-100 via-emerald-200/70 to-teal-100 dark:from-emerald-950/90 dark:via-emerald-900/65 dark:to-teal-950/85 text-emerald-950 dark:text-emerald-100 border-b border-emerald-200/90 dark:border-emerald-800/75',
+    medallionRing: 'ring-emerald-300/80 dark:ring-emerald-700/60',
+    medallionIcon: 'text-emerald-700 dark:text-emerald-400',
+    cornerBtn: 'bg-white/80 dark:bg-slate-900/80 hover:bg-white dark:hover:bg-slate-800 text-emerald-800 dark:text-emerald-300 border border-emerald-300/80 dark:border-emerald-700/70 shadow-2xs',
+    unratedFeedbackBtn: 'bg-white/80 dark:bg-slate-900/80 hover:bg-white dark:hover:bg-slate-800 text-emerald-700/80 dark:text-emerald-400 hover:text-emerald-900 dark:hover:text-emerald-200 border border-emerald-300/80 dark:border-emerald-700/70 shadow-2xs'
   },
   PARTIAL: {
-    headerBg: 'bg-gradient-to-br from-amber-100 via-amber-200/65 to-yellow-100 text-amber-950 border-b border-amber-200/90',
-    medallionRing: 'ring-amber-300/80',
-    medallionIcon: 'text-amber-700',
-    cornerBtn: 'bg-white/80 hover:bg-white text-amber-800 border border-amber-300/80 shadow-2xs',
-    unratedFeedbackBtn: 'bg-white/80 hover:bg-white text-amber-700/80 hover:text-amber-900 border border-amber-300/80 shadow-2xs'
+    headerBg: 'bg-gradient-to-br from-amber-100 via-amber-200/65 to-yellow-100 dark:from-amber-950/85 dark:via-amber-900/55 dark:to-yellow-950/75 text-amber-950 dark:text-amber-100 border-b border-amber-200/90 dark:border-amber-800/70',
+    medallionRing: 'ring-amber-300/80 dark:ring-amber-700/60',
+    medallionIcon: 'text-amber-700 dark:text-amber-400',
+    cornerBtn: 'bg-white/80 dark:bg-slate-900/80 hover:bg-white dark:hover:bg-slate-800 text-amber-800 dark:text-amber-300 border border-amber-300/80 dark:border-amber-700/70 shadow-2xs',
+    unratedFeedbackBtn: 'bg-white/80 dark:bg-slate-900/80 hover:bg-white dark:hover:bg-slate-800 text-amber-700/80 dark:text-amber-400 hover:text-amber-900 dark:hover:text-amber-200 border border-amber-300/80 dark:border-amber-700/70 shadow-2xs'
   },
   OVER_ALERT: {
-    headerBg: 'bg-gradient-to-br from-orange-100 via-orange-200/80 to-rose-200/75 text-[#9A3412] border-b border-orange-300/80',
-    medallionRing: 'ring-orange-300/85',
-    medallionIcon: 'text-[#C2410C]',
-    cornerBtn: 'bg-white/80 hover:bg-white text-[#C2410C] border border-orange-300/85 shadow-2xs',
-    unratedFeedbackBtn: 'bg-white/80 hover:bg-white text-[#EA580C] hover:text-[#9A3412] border border-orange-300/85 shadow-2xs'
+    headerBg: 'bg-gradient-to-br from-orange-100 via-orange-200/80 to-rose-200/75 dark:from-orange-950/90 dark:via-orange-900/65 dark:to-rose-950/80 text-[#9A3412] dark:text-orange-200 border-b border-orange-300/80 dark:border-orange-800/70',
+    medallionRing: 'ring-orange-300/85 dark:ring-orange-700/60',
+    medallionIcon: 'text-[#C2410C] dark:text-orange-400',
+    cornerBtn: 'bg-white/80 dark:bg-slate-900/80 hover:bg-white dark:hover:bg-slate-800 text-[#C2410C] dark:text-orange-300 border border-orange-300/85 dark:border-orange-700/70 shadow-2xs',
+    unratedFeedbackBtn: 'bg-white/80 dark:bg-slate-900/80 hover:bg-white dark:hover:bg-slate-800 text-[#EA580C] dark:text-orange-400 hover:text-[#9A3412] dark:hover:text-orange-200 border border-orange-300/85 dark:border-orange-700/70 shadow-2xs'
   },
   MISSED: {
-    headerBg: 'bg-gradient-to-br from-rose-100 via-rose-200/70 to-red-100 text-rose-950 border-b border-rose-200/90',
-    medallionRing: 'ring-rose-300/80',
-    medallionIcon: 'text-rose-700',
-    cornerBtn: 'bg-white/80 hover:bg-white text-rose-700 border border-rose-300/80 shadow-2xs',
-    unratedFeedbackBtn: 'bg-white/80 hover:bg-white text-rose-700/80 hover:text-rose-900 border border-rose-300/80 shadow-2xs'
+    headerBg: 'bg-gradient-to-br from-rose-100 via-rose-200/70 to-red-100 dark:from-rose-950/90 dark:via-rose-900/60 dark:to-red-950/80 text-rose-950 dark:text-rose-100 border-b border-rose-200/90 dark:border-rose-800/70',
+    medallionRing: 'ring-rose-300/80 dark:ring-rose-700/60',
+    medallionIcon: 'text-rose-700 dark:text-rose-400',
+    cornerBtn: 'bg-white/80 dark:bg-slate-900/80 hover:bg-white dark:hover:bg-slate-800 text-rose-700 dark:text-rose-300 border border-rose-300/80 dark:border-rose-700/70 shadow-2xs',
+    unratedFeedbackBtn: 'bg-white/80 dark:bg-slate-900/80 hover:bg-white dark:hover:bg-slate-800 text-rose-700/80 dark:text-rose-400 hover:text-rose-900 dark:hover:text-rose-200 border border-rose-300/80 dark:border-rose-700/70 shadow-2xs'
   },
   PLANNED: {
-    headerBg: 'bg-gradient-to-br from-slate-100 via-slate-100 to-slate-200/85 text-[#111827] border-b border-slate-200/80',
-    medallionRing: 'ring-slate-300/90',
-    medallionIcon: 'text-[#111827]',
-    cornerBtn: 'bg-white/80 hover:bg-white text-slate-600 hover:text-[#111827] border border-slate-300/80 shadow-2xs',
-    unratedFeedbackBtn: 'bg-white/80 hover:bg-white text-slate-500 hover:text-[#111827] border border-slate-300/80 shadow-2xs'
+    headerBg: 'bg-gradient-to-br from-slate-100 via-slate-100 to-slate-200/85 dark:from-slate-800/95 dark:via-slate-800/80 dark:to-slate-900/90 text-[#111827] dark:text-slate-100 border-b border-slate-200/80 dark:border-slate-700/80',
+    medallionRing: 'ring-slate-300/90 dark:ring-slate-600/80',
+    medallionIcon: 'text-[#111827] dark:text-slate-200',
+    cornerBtn: 'bg-white/80 dark:bg-slate-900/80 hover:bg-white dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-[#111827] dark:hover:text-white border border-slate-300/80 dark:border-slate-700 shadow-2xs',
+    unratedFeedbackBtn: 'bg-white/80 dark:bg-slate-900/80 hover:bg-white dark:hover:bg-slate-800 text-slate-500 dark:text-slate-300 hover:text-[#111827] dark:hover:text-white border border-slate-300/80 dark:border-slate-700 shadow-2xs'
   }
 };
 
@@ -1148,7 +1148,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
 
         {/* 7 Columns Grid + Docked Period Header + Integrated Legend/Status Filter Footer */}
-        <div className="lg:col-span-9 flex flex-col sm:rounded-xl sm:border sm:border-slate-200 overflow-visible sm:overflow-hidden bg-transparent sm:bg-white shadow-none sm:shadow-xs">
+        <div className="lg:col-span-9 flex flex-col sm:rounded-xl sm:border sm:border-slate-200 sm:dark:border-slate-800 overflow-visible sm:overflow-hidden bg-transparent sm:bg-white sm:dark:bg-[#111827] shadow-none sm:shadow-xs">
           <CalendarPeriodBar
             mode="weekly"
             standaloneMobile
@@ -1163,7 +1163,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
             filterModality={filterModality}
             onChangeFilterModality={setFilterModality}
           />
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-7 gap-3 sm:gap-0 divide-y-0 sm:divide-x divide-slate-200 flex-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-7 gap-3 sm:gap-0 divide-y-0 sm:divide-x divide-slate-200 dark:divide-slate-800 flex-1">
           {activeDays.map((day, dayIdx) => {
             const dayDateObj = addDays(weekStartDate, dayIdx);
             const exactDayDate = formatIsoDate(dayDateObj);
@@ -1189,23 +1189,23 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
               }}
               className={`flex flex-col transition-all ${
                 isDropTarget
-                  ? 'bg-orange-100/70 rounded-2xl sm:rounded-none ring-2 ring-inset ring-[#F97316]'
+                  ? 'bg-orange-100/70 dark:bg-orange-500/20 rounded-2xl sm:rounded-none ring-2 ring-inset ring-[#F97316]'
                   : day.isToday
-                    ? 'sm:bg-orange-50/30 sm:ring-2 sm:ring-inset sm:ring-[#F97316]'
-                    : 'sm:bg-slate-50/40'
+                    ? 'sm:bg-orange-50/30 sm:dark:bg-orange-500/10 sm:ring-2 sm:ring-inset sm:ring-[#F97316]'
+                    : 'sm:bg-slate-50/40 sm:dark:bg-[#0B1120]/45'
               }`}
             >
               {/* Day Header Cell */}
-              <div className={`py-2 flex items-center justify-between ${day.isToday ? 'px-3 sm:px-2 rounded-xl sm:rounded-none bg-[#111827] text-white sm:border-b sm:border-slate-800 shadow-xs sm:shadow-none' : 'px-1.5 sm:px-2 bg-transparent sm:bg-white border-b border-slate-200/80 sm:border-slate-200'
+              <div className={`py-2 flex items-center justify-between ${day.isToday ? 'px-3 sm:px-2 rounded-xl sm:rounded-none bg-[#111827] dark:bg-slate-950 text-white sm:border-b sm:border-slate-800 shadow-xs sm:shadow-none' : 'px-1.5 sm:px-2 bg-transparent sm:bg-white sm:dark:bg-[#111827] border-b border-slate-200/80 dark:border-slate-800'
                 }`}>
                 <div>
-                  <div className={`text-[10px] font-sans font-bold uppercase tracking-wider ${day.isToday ? 'text-[#F97316]' : 'text-slate-500'
+                  <div className={`text-[10px] font-sans font-bold uppercase tracking-wider ${day.isToday ? 'text-[#F97316]' : 'text-slate-500 dark:text-slate-400'
                     }`}>
                     {localizedDayName}
                   </div>
-                  <div className={`text-base font-bold font-sans tabular-nums leading-tight ${day.isToday ? 'text-white' : 'text-[#111827]'
+                  <div className={`text-base font-bold font-sans tabular-nums leading-tight ${day.isToday ? 'text-white' : 'text-[#111827] dark:text-slate-100'
                     }`}>
-                    {day.dateNum} <span className="text-xs font-medium text-slate-400">{localizedMonthShort}</span>
+                    {day.dateNum} <span className="text-xs font-medium text-slate-400 dark:text-slate-500">{localizedMonthShort}</span>
                   </div>
                 </div>
 
@@ -1216,14 +1216,14 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                     className={`p-1.5 sm:p-1 rounded-lg transition cursor-pointer ${
                       day.isToday 
                         ? 'hover:bg-slate-800 text-slate-400 hover:text-white' 
-                        : 'hover:bg-slate-100 text-slate-400 hover:text-slate-800'
+                        : 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-800 dark:hover:text-white'
                     }`}
                   >
                     <Plus className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                   </button>
                   {day.isToday && <span className="w-2.5 h-2.5 rounded-full bg-[#F97316] animate-pulse"></span>}
                   {day.badge && !day.isToday && (
-                    <span className="text-[10px] font-sans font-semibold bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded">
+                    <span className="text-[10px] font-sans font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-1.5 py-0.5 rounded">
                       {day.badge === 'HOJE' ? t('weekly.todayBadge') : day.badge}
                     </span>
                   )}
@@ -1242,14 +1242,14 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
 
                     const actualPrimaryColor =
                       card.cardState === 'COMPLETED'
-                        ? 'text-[#15803D] font-semibold md:font-bold'
+                        ? 'text-[#15803D] dark:text-emerald-400 font-semibold md:font-bold'
                         : card.cardState === 'PARTIAL'
-                          ? 'text-[#B45309] font-semibold md:font-bold'
+                          ? 'text-[#B45309] dark:text-amber-400 font-semibold md:font-bold'
                           : card.cardState === 'OVER_ALERT'
-                            ? 'text-[#EA580C] font-semibold md:font-bold'
+                            ? 'text-[#EA580C] dark:text-orange-400 font-semibold md:font-bold'
                             : card.cardState === 'MISSED' && card.hasRealized
-                              ? 'text-[#DC2626] font-semibold md:font-bold'
-                              : 'text-slate-400 font-normal md:font-medium';
+                              ? 'text-[#DC2626] dark:text-rose-400 font-semibold md:font-bold'
+                              : 'text-slate-400 dark:text-slate-500 font-normal md:font-medium';
 
                     const isBeingDragged = draggingWorkout?.workout?.id === w.id;
 
@@ -1292,7 +1292,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
 
                         {openStatusWorkoutId === w.id && (
                           <div
-                            className="absolute left-0 top-full mt-2 z-50 bg-white border border-slate-200 rounded-2xl shadow-2xl p-2 flex items-center gap-1.5 animate-fade-in"
+                            className="absolute left-0 top-full mt-2 z-50 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl p-2 flex items-center gap-1.5 animate-fade-in"
                             onClick={(e) => e.stopPropagation()}
                           >
                             <button
@@ -1306,8 +1306,8 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                               aria-label={L('Realizei como planejado', 'Completed as planned', 'Realizado según lo planificado')}
                               className={`p-1.5 rounded-xl flex items-center justify-center transition cursor-pointer hover:scale-110 ${
                                 card.cardState === 'COMPLETED'
-                                  ? 'text-[#15803D] bg-emerald-100 ring-2 ring-emerald-400 scale-105'
-                                  : 'text-[#15803D] bg-emerald-50 hover:bg-emerald-100'
+                                  ? 'text-[#15803D] dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-500/25 ring-2 ring-emerald-400 scale-105'
+                                  : 'text-[#15803D] dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/15 hover:bg-emerald-100 dark:hover:bg-emerald-500/25'
                               }`}
                             >
                               <GoogleIcon name="check_circle" filled className="w-8 h-8" />
@@ -1324,8 +1324,8 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                               aria-label={L('Não realizado', 'Missed', 'No realizado')}
                               className={`p-1.5 rounded-xl flex items-center justify-center transition cursor-pointer hover:scale-110 ${
                                 card.cardState === 'MISSED'
-                                  ? 'text-[#DC2626] bg-rose-100 ring-2 ring-rose-400 scale-105'
-                                  : 'text-[#DC2626] bg-rose-50 hover:bg-rose-100'
+                                  ? 'text-[#DC2626] dark:text-rose-300 bg-rose-100 dark:bg-rose-500/25 ring-2 ring-rose-400 scale-105'
+                                  : 'text-[#DC2626] dark:text-rose-400 bg-rose-50 dark:bg-rose-500/15 hover:bg-rose-100 dark:hover:bg-rose-500/25'
                               }`}
                             >
                               <GoogleIcon name="cancel" filled className="w-8 h-8" />
@@ -1378,17 +1378,17 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
 
                         {openFeedbackWorkoutId === w.id && (
                           <div
-                            className={`absolute top-full mt-2 z-50 w-[238px] bg-white border border-slate-200/90 rounded-2xl shadow-xl p-2 animate-fade-in ${
+                            className={`absolute top-full mt-2 z-50 w-[238px] bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-700 rounded-2xl shadow-xl p-2 animate-fade-in ${
                               dayIdx === 0 ? 'right-0 sm:-right-16' : 'right-0'
                             }`}
                             onClick={(e) => e.stopPropagation()}
                           >
-                            <div className="flex items-center justify-between gap-2 px-1 pb-1.5 mb-1.5 border-b border-slate-100">
-                              <span className="text-[10px] font-medium text-slate-500 tracking-tight">
+                            <div className="flex items-center justify-between gap-2 px-1 pb-1.5 mb-1.5 border-b border-slate-100 dark:border-slate-800">
+                              <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 tracking-tight">
                                 {L('Como foi o treino?', 'How did it feel?', '¿Cómo te sentiste?')}
                               </span>
                               {ratedFace && (
-                                <span className="text-[10px] font-semibold text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded-md tabular-nums">
+                                <span className="text-[10px] font-semibold text-slate-600 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded-md tabular-nums">
                                   {ratedFace.value}/5
                                 </span>
                               )}
@@ -1443,14 +1443,14 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                         }}
                         onClick={() => onSelectWorkout(w)}
                         title={`${w.title} ${L('(arraste para outro dia ou use os ícones do topo)', '(drag to another day or use top icons)', '(arrastra a otro día o usa los iconos superiores)')}`}
-                        className={`relative bg-white rounded-2xl sm:rounded-xl shadow-sm border-0 sm:border cursor-grab active:cursor-grabbing hover:shadow-md transition-all group ${
+                        className={`relative bg-white dark:bg-[#111827] rounded-2xl sm:rounded-xl shadow-sm dark:shadow-black/30 border-0 sm:border cursor-grab active:cursor-grabbing hover:shadow-md transition-all group ${
                           openFeedbackWorkoutId === w.id || openStatusWorkoutId === w.id ? 'z-30' : ''
                         } ${
                           isBeingDragged
                             ? 'opacity-45 scale-[0.97] ring-2 ring-[#F97316]'
                             : card.cardState === 'OVER_ALERT'
                               ? 'ring-1 ring-[#EA580C]/50 sm:ring-0 sm:border-[#EA580C]/70 sm:hover:border-[#EA580C]'
-                              : 'sm:border-slate-200 sm:hover:border-slate-300'
+                              : 'sm:border-slate-200 sm:dark:border-slate-800 sm:hover:border-slate-300 sm:dark:hover:border-slate-700'
                         }`}
                       >
                         {/* 1. Banner Superior por Status + Medalhão Central da Modalidade + Explicação & Feedback */}
@@ -1515,7 +1515,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                         </div>
 
                         {/* Título centralizado (até 2 linhas no mobile, 1 linha no desktop) */}
-                        <div className="px-3.5 md:px-2 pt-2.5 md:pt-1.5 pb-2 md:pb-1 border-b border-slate-100 text-[16px] md:text-[11px] leading-snug font-semibold md:font-bold font-sans tracking-tight text-[#111827] line-clamp-2 md:line-clamp-1 text-center">
+                        <div className="px-3.5 md:px-2 pt-2.5 md:pt-1.5 pb-2 md:pb-1 border-b border-slate-100 dark:border-slate-800 text-[16px] md:text-[11px] leading-snug font-semibold md:font-bold font-sans tracking-tight text-[#111827] dark:text-white line-clamp-2 md:line-clamp-1 text-center">
                           {w.title}
                         </div>
 
@@ -1537,19 +1537,19 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                         {/* 2. Grade Comparativa Clássica (tamanho App legível com pesos suaves: semibold/medium) */}
                         <div className="px-4 md:px-2 pt-2 pb-3 md:pt-1.5 md:pb-1.5 space-y-2 md:space-y-1.5 font-sans tabular-nums tracking-tight">
                           {/* Micro-cabeçalho Planejado | Realizado */}
-                          <div className="grid grid-cols-[1fr_36px_1fr] md:grid-cols-[1fr_20px_1fr] items-center gap-1 pb-0.5 border-b border-slate-100/80">
-                            <span className="text-center text-[10px] md:text-[8.5px] font-normal uppercase tracking-wider text-slate-400">
+                          <div className="grid grid-cols-[1fr_36px_1fr] md:grid-cols-[1fr_20px_1fr] items-center gap-1 pb-0.5 border-b border-slate-100/80 dark:border-slate-800">
+                            <span className="text-center text-[10px] md:text-[8.5px] font-normal uppercase tracking-wider text-slate-400 dark:text-slate-500">
                               {L('Planejado', 'Planned', 'Planeado')}
                             </span>
                             <span />
-                            <span className="text-center text-[10px] md:text-[8.5px] font-normal uppercase tracking-wider text-slate-400">
+                            <span className="text-center text-[10px] md:text-[8.5px] font-normal uppercase tracking-wider text-slate-400 dark:text-slate-500">
                               {L('Realizado', 'Actual', 'Realizado')}
                             </span>
                           </div>
                           {/* Linha 1: Distância / Volume */}
                           <div className="grid grid-cols-[1fr_36px_1fr] md:grid-cols-[1fr_20px_1fr] items-center gap-1">
-                            <span className="text-center text-lg md:text-[11px] text-slate-700 font-normal leading-tight truncate">{card.planDist}</span>
-                            <span className="flex items-center justify-center text-[#8B4513]">
+                            <span className="text-center text-lg md:text-[11px] text-slate-700 dark:text-slate-300 font-normal leading-tight truncate">{card.planDist}</span>
+                            <span className="flex items-center justify-center text-[#8B4513] dark:text-amber-500">
                               <GoogleIcon name="add_road" filled className="w-6 h-6 md:w-3.5 md:h-3.5 text-[22px]! md:text-[14px]!" />
                             </span>
                             <span className={`text-center text-lg md:text-[11px] leading-tight truncate ${actualPrimaryColor}`}>{card.actDist}</span>
@@ -1557,8 +1557,8 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
 
                           {/* Linha 2: Duração */}
                           <div className="grid grid-cols-[1fr_36px_1fr] md:grid-cols-[1fr_20px_1fr] items-center gap-1">
-                            <span className="text-center text-lg md:text-[11px] text-slate-700 font-normal leading-tight truncate">{card.planDur}</span>
-                            <span className="flex items-center justify-center text-blue-600">
+                            <span className="text-center text-lg md:text-[11px] text-slate-700 dark:text-slate-300 font-normal leading-tight truncate">{card.planDur}</span>
+                            <span className="flex items-center justify-center text-blue-600 dark:text-sky-400">
                               <GoogleIcon name="timer" className="w-6 h-6 md:w-3.5 md:h-3.5 text-[22px]! md:text-[14px]!" />
                             </span>
                             <span className={`text-center text-lg md:text-[11px] leading-tight truncate ${actualPrimaryColor}`}>{card.actDur}</span>
@@ -1566,7 +1566,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
 
                           {/* Linha 3: Pace / Velocidade / RPE */}
                           <div className="grid grid-cols-[1fr_36px_1fr] md:grid-cols-[1fr_20px_1fr] items-center gap-1">
-                            <span className="text-center text-[17px] md:text-[11px] text-slate-700 font-normal leading-tight truncate">{card.planPace}</span>
+                            <span className="text-center text-[17px] md:text-[11px] text-slate-700 dark:text-slate-300 font-normal leading-tight truncate">{card.planPace}</span>
                             <span className="flex items-center justify-center text-yellow-500">
                               <GoogleIcon name="bolt" filled className="w-6 h-6 md:w-3.5 md:h-3.5 text-[22px]! md:text-[14px]!" />
                             </span>
@@ -1575,11 +1575,11 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
 
                           {/* Linha 4: Zona/Intensidade e Frequência Cardíaca */}
                           <div className="grid grid-cols-[1fr_36px_1fr] md:grid-cols-[1fr_20px_1fr] items-center gap-1">
-                            <span className="text-center text-[17px] md:text-[11px] text-slate-700 font-normal leading-tight truncate">{card.planIntensity}</span>
+                            <span className="text-center text-[17px] md:text-[11px] text-slate-700 dark:text-slate-300 font-normal leading-tight truncate">{card.planIntensity}</span>
                             <span className="flex items-center justify-center text-red-500">
                               <GoogleIcon name="favorite" filled className="w-6 h-6 md:w-3.5 md:h-3.5 text-[22px]! md:text-[14px]!" />
                             </span>
-                            <span className={`text-center text-[17px] md:text-[11px] leading-tight truncate ${card.hasRealized ? 'text-[#111827] font-medium md:font-semibold' : 'text-slate-400 font-normal md:font-medium'}`}>
+                            <span className={`text-center text-[17px] md:text-[11px] leading-tight truncate ${card.hasRealized ? 'text-[#111827] dark:text-slate-100 font-medium md:font-semibold' : 'text-slate-400 dark:text-slate-500 font-normal md:font-medium'}`}>
                               {card.actHr}
                             </span>
                           </div>
@@ -1611,7 +1611,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                               : t('weekly.cardFooter.stagesMany', { count: card.stagesCount });
 
   return (
-                            <div className="bg-slate-50/90 border-t border-slate-100 rounded-b-2xl sm:rounded-b-[11px] px-3.5 md:px-2 py-2.5 md:py-1.5 space-y-1.5 md:space-y-1">
+                            <div className="bg-slate-50/90 dark:bg-[#0B1120]/65 border-t border-slate-100 dark:border-slate-800 rounded-b-2xl sm:rounded-b-[11px] px-3.5 md:px-2 py-2.5 md:py-1.5 space-y-1.5 md:space-y-1">
                               {/* Barra slim de execução do treino */}
                               <div
                                 title={
@@ -1619,7 +1619,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                                     ? t('weekly.cardFooter.plannedHint')
                                     : t('weekly.cardFooter.adherenceTooltip', { pct: card.completionPct ?? card.adherencePct })
                                 }
-                                className="w-full h-1.5 md:h-1 bg-slate-200/80 rounded-full overflow-hidden"
+                                className="w-full h-1.5 md:h-1 bg-slate-200/80 dark:bg-slate-800 rounded-full overflow-hidden"
                               >
                                 <div
                                   className={`h-full rounded-full transition-all duration-300 ${barColor}`}
@@ -1631,10 +1631,10 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                               </div>
 
                               {/* Linha de carga e micro-sinais */}
-                              <div className="flex items-center justify-between gap-1.5 font-sans text-xs md:text-[10px] text-slate-600 tabular-nums leading-none">
+                              <div className="flex items-center justify-between gap-1.5 font-sans text-xs md:text-[10px] text-slate-600 dark:text-slate-300 tabular-nums leading-none">
                                 <div className="flex items-center gap-1 min-w-0 truncate">
                                   {card.tssValue != null && card.tssValue > 0 ? (
-                                    <span className="inline-flex items-center gap-0.5 font-bold text-[#111827] shrink-0">
+                                    <span className="inline-flex items-center gap-0.5 font-bold text-[#111827] dark:text-white shrink-0">
                                       <GoogleIcon name="bolt" filled className="w-3 h-3 text-[#F97316]" />
                                       {card.tssValue} TSS
                                     </span>
@@ -1672,21 +1672,21 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                                     </span>
                                   )}
                                   {!card.hasFeedbackNote && card.elevValue != null && Number(card.elevValue) > 0 ? (
-                                    <span className="inline-flex items-center gap-0.5 font-semibold text-slate-600">
-                                      <GoogleIcon name="landscape" className="w-3 h-3 text-emerald-600" />
+                                    <span className="inline-flex items-center gap-0.5 font-semibold text-slate-600 dark:text-slate-300">
+                                      <GoogleIcon name="landscape" className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                                       {Math.round(Number(card.elevValue))}m
                                     </span>
                                   ) : !card.hasFeedbackNote && card.cadenceValue != null && Number(card.cadenceValue) > 0 && card.cadenceUnit ? (
-                                    <span className="font-semibold text-slate-500">
+                                    <span className="font-semibold text-slate-500 dark:text-slate-400">
                                       {card.cadenceValue}{card.cadenceUnit}
                                     </span>
                                   ) : !card.hasFeedbackNote && card.stagesCount > 0 && (card.tssValue > 0 || card.rpeValue > 0) ? (
-                                    <span className="font-semibold text-slate-500">{stagesText}</span>
+                                    <span className="font-semibold text-slate-500 dark:text-slate-400">{stagesText}</span>
                                   ) : null}
                                   {card.isAi && (
                                     <span
                                       title={t('weekly.cardFooter.aiTooltip')}
-                                      className="inline-flex items-center gap-0.5 px-1 py-0.5 rounded bg-orange-100 text-[#EA580C] font-extrabold text-[8px]"
+                                      className="inline-flex items-center gap-0.5 px-1 py-0.5 rounded bg-orange-100 dark:bg-orange-500/20 text-[#EA580C] dark:text-orange-300 font-extrabold text-[8px]"
                                     >
                                       <GoogleIcon name="auto_awesome" filled className="w-2.5 h-2.5" />
                                       {t('weekly.cardFooter.aiTag')}
@@ -1705,8 +1705,8 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                     onClick={() => onOpenNewWorkout?.(exactDayDate)}
                     className={`flex-1 flex flex-col items-center justify-center p-2.5 sm:p-3 border border-dashed sm:border-2 rounded-2xl sm:rounded-xl text-center transition cursor-pointer group min-h-[76px] sm:min-h-[120px] ${
                       isDropTarget
-                        ? 'border-[#F97316] bg-orange-100/80 text-[#EA580C]'
-                        : 'bg-white/70 sm:bg-transparent border-slate-200 hover:border-[#F97316] hover:bg-orange-50/30'
+                        ? 'border-[#F97316] bg-orange-100/80 dark:bg-orange-500/20 text-[#EA580C] dark:text-orange-300'
+                        : 'bg-white/70 dark:bg-[#111827]/70 sm:bg-transparent border-slate-200 dark:border-slate-800 hover:border-[#F97316] hover:bg-orange-50/30 dark:hover:bg-orange-500/10'
                     }`}
                   >
                     {isDropTarget ? (
@@ -1715,8 +1715,8 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                       </span>
                     ) : (
                       <>
-                        <Plus className="w-5 h-5 text-slate-300 group-hover:text-[#F97316] mb-1 transition" />
-                        <span className="text-[10px] font-['IBM_Plex_Mono'] text-slate-400 group-hover:text-slate-800 font-semibold">
+                        <Plus className="w-5 h-5 text-slate-300 dark:text-slate-600 group-hover:text-[#F97316] mb-1 transition" />
+                        <span className="text-[10px] font-['IBM_Plex_Mono'] text-slate-400 dark:text-slate-500 group-hover:text-slate-800 dark:group-hover:text-slate-200 font-semibold">
                           {t('weekly.addWorkout')}
                         </span>
                       </>
@@ -1725,7 +1725,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                 )}
 
                 {day.workouts && day.workouts.length > 0 && isDropTarget && (
-                  <div className="p-2 border-2 border-dashed border-[#F97316] bg-orange-100/80 rounded-xl text-center text-[10px] font-['IBM_Plex_Mono'] font-extrabold text-[#EA580C]">
+                  <div className="p-2 border-2 border-dashed border-[#F97316] bg-orange-100/80 dark:bg-orange-500/20 rounded-xl text-center text-[10px] font-['IBM_Plex_Mono'] font-extrabold text-[#EA580C] dark:text-orange-300">
                     {t('weekly.dropHere')}
                   </div>
                 )}
@@ -1736,15 +1736,15 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
           </div>
 
           {/* Rodapé Integrado do Calendário: Legenda + Filtro Clicável por Status */}
-          <div className="mt-2 sm:mt-0 rounded-xl sm:rounded-none border border-slate-200 sm:border-0 sm:border-t bg-white sm:bg-slate-50/90 shadow-xs sm:shadow-none px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-sans tabular-nums">
+          <div className="mt-2 sm:mt-0 rounded-xl sm:rounded-none border border-slate-200 dark:border-slate-800 sm:border-0 sm:border-t bg-white dark:bg-[#111827] sm:bg-slate-50/90 sm:dark:bg-[#111827] shadow-xs sm:shadow-none px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-sans tabular-nums">
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-slate-400 font-bold uppercase tracking-wider mr-1">{t('weekly.statusLabel')}</span>
+              <span className="text-slate-400 dark:text-slate-500 font-bold uppercase tracking-wider mr-1">{t('weekly.statusLabel')}</span>
               {[
-                { id: 'COMPLETED', label: t('weekly.statuses.COMPLETED'), dot: 'bg-[#86EFAC] border border-[#15803D]/50', pill: 'bg-emerald-50 border-emerald-200/80 text-[#064E3B]' },
-                { id: 'PARTIAL', label: t('weekly.statuses.PARTIAL'), dot: 'bg-[#FDE047] border border-amber-500/50', pill: 'bg-yellow-50 border-yellow-200 text-[#713F12]' },
-                { id: 'OVER_ALERT', label: t('weekly.statuses.OVER_ALERT'), dot: 'bg-gradient-to-r from-[#F97316] to-[#DC2626]', pill: 'bg-orange-50 border-orange-200 text-[#C2410C]' },
-                { id: 'MISSED', label: t('weekly.statuses.MISSED'), dot: 'bg-[#EF4444]', pill: 'bg-rose-50 border-rose-200 text-[#B91C1C]' },
-                { id: 'PLANNED', label: t('weekly.statuses.PLANNED'), dot: 'bg-slate-300 border border-slate-400/50', pill: 'bg-white border-slate-200 text-slate-600' }
+                { id: 'COMPLETED', label: t('weekly.statuses.COMPLETED'), dot: 'bg-[#86EFAC] border border-[#15803D]/50', pill: 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200/80 dark:border-emerald-800 text-[#064E3B] dark:text-emerald-300' },
+                { id: 'PARTIAL', label: t('weekly.statuses.PARTIAL'), dot: 'bg-[#FDE047] border border-amber-500/50', pill: 'bg-yellow-50 dark:bg-amber-950/60 border-yellow-200 dark:border-amber-800 text-[#713F12] dark:text-amber-300' },
+                { id: 'OVER_ALERT', label: t('weekly.statuses.OVER_ALERT'), dot: 'bg-gradient-to-r from-[#F97316] to-[#DC2626]', pill: 'bg-orange-50 dark:bg-orange-950/60 border-orange-200 dark:border-orange-800 text-[#C2410C] dark:text-orange-300' },
+                { id: 'MISSED', label: t('weekly.statuses.MISSED'), dot: 'bg-[#EF4444]', pill: 'bg-rose-50 dark:bg-rose-950/60 border-rose-200 dark:border-rose-800 text-[#B91C1C] dark:text-rose-300' },
+                { id: 'PLANNED', label: t('weekly.statuses.PLANNED'), dot: 'bg-slate-300 dark:bg-slate-500 border border-slate-400/50', pill: 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300' }
               ].map((st) => {
                 const isSelected = filterStatus === st.id;
                 const dimmed = filterStatus !== 'TODOS' && !isSelected;
@@ -1756,7 +1756,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                     onClick={() => setFilterStatus((prev) => (prev === st.id ? 'TODOS' : st.id))}
                     className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border font-bold whitespace-nowrap transition cursor-pointer ${st.pill} ${
                       isSelected
-                        ? 'ring-2 ring-[#111827]/30 shadow-xs scale-[1.03]'
+                        ? 'ring-2 ring-[#111827]/30 dark:ring-white/40 shadow-xs scale-[1.03]'
                         : dimmed
                           ? 'opacity-45 hover:opacity-85'
                           : 'hover:shadow-2xs'
@@ -1775,12 +1775,12 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                 <button
                   type="button"
                   onClick={() => setFilterStatus('TODOS')}
-                  className="text-[10px] font-bold text-[#EA580C] hover:underline cursor-pointer"
+                  className="text-[10px] font-bold text-[#EA580C] dark:text-orange-400 hover:underline cursor-pointer"
                 >
                   {t('weekly.showAll')}
                 </button>
               ) : (
-                <span className="text-[10px] text-slate-400 hidden sm:inline">
+                <span className="text-[10px] text-slate-400 dark:text-slate-500 hidden sm:inline">
                   {t('weekly.clickFilterHint')}
                 </span>
               )}
@@ -1790,13 +1790,13 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
 
         {/* Right Sidebar: Resumo da Semana */}
         <div className="lg:col-span-3 space-y-4">
-          <div className="bg-white p-4 sm:p-5 border border-slate-200 rounded-2xl space-y-4 shadow-sm font-sans">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div className="bg-white dark:bg-[#111827] p-4 sm:p-5 border border-slate-200 dark:border-slate-800 rounded-2xl space-y-4 shadow-sm font-sans">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
               <div>
-                <span className="text-[11px] font-sans font-semibold text-slate-400 uppercase tracking-wider">
+                <span className="text-[11px] font-sans font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
                   {t('weekly.summaryTag', { week: isoWeekNumber })}
                 </span>
-                <h3 className="text-lg font-bold font-sans text-slate-900 leading-tight">
+                <h3 className="text-lg font-bold font-sans text-slate-900 dark:text-white leading-tight">
                   {t('weekly.summaryTitle')}
                 </h3>
               </div>
@@ -1814,10 +1814,10 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                   {(showWeeklyTime || showWeeklyDist) && (
                     <div className="grid grid-cols-2 gap-2.5">
                       {showWeeklyTime && (
-                        <div className={`bg-slate-50 rounded-xl p-3 flex flex-col justify-between min-w-0 ${!showWeeklyDist ? 'col-span-2' : ''}`}>
+                        <div className={`bg-slate-50 dark:bg-[#1E293B] rounded-xl p-3 flex flex-col justify-between min-w-0 ${!showWeeklyDist ? 'col-span-2' : ''}`}>
                           <div className="flex items-center justify-between gap-1.5">
-                            <span className="text-[11px] font-semibold text-slate-500 flex items-center gap-1 min-w-0 truncate">
-                              <Clock className="w-3.5 h-3.5 text-slate-800 shrink-0" />
+                            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1 min-w-0 truncate">
+                              <Clock className="w-3.5 h-3.5 text-slate-800 dark:text-slate-200 shrink-0" />
                               <span className="truncate">{t('weekly.weeklyTime')}</span>
                             </span>
                             <span className="text-[11px] font-semibold text-[#F97316] tabular-nums shrink-0">
@@ -1825,18 +1825,18 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                             </span>
                           </div>
                           <div className="mt-1.5 min-w-0">
-                            <div className="text-lg font-bold text-slate-900 tabular-nums leading-tight truncate">
+                            <div className="text-lg font-bold text-slate-900 dark:text-white tabular-nums leading-tight truncate">
                               {formatMinutesToHours(weekSummary.totalActualMin)}
                             </div>
                             {weekSummary.totalPlannedMin > 0 && (
-                              <div className="text-xs font-normal text-slate-400 tabular-nums mt-0.5 truncate">
+                              <div className="text-xs font-normal text-slate-400 dark:text-slate-500 tabular-nums mt-0.5 truncate">
                                 / {formatMinutesToHours(weekSummary.totalPlannedMin)}
                               </div>
                             )}
                           </div>
-                          <div className="mt-2 w-full h-1.5 bg-slate-200/80 rounded-full overflow-hidden">
+                          <div className="mt-2 w-full h-1.5 bg-slate-200/80 dark:bg-slate-700 rounded-full overflow-hidden">
                             <div
-                              className="h-full rounded-full bg-slate-900 transition-all duration-300"
+                              className="h-full rounded-full bg-slate-900 dark:bg-sky-400 transition-all duration-300"
                               style={{ width: `${Math.min(100, weekSummary.totalTimePct)}%` }}
                             />
                           </div>
@@ -1844,9 +1844,9 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                       )}
 
                       {showWeeklyDist && (
-                        <div className={`bg-slate-50 rounded-xl p-3 flex flex-col justify-between min-w-0 ${!showWeeklyTime ? 'col-span-2' : ''}`}>
+                        <div className={`bg-slate-50 dark:bg-[#1E293B] rounded-xl p-3 flex flex-col justify-between min-w-0 ${!showWeeklyTime ? 'col-span-2' : ''}`}>
                           <div className="flex items-center justify-between gap-1.5">
-                            <span className="text-[11px] font-semibold text-slate-500 flex items-center gap-1 min-w-0 truncate">
+                            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1 min-w-0 truncate">
                               <Ruler className="w-3.5 h-3.5 text-[#06B6D4] shrink-0" />
                               <span className="truncate">{t('weekly.weeklyDistance')}</span>
                             </span>
@@ -1855,16 +1855,16 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                             </span>
                           </div>
                           <div className="mt-1.5 min-w-0">
-                            <div className="text-lg font-bold text-slate-900 tabular-nums leading-tight truncate">
+                            <div className="text-lg font-bold text-slate-900 dark:text-white tabular-nums leading-tight truncate">
                               {formatKm(weekSummary.totalActualKm)} km
                             </div>
                             {weekSummary.totalPlannedKm > 0 && (
-                              <div className="text-xs font-normal text-slate-400 tabular-nums mt-0.5 truncate">
+                              <div className="text-xs font-normal text-slate-400 dark:text-slate-500 tabular-nums mt-0.5 truncate">
                                 / {formatKm(weekSummary.totalPlannedKm)} km
                               </div>
                             )}
                           </div>
-                          <div className="mt-2 w-full h-1.5 bg-slate-200/80 rounded-full overflow-hidden">
+                          <div className="mt-2 w-full h-1.5 bg-slate-200/80 dark:bg-slate-700 rounded-full overflow-hidden">
                             <div
                               className="h-full rounded-full bg-[#06B6D4] transition-all duration-300"
                               style={{ width: `${Math.min(100, weekSummary.totalDistPct)}%` }}
@@ -1875,11 +1875,11 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                     </div>
                   )}
 
-                  <div className="bg-slate-50 rounded-lg p-2.5 flex items-center justify-between gap-2 text-xs">
-                    <span className="text-slate-500 font-semibold truncate">{t('weekly.tssExecPlan')}</span>
+                  <div className="bg-slate-50 dark:bg-[#1E293B] rounded-lg p-2.5 flex items-center justify-between gap-2 text-xs">
+                    <span className="text-slate-500 dark:text-slate-400 font-semibold truncate">{t('weekly.tssExecPlan')}</span>
                     <span className="tabular-nums shrink-0">
-                      <span className="font-bold text-slate-900">{weekSummary.totalActualTss}</span>
-                      <span className="font-normal text-slate-400"> / {weekSummary.totalPlannedTss} pts</span>
+                      <span className="font-bold text-slate-900 dark:text-white">{weekSummary.totalActualTss}</span>
+                      <span className="font-normal text-slate-400 dark:text-slate-500"> / {weekSummary.totalPlannedTss} pts</span>
                       <span className="ml-1.5 font-semibold text-[#F97316]">{weekSummary.totalTssPct}%</span>
                     </span>
                   </div>
@@ -1889,7 +1889,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
 
             {/* Dynamic Progress Bars by Modality Group */}
             {weekSummary.groups.some((grp) => grp.count > 0) && (
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-slate-100 dark:divide-slate-800">
                 {weekSummary.groups
                   .filter((grp) => grp.count > 0)
                   .map((grp) => (
@@ -1901,7 +1901,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                   <div
                     className="w-9 h-9 rounded-full flex items-center justify-center shrink-0"
                     style={{
-                      backgroundColor: grp.count > 0 ? `${grp.color}15` : '#F8FAFC',
+                      backgroundColor: grp.count > 0 ? `${grp.color}1F` : 'rgba(148, 163, 184, 0.1)',
                       color: grp.count > 0 ? grp.color : '#94A3B8'
                     }}
                   >
@@ -1916,22 +1916,22 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                     {grp.hasDistance && (
                       <div className="space-y-1">
                         <div className="flex items-center justify-between gap-2 text-xs leading-tight">
-                          <span className="text-slate-600 font-medium shrink-0">{t('weekly.distance')}</span>
+                          <span className="text-slate-600 dark:text-slate-300 font-medium shrink-0">{t('weekly.distance')}</span>
                           <div className="flex items-baseline justify-end gap-1.5 min-w-0">
                             <span className="truncate">
-                              <span className="font-bold text-slate-900">{grp.actualDistText}</span>
+                              <span className="font-bold text-slate-900 dark:text-white">{grp.actualDistText}</span>
                               {grp.plannedDistText && (
-                                <span className="font-normal text-slate-400"> / {grp.plannedDistText}</span>
+                                <span className="font-normal text-slate-400 dark:text-slate-500"> / {grp.plannedDistText}</span>
                               )}
                             </span>
-                            <span className="font-semibold text-[#B45309] min-w-[32px] text-right shrink-0">
+                            <span className="font-semibold text-[#B45309] dark:text-amber-400 min-w-[32px] text-right shrink-0">
                               {grp.distPct}%
                             </span>
                           </div>
                         </div>
-                        <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                        <div className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                           <div
-                            className="h-full rounded-full transition-all duration-300 bg-[#B45309]"
+                            className="h-full rounded-full transition-all duration-300 bg-[#B45309] dark:bg-amber-500"
                             style={{ width: `${Math.min(100, grp.distPct)}%` }}
                           />
                         </div>
@@ -1941,22 +1941,22 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                     {grp.hasTime && (
                       <div className="space-y-1">
                         <div className="flex items-center justify-between gap-2 text-xs leading-tight">
-                          <span className="text-slate-600 font-medium shrink-0">{t('weekly.duration')}</span>
+                          <span className="text-slate-600 dark:text-slate-300 font-medium shrink-0">{t('weekly.duration')}</span>
                           <div className="flex items-baseline justify-end gap-1.5 min-w-0">
                             <span className="truncate">
-                              <span className="font-bold text-slate-900">{grp.actualTimeText}</span>
+                              <span className="font-bold text-slate-900 dark:text-white">{grp.actualTimeText}</span>
                               {grp.plannedTimeText && (
-                                <span className="font-normal text-slate-400"> / {grp.plannedTimeText}</span>
+                                <span className="font-normal text-slate-400 dark:text-slate-500"> / {grp.plannedTimeText}</span>
                               )}
                             </span>
-                            <span className="font-semibold text-[#0284C7] min-w-[32px] text-right shrink-0">
+                            <span className="font-semibold text-[#0284C7] dark:text-sky-400 min-w-[32px] text-right shrink-0">
                               {grp.timePct}%
                             </span>
                           </div>
                         </div>
-                        <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                        <div className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                           <div
-                            className="h-full rounded-full transition-all duration-300 bg-[#0284C7]"
+                            className="h-full rounded-full transition-all duration-300 bg-[#0284C7] dark:bg-sky-500"
                             style={{ width: `${Math.min(100, grp.timePct)}%` }}
                           />
                         </div>
@@ -1969,18 +1969,18 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                           <span className="truncate">
                             {grp.count > 0 ? (
                               <>
-                                <span className="font-bold text-slate-900">{grp.completedCount}</span>
-                                <span className="font-normal text-slate-400">/{grp.count} {t('weekly.sessions')}</span>
+                                <span className="font-bold text-slate-900 dark:text-white">{grp.completedCount}</span>
+                                <span className="font-normal text-slate-400 dark:text-slate-500">/{grp.count} {t('weekly.sessions')}</span>
                               </>
                             ) : (
-                              <span className="font-normal text-slate-400">{t('weekly.noWorkouts')}</span>
+                              <span className="font-normal text-slate-400 dark:text-slate-500">{t('weekly.noWorkouts')}</span>
                             )}
                           </span>
-                          <span className="font-semibold text-slate-600 shrink-0">
+                          <span className="font-semibold text-slate-600 dark:text-slate-300 shrink-0">
                             {grp.count > 0 ? `${grp.sessPct}%` : '0%'}
                           </span>
                         </div>
-                        <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                        <div className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                           <div
                             className="h-full rounded-full transition-all duration-300"
                             style={{ width: `${Math.min(100, grp.sessPct)}%`, backgroundColor: grp.color }}
@@ -1995,13 +1995,13 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
             )}
 
             {/* Circular Gauge Cumprimento Semanal */}
-            <div className="bg-[#F4F6F9] border border-slate-200 rounded-xl p-4 text-center font-sans">
-              <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-2">
+            <div className="bg-[#F4F6F9] dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700/80 rounded-xl p-4 text-center font-sans">
+              <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
                 {t('weekly.weeklyCompliance')}
               </div>
               <div className="relative inline-flex items-center justify-center my-1">
                 <svg className="w-28 h-28 transform -rotate-90">
-                  <circle cx="56" cy="56" r="46" stroke="#E2E8F0" strokeWidth="8" fill="transparent" />
+                  <circle cx="56" cy="56" r="46" stroke="currentColor" className="text-slate-200 dark:text-slate-700" strokeWidth="8" fill="transparent" />
                   <circle
                     cx="56" cy="56" r="46" stroke="#F97316" strokeWidth="8" fill="transparent"
                     strokeDasharray="289"
@@ -2010,11 +2010,11 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                   />
                 </svg>
                 <div className="absolute text-center">
-                  <span className="text-2xl font-black font-sans tabular-nums text-slate-900">{weekSummary.compliancePct}%</span>
+                  <span className="text-2xl font-black font-sans tabular-nums text-slate-900 dark:text-white">{weekSummary.compliancePct}%</span>
                 </div>
               </div>
 
-              <div className="text-xs font-sans tabular-nums text-slate-500 mt-1">
+              <div className="text-xs font-sans tabular-nums text-slate-500 dark:text-slate-400 mt-1">
                 {weekSummary.totalWorkouts === 0
                   ? t('weekly.noSessionsWeek')
                   : t('weekly.completedPartialSummary', { done: weekSummary.completedCount, partial: weekSummary.partialCount })}
@@ -2144,18 +2144,18 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
         if (weeklyActionFocus.kind === 'WEEK_ALERT') {
           const isOverload = weeklyActionFocus.preventionInWeek > 0 || weeklyActionFocus.overAlertInWeek > 0;
           return (
-            <div className="p-3.5 sm:p-4 bg-amber-50 border border-amber-200 rounded-2xl shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 font-sans">
+            <div className="p-3.5 sm:p-4 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 rounded-2xl shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 font-sans">
               <div className="flex items-start gap-3">
-                <div className="w-9 h-9 rounded-xl bg-amber-100 border border-amber-300 flex items-center justify-center shrink-0">
-                  <AlertTriangle className="w-4.5 h-4.5 text-amber-700" />
+                <div className="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-500/20 border border-amber-300 dark:border-amber-600/50 flex items-center justify-center shrink-0">
+                  <AlertTriangle className="w-4.5 h-4.5 text-amber-700 dark:text-amber-300" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-sm text-amber-950 font-['Outfit']">
+                  <h4 className="font-bold text-sm text-amber-950 dark:text-amber-100 font-['Outfit']">
                     {isOverload
                       ? L('Atenção à carga desta semana', 'Watch this week load', 'Atención a la carga de esta semana')
                       : L('Ajuste recomendado na semana', 'Weekly adjustment recommended', 'Ajuste recomendado en la semana')}
                   </h4>
-                  <p className="text-xs text-amber-900/90 mt-0.5 leading-relaxed">
+                  <p className="text-xs text-amber-900/90 dark:text-amber-200/85 mt-0.5 leading-relaxed">
                     {isOverload
                       ? L(
                           'Houve treino acima de 120% do planejado ou interrupção preventiva. Evite forçar amanhã e cuide da recuperação.',
@@ -2194,25 +2194,25 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
           const firstDone = weeklyActionFocus.todayDone[0].workout;
           const isAvulsoDone = !weeklyActionFocus.linkedEvent;
           return (
-            <div className="p-3.5 sm:p-4 bg-emerald-50/75 border border-emerald-200 rounded-2xl shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 font-sans">
+            <div className="p-3.5 sm:p-4 bg-emerald-50/75 dark:bg-emerald-950/35 border border-emerald-200 dark:border-emerald-800/70 rounded-2xl shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 font-sans">
               <div className="flex items-start gap-3">
-                <div className="w-9 h-9 rounded-xl bg-emerald-100 border border-emerald-300 flex items-center justify-center shrink-0">
-                  <CheckCircle2 className="w-4.5 h-4.5 text-emerald-700" />
+                <div className="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-500/20 border border-emerald-300 dark:border-emerald-700/50 flex items-center justify-center shrink-0">
+                  <CheckCircle2 className="w-4.5 h-4.5 text-emerald-700 dark:text-emerald-300" />
                 </div>
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <h4 className="font-bold text-sm text-emerald-950 font-['Outfit']">
+                    <h4 className="font-bold text-sm text-emerald-950 dark:text-emerald-100 font-['Outfit']">
                       {isAvulsoDone
                         ? L('Treino avulso concluído!', 'Standalone workout completed!', '¡Sesión libre completada!')
                         : L('Missão de hoje cumprida!', "Today's mission accomplished!", '¡Misión de hoy cumplida!')}
                     </h4>
                     {isAvulsoDone && (
-                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-900 dark:text-amber-200">
                         {L('Fora da planilha', 'Outside the plan', 'Fuera del plan')}
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-emerald-900/85 mt-0.5 leading-relaxed">
+                  <p className="text-xs text-emerald-900/85 dark:text-emerald-200/85 mt-0.5 leading-relaxed">
                     {L('Você concluiu ', 'You completed ', 'Has completado ')}<strong className="font-semibold">{firstDone.title}</strong>
                     {weeklyActionFocus.todayDone.length > 1
                       ? ` (${L(`+${weeklyActionFocus.todayDone.length - 1} sessão`, `+${weeklyActionFocus.todayDone.length - 1} session`, `+${weeklyActionFocus.todayDone.length - 1} sesión`)})`
@@ -2230,7 +2230,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
               <button
                 type="button"
                 onClick={() => onSelectWorkout(firstDone)}
-                className="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-white hover:bg-emerald-100/70 border border-emerald-300 text-emerald-800 text-xs font-semibold shrink-0 transition cursor-pointer"
+                className="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 hover:bg-emerald-100/70 dark:hover:bg-emerald-900/50 border border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-300 text-xs font-semibold shrink-0 transition cursor-pointer"
               >
                 {L('Ver detalhes', 'View details', 'Ver detalles')}
               </button>
@@ -2240,16 +2240,16 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
 
         // REST_DAY
         return (
-          <div className="p-3.5 sm:p-4 bg-white border border-slate-200 rounded-2xl shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 font-sans">
+          <div className="p-3.5 sm:p-4 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 font-sans">
             <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-center shrink-0">
-                <Activity className="w-4.5 h-4.5 text-sky-600" />
+              <div className="w-9 h-9 rounded-xl bg-sky-50 dark:bg-sky-500/15 border border-sky-200 dark:border-sky-800/60 flex items-center justify-center shrink-0">
+                <Activity className="w-4.5 h-4.5 text-sky-600 dark:text-sky-400" />
               </div>
               <div>
-                <h4 className="font-bold text-sm text-[#111827] font-['Outfit']">
+                <h4 className="font-bold text-sm text-[#111827] dark:text-white font-['Outfit']">
                   {L('Hoje é dia de descanso programado', 'Today is a scheduled rest day', 'Hoy es día de descanso programado')}
                 </h4>
-                <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed">
                   {L('Sem treinos prescritos para hoje — aproveitar a pausa consolida o preparo físico dos últimos dias.', 'No prescribed workouts for today — taking this rest consolidates fitness gains from recent days.', 'Sin entrenamientos prescritos para hoy — aprovechar la pausa consolida tu estado físico reciente.')}
                 </p>
               </div>
@@ -2258,7 +2258,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
               <button
                 type="button"
                 onClick={() => onOpenNewWorkout(weeklyActionFocus.todayIso)}
-                className="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-orange-50 hover:text-[#EA580C] text-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 shrink-0 transition cursor-pointer"
+                className="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-orange-50 dark:hover:bg-orange-500/20 hover:text-[#EA580C] dark:hover:text-orange-300 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5 shrink-0 transition cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>{L('Treino extra hoje', 'Extra workout today', 'Sesión extra hoy')}</span>
