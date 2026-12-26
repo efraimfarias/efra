@@ -128,12 +128,16 @@ function ParallaxPhotoBand({
 }
 
 export default function LandingView({ onNavigateToLogin, onNavigateToRegister }) {
-  const { t } = useI18n();
+  const { t, L } = useI18n();
   const [activeCoachTab, setActiveCoachTab] = useState('planner');
   const [selectedSport, setSelectedSport] = useState('RUN_WALK');
-  const [openFaqIdx, setOpenFaqIdx] = useState(0);
+  const [openFaqIdx, setOpenFaqIdx] = useState(-1);
   const [scrollY, setScrollY] = useState(0);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [mobileSlide, setMobileSlide] = useState(0);
+  const [mobileAutoPlay, setMobileAutoPlay] = useState(true);
+  const [mobileFullLanding, setMobileFullLanding] = useState(false);
+  const touchStartXRef = useRef(null);
 
   const coachTabs = [
     {
@@ -225,7 +229,7 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
 
   const modalityShowcase = [
     { id: 'RUN_WALK', icon: 'directions_run', image: '/images/hero-runner.jpg', pillTone: 'text-rose-700 bg-rose-50 border-rose-200/80' },
-    { id: 'CYCLING', icon: 'directions_bike', image: '/images/coach-cycling.jpg', pillTone: 'text-emerald-700 bg-emerald-50 border-emerald-200/80' },
+    { id: 'CYCLING', icon: 'directions_bike', image: '/images/bike-real.jpg', imgClass: 'object-[50%_58%]', pillTone: 'text-emerald-700 bg-emerald-50 border-emerald-200/80' },
     { id: 'SWIMMING', icon: 'pool', image: '/images/swim-endurance.jpg', pillTone: 'text-cyan-700 bg-cyan-50 border-cyan-200/80' },
     { id: 'GYM_STRENGTH', icon: 'fitness_center', image: '/images/recovery-wellness.jpg', pillTone: 'text-amber-700 bg-amber-50 border-amber-200/80' },
     { id: 'MULTISPORT', icon: 'emoji_events', image: '/images/coach-cycling.jpg', pillTone: 'text-[#EA580C] bg-orange-50 border-orange-200/80' }
@@ -265,13 +269,218 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  const mobileSlides = [
+    {
+      id: 'pace',
+      image: '/images/hero-runner.jpg',
+      imgClass: 'object-center',
+      eyebrow: L('CORRIDA • TRIATLO • FORÇA', 'RUN • TRIATHLON • STRENGTH', 'CARRERA • TRIATLÓN • FUERZA'),
+      title: L('Seu plano de treino, no seu ritmo real.', 'Your training plan, at your real pace.', 'Tu plan de entrenamiento, a tu ritmo real.'),
+      subtitle: L('Periodização inteligente adaptada à sua rotina e evolução.', 'Smart periodization tailored to your routine and progress.', 'Periodización inteligente adaptada a tu rutina y progreso.'),
+      chip: L('8.2 km • 04:08/km • 168 bpm', '8.2 km • 04:08/km • 168 bpm', '8.2 km • 04:08/km • 168 bpm')
+    },
+    {
+      id: 'bike',
+      image: '/images/bike-real.jpg',
+      imgClass: 'object-[50%_54%]',
+      eyebrow: L('GARMIN CONNECT (.FIT) + GPS', 'GARMIN CONNECT (.FIT) + GPS', 'GARMIN CONNECT (.FIT) + GPS'),
+      title: L('Cada pedal, corrida e nado no radar.', 'Every ride, run and swim tracked.', 'Cada rodada, carrera y nado bajo control.'),
+      subtitle: L('Importe do relógio com mapas gratuitos, splits e zonas.', 'Sync from your watch with free maps, splits and zones.', 'Sincroniza desde tu reloj con mapas gratis, splits y zonas.'),
+      chip: L('FTP • Zonas FC • Mapas GPS', 'FTP • HR Zones • GPS Maps', 'FTP • Zonas FC • Mapas GPS')
+    },
+    {
+      id: 'health',
+      image: '/images/recovery-wellness.jpg',
+      imgClass: 'object-center',
+      eyebrow: L('CARGA ACWR • SAÚDE • COACH IA', 'ACWR LOAD • HEALTH • AI COACH', 'CARGA ACWR • SALUD • COACH IA'),
+      title: L('Evolua forte sem passar do limite.', 'Build strength without burning out.', 'Progresa fuerte sin pasarte del límite.'),
+      subtitle: L('Monitor de fadiga e ajuste automático se perder um treino.', 'Fatigue monitor and auto-replan whenever life gets busy.', 'Monitor de fatiga y ajuste automático si pierdes una sesión.'),
+      chip: L('ATL / CTL • PAR-Q+ • Reajuste', 'ATL / CTL • PAR-Q+ • Replan', 'ATL / CTL • PAR-Q+ • Reajuste')
+    },
+    {
+      id: 'badges',
+      image: '/images/swim-endurance.jpg',
+      imgClass: 'object-center',
+      eyebrow: L('205 BADGES • RECORDES PESSOAIS', '205 BADGES • PERSONAL RECORDS', '205 INSIGNIAS • RÉCORDS'),
+      title: L('Da primeira volta aos 226 km.', 'From your first lap to 226 km.', 'Desde tu primera vuelta hasta los 226 km.'),
+      subtitle: L('Conquiste medalhas, quebre recordes e acompanhe o Dashboard.', 'Unlock badges, beat PRs and track progress in your Dashboard.', 'Desbloquea insignias, rompe marcas y sigue tu Dashboard.'),
+      chip: L('205 Conquistas • 46 RPs', '205 Badges • 46 PRs', '205 Logros • 46 Récords')
+    }
+  ];
+
+  useEffect(() => {
+    if (!mobileAutoPlay || mobileFullLanding) return undefined;
+    const timer = window.setInterval(() => {
+      setMobileSlide((prev) => (prev + 1) % mobileSlides.length);
+    }, 6000);
+    return () => window.clearInterval(timer);
+  }, [mobileAutoPlay, mobileFullLanding, mobileSlides.length]);
+
+  const handleMobileTouchStart = (e) => {
+    touchStartXRef.current = e.touches?.[0]?.clientX ?? null;
+  };
+
+  const handleMobileTouchEnd = (e) => {
+    if (touchStartXRef.current == null) return;
+    const endX = e.changedTouches?.[0]?.clientX;
+    if (endX == null) return;
+    const delta = endX - touchStartXRef.current;
+    touchStartXRef.current = null;
+    if (Math.abs(delta) < 42) return;
+    setMobileAutoPlay(false);
+    setMobileSlide((prev) =>
+      delta < 0
+        ? (prev + 1) % mobileSlides.length
+        : (prev - 1 + mobileSlides.length) % mobileSlides.length
+    );
+  };
+
   const scrolledHeader = scrollY > 48;
   const heroBgY = Math.min(90, scrollY * 0.24);
   const heroBgScale = 1.03 + Math.min(0.11, scrollY * 0.00018);
   const heroCardParallaxY = Math.max(-34, -scrollY * 0.07);
+  const activeMobileSlide = mobileSlides[mobileSlide] || mobileSlides[0];
 
   return (
     <div className="min-h-[100dvh] bg-white text-[#111827] font-['Inter'] overflow-x-clip selection:bg-orange-100 selection:text-[#EA580C]">
+      {/* Mobile Native-App Onboarding (< md, unless user expands full presentation) */}
+      {!mobileFullLanding && (
+        <section
+          onTouchStart={handleMobileTouchStart}
+          onTouchEnd={handleMobileTouchEnd}
+          className="md:hidden relative min-h-[100dvh] h-[100dvh] w-full overflow-hidden bg-[#0B1120] text-white flex flex-col justify-between select-none"
+          style={{ WebkitTapHighlightColor: 'transparent' }}
+        >
+          {/* Full-Bleed Slide Photos with Crossfade */}
+          {mobileSlides.map((slide, idx) => (
+            <img
+              key={slide.id}
+              src={slide.image}
+              alt={slide.title}
+              className={`pointer-events-none absolute inset-0 w-full h-full object-cover ${slide.imgClass} transition-all duration-700 ease-out ${
+                idx === mobileSlide ? 'opacity-100 scale-100' : 'opacity-0 scale-105'
+              }`}
+            />
+          ))}
+
+          {/* Atmospheric Scrims (clear photo center, high legibility top & bottom) */}
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0B1120]/75 via-transparent to-[#0B1120]/95" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-[#0B1120] via-[#0B1120]/82 to-transparent" />
+
+          {/* Top Bar: Clean Brand + Language Selector */}
+          <div className="relative z-10 px-4 pt-[calc(0.9rem+env(safe-area-inset-top))] flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-[#111827]/90 backdrop-blur-md border border-white/20 flex items-center justify-center font-bold font-['Outfit'] text-[#F97316] text-lg shadow-sm">
+                E
+              </div>
+              <div className="leading-tight">
+                <div className="font-['Outfit'] font-extrabold tracking-tight text-lg leading-none flex items-baseline text-white">
+                  efr
+                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#F97316] to-[#FDBA74] font-black">
+                    a
+                  </span>
+                </div>
+                <div className="text-[10px] font-medium tracking-[0.12em] text-white/75">
+                  HEALTH &amp; SPORTS
+                </div>
+              </div>
+            </div>
+
+            <LanguageSelector variant="transparent" />
+          </div>
+
+          {/* Bottom Onboarding Dock (Thumb Zone) */}
+          <div className="relative z-10 px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-4">
+            {/* Slide Progress Indicators + Discreet Chip */}
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
+                {mobileSlides.map((slide, idx) => (
+                  <button
+                    key={slide.id}
+                    type="button"
+                    aria-label={`${idx + 1}`}
+                    onClick={() => {
+                      setMobileAutoPlay(false);
+                      setMobileSlide(idx);
+                    }}
+                    className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                      idx === mobileSlide ? 'w-7 bg-[#F97316]' : 'w-2 bg-white/35 hover:bg-white/60'
+                    }`}
+                  />
+                ))}
+              </div>
+
+              <span className="text-[11px] font-medium px-2.5 py-1 rounded-full bg-white/12 backdrop-blur-md border border-white/15 text-white/90 tabular-nums">
+                {activeMobileSlide.chip}
+              </span>
+            </div>
+
+            {/* Concise Headline & Single-Line Subtitle */}
+            <div key={activeMobileSlide.id} className="space-y-1.5 animate-fade-in">
+              <div className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#FDBA74]">
+                {activeMobileSlide.eyebrow}
+              </div>
+              <h1 className="text-[26px] font-extrabold font-['Outfit'] tracking-tight text-white leading-[1.12]">
+                {activeMobileSlide.title}
+              </h1>
+              <p className="text-[14px] text-slate-200 leading-snug">
+                {activeMobileSlide.subtitle}
+              </p>
+            </div>
+
+            {/* Primary Thumb Actions */}
+            <div className="space-y-2.5 pt-1">
+              <button
+                type="button"
+                onClick={onNavigateToLogin}
+                className="w-full min-h-[48px] bg-[#F97316] hover:bg-[#EA580C] active:scale-[0.99] text-white font-semibold font-['Outfit'] text-[15px] px-6 py-3 rounded-2xl transition flex items-center justify-center gap-2 shadow-xl shadow-orange-950/35 cursor-pointer"
+              >
+                <span>{t('landing.ctaPrimary')}</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+
+              <button
+                type="button"
+                onClick={onNavigateToRegister}
+                className="w-full min-h-[46px] bg-white/12 hover:bg-white/20 backdrop-blur-md active:scale-[0.99] text-white font-medium font-['Outfit'] text-[15px] px-6 py-2.5 rounded-2xl border border-white/25 transition cursor-pointer"
+              >
+                {t('landing.ctaSecondary')}
+              </button>
+            </div>
+
+            {/* Subtle Link to Expand Full Presentation if Desired */}
+            <div className="pt-0.5 text-center">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileFullLanding(true);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="text-xs font-medium text-white/70 hover:text-white transition cursor-pointer py-1 px-2"
+              >
+                {L('Ver apresentação completa ↓', 'View full presentation ↓', 'Ver presentación completa ↓')}
+              </button>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Desktop Full Presentation (or Mobile Expanded Mode) */}
+      <div className={mobileFullLanding ? 'block' : 'hidden md:block'}>
+        {mobileFullLanding && (
+          <div className="md:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50">
+            <button
+              type="button"
+              onClick={() => {
+                setMobileFullLanding(false);
+                window.scrollTo({ top: 0, behavior: 'instant' });
+              }}
+              className="px-4 py-2 rounded-full bg-[#111827]/95 text-white text-xs font-semibold border border-white/20 shadow-xl backdrop-blur-md cursor-pointer"
+            >
+              {L('← Voltar ao resumo app', '← Back to app intro', '← Volver al resumen app')}
+            </button>
+          </div>
+        )}
       {/* 1. Floating Header */}
       <header
         className={`fixed top-0 left-0 right-0 z-50 pt-[env(safe-area-inset-top)] transition-all duration-300 ${
@@ -347,7 +556,7 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
       </header>
 
       {/* 2. Full-Bleed Hero */}
-      <section className="relative min-h-[600px] sm:min-h-[88vh] pt-[calc(5.25rem+env(safe-area-inset-top))] pb-10 sm:pt-32 sm:pb-24 px-4 sm:px-6 flex items-center overflow-hidden bg-[#0F172A]">
+      <section className="relative min-h-[460px] sm:min-h-[88vh] pt-[calc(5rem+env(safe-area-inset-top))] pb-8 sm:pt-32 sm:pb-24 px-4 sm:px-6 flex items-center overflow-hidden bg-[#0F172A]">
         <div
           className="pointer-events-none absolute -top-12 -bottom-24 inset-x-0 will-change-transform"
           style={{
@@ -401,7 +610,7 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
               </button>
             </div>
 
-            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-4 sm:gap-x-5 gap-y-2 pt-1 text-[13px] font-medium text-slate-100/95">
+            <div className="hidden sm:flex flex-wrap items-center justify-center lg:justify-start gap-x-4 sm:gap-x-5 gap-y-2 pt-1 text-[13px] font-medium text-slate-100/95">
               <span className="inline-flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
                 {t('landing.check1')}
@@ -421,7 +630,7 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
             className="lg:col-span-5 flex flex-col gap-3 items-stretch sm:items-end transition-transform duration-150 max-sm:!transform-none max-w-md mx-auto w-full lg:max-w-none"
             style={{ transform: `translate3d(0, ${heroCardParallaxY.toFixed(1)}px, 0)` }}
           >
-            <div className="sm:animate-float-slow w-full sm:max-w-[310px] bg-white/95 backdrop-blur-xl rounded-2xl p-3.5 sm:p-4 border border-white/80 shadow-2xl">
+            <div className="hidden sm:block sm:animate-float-slow w-full sm:max-w-[310px] bg-white/95 backdrop-blur-xl rounded-2xl p-3.5 sm:p-4 border border-white/80 shadow-2xl">
               <div className="flex items-center justify-between gap-2 mb-2">
                 <span className="inline-flex items-center gap-1.5 text-[13px] font-['Outfit'] font-semibold text-[#111827] truncate">
                   <Trophy className="w-4 h-4 text-[#F97316] shrink-0" />
@@ -605,16 +814,16 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div className="grid grid-cols-3 gap-1.5 sm:gap-2.5">
                   {currentTab.statusItems.map((item) => (
                     <div
                       key={item.label}
-                      className="bg-white rounded-2xl px-3.5 py-2.5 border border-slate-200/70 flex sm:flex-col items-center sm:items-start justify-between gap-1.5"
+                      className="bg-white rounded-xl sm:rounded-2xl px-2.5 sm:px-3.5 py-2 sm:py-2.5 border border-slate-200/70 flex flex-col items-start justify-between gap-1"
                     >
-                      <span className="text-[11px] uppercase text-slate-500 font-semibold tracking-wide">
+                      <span className="text-[10px] sm:text-[11px] uppercase text-slate-500 font-semibold tracking-wide truncate w-full">
                         {item.label}
                       </span>
-                      <span className={`text-xs sm:text-[13px] font-bold px-2.5 py-0.5 rounded-full tabular-nums ${item.tone}`}>
+                      <span className={`text-[11px] sm:text-[13px] font-bold px-2 py-0.5 rounded-full tabular-nums truncate max-w-full ${item.tone}`}>
                         {item.value}
                       </span>
                     </div>
@@ -637,19 +846,19 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
                   </h3>
                 </div>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3.5">
                 {highlightItems.map((item) => (
                   <div
                     key={item.title}
-                    className="bg-[#F6F5F1]/80 hover:bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/75 transition hover:shadow-sm space-y-2"
+                    className="bg-[#F6F5F1]/80 hover:bg-white rounded-2xl p-3 sm:p-5 border border-slate-200/75 transition hover:shadow-sm space-y-1.5 sm:space-y-2"
                   >
-                    <div className="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-[#F97316] shadow-2xs">
-                      <GoogleIcon name={item.icon} className="w-5 h-5" />
+                    <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-[#F97316] shadow-2xs">
+                      <GoogleIcon name={item.icon} className="w-4 h-4 sm:w-5 sm:h-5" />
                     </div>
-                    <h4 className="text-base font-bold font-['Outfit'] text-[#111827] leading-snug">
+                    <h4 className="text-sm sm:text-base font-bold font-['Outfit'] text-[#111827] leading-snug">
                       {item.title}
                     </h4>
-                    <p className="text-sm text-slate-600 leading-relaxed text-pretty">
+                    <p className="text-xs sm:text-sm text-slate-600 leading-snug sm:leading-relaxed line-clamp-2 sm:line-clamp-none">
                       {item.desc}
                     </p>
                   </div>
@@ -793,20 +1002,20 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
               </p>
             </Reveal>
 
-            <Reveal delayMs={220} className="flex flex-wrap gap-2.5 pt-2">
-              <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/14 backdrop-blur-md border border-white/20 text-[13px] font-semibold">
+            <Reveal delayMs={220} className="flex flex-wrap gap-2 sm:gap-2.5 pt-2">
+              <span className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full bg-white/14 backdrop-blur-md border border-white/20 text-xs sm:text-[13px] font-semibold">
                 <Stethoscope className="w-4 h-4 text-rose-300" />
                 {t('landing.pillParq')}
               </span>
-              <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/14 backdrop-blur-md border border-white/20 text-[13px] font-semibold">
+              <span className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full bg-white/14 backdrop-blur-md border border-white/20 text-xs sm:text-[13px] font-semibold">
                 <Lock className="w-4 h-4 text-cyan-300" />
                 {t('landing.pillIsolated')}
               </span>
-              <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/14 backdrop-blur-md border border-white/20 text-[13px] font-semibold">
+              <span className="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/14 backdrop-blur-md border border-white/20 text-[13px] font-semibold">
                 <BarChart2 className="w-4 h-4 text-amber-300" />
                 {t('landing.pillRecords')}
               </span>
-              <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/14 backdrop-blur-md border border-white/20 text-[13px] font-semibold">
+              <span className="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/14 backdrop-blur-md border border-white/20 text-[13px] font-semibold">
                 <Zap className="w-4 h-4 text-cyan-300" />
                 {t('landing.pillGarmin')}
               </span>
@@ -860,7 +1069,7 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
                 <img
                   src={activeSport.image}
                   alt={activeSport.label}
-                  className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
+                  className={`w-full h-full object-cover ${activeSport.imgClass || 'object-center'} transition-transform duration-700 group-hover:scale-105`}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-900/45 via-transparent to-transparent" />
                 <span className={`absolute bottom-3.5 left-3.5 inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full border backdrop-blur-md ${activeSport.pillTone}`}>
@@ -1018,6 +1227,7 @@ export default function LandingView({ onNavigateToLogin, onNavigateToRegister })
           </div>
         </div>
       </footer>
+      </div>
     </div>
   );
 }

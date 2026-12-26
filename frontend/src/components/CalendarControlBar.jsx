@@ -45,7 +45,8 @@ export function CalendarPeriodBar({
   isCurrentPeriod,
   onToday,
   filterModality,
-  onChangeFilterModality
+  onChangeFilterModality,
+  standaloneMobile = false
 }) {
   const { t } = useI18n();
   const isWeekly = mode === 'weekly';
@@ -66,7 +67,13 @@ export function CalendarPeriodBar({
   const isFiltered = Boolean(onChangeFilterModality && filterModality && filterModality !== 'TODOS');
 
   return (
-    <div className="bg-slate-50/95 border-b border-slate-200 px-3 sm:px-3.5 py-2 flex flex-col sm:flex-row sm:items-center gap-2">
+    <div
+      className={`${
+        standaloneMobile
+          ? 'bg-white sm:bg-slate-50/95 rounded-xl sm:rounded-none border border-slate-200 sm:border-0 sm:border-b sm:border-slate-200 shadow-xs sm:shadow-none mb-2 sm:mb-0'
+          : 'bg-slate-50/95 border-b border-slate-200'
+      } px-3 sm:px-3.5 py-2 flex flex-col sm:flex-row sm:items-center gap-2`}
+    >
       <div className="flex items-center justify-between gap-2 sm:contents">
         <div className="flex bg-slate-200/75 p-0.5 rounded-lg font-sans text-xs font-semibold sm:order-1">
           <button

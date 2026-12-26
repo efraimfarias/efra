@@ -76,9 +76,9 @@ const formatClockDuration = (minutes, seconds, fallback = '--:--:--', alwaysShow
 };
 
 const normalizePaceDisplay = (pace, defaultUnit) => {
-  if (!pace) return null;
+  if (pace == null) return null;
   const cleaned = String(pace).replace(/\s+\//g, '/').trim();
-  if (!cleaned || cleaned === '-') return null;
+  if (!cleaned || cleaned === '-' || /^0+(?:[:.,]0+)?(?:\s*\/.*)?$/.test(cleaned)) return null;
   return cleaned.includes('/') ? cleaned : `${cleaned}${defaultUnit}`;
 };
 
@@ -192,26 +192,34 @@ const getCompactWorkoutCardData = (w, exactDayDate, todayIso, L = (p) => p) => {
     : '--:--:--';
 
   // Row 3: Pace / Velocidade / Potência / RPE
-  let planPace = '0/km';
+  let planPace = '--/km';
   let actPace = '--/km';
   if (group === 'SWIMMING') {
-    planPace = normalizePaceDisplay(w.plannedPace, '/100m') || '0/100m';
-    actPace = hasRealized ? (normalizePaceDisplay(w.actualPace, '/100m') || (isPartialZero ? '0/100m' : '--/100m')) : '--/100m';
+    planPace = normalizePaceDisplay(w.plannedPace, '/100m') || (w.plannedBorgScale != null ? `RPE ${w.plannedBorgScale}` : '--/100m');
+    actPace = hasRealized ? (normalizePaceDisplay(w.actualPace, '/100m') || '--/100m') : '--/100m';
   } else if (group === 'CYCLING') {
-    planPace = w.plannedAvgSpeedKmh != null
+    planPace = (w.plannedAvgSpeedKmh != null && Number(w.plannedAvgSpeedKmh) > 0)
       ? `${w.plannedAvgSpeedKmh}km/h`
-      : (w.plannedPowerWatts != null ? `${w.plannedPowerWatts}W` : '0 km/h');
+      : (w.plannedPowerWatts != null && Number(w.plannedPowerWatts) > 0
+        ? `${w.plannedPowerWatts}W`
+        : (w.plannedBorgScale != null ? `RPE ${w.plannedBorgScale}` : '-- km/h'));
     actPace = hasRealized
-      ? (w.actualAvgSpeedKmh != null
+      ? ((w.actualAvgSpeedKmh != null && Number(w.actualAvgSpeedKmh) > 0)
         ? `${w.actualAvgSpeedKmh}km/h`
-        : (w.actualPowerWatts != null ? `${w.actualPowerWatts}W` : '-- km/h'))
+        : (w.actualPowerWatts != null && Number(w.actualPowerWatts) > 0 ? `${w.actualPowerWatts}W` : '-- km/h'))
       : '-- km/h';
   } else if (group === 'GYM_STRENGTH') {
     planPace = w.plannedBorgScale != null ? `RPE ${w.plannedBorgScale}` : L('Força / Core', 'Strength / Core', 'Fuerza / Core');
     actPace = hasRealized ? (w.actualRpe != null ? `RPE ${w.actualRpe}` : '--') : '--';
   } else {
-    planPace = normalizePaceDisplay(w.plannedPace, '/km') || '0/km';
-    actPace = hasRealized ? (normalizePaceDisplay(w.actualPace, '/km') || (isPartialZero ? '0/km' : '--/km')) : '--/km';
+    planPace = normalizePaceDisplay(w.plannedPace, '/km')
+      || (w.plannedPowerWatts != null && Number(w.plannedPowerWatts) > 0
+        ? `${w.plannedPowerWatts}W`
+        : (w.plannedBorgScale != null ? `RPE ${w.plannedBorgScale}` : '--/km'));
+    actPace = hasRealized
+      ? (normalizePaceDisplay(w.actualPace, '/km')
+        || (w.actualPowerWatts != null && Number(w.actualPowerWatts) > 0 ? `${w.actualPowerWatts}W` : '--/km'))
+      : '--/km';
   }
 
   // Row 4: Intensidade (Esq) e FC Real (Dir)
@@ -288,11 +296,71 @@ const getCompactWorkoutCardData = (w, exactDayDate, todayIso, L = (p) => p) => {
 const PT_MONTHS_SHORT = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
 
 const FEEDBACK_FACES = [
-  { value: 1, label: 'Ruim', labelEn: 'Poor', labelEs: 'Malo', icon: 'sentiment_very_dissatisfied', colorClass: 'text-rose-600 bg-rose-50', cornerClass: 'text-rose-700 bg-white/95 ring-1 ring-rose-200 shadow-xs' },
-  { value: 2, label: 'Mais ou menos', labelEn: 'So-so', labelEs: 'Regular', icon: 'sentiment_dissatisfied', colorClass: 'text-orange-500 bg-orange-50', cornerClass: 'text-orange-700 bg-white/95 ring-1 ring-orange-200 shadow-xs' },
-  { value: 3, label: 'Ok', labelEn: 'Ok', labelEs: 'Ok', icon: 'sentiment_neutral', colorClass: 'text-amber-500 bg-amber-50', cornerClass: 'text-amber-700 bg-white/95 ring-1 ring-amber-200 shadow-xs' },
-  { value: 4, label: 'Bom', labelEn: 'Good', labelEs: 'Bueno', icon: 'sentiment_satisfied', colorClass: 'text-emerald-600 bg-emerald-50', cornerClass: 'text-emerald-700 bg-white/95 ring-1 ring-emerald-200 shadow-xs' },
-  { value: 5, label: 'Muito bom', labelEn: 'Great', labelEs: 'Muy bueno', icon: 'sentiment_very_satisfied', colorClass: 'text-emerald-700 bg-emerald-100', cornerClass: 'text-emerald-800 bg-white/95 ring-1 ring-emerald-200 shadow-xs' }
+  {
+    value: 1,
+    label: 'Ruim',
+    labelEn: 'Poor',
+    labelEs: 'Malo',
+    shortLabel: 'Ruim',
+    shortLabelEn: 'Poor',
+    shortLabelEs: 'Malo',
+    icon: 'sentiment_very_dissatisfied',
+    idleClass: 'text-rose-400 bg-rose-50/45 hover:text-rose-600 hover:bg-rose-50',
+    colorClass: 'text-rose-600 bg-rose-100 ring-2 ring-rose-300',
+    cornerClass: 'text-rose-700 bg-white/95 ring-1 ring-rose-200 shadow-xs'
+  },
+  {
+    value: 2,
+    label: 'Mais ou menos',
+    labelEn: 'So-so',
+    labelEs: 'Regular',
+    shortLabel: 'Médio',
+    shortLabelEn: 'So-so',
+    shortLabelEs: 'Reg.',
+    icon: 'sentiment_dissatisfied',
+    idleClass: 'text-orange-400 bg-orange-50/45 hover:text-orange-600 hover:bg-orange-50',
+    colorClass: 'text-orange-600 bg-orange-100 ring-2 ring-orange-300',
+    cornerClass: 'text-orange-700 bg-white/95 ring-1 ring-orange-200 shadow-xs'
+  },
+  {
+    value: 3,
+    label: 'Ok',
+    labelEn: 'Ok',
+    labelEs: 'Ok',
+    shortLabel: 'Ok',
+    shortLabelEn: 'Ok',
+    shortLabelEs: 'Ok',
+    icon: 'sentiment_neutral',
+    idleClass: 'text-amber-500 bg-amber-50/45 hover:text-amber-600 hover:bg-amber-50',
+    colorClass: 'text-amber-600 bg-amber-100 ring-2 ring-amber-300',
+    cornerClass: 'text-amber-700 bg-white/95 ring-1 ring-amber-200 shadow-xs'
+  },
+  {
+    value: 4,
+    label: 'Bom',
+    labelEn: 'Good',
+    labelEs: 'Bueno',
+    shortLabel: 'Bom',
+    shortLabelEn: 'Good',
+    shortLabelEs: 'Bien',
+    icon: 'sentiment_satisfied',
+    idleClass: 'text-emerald-500 bg-emerald-50/45 hover:text-emerald-600 hover:bg-emerald-50',
+    colorClass: 'text-emerald-600 bg-emerald-100 ring-2 ring-emerald-300',
+    cornerClass: 'text-emerald-700 bg-white/95 ring-1 ring-emerald-200 shadow-xs'
+  },
+  {
+    value: 5,
+    label: 'Muito bom',
+    labelEn: 'Great',
+    labelEs: 'Muy bueno',
+    shortLabel: 'Ótimo',
+    shortLabelEn: 'Great',
+    shortLabelEs: 'Genial',
+    icon: 'sentiment_very_satisfied',
+    idleClass: 'text-teal-600 bg-teal-50/50 hover:text-emerald-700 hover:bg-emerald-50',
+    colorClass: 'text-emerald-700 bg-emerald-100 ring-2 ring-emerald-400',
+    cornerClass: 'text-emerald-800 bg-white/95 ring-1 ring-emerald-200 shadow-xs'
+  }
 ];
 
 const CARD_STATE_THEMES = {
@@ -1080,9 +1148,10 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
 
         {/* 7 Columns Grid + Docked Period Header + Integrated Legend/Status Filter Footer */}
-        <div className="lg:col-span-9 flex flex-col rounded-xl border border-slate-200 overflow-hidden bg-white shadow-xs">
+        <div className="lg:col-span-9 flex flex-col sm:rounded-xl sm:border sm:border-slate-200 overflow-visible sm:overflow-hidden bg-transparent sm:bg-white shadow-none sm:shadow-xs">
           <CalendarPeriodBar
             mode="weekly"
+            standaloneMobile
             onSelectMonthly={onViewMonthly}
             dateLabel={`${t('weekly.weekPrefix')} ${isoWeekNumber} • ${weekRangeLabel}`}
             onPrev={handlePrevWeek}
@@ -1094,7 +1163,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
             filterModality={filterModality}
             onChangeFilterModality={setFilterModality}
           />
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-7 gap-0 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 flex-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-7 gap-3 sm:gap-0 divide-y-0 sm:divide-x divide-slate-200 flex-1">
           {activeDays.map((day, dayIdx) => {
             const dayDateObj = addDays(weekStartDate, dayIdx);
             const exactDayDate = formatIsoDate(dayDateObj);
@@ -1120,14 +1189,14 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
               }}
               className={`flex flex-col transition-all ${
                 isDropTarget
-                  ? 'bg-orange-100/70 ring-2 ring-inset ring-[#F97316]'
+                  ? 'bg-orange-100/70 rounded-2xl sm:rounded-none ring-2 ring-inset ring-[#F97316]'
                   : day.isToday
-                    ? 'bg-orange-50/30 ring-2 ring-inset ring-[#F97316]'
-                    : 'bg-slate-50/40'
+                    ? 'sm:bg-orange-50/30 sm:ring-2 sm:ring-inset sm:ring-[#F97316]'
+                    : 'sm:bg-slate-50/40'
               }`}
             >
               {/* Day Header Cell */}
-              <div className={`px-3 sm:px-2 py-2 border-b flex items-center justify-between ${day.isToday ? 'bg-[#111827] text-white border-slate-800' : 'bg-white border-slate-200'
+              <div className={`py-2 flex items-center justify-between ${day.isToday ? 'px-3 sm:px-2 rounded-xl sm:rounded-none bg-[#111827] text-white sm:border-b sm:border-slate-800 shadow-xs sm:shadow-none' : 'px-1.5 sm:px-2 bg-transparent sm:bg-white border-b border-slate-200/80 sm:border-slate-200'
                 }`}>
                 <div>
                   <div className={`text-[10px] font-sans font-bold uppercase tracking-wider ${day.isToday ? 'text-[#F97316]' : 'text-slate-500'
@@ -1162,7 +1231,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
               </div>
 
               {/* Workouts Stack */}
-              <div className={`p-1.5 space-y-2 flex-1 ${day.workouts && day.workouts.length > 0 ? 'min-h-[84px]' : 'min-h-[48px]'} sm:min-h-[200px] xl:min-h-[350px] flex flex-col`}>
+              <div className={`px-0 pt-2 pb-0.5 sm:p-1.5 space-y-2.5 sm:space-y-2 flex-1 ${day.workouts && day.workouts.length > 0 ? 'min-h-[84px]' : 'min-h-[48px]'} sm:min-h-[200px] xl:min-h-[350px] flex flex-col`}>
                 {day.workouts && day.workouts.length > 0 ? (
                   day.workouts.map((w) => {
                     const todayIso = formatIsoDate(new Date());
@@ -1309,32 +1378,51 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
 
                         {openFeedbackWorkoutId === w.id && (
                           <div
-                            className="absolute right-0 top-full mt-2 z-50 bg-white border border-slate-200 rounded-2xl shadow-2xl p-2 flex items-center gap-1.5 animate-fade-in"
+                            className={`absolute top-full mt-2 z-50 w-[238px] bg-white border border-slate-200/90 rounded-2xl shadow-xl p-2 animate-fade-in ${
+                              dayIdx === 0 ? 'right-0 sm:-right-16' : 'right-0'
+                            }`}
                             onClick={(e) => e.stopPropagation()}
                           >
-                            {FEEDBACK_FACES.map((face) => {
-                              const isSelected = w.feedbackRating === face.value;
-                              const faceLbl = L(face.label, face.labelEn, face.labelEs);
+                            <div className="flex items-center justify-between gap-2 px-1 pb-1.5 mb-1.5 border-b border-slate-100">
+                              <span className="text-[10px] font-medium text-slate-500 tracking-tight">
+                                {L('Como foi o treino?', 'How did it feel?', '¿Cómo te sentiste?')}
+                              </span>
+                              {ratedFace && (
+                                <span className="text-[10px] font-semibold text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded-md tabular-nums">
+                                  {ratedFace.value}/5
+                                </span>
+                              )}
+                            </div>
+
+                            <div className="grid grid-cols-5 gap-1">
+                              {FEEDBACK_FACES.map((face) => {
+                                const isSelected = w.feedbackRating === face.value;
+                                const faceLbl = L(face.label, face.labelEn, face.labelEs);
+                                const shortLbl = L(face.shortLabel, face.shortLabelEn, face.shortLabelEs);
   return (
-                                <button
-                                  key={face.value}
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleFeedbackRating(w, face.value);
-                                  }}
-                                  title={faceLbl}
-                                  aria-label={L(`Feedback: ${faceLbl}`, `Feedback: ${faceLbl}`, `Valoración: ${faceLbl}`)}
-                                  className={`p-1.5 rounded-xl flex items-center justify-center transition cursor-pointer hover:scale-110 ${
-                                    isSelected
-                                      ? `${face.colorClass} ring-2 ring-current/35 scale-105`
-                                      : 'text-slate-400 hover:text-slate-700 hover:bg-slate-100'
-                                  }`}
-                                >
-                                  <GoogleIcon name={face.icon} filled={isSelected} className="w-8 h-8" />
-                                </button>
-                              );
-                            })}
+                                  <button
+                                    key={face.value}
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      handleFeedbackRating(w, face.value);
+                                    }}
+                                    title={faceLbl}
+                                    aria-label={L(`Feedback: ${faceLbl}`, `Feedback: ${faceLbl}`, `Valoración: ${faceLbl}`)}
+                                    className={`py-1.5 px-0.5 rounded-xl flex flex-col items-center justify-center gap-0.5 transition cursor-pointer hover:scale-[1.04] active:scale-95 ${
+                                      isSelected
+                                        ? `${face.colorClass} shadow-2xs`
+                                        : face.idleClass
+                                    }`}
+                                  >
+                                    <GoogleIcon name={face.icon} filled={isSelected} className="w-6 h-6 text-[23px]!" />
+                                    <span className={`text-[9px] leading-none tracking-tight ${isSelected ? 'font-semibold' : 'font-medium opacity-85'}`}>
+                                      {shortLbl}
+                                    </span>
+                                  </button>
+                                );
+                              })}
+                            </div>
                           </div>
                         )}
                       </div>
@@ -1355,18 +1443,18 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                         }}
                         onClick={() => onSelectWorkout(w)}
                         title={`${w.title} ${L('(arraste para outro dia ou use os ícones do topo)', '(drag to another day or use top icons)', '(arrastra a otro día o usa los iconos superiores)')}`}
-                        className={`relative bg-white rounded-xl shadow-sm border cursor-grab active:cursor-grabbing hover:shadow-md transition-all group ${
+                        className={`relative bg-white rounded-2xl sm:rounded-xl shadow-sm border-0 sm:border cursor-grab active:cursor-grabbing hover:shadow-md transition-all group ${
                           openFeedbackWorkoutId === w.id || openStatusWorkoutId === w.id ? 'z-30' : ''
                         } ${
                           isBeingDragged
                             ? 'opacity-45 scale-[0.97] ring-2 ring-[#F97316]'
                             : card.cardState === 'OVER_ALERT'
-                              ? 'border-[#EA580C]/70 hover:border-[#EA580C]'
-                              : 'border-slate-200 hover:border-slate-300'
+                              ? 'ring-1 ring-[#EA580C]/50 sm:ring-0 sm:border-[#EA580C]/70 sm:hover:border-[#EA580C]'
+                              : 'sm:border-slate-200 sm:hover:border-slate-300'
                         }`}
                       >
                         {/* 1. Banner Superior por Status + Medalhão Central da Modalidade + Explicação & Feedback */}
-                        <div className={`${cardTheme.headerBg} rounded-t-[11px] px-3 md:px-2 pt-2.5 md:pt-2 pb-2 md:pb-1.5 grid grid-cols-[1fr_auto_1fr] items-center gap-1`}>
+                        <div className={`${cardTheme.headerBg} rounded-t-2xl sm:rounded-t-[11px] px-3 md:px-2 pt-2.5 md:pt-2 pb-2 md:pb-1.5 grid grid-cols-[1fr_auto_1fr] items-center gap-1`}>
                           <div className="flex items-center justify-start self-start">
                             {statusControl}
                           </div>
@@ -1375,8 +1463,8 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                             <div className="flex items-center justify-center py-0.5 transition-transform duration-200 group-hover:scale-105">
                               <GoogleIcon
                                 name={card.schema.modality.icon}
-                                className={`w-7 h-7 flex items-center justify-center ${cardTheme.medallionIcon}`}
-                                style={{ fontSize: '28px', lineHeight: 1 }}
+                                className={`w-10 h-10 md:w-8 md:h-8 text-[38px]! md:text-[32px]! flex items-center justify-center ${cardTheme.medallionIcon}`}
+                                style={{ lineHeight: 1 }}
                               />
                             </div>
                           </div>
@@ -1426,8 +1514,8 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                           </div>
                         </div>
 
-                        {/* Título centralizado (tipografia App limpa, sem negrito forçado) */}
-                        <div className="px-3.5 md:px-2 pt-2.5 md:pt-1.5 pb-2 md:pb-1 border-b border-slate-100 text-[17px] md:text-[11px] font-semibold md:font-bold font-sans tracking-tight text-[#111827] truncate text-center">
+                        {/* Título centralizado (até 2 linhas no mobile, 1 linha no desktop) */}
+                        <div className="px-3.5 md:px-2 pt-2.5 md:pt-1.5 pb-2 md:pb-1 border-b border-slate-100 text-[16px] md:text-[11px] leading-snug font-semibold md:font-bold font-sans tracking-tight text-[#111827] line-clamp-2 md:line-clamp-1 text-center">
                           {w.title}
                         </div>
 
@@ -1447,11 +1535,21 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                         )}
 
                         {/* 2. Grade Comparativa Clássica (tamanho App legível com pesos suaves: semibold/medium) */}
-                        <div className="px-4 md:px-2 py-3 md:pt-2 md:pb-1.5 space-y-2.5 md:space-y-1.5 font-sans tabular-nums tracking-tight">
+                        <div className="px-4 md:px-2 pt-2 pb-3 md:pt-1.5 md:pb-1.5 space-y-2 md:space-y-1.5 font-sans tabular-nums tracking-tight">
+                          {/* Micro-cabeçalho Planejado | Realizado */}
+                          <div className="grid grid-cols-[1fr_36px_1fr] md:grid-cols-[1fr_20px_1fr] items-center gap-1 pb-0.5 border-b border-slate-100/80">
+                            <span className="text-center text-[10px] md:text-[8.5px] font-normal uppercase tracking-wider text-slate-400">
+                              {L('Planejado', 'Planned', 'Planeado')}
+                            </span>
+                            <span />
+                            <span className="text-center text-[10px] md:text-[8.5px] font-normal uppercase tracking-wider text-slate-400">
+                              {L('Realizado', 'Actual', 'Realizado')}
+                            </span>
+                          </div>
                           {/* Linha 1: Distância / Volume */}
                           <div className="grid grid-cols-[1fr_36px_1fr] md:grid-cols-[1fr_20px_1fr] items-center gap-1">
-                            <span className="text-center text-lg md:text-[11px] text-[#111827] font-semibold md:font-bold leading-tight truncate">{card.planDist}</span>
-                            <span className="flex items-center justify-center text-slate-700 md:text-[#111827]">
+                            <span className="text-center text-lg md:text-[11px] text-slate-700 font-normal leading-tight truncate">{card.planDist}</span>
+                            <span className="flex items-center justify-center text-[#8B4513]">
                               <GoogleIcon name="add_road" filled className="w-6 h-6 md:w-3.5 md:h-3.5 text-[22px]! md:text-[14px]!" />
                             </span>
                             <span className={`text-center text-lg md:text-[11px] leading-tight truncate ${actualPrimaryColor}`}>{card.actDist}</span>
@@ -1459,8 +1557,8 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
 
                           {/* Linha 2: Duração */}
                           <div className="grid grid-cols-[1fr_36px_1fr] md:grid-cols-[1fr_20px_1fr] items-center gap-1">
-                            <span className="text-center text-lg md:text-[11px] text-[#111827] font-medium md:font-bold leading-tight truncate">{card.planDur}</span>
-                            <span className="flex items-center justify-center text-slate-700 md:text-[#111827]">
+                            <span className="text-center text-lg md:text-[11px] text-slate-700 font-normal leading-tight truncate">{card.planDur}</span>
+                            <span className="flex items-center justify-center text-blue-600">
                               <GoogleIcon name="timer" className="w-6 h-6 md:w-3.5 md:h-3.5 text-[22px]! md:text-[14px]!" />
                             </span>
                             <span className={`text-center text-lg md:text-[11px] leading-tight truncate ${actualPrimaryColor}`}>{card.actDur}</span>
@@ -1468,7 +1566,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
 
                           {/* Linha 3: Pace / Velocidade / RPE */}
                           <div className="grid grid-cols-[1fr_36px_1fr] md:grid-cols-[1fr_20px_1fr] items-center gap-1">
-                            <span className="text-center text-[17px] md:text-[11px] text-[#111827] font-medium md:font-bold leading-tight truncate">{card.planPace}</span>
+                            <span className="text-center text-[17px] md:text-[11px] text-slate-700 font-normal leading-tight truncate">{card.planPace}</span>
                             <span className="flex items-center justify-center text-yellow-500">
                               <GoogleIcon name="bolt" filled className="w-6 h-6 md:w-3.5 md:h-3.5 text-[22px]! md:text-[14px]!" />
                             </span>
@@ -1477,7 +1575,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
 
                           {/* Linha 4: Zona/Intensidade e Frequência Cardíaca */}
                           <div className="grid grid-cols-[1fr_36px_1fr] md:grid-cols-[1fr_20px_1fr] items-center gap-1">
-                            <span className="text-center text-[17px] md:text-[11px] text-[#111827] font-medium md:font-bold leading-tight truncate">{card.planIntensity}</span>
+                            <span className="text-center text-[17px] md:text-[11px] text-slate-700 font-normal leading-tight truncate">{card.planIntensity}</span>
                             <span className="flex items-center justify-center text-red-500">
                               <GoogleIcon name="favorite" filled className="w-6 h-6 md:w-3.5 md:h-3.5 text-[22px]! md:text-[14px]!" />
                             </span>
@@ -1513,7 +1611,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                               : t('weekly.cardFooter.stagesMany', { count: card.stagesCount });
 
   return (
-                            <div className="bg-slate-50/90 border-t border-slate-100 rounded-b-[11px] px-3.5 md:px-2 py-2.5 md:py-1.5 space-y-1.5 md:space-y-1">
+                            <div className="bg-slate-50/90 border-t border-slate-100 rounded-b-2xl sm:rounded-b-[11px] px-3.5 md:px-2 py-2.5 md:py-1.5 space-y-1.5 md:space-y-1">
                               {/* Barra slim de execução do treino */}
                               <div
                                 title={
@@ -1605,10 +1703,10 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
                 ) : (
                   <div
                     onClick={() => onOpenNewWorkout?.(exactDayDate)}
-                    className={`flex-1 flex flex-col items-center justify-center p-2.5 sm:p-3 border-2 border-dashed rounded-xl text-center transition cursor-pointer group min-h-[84px] sm:min-h-[120px] ${
+                    className={`flex-1 flex flex-col items-center justify-center p-2.5 sm:p-3 border border-dashed sm:border-2 rounded-2xl sm:rounded-xl text-center transition cursor-pointer group min-h-[76px] sm:min-h-[120px] ${
                       isDropTarget
                         ? 'border-[#F97316] bg-orange-100/80 text-[#EA580C]'
-                        : 'border-slate-200 hover:border-[#F97316] hover:bg-orange-50/30'
+                        : 'bg-white/70 sm:bg-transparent border-slate-200 hover:border-[#F97316] hover:bg-orange-50/30'
                     }`}
                   >
                     {isDropTarget ? (
@@ -1638,7 +1736,7 @@ export default function WeeklyCalendarView({ athleteId, athleteData = null, refr
           </div>
 
           {/* Rodapé Integrado do Calendário: Legenda + Filtro Clicável por Status */}
-          <div className="bg-slate-50/90 border-t border-slate-200 px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-sans tabular-nums">
+          <div className="mt-2 sm:mt-0 rounded-xl sm:rounded-none border border-slate-200 sm:border-0 sm:border-t bg-white sm:bg-slate-50/90 shadow-xs sm:shadow-none px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-sans tabular-nums">
             <div className="flex items-center gap-1.5 flex-wrap">
               <span className="text-slate-400 font-bold uppercase tracking-wider mr-1">{t('weekly.statusLabel')}</span>
               {[

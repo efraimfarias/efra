@@ -30,11 +30,51 @@ import {
 import { useI18n } from '../i18n/I18nContext';
 
 const getFeedbackFaces = (L) => [
-  { value: 1, label: L('Ruim', 'Poor', 'Malo'), icon: 'sentiment_very_dissatisfied', activeCls: 'bg-rose-50 border-rose-400 text-rose-600' },
-  { value: 2, label: L('Mais ou menos', 'Fair', 'Regular'), icon: 'sentiment_dissatisfied', activeCls: 'bg-orange-50 border-orange-400 text-orange-600' },
-  { value: 3, label: 'Ok', icon: 'sentiment_neutral', activeCls: 'bg-amber-50 border-amber-400 text-amber-600' },
-  { value: 4, label: L('Bom', 'Good', 'Bueno'), icon: 'sentiment_satisfied', activeCls: 'bg-emerald-50 border-emerald-400 text-emerald-600' },
-  { value: 5, label: L('Muito bom', 'Great', 'Muy bueno'), icon: 'sentiment_very_satisfied', activeCls: 'bg-emerald-100 border-emerald-500 text-emerald-700' }
+  {
+    value: 1,
+    label: L('Ruim', 'Poor', 'Malo'),
+    shortLabel: L('Ruim', 'Poor', 'Malo'),
+    icon: 'sentiment_very_dissatisfied',
+    idleCls: 'bg-rose-50/45 border-rose-200/70 text-rose-400 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-300',
+    activeCls: 'bg-rose-100 border-rose-400 text-rose-600 ring-2 ring-rose-300/70',
+    badgeCls: 'bg-rose-50 text-rose-700 border-rose-200'
+  },
+  {
+    value: 2,
+    label: L('Mais ou menos', 'Fair', 'Regular'),
+    shortLabel: L('Médio', 'Fair', 'Reg.'),
+    icon: 'sentiment_dissatisfied',
+    idleCls: 'bg-orange-50/45 border-orange-200/70 text-orange-400 hover:bg-orange-50 hover:text-orange-600 hover:border-orange-300',
+    activeCls: 'bg-orange-100 border-orange-400 text-orange-600 ring-2 ring-orange-300/70',
+    badgeCls: 'bg-orange-50 text-orange-700 border-orange-200'
+  },
+  {
+    value: 3,
+    label: 'Ok',
+    shortLabel: 'Ok',
+    icon: 'sentiment_neutral',
+    idleCls: 'bg-amber-50/45 border-amber-200/70 text-amber-500 hover:bg-amber-50 hover:text-amber-600 hover:border-amber-300',
+    activeCls: 'bg-amber-100 border-amber-400 text-amber-600 ring-2 ring-amber-300/70',
+    badgeCls: 'bg-amber-50 text-amber-700 border-amber-200'
+  },
+  {
+    value: 4,
+    label: L('Bom', 'Good', 'Bueno'),
+    shortLabel: L('Bom', 'Good', 'Bien'),
+    icon: 'sentiment_satisfied',
+    idleCls: 'bg-emerald-50/45 border-emerald-200/70 text-emerald-500 hover:bg-emerald-50 hover:text-emerald-600 hover:border-emerald-300',
+    activeCls: 'bg-emerald-100 border-emerald-400 text-emerald-600 ring-2 ring-emerald-300/70',
+    badgeCls: 'bg-emerald-50 text-emerald-700 border-emerald-200'
+  },
+  {
+    value: 5,
+    label: L('Muito bom', 'Great', 'Muy bueno'),
+    shortLabel: L('Ótimo', 'Great', 'Genial'),
+    icon: 'sentiment_very_satisfied',
+    idleCls: 'bg-teal-50/50 border-teal-200/70 text-teal-600 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300',
+    activeCls: 'bg-emerald-100 border-emerald-500 text-emerald-700 ring-2 ring-emerald-400/70',
+    badgeCls: 'bg-emerald-50 text-emerald-800 border-emerald-200'
+  }
 ];
 
 export default function WorkoutEditModal({ workout, athleteId, athleteName, onClose, onSave }) {
@@ -762,17 +802,20 @@ export default function WorkoutEditModal({ workout, athleteId, athleteName, onCl
               </div>
 
               {/* Subjective Report + 5-Level Feedback Faces */}
-              <div className="space-y-2.5 pt-2 border-t border-slate-100">
-                <div className="flex items-center justify-between text-[10px] font-['IBM_Plex_Mono'] text-slate-500">
-                  <span className="font-bold uppercase">{L('COMO FOI O TREINO? (FEEDBACK 5 NÍVEIS)', 'HOW DID IT FEEL? (5-LEVEL FEEDBACK)', '¿CÓMO FUE EL ENTRENAMIENTO? (FEEDBACK 5 NIVELES)')}</span>
-                  {feedbackRating && (
-                    <span className="font-bold text-[#EA580C]">
-                      {feedbackFaces.find((f) => f.value === feedbackRating)?.label}
-                    </span>
-                  )}
+              <div className="space-y-2.5 pt-2.5 border-t border-slate-100 font-sans">
+                <div className="flex items-center justify-between gap-2 text-xs text-slate-600">
+                  <span className="font-semibold tracking-tight">{L('Como foi o treino?', 'How did it feel?', '¿Cómo te sentiste?')}</span>
+                  {(() => {
+                    const selectedFace = feedbackFaces.find((f) => f.value === feedbackRating);
+                    return selectedFace ? (
+                      <span className={`text-[11px] font-medium px-2 py-0.5 rounded-full border tabular-nums ${selectedFace.badgeCls}`}>
+                        {selectedFace.value}/5 • {selectedFace.label}
+                      </span>
+                    ) : null;
+                  })()}
                 </div>
 
-                <div className="grid grid-cols-5 gap-1.5 font-['IBM_Plex_Mono']">
+                <div className="grid grid-cols-5 gap-1.5 sm:gap-2">
                   {feedbackFaces.map((face) => {
                     const isSelected = feedbackRating === face.value;
                     return (
@@ -781,15 +824,16 @@ export default function WorkoutEditModal({ workout, athleteId, athleteName, onCl
                         type="button"
                         onClick={() => setFeedbackRating(face.value)}
                         title={face.label}
-                        className={`p-2 rounded-xl border flex flex-col items-center justify-center gap-1 transition cursor-pointer ${
+                        className={`py-2 px-1 rounded-xl border flex flex-col items-center justify-center gap-1 transition cursor-pointer hover:scale-[1.03] active:scale-95 ${
                           isSelected
-                            ? `${face.activeCls} shadow-2xs ring-1 ring-current/30`
-                            : 'bg-slate-50 border-slate-200 text-slate-400 hover:bg-white hover:text-slate-600'
+                            ? `${face.activeCls} shadow-xs`
+                            : face.idleCls
                         }`}
                       >
-                        <GoogleIcon name={face.icon} filled={isSelected} className="w-6 h-6" />
-                        <span className="text-[9px] font-bold leading-none text-center truncate max-w-full">
-                          {face.label}
+                        <GoogleIcon name={face.icon} filled={isSelected} className="w-7 h-7 text-[26px]!" />
+                        <span className={`text-[10px] sm:text-[11px] leading-none text-center truncate max-w-full ${isSelected ? 'font-semibold' : 'font-medium opacity-90'}`}>
+                          <span className="sm:hidden">{face.shortLabel}</span>
+                          <span className="hidden sm:inline">{face.label}</span>
                         </span>
                       </button>
                     );

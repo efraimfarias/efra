@@ -27,7 +27,7 @@ export default function AuthShell({
   const { t } = useI18n();
 
   return (
-    <div className="min-h-[100dvh] bg-[#F6F5F1] text-[#111827] font-['Inter'] flex flex-col justify-between px-3.5 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:px-8 sm:py-6 selection:bg-orange-100 selection:text-[#EA580C]">
+    <div className="min-h-[100dvh] bg-white md:bg-[#F6F5F1] text-[#111827] font-['Inter'] flex flex-col justify-between px-5 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))] sm:px-8 sm:py-6 selection:bg-orange-100 selection:text-[#EA580C]">
       {/* Top Bar */}
       <header className="max-w-5xl mx-auto w-full flex items-center justify-between gap-3 py-1.5 sm:py-2 select-none [-webkit-tap-highlight-color:transparent]">
         <div className="flex items-center gap-1.5 sm:gap-2.5">
@@ -104,9 +104,9 @@ export default function AuthShell({
         </div>
       </header>
 
-      {/* Unified Auth Card */}
-      <main className="max-w-5xl mx-auto w-full mt-2 mb-auto lg:my-auto py-2 sm:py-6">
-        <div className="bg-white rounded-[24px] sm:rounded-[32px] shadow-lg sm:shadow-xl shadow-slate-900/5 border border-slate-200/80 overflow-hidden grid grid-cols-1 lg:grid-cols-12 animate-fade-in">
+      {/* Unified Auth Card (edge-to-edge native surface on mobile, split card on desktop) */}
+      <main className="max-w-5xl mx-auto w-full flex-1 flex flex-col justify-start md:justify-center py-2 sm:py-6">
+        <div className="bg-transparent md:bg-white rounded-none md:rounded-[32px] shadow-none md:shadow-xl md:shadow-slate-900/5 border-0 md:border md:border-slate-200/80 md:overflow-hidden grid grid-cols-1 lg:grid-cols-12 animate-fade-in">
           {/* Left Editorial Photo Panel (Desktop split view) */}
           <div className="hidden lg:flex lg:order-1 lg:col-span-5 relative min-h-[540px] p-8 text-white flex-col justify-between overflow-hidden group bg-[#0F172A]">
             <img
@@ -154,15 +154,15 @@ export default function AuthShell({
             </div>
           </div>
 
-          {/* Right Form Panel (Full native app card on Mobile) */}
-          <div className="lg:order-2 lg:col-span-7 p-5 sm:p-10 lg:p-12 flex flex-col justify-between">
+          {/* Right Form Panel (Full native app layout on Mobile) */}
+          <div className="lg:order-2 lg:col-span-7 px-0 py-3 sm:p-10 lg:p-12 flex flex-col justify-between">
             <div>
-              {/* Mobile-native segmented tab bar inside auth card */}
-              <div className="sm:hidden grid grid-cols-2 bg-[#F6F5F1] border border-slate-200/80 p-1 rounded-2xl mb-5 select-none [-webkit-tap-highlight-color:transparent]">
+              {/* Mobile-native segmented tab bar */}
+              <div className="sm:hidden grid grid-cols-2 bg-slate-100 p-1 rounded-2xl mb-6 select-none [-webkit-tap-highlight-color:transparent]">
                 <button
                   type="button"
                   onClick={onNavigateToLogin}
-                  className={`min-h-[40px] rounded-xl text-sm font-semibold font-['Outfit'] transition cursor-pointer ${
+                  className={`min-h-[42px] rounded-xl text-sm font-semibold font-['Outfit'] transition cursor-pointer ${
                     isLogin
                       ? 'bg-[#111827] text-white shadow-xs'
                       : 'text-slate-600 hover:text-[#111827]'
@@ -173,7 +173,7 @@ export default function AuthShell({
                 <button
                   type="button"
                   onClick={onNavigateToRegister}
-                  className={`min-h-[40px] rounded-xl text-sm font-semibold font-['Outfit'] transition cursor-pointer ${
+                  className={`min-h-[42px] rounded-xl text-sm font-semibold font-['Outfit'] transition cursor-pointer ${
                     !isLogin
                       ? 'bg-[#111827] text-white shadow-xs'
                       : 'text-slate-600 hover:text-[#111827]'
@@ -183,30 +183,30 @@ export default function AuthShell({
                 </button>
               </div>
 
-              <div className="flex items-center justify-between gap-2 mb-3">
+              <div className="hidden md:flex items-center justify-between gap-2 mb-3">
                 <span className="text-[11px] font-sans font-semibold text-slate-500 uppercase tracking-wider bg-[#F6F5F1] px-2.5 py-1 rounded-full border border-slate-200/70">
                   {formBadge}
                 </span>
-                <span className="inline-flex items-center gap-1.5 text-[11px] text-emerald-700 font-medium sm:font-semibold">
+                <span className="inline-flex items-center gap-1.5 text-[11px] text-emerald-700 font-semibold">
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                   {t('auth.safeAccess')}
                 </span>
               </div>
 
-              <h2 className="text-[22px] sm:text-3xl font-bold sm:font-extrabold text-[#111827] font-['Outfit'] tracking-tight mb-1.5">
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#111827] font-['Outfit'] tracking-tight mb-1">
                 {formTitle}
               </h2>
-              <p className="text-slate-600 text-sm mb-5 sm:mb-6 leading-relaxed">
+              <p className="text-slate-500 sm:text-slate-600 text-sm mb-6 leading-snug sm:leading-relaxed">
                 {formSubtitle}
               </p>
 
               {children}
             </div>
 
-            <div className="mt-6 sm:mt-8 pt-4 sm:pt-5 border-t border-slate-100 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-[13px] text-slate-600">
+            <div className="hidden md:block mt-8 pt-5 border-t border-slate-100 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-slate-600">
                 <div>{footerPrompt}</div>
-                <span className="hidden sm:inline text-xs font-sans font-semibold text-slate-400">
+                <span className="text-xs font-sans font-semibold text-slate-400">
                   efr<strong className="text-[#EA580C]">a</strong>
                 </span>
               </div>
@@ -223,8 +223,13 @@ export default function AuthShell({
         </div>
       </main>
 
-      {/* Minimal Footer */}
-      <footer className="max-w-5xl mx-auto w-full flex flex-col sm:flex-row items-center justify-between gap-1.5 sm:gap-2 text-xs text-slate-500 py-2.5 sm:py-3 border-t border-slate-200/70">
+      {/* Discreet 1-line Mobile Privacy Note & Full Desktop Footer */}
+      <div className="md:hidden text-center text-[11px] text-slate-400 py-2 flex items-center justify-center gap-1.5">
+        <Lock className="w-3 h-3 text-[#F97316]" />
+        <span>{t('auth.isolatedAccount')} • {t('auth.lgpdBadge')}</span>
+      </div>
+
+      <footer className="hidden md:flex max-w-5xl mx-auto w-full flex-row items-center justify-between gap-2 text-xs text-slate-500 py-3 border-t border-slate-200/70">
         <div className="font-sans font-medium">
           efr<strong className="text-[#EA580C]">a</strong> • {t('auth.footerSub')}
         </div>
